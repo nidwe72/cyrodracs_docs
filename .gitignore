@@ -1,0 +1,7 @@
+# Only sources are versioned. Everything below is generated or downloaded by build.sh.
+.venv/
+docs/_build/
+tools/plantuml.jar
+tools/*.tmp
+__pycache__/
+*.pyc

@@ -1,0 +1,49 @@
+@startuml domain-entities
+' Camera domain model — source of truth: cyrodracs backend, package sciens.cyrodracs.camera
+' Spec: domainEntities.md (D1–D4)
+!include style.iuml
+
+title Camera domain entities
+
+class CameraProducer {
+  id : Long
+  name : String
+  foundationYear : YearMonth
+  shutdownYear : YearMonth
+}
+
+class CameraLensMount {
+  id : Long
+  name : String
+}
+
+class CameraLensMount2CameraProducer {
+  id : Long
+  comment : String [1000]
+}
+
+class Camera {
+  id : Long
+  name : String
+  releaseYear : YearMonth
+}
+
+enum PhotoEquipmentMarketSegment {
+  ENTRY_LEVEL
+  ENTHUSIAST
+  PROSUMER
+  PROFESSIONAL
+}
+
+CameraLensMount "*" --> "0..1" CameraProducer : producer\n(original creator)
+CameraLensMount2CameraProducer "*" --> "1" CameraLensMount : cameraLensMount
+CameraLensMount2CameraProducer "*" --> "1" CameraProducer : cameraProducer
+Camera "*" --> "0..1" CameraProducer : producer
+Camera "*" --> "0..1" CameraLensMount2CameraProducer : cameraLensMount2CameraProducer
+Camera "*" --> "0..1" PhotoEquipmentMarketSegment : photoEquipmentMarketSegment
+
+note bottom of CameraLensMount2CameraProducer
+  N:M mapping: which producers
+  build cameras for which mount
+end note
+@enduml

@@ -1,0 +1,52 @@
+"""Sphinx configuration for the cyrodracs documentation."""
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+project = "cyrodracs"
+author = "cyrodracs"
+language = "en"
+
+extensions = [
+    "myst_parser",
+    "sphinxcontrib.plantuml",
+]
+
+source_suffix = {".md": "markdown"}
+root_doc = "index"
+exclude_patterns = ["_build", "diagrams/*.iuml"]
+
+# --- MyST -------------------------------------------------------------------
+myst_enable_extensions = [
+    "colon_fence",
+    "deflist",
+    "attrs_inline",
+]
+# Slug anchors for h1–h4 so plain headings are linkable. ID anchors (CF3.4.3, G7.8)
+# come from the local extension in P3.
+myst_heading_anchors = 4
+
+# --- Code highlighting -------------------------------------------------------
+# Fences without a language render as plain text.
+highlight_language = "text"
+
+suppress_warnings = [
+    # Some graphql/json fences hold sketches ("...", an HTTP line before JSON).
+    # Pygments falls back to relaxed highlighting; the output is fine.
+    "misc.highlighting_failure",
+]
+
+# --- PlantUML ----------------------------------------------------------------
+plantuml = f"java -Djava.awt.headless=true -jar {ROOT / 'tools' / 'plantuml.jar'}"
+plantuml_output_format = "svg_img"
+
+# --- HTML / Furo -------------------------------------------------------------
+html_theme = "furo"
+html_title = "cyrodracs docs"
+html_static_path = []
+
+
+def setup(app):
+    # dataBinding.md uses ```mustache fences; Mustache is a subset of Handlebars.
+    from pygments.lexers.templates import HandlebarsLexer
+    app.add_lexer("mustache", HandlebarsLexer)

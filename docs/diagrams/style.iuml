@@ -1,0 +1,14 @@
+' Shared look for all cyrodracs diagrams.
+' Explicit white background + dark text, so diagrams stay readable in Furo's dark mode.
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Sans
+skinparam defaultFontColor #1F2328
+skinparam ArrowColor #57606A
+skinparam ClassBorderColor #57606A
+skinparam ClassBackgroundColor #F6F8FA
+skinparam ClassHeaderBackgroundColor #DDF4FF
+skinparam NoteBackgroundColor #FFF8C5
+skinparam NoteBorderColor #D4A72C
+hide empty methods
+hide circle
