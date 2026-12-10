@@ -1,7 +1,9 @@
 """Sphinx configuration for the cyrodracs documentation."""
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parent / "_ext"))
 
 project = "cyrodracs"
 author = "cyrodracs"
@@ -10,11 +12,12 @@ language = "en"
 extensions = [
     "myst_parser",
     "sphinxcontrib.plantuml",
+    "specrefs",  # local: spec ID anchors + auto-links (docs/_ext/)
 ]
 
 source_suffix = {".md": "markdown"}
 root_doc = "index"
-exclude_patterns = ["_build", "diagrams/*.iuml"]
+exclude_patterns = ["_build", "_ext", "diagrams/*.iuml"]
 
 # --- MyST -------------------------------------------------------------------
 myst_enable_extensions = [

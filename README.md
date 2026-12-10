@@ -9,7 +9,7 @@ Sphinx + MyST (Markdown) + Furo. Local only — nothing is published.
 ./build.sh setup   # once: .venv, pinned requirements, PlantUML jar (checksum-verified)
 ./build.sh build   # strict HTML build -> docs/_build/html/index.html
 ./build.sh serve   # live reload on http://127.0.0.1:8000
-./build.sh check   # consistency checks (planned)
+./build.sh check   # spec references in specs + code repos must resolve
 ./build.sh clean
 ```
 
@@ -22,7 +22,26 @@ Needs Python 3.10+, Java (PlantUML) and Graphviz `dot`.
 | `docs/specs/` | Development specifications (moved from the backend repo with their git history) |
 | `docs/diagrams/` | PlantUML sources; `style.iuml` is the shared style (white background for dark mode) |
 | `docs/conf.py` | Sphinx configuration |
+| `docs/_ext/` | Local Sphinx extension `specrefs` + shared ID parser `specids.py` |
+| `tools/check_refs.py` | `./build.sh check` |
 | `history/backend-commit-map.txt` | Old backend commit hash → new commit hash in this repo, for the imported spec history |
 
+## Spec IDs
+
 Spec file names and section IDs (`gridElement.md` G7.8, `columnFilters.md` CF3.4.3, …)
-are cited in code comments and must never change.
+are cited in code comments and **must never change**.
+
+- A heading defines an ID when its text starts with one, optionally after `Task`:
+  `### CF3.4.3 Picker …`, `## Task G5 — EditorStack`. The page anchor is the ID itself:
+  `specs/columnFilters.html#CF3.4.3`.
+- Each prefix belongs to one spec: C components, CF columnFilters, D domainEntities,
+  E expressions, F filteredEntitySelect, G gridElement, S frontendStyling,
+  U entityTableUnification, V viewIntegration. A new spec picks a free prefix (L is
+  reserved for lenses).
+- Not definitions: ranges (`Task G5–G8 Dependency Order`) and headings that repeat the
+  ID of the heading they are nested in (`### E8 Implementation Status` under `## Task E8`).
+- References are linked automatically: `` `gridElement.md` G7.8 ``, `gridElement.md G7.8`,
+  `domainEntities.md Task D4`, or a bare `CF3.4.3` (bare IDs need a dot).
+- The build fails on a reference to a missing spec or section; `./build.sh check` does
+  the same for the specs and the code repos (`cyrodracs/src`, `cyrodracs_frontend/lib`,
+  `cyrodracs_frontend/test`). Both use one parser: `docs/_ext/specids.py`.

@@ -3,7 +3,7 @@
 #   ./build.sh setup   create .venv, install pinned requirements, fetch PlantUML jar
 #   ./build.sh build   strict HTML build (warnings are errors) into docs/_build/html
 #   ./build.sh serve   live-reload server on http://127.0.0.1:8000
-#   ./build.sh check   consistency checks (spec refs in code repos — comes in P3)
+#   ./build.sh check   spec references in specs + code repos must resolve (tools/check_refs.py)
 #   ./build.sh clean   remove build output
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
@@ -35,7 +35,8 @@ case "${1:-build}" in
     ;;
   build)
     need_setup
-    "$VENV/bin/sphinx-build" -W --keep-going -q -b html docs "$OUT/html"
+    # -E: full re-read, so cross-spec links never go stale between builds (~3 s).
+    "$VENV/bin/sphinx-build" -E -W --keep-going -q -b html docs "$OUT/html"
     echo "Built: $OUT/html/index.html"
     ;;
   serve)
@@ -43,7 +44,8 @@ case "${1:-build}" in
     "$VENV/bin/sphinx-autobuild" -q docs "$OUT/html" --host 127.0.0.1 --port 8000
     ;;
   check)
-    echo "check: not implemented yet (P3)."
+    need_setup
+    "$VENV/bin/python" tools/check_refs.py
     ;;
   clean)
     rm -rf "$OUT"
