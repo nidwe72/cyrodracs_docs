@@ -19,9 +19,11 @@ Needs Python 3.10+, Java (PlantUML) and Graphviz `dot`.
 
 | Path | Content |
 |---|---|
+| `docs/architecture.md` | Architecture overview: domain model, AppConfig meta-model, storage model |
 | `docs/specs/` | Development specifications (moved from the backend repo with their git history) |
 | `docs/diagrams/` | PlantUML sources; `style.iuml` is the shared style (white background for dark mode) |
 | `docs/conf.py` | Sphinx configuration |
+| `docs/_static/` | Click-to-enlarge for diagrams |
 | `docs/_ext/` | Local Sphinx extensions `specrefs` (IDs, links) and `specstatus` (front matter, generated index) + shared ID parser `specids.py` |
 | `tools/check_refs.py` | `./build.sh check` |
 | `history/backend-commit-map.txt` | Old backend commit hash → new commit hash in this repo, for the imported spec history |

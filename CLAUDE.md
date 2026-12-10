@@ -46,9 +46,15 @@ Run `build` and `check` after every spec change. Both must pass.
 
 ## Diagrams (`docs/diagrams/`)
 
-PlantUML sources, included with ```` ```{uml} diagrams/<name>.puml ````. Every
+PlantUML sources, shown on `docs/architecture.md` with
+```` ```{uml} diagrams/<name>.puml ```` plus `:caption:` and `:alt:`. Every
 diagram does `!include style.iuml` (white background, so it stays readable
 in dark mode). Generated SVGs and `tools/plantuml.jar` are not versioned.
+Diagrams are hand-written from the code: `domain-entities` (camera package),
+`appconfig-model` (appconfig package, without the `*NodeId` fields),
+`storage-model` (app_config_type/object + bootstrap DB). When one of these
+models changes, update its diagram in the same piece of work. Click on a
+diagram opens it full size (`docs/_static/diagram-zoom.js`).
 
 ## Extension (`docs/_ext/`)
 

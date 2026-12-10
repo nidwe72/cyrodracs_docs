@@ -3,7 +3,6 @@
 ' Spec: domainEntities.md (D1–D4)
 !include style.iuml
 
-title Camera domain entities
 
 class CameraProducer {
   id : Long

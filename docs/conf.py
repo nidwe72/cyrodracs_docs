@@ -47,7 +47,9 @@ plantuml_output_format = "svg_img"
 # --- HTML / Furo -------------------------------------------------------------
 html_theme = "furo"
 html_title = "cyrodracs docs"
-html_static_path = []
+html_static_path = ["_static"]
+html_js_files = ["diagram-zoom.js"]  # click a diagram to open it full size
+html_css_files = ["diagram-zoom.css"]
 
 
 def setup(app):

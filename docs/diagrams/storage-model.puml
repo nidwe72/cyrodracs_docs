@@ -1,0 +1,71 @@
+@startuml storage-model
+' AppConfig storage — source of truth: backend package sciens.cyrodracs.appconfig.persistence
+' and sciens.cyrodracs.bootstrap; schemas checked against cyrodracs_db/*.db (2026-12-10).
+' Spec: appConfig.md (Persistence, Bootstrap Database)
+!include style.iuml
+skinparam linetype ortho
+hide stereotype
+set separator none
+
+package "appConfigBootstrap.db" {
+  entity APP_CONFIG_DATABASE {
+    * id : INTEGER <<PK>>
+    --
+    * code : TEXT <<unique>>
+    * jdbc_url : TEXT
+    db_username : TEXT
+    db_password : TEXT
+    schema_name : TEXT
+    * active : INTEGER
+  }
+}
+
+package "appConfig.db" {
+  entity app_config_type {
+    * id : INTEGER <<PK>>
+    --
+    * code : VARCHAR <<unique>>
+    parent_type_id : BIGINT <<FK>>
+    field_name : VARCHAR
+    * is_collection : BOOLEAN
+    * is_enum : BOOLEAN
+    java_type : VARCHAR
+  }
+
+  entity app_config_object {
+    * id : INTEGER <<PK>>
+    --
+    * type_id : BIGINT <<FK>>
+    * code : VARCHAR
+    parent_object_id : BIGINT <<FK>>
+    enum_value : VARCHAR
+  }
+
+  entity "domain tables" as domain {
+    camera, camera_producer,
+    camera_lens_mount,
+    camera_lens_mount_2_camera_producer,
+    app_user
+  }
+}
+
+app_config_type |o--o{ app_config_type : parent_type_id
+app_config_object |o--o{ app_config_object : parent_object_id
+app_config_type ||--o{ app_config_object : type_id
+APP_CONFIG_DATABASE ..> "appConfig.db" : jdbc_url (code 'default')
+
+note right of app_config_type
+  <b>Schema side</b>: one row per config class
+  and per field (field_name on the parent).
+  e.g. DataForm → DataFormElement (elements)
+  → DataBinding (dataBinding, java.lang.String)
+end note
+
+note right of app_config_object
+  <b>Instance side</b>: one row per tree node.
+  Class instances: <i>code</i> = their Coded code.
+  String fields: a child row whose <i>code</i>
+  holds the value (e.g. dataBinding = "name").
+  Enum fields: value in <i>enum_value</i>.
+end note
+@enduml

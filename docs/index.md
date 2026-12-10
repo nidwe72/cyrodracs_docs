@@ -7,10 +7,11 @@ The development specifications live in `docs/specs/`. Their file names and
 section IDs (e.g. `gridElement.md` G7.8, `columnFilters.md` CF3.4.3) are cited
 in code comments, so they never change.
 
-## Domain model
+```{toctree}
+:caption: Overview
+:maxdepth: 2
 
-```{uml} diagrams/domain-entities.puml
-:caption: Camera domain entities (package `sciens.cyrodracs.camera`)
+architecture
 ```
 
 ```{toctree}

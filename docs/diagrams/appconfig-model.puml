@@ -1,0 +1,124 @@
+@startuml appconfig-model
+' AppConfig meta-model — source of truth: backend package sciens.cyrodracs.appconfig
+' Spec: appConfig.md, dataForms.md, dataBinding.md, viewIntegration.md, expressions.md, gridElement.md
+' Omitted: the *NodeId fields (id of the APP_CONFIG_OBJECT row behind each value).
+!include style.iuml
+skinparam nodesep 25
+skinparam ranksep 40
+
+class AppConfig {
+  code
+}
+
+class DataForm {
+  code
+  entity : DataFormEntityType
+}
+
+class DataFormElement {
+  code
+  type : DataFormElementType
+  dataBinding : String
+  reloadOnChangeOf : List<String>
+  mandatory : boolean
+}
+
+class ViewNode {
+  code
+  type : ViewNodeType
+  label : String
+  content : String
+}
+
+class EntityProvider {
+  code
+  entityType : DataFormEntityType
+}
+
+class EntityRenderer {
+  code
+  entityType : DataFormEntityType
+  template : String
+  searchFields : List<String>
+}
+
+class Expression {
+  code
+  type : ExpressionType
+  expression : String
+  baseClass : InjectableBaseClass
+  description : String
+}
+
+class TableColumn {
+  code
+  key : String
+  header : String
+  restrictByVisibleRows : boolean
+}
+
+class AddAction {
+  code
+  childLabel : String
+}
+
+class ContextBinding {
+  code
+  target : String
+  source : String
+}
+
+class VisibilityRule {
+  code
+}
+
+class FilterNode {
+  code
+  type : FilterNodeType
+  field : String
+  operator : FilterOperator
+  value : String
+  values : List<String>
+}
+
+class SortField {
+  code
+  field : String
+  direction : SortDirection
+}
+
+' --- containment (composition): the tree stored in APP_CONFIG_OBJECT
+AppConfig *-- "*" DataForm : dataForms
+AppConfig *-- "*" EntityProvider : entityProviders
+AppConfig *-- "*" EntityRenderer : entityRenderers
+AppConfig *-- "*" ViewNode : viewTree
+AppConfig *-- "*" Expression : expressions
+DataForm *-- "*" DataFormElement : elements
+DataFormElement *-- "*" TableColumn : tableColumns
+DataFormElement *-- "0..1" AddAction : addAction
+DataFormElement *-- "0..1" VisibilityRule : visibilityRule
+AddAction *-- "*" ContextBinding : contextBindings
+ViewNode *-- "*" ViewNode : children
+ViewNode *-- "*" TableColumn : tableColumns
+EntityProvider *-- "0..1" FilterNode : filter
+EntityProvider *-- "*" SortField : sortFields
+EntityRenderer *-- "*" SortField : sortFields
+FilterNode *-- "*" FilterNode : children
+
+' --- references by code (String fields ending in "Ref")
+DataFormElement ..> EntityProvider : entityProviderRef
+DataFormElement ..> EntityRenderer : entityRendererRef
+ViewNode ..> EntityProvider : entityProviderRef
+ViewNode ..> DataForm : dataFormRef
+TableColumn ..> EntityRenderer : entityRendererRef
+AddAction ..> DataForm : targetDataFormRef
+VisibilityRule ..> Expression : expressionRef
+EntityProvider ..> Expression : filterInjectableRef
+FilterNode ..> Expression : expressionRef
+
+legend right
+  All classes implement <b>Coded</b> (a unique <i>code</i>).
+  ◆— containment: child nodes in the config tree
+  - - > reference by <i>code</i> (field ...Ref)
+endlegend
+@enduml
