@@ -1,12 +1,154 @@
 ---
-covers: {}
-verified: {}
+covers:
+  cyrodracs:
+    - src/main/java/sciens/cyrodracs/graphql/controller/ViewQueryController.java
+    - src/main/java/sciens/cyrodracs/graphql/controller/ColumnFilterController.java
+    - src/main/java/sciens/cyrodracs/appconfig/service/ViewDataService.java
+    - src/main/java/sciens/cyrodracs/appconfig/service/FilterExecutor.java
+    - src/main/java/sciens/cyrodracs/appconfig/service/ColumnRenderer.java
+    - src/main/java/sciens/cyrodracs/appconfig/service/ColumnFilterMetadataService.java
+    - src/main/java/sciens/cyrodracs/appconfig/service/UserFilterInputs.java
+    - src/main/java/sciens/cyrodracs/appconfig/AppConfigStore.java
+  cyrodracs_frontend:
+    - lib/app/app_view.dart
+    - lib/widgets/grid/trina_grid_adapter.dart
+verified:
+  cyrodracs: fe6f63b
+  cyrodracs_frontend: 47b1f96
 ---
 
 # Rendering a list view
 
-What happens from a click in the view tree to a filled table.
+A **list view** is a table of entities, for example all cameras. In the
+configuration it is a `ViewNode` of type `ENTITY_LIST`. This page follows one
+list view from the click in the browser to the filled table.
 
-```{admonition} Planned
-This page is not written yet (phase G1).
+**Before this starts**, the frontend has already loaded the configuration and
+shows the view tree on the left (see {doc}`app-start`). Every entry in that
+tree is a `ViewNode`.
+
+## In short
+
+1. The user double-clicks a list view in the tree.
+2. The frontend sends **two GraphQL requests at the same time**: one asks
+   which filter input fits each column, the other asks for the first page of
+   data.
+3. The backend looks up the view in the configuration (held in memory), finds
+   its **entity provider** (which entity class, which filter, which sort
+   order) and runs two database queries: a count and one page of rows.
+4. For each row and column, the backend turns the value into display text.
+   A related entity (such as a camera's producer) is rendered with a text
+   template from the configuration.
+5. The frontend turns the rows into a table and shows it.
+
+## Sequence diagram
+
+```{uml} ../../diagrams/workflow-list-view.puml
+:caption: Rendering a list view — click to enlarge
+:alt: Sequence diagram from the double-click in the view tree through the two GraphQL requests, the filtered database query and column rendering back to the table
+```
+
+## Step by step
+
+### 1. The click
+
+Each tree entry is a `_TreeNode` widget in `AppView`
+(`lib/app/app_view.dart`). A double-click calls `_onNodeActivated`. For a
+list view it first resets the sort order and all column filters, because
+they belong to the previous table, and then starts both requests without
+waiting for either.
+
+### 2. Request 1: which filter fits which column
+
+`_fetchColumnMeta` sends the GraphQL query `columnFilterMetadata` with the
+view's code. On the backend, `ColumnFilterController` hands it to
+`ColumnFilterMetadataService.getMetadata`. That service follows each
+column's path through the entity model, for example
+`cameraLensMount.producer`, to the final attribute,
+and maps its type to a filter type (text, number, date, year-month, enum,
+related entity, …). The frontend uses the answer to put the right input
+field under each column header. How the filters then work is described in
+{doc}`column-filters`.
+
+### 3. Request 2: one page of data
+
+`_fetchEntities` sends the GraphQL query `viewData` with the view's code,
+the page number, the page size (fixed at 10 in the frontend) and the
+current user filter and sort order, if any.
+
+**Controller.** `ViewQueryController.viewData` converts the GraphQL input
+into a filter tree and sort fields (`UserFilterInputs`) and calls
+`ViewDataService.getDataPaged`.
+
+**Configuration lookup.** `ViewDataService` gets the configuration from
+`AppConfigStore`. The store keeps the whole configuration tree in memory:
+it is built from the database when the backend starts and rebuilt after
+every change made in the configuration editor, so a request never reads
+configuration tables. The service finds the `ViewNode` by its code, then the
+`EntityProvider` the view refers to, and from the provider's entity type
+the Java entity class.
+
+**Query.** `FilterExecutor.executePagedQuery` builds the database query
+with the JPA Criteria API:
+
+- *Filter:* the provider's configured filter and the user's column filters
+  are combined with AND. The user can narrow the configured result, never
+  widen it.
+- *Sort:* if the user sorted a column, that sort order **replaces** the
+  provider's sort order. The entity `id` is always added last, so rows keep
+  a stable order across pages.
+- *Two queries:* one counts all matching rows (for "page 1 of 51"), the
+  other fetches only the rows of the requested page.
+
+**Rendering.** For every entity and every column of the view,
+`ColumnRenderer.resolveAndRender` follows the column's path (a plain field
+like `name`, or a path like `cameraLensMount.producer`). If the result is a
+plain value (text, number, date), it is returned as is. If it is another
+entity, the column's **entity renderer** from the configuration is applied:
+a Mustache template. In the camera list, the *Producer* column holds a
+`CameraProducer` entity; its renderer template
+`{{name}}{{#foundationYear}} ({{foundationYear}}-…){{/foundationYear}}`
+turns it into "Mamiya (1940-05-Now)". Without a renderer, the entity's id
+is shown. Each row is returned as a map from column key to display value, plus
+the entity's `id`.
+
+### 4. Back in the browser
+
+If the user has clicked again in the meantime, the answer is dropped: only
+the most recent request counts. Otherwise every row becomes a `TrinaRow`
+(`buildTrinaRow` in `trina_grid_adapter.dart`) and a new `TrinaGrid` is
+built. Each cell shows its value as text, with the full text as tooltip.
+The page buttons below the table call `_fetchEntities` again with the
+previous or next page number; the whole sequence from step 3 repeats.
+
+## Good to know
+
+- **Expression-based filters do not apply in list views.** An entity
+  provider can have a filter computed by an expression (`filterInjectableRef`)
+  or filter nodes whose value comes from an expression. List views call the
+  query without an expression context, so only the provider's fixed filter
+  and the user's column filters are used. Form fields and embedded grids do
+  use expression-based filters.
+- **Configuration changes are visible immediately.** Saving in the
+  configuration editor rebuilds the in-memory configuration; the next
+  request already uses it.
+- **Entity types are currently camera-specific.** The entity class comes
+  from the enum `DataFormEntityType`, which lists the camera entities. A new
+  application currently has to extend this enum; see
+  {doc}`../framework-vs-app`.
+
+## Where to look in the code
+
+| What | Where |
+|---|---|
+| Click, both requests, table | `cyrodracs_frontend/lib/app/app_view.dart` (`_onNodeActivated`, `_fetchColumnMeta`, `_fetchEntities`, `_buildEntityTable`) |
+| Rows and columns for the table widget | `cyrodracs_frontend/lib/widgets/grid/trina_grid_adapter.dart` |
+| GraphQL entry points | `ViewQueryController.viewData`, `ColumnFilterController.columnFilterMetadata` |
+| View → provider → page of rows | `ViewDataService.getDataPaged` |
+| Filter merge, sort, count and data query | `FilterExecutor.executePagedQuery` |
+| Display values, renderer templates | `ColumnRenderer.resolveAndRender` |
+| Configuration in memory | `AppConfigStore` |
+
+```{note}
+Verified against cyrodracs `fe6f63b` and cyrodracs_frontend `47b1f96`.
 ```

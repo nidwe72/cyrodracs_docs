@@ -12,3 +12,16 @@ skinparam NoteBackgroundColor #FFF8C5
 skinparam NoteBorderColor #D4A72C
 hide empty methods
 hide circle
+' Sequence diagrams
+skinparam ParticipantBackgroundColor #DDF4FF
+skinparam ParticipantBorderColor #57606A
+skinparam ActorBorderColor #57606A
+skinparam ActorBackgroundColor #DDF4FF
+skinparam DatabaseBackgroundColor #F6F8FA
+skinparam DatabaseBorderColor #57606A
+skinparam SequenceLifeLineBorderColor #8C959F
+skinparam SequenceBoxBorderColor #D0D7DE
+skinparam SequenceGroupBorderColor #8C959F
+skinparam SequenceGroupBackgroundColor #F6F8FA
+skinparam SequenceDividerBackgroundColor #F6F8FA
+skinparam SequenceMessageAlignment left

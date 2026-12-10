@@ -1,0 +1,57 @@
+@startuml workflow-list-view
+' Workflow: rendering a list view (ENTITY_LIST ViewNode).
+' Traced from the code; see the covers/verified front matter of dev/workflows/list-view.md.
+!include style.iuml
+autonumber "<b>0"
+hide footbox
+
+actor User
+box "Frontend (Flutter)" #FFFFFF
+  participant "AppView" as AV
+  participant "TrinaGrid" as TG
+end box
+box "Backend (Spring)" #FFFFFF
+  participant "ColumnFilter\nController" as CFC
+  participant "ColumnFilter\nMetadataService" as CFMS
+  participant "ViewQuery\nController" as VQC
+  participant "ViewData\nService" as VDS
+  participant "AppConfig\nStore" as ACS
+  participant "Filter\nExecutor" as FE
+  participant "Column\nRenderer" as CR
+end box
+database "SQLite\nappConfig.db" as DB
+
+User -> AV : double-click view node
+AV -> AV : _onNodeActivated(def)\nreset sort + column filters
+
+par column metadata
+  AV -> CFC : query\ncolumnFilterMetadata(scope)
+  CFC -> CFMS : getMetadata(viewNodeCode, …)
+  CFMS --> CFC : filter type\nper column
+  CFC --> AV : List<ColumnFilterMeta>
+  AV -> AV : _columnMeta = …\n(filter inputs in the header)
+else page of data
+  AV -> VQC : query viewData(viewNodeCode,\npage, size, userFilter, userSort)
+  VQC -> VQC : UserFilterInputs\n.toFilterNode / .toSortFields
+  VQC -> VDS : getDataPaged(viewNodeCode, page, size,\nuserFilter, userSort)
+  VDS -> ACS : getAppConfig()
+  ACS --> VDS : AppConfig (in memory)
+  VDS -> VDS : resolveViewNode\n→ EntityProvider\n→ entity class
+  VDS -> FE : executePagedQuery(provider,\nentityClass, offset, limit,\nuserFilter, userSort)
+  FE -> FE : mergeFilters(provider\nfilter, userFilter);\nsort: user or provider\nsort, then id
+  FE -> DB : count query
+  DB --> FE : totalCount
+  FE -> DB : data query\n(offset, limit)
+  DB --> FE : entities
+  FE --> VDS : PagedResult(items, totalCount)
+  loop each entity × column
+    VDS -> CR : resolveAndRender(entity,\ncolumn key, template)
+    CR --> VDS : display value
+  end
+  VDS --> VQC : PagedResult(rows, …)
+  VQC --> AV : items, totalCount, page,\npageSize, totalPages
+  AV -> AV : drop if a newer request was sent\nbuildTrinaRow(...) per item
+  AV -> TG : new TrinaGrid(columns, rows)
+  TG --> User : table with one page of rows
+end
+@enduml
