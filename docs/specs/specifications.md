@@ -21,6 +21,47 @@ Generated from the `shipped` dates in the specs' front matter.
 :limit: 5
 ```
 
+### Order of the next tracks (agreed 2026-12-10)
+
+1. Human-facing documentation (in progress, below)
+2. Framework / application separation (below)
+3. UI test automation (Playwright) and the Lenses feature — order between
+   the two still to be decided
+
+### 🔜 Human-facing documentation: Developer Guide + Administrator Guide
+
+- **In progress** (agreed 2026-12-10). The specs are design and task
+  records; on top of them the docs site gets guides for people, written in
+  the current state, self-contained and easy to read, in English:
+  - *Introduction:* what the framework is (the camera app is one example
+    application), big-picture diagram, glossary.
+  - *Administrator Guide:* setup and operation (DB files, bootstrap DB,
+    start/stop, backups), tutorial building an application from an empty
+    AppConfig, how-tos, configuration reference.
+  - *Developer Guide:* architecture, end-to-end workflows with sequence
+    diagrams (frontend ↔ GraphQL ↔ backend ↔ DB), framework vs.
+    application, how-tos, reference (GraphQL API generated).
+- Keeping them current: generated reference parts, a drift check
+  (`covers:` front matter vs. code changes), checked identifiers in
+  diagrams, and the "done" rule in CLAUDE.md.
+
+### 🔜 Framework / application separation
+
+- **Next after the documentation** (added 2026-12-10). cyrodracs is meant
+  as a framework for several application areas; the camera app is one
+  application. Today the framework code references the camera app
+  directly:
+  - `DataFormEntityType` (framework enum) hard-codes `CAMERA`,
+    `CAMERA_PRODUCER`, `CAMERA_LENS_MOUNT`;
+  - `ColumnRenderer`, `ExpressionTypeResolver`, `InjectableSourceBuilder`,
+    `GraphQLSchemaConfig`, `PendingDotPathResolverService` and
+    `DataMutationController` reference camera classes;
+  - `CameraQueryController` is camera-specific.
+- Goal: an application registers its entities and queries through
+  extension points instead of edits in framework code. Not yet specified;
+  the Developer Guide page "Framework vs. application" documents the
+  current coupling as the starting point.
+
 ### ⚠️ High priority: UI test automation (Playwright) + token-lean verification
 
 - **🔜 Playwright end-to-end tests** (added to the roadmap 2026-12-10,
