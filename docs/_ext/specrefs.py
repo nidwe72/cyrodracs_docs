@@ -103,10 +103,19 @@ def _inside_skipped(node) -> bool:
     return any(isinstance(a, SKIP_PARENTS) for a in _ancestors(node))
 
 
+def _warn_guide(node, token):
+    logger.warning(f"spec ID {token!r} in a guide page: guides describe the current "
+                   f"behaviour themselves; link the spec file only (`file.md`)",
+                   location=node, type="specrefs", subtype="guide")
+
+
 def on_doctree_resolved(app, doctree, docname):
     index = _env_index(app.env)
     if not index.specs:
         return
+    # Outside the specs (guides, reference) spec files may be linked, but spec IDs
+    # are task records and must not appear: they are reported, never linked.
+    in_specs = docname.startswith(SPEC_DIR)
 
     # 1) Inline literals `foo.md`, optionally followed by " G7.8" in the next text node.
     for lit in list(doctree.findall(nodes.literal)):
@@ -120,7 +129,12 @@ def on_doctree_resolved(app, doctree, docname):
         nxt = lit.next_node(descend=False, siblings=True)
         if isinstance(nxt, nodes.Text):
             mi = _ID_AFTER_FILE.match(str(nxt))
-            if mi:
+            if mi and not in_specs:
+                _warn_guide(lit, f"{spec}.md {mi.group(2)}")
+                missing = nodes.inline("", mi.group(2), classes=["specref-missing"])
+                nxt.parent.replace(nxt, [nodes.Text(mi.group(1)), missing,
+                                         nodes.Text(str(nxt)[mi.end():])])
+            elif mi:
                 if mi.group(2) in index.ids[spec]:
                     sid = mi.group(2)
                     rest = str(nxt)[mi.end():]
@@ -150,6 +164,9 @@ def on_doctree_resolved(app, doctree, docname):
                 continue  # README.md and other non-spec files
             spec, sid, err = specids.resolve(ref, index)
             token = s[ref.start:ref.end]
+            if not in_specs and ref.spec_id is not None and (spec or err):
+                _warn_guide(text.parent, token)
+                continue
             if err:
                 _warn(text.parent, token, err)
                 continue

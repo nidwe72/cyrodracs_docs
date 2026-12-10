@@ -14,6 +14,44 @@ Sphinx + MyST Markdown + Furo, built locally only.
 
 Run `build` and `check` after every spec change. Both must pass.
 
+## Site structure
+
+| Section | Folder | Reader | Source of truth |
+|---|---|---|---|
+| Introduction | `docs/intro/` | everyone | code |
+| Administrator Guide | `docs/admin/` | installs, runs, configures an app | code + running app |
+| Developer Guide | `docs/dev/` | changes the framework / builds on it | code |
+| Reference | `docs/reference/` | both | generated from code where possible |
+| Specifications (internal) | `docs/specs/` | Claude, design history | — |
+
+## Guides (everything outside `docs/specs/`)
+
+- Written for people: current state only, self-contained, easy to read,
+  English. No task history, no "shipped on …".
+- **Source is the code, never the specs.** Trace the behaviour in the code
+  (targeted line ranges) and describe that. Spec IDs (`CF3.4.3`) are not
+  allowed in guides (build error); linking a spec file for background
+  (`` `columnFilters.md` ``) is fine.
+- cyrodracs is a framework; the camera catalog is one example application.
+  Say where something is currently camera-specific instead of describing
+  the framework as more generic than it is.
+- Front matter on every guide page (validated by `docs/_ext/guidemeta.py`):
+  ```yaml
+  ---
+  covers:                 # code the page describes, per repo
+    cyrodracs: [src/main/java/sciens/cyrodracs/appconfig/service/ViewDataService.java]
+    cyrodracs_frontend: [lib/app/app_view.dart]
+  verified:               # commit per repo the page was last checked against
+    cyrodracs: fe6f63b
+    cyrodracs_frontend: 47b1f96
+  ---
+  ```
+  Stubs use `covers: {}` / `verified: {}`. After re-checking a page against
+  the code, update `verified` to the repos' current commits.
+- Workflow pages: one end-to-end sequence diagram (Flutter → GraphQL →
+  backend → DB and back) using the real class/method/widget names, plus
+  prose. `dev/workflows/list-view.md` is the template.
+
 ## Specs (`docs/specs/`)
 
 - `specifications.md` is the master index and roadmap.
@@ -46,7 +84,7 @@ Run `build` and `check` after every spec change. Both must pass.
 
 ## Diagrams (`docs/diagrams/`)
 
-PlantUML sources, shown on `docs/architecture.md` with
+PlantUML sources, shown on `docs/dev/architecture.md` and the workflow pages with
 ```` ```{uml} diagrams/<name>.puml ```` plus `:caption:` and `:alt:`. Every
 diagram does `!include style.iuml` (white background, so it stays readable
 in dark mode). Generated SVGs and `tools/plantuml.jar` are not versioned.

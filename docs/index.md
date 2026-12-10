@@ -1,21 +1,48 @@
 # cyrodracs documentation
 
-Documentation for cyrodracs: the backend (`cyrodracs`), the Flutter frontend
-(`cyrodracs_frontend`) and the SQLite databases (`cyrodracs_db`).
+cyrodracs is a framework for configuration-driven data applications: lists,
+forms and filters are described in a configuration tree instead of being
+programmed one by one. The camera catalog used throughout these docs is one
+example application.
 
-The development specifications live in `docs/specs/`. Their file names and
-section IDs (e.g. `gridElement.md` G7.8, `columnFilters.md` CF3.4.3) are cited
-in code comments, so they never change.
+| If you want to … | read |
+|---|---|
+| understand what cyrodracs is | {doc}`intro/overview` |
+| install, run or configure an application | {doc}`admin/index` |
+| change the framework or build on it | {doc}`dev/index` |
+| look up element types, operators, the API | {doc}`reference/index` |
 
 ```{toctree}
-:caption: Overview
-:maxdepth: 2
+:caption: Introduction
+:maxdepth: 1
 
-architecture
+intro/overview
+intro/glossary
 ```
 
 ```{toctree}
-:caption: Specifications
+:caption: Administrator Guide
+:maxdepth: 2
+
+admin/index
+```
+
+```{toctree}
+:caption: Developer Guide
+:maxdepth: 2
+
+dev/index
+```
+
+```{toctree}
+:caption: Reference
+:maxdepth: 2
+
+reference/index
+```
+
+```{toctree}
+:caption: Specifications (internal)
 :maxdepth: 1
 
 specs/specifications

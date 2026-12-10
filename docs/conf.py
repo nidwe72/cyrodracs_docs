@@ -14,6 +14,7 @@ extensions = [
     "sphinxcontrib.plantuml",
     "specstatus",  # local: status front matter, generated index (docs/_ext/)
     "specrefs",  # local: spec ID anchors + auto-links (docs/_ext/)
+    "guidemeta",  # local: covers/verified front matter of guide pages
 ]
 
 source_suffix = {".md": "markdown"}
