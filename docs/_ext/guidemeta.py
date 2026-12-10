@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import re
 
+from docutils import nodes
 from sphinx.util import logging
 
 import frontmatter
@@ -53,6 +54,15 @@ def on_doctree_read(app, doctree):
     for repo, sha in verified.items():
         if not _SHA.match(str(sha)):
             warn(f"verified.{repo} {sha!r} is not a commit hash")
+    if covers and verified:
+        # Footer generated from the front matter, so it can never disagree with it.
+        para = nodes.paragraph(classes=["guide-verified"])
+        para += nodes.emphasis(text="Checked against the code at: ")
+        for i, (repo, sha) in enumerate(sorted(verified.items())):
+            para += nodes.Text((", " if i else "") + f"{repo} ")
+            para += nodes.literal(text=str(sha))
+        section = next(iter(doctree.findall(nodes.section)), None)
+        (section if section is not None else doctree).append(para)
 
 
 def setup(app):

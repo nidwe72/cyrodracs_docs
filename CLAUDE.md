@@ -9,7 +9,9 @@ Sphinx + MyST Markdown + Furo, built locally only.
 - `./build.sh setup` — once: `.venv`, pinned `requirements.txt`, PlantUML jar
 - `./build.sh build` — strict build (`-W`): any warning fails it
 - `./build.sh check` — every spec reference in the specs and in the code repos
-  must resolve
+  must resolve, and guide pages must match the code (drift check, below)
+- `./build.sh verified <page>` — after re-checking a guide page against the
+  code, set its `verified` commits to the repos' current HEAD
 - `./build.sh serve` — live reload on http://127.0.0.1:8000
 
 Run `build` and `check` after every spec change. Both must pass.
@@ -48,6 +50,17 @@ Run `build` and `check` after every spec change. Both must pass.
   ```
   Stubs use `covers: {}` / `verified: {}`. After re-checking a page against
   the code, update `verified` to the repos' current commits.
+- **Drift check** (`tools/check_drift.py`, part of `check`): fails if a
+  covered file is gone, a verified commit is unknown, or a class/method name
+  in the page's diagrams does not occur in its covered files; lists as
+  STALE every page whose covered files changed since `verified`.
+- **Done rule:** when code changes, run `./build.sh check`. For every STALE
+  page: re-read the changed code, update the page (text and diagram) if the
+  behaviour changed, then `./build.sh verified <page>`. A page is never
+  marked verified without re-reading the code.
+- Examples (column paths, templates, codes) are taken from the real
+  configuration in `../cyrodracs_db/appConfig.db` or the code — never made up.
+- The "Checked against the code at …" footer is generated from `verified`.
 - Workflow pages: one end-to-end sequence diagram (Flutter → GraphQL →
   backend → DB and back) using the real class/method/widget names, plus
   prose. `dev/workflows/list-view.md` is the template.

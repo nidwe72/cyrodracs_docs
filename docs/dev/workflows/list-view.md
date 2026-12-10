@@ -148,7 +148,3 @@ previous or next page number; the whole sequence from step 3 repeats.
 | Filter merge, sort, count and data query | `FilterExecutor.executePagedQuery` |
 | Display values, renderer templates | `ColumnRenderer.resolveAndRender` |
 | Configuration in memory | `AppConfigStore` |
-
-```{note}
-Verified against cyrodracs `fe6f63b` and cyrodracs_frontend `47b1f96`.
-```

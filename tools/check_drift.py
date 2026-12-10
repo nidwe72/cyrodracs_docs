@@ -1,0 +1,140 @@
+#!/usr/bin/env python3
+"""Drift check for the guide pages (everything outside docs/specs/).
+
+Each guide page names the code it describes (`covers`, per repo) and the
+commit per repo it was last checked against (`verified`). This script:
+
+* fails if a covered file no longer exists or a verified commit is unknown;
+* fails if a class/method name used in one of the page's PlantUML diagrams
+  does not occur in the page's covered files (renamed or invented names);
+* reports (without failing) pages whose covered files changed since their
+  verified commit, including uncommitted changes.
+
+  python3 tools/check_drift.py                 # check all pages
+  python3 tools/check_drift.py --verified PAGE  # set PAGE's verified to HEAD
+"""
+from __future__ import annotations
+
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "docs" / "_ext"))
+import frontmatter  # noqa: E402
+
+DOCS = ROOT / "docs"
+WORKSPACE = Path(os.environ.get("CYRODRACS_WORKSPACE", ROOT.parent))
+
+# Diagram words that are not code names.
+NOT_CODE = {"User", "SQLite", "query", "new"}
+
+
+def git(repo: str, *args: str) -> subprocess.CompletedProcess:
+    return subprocess.run(["git", "-C", str(WORKSPACE / repo), *args],
+                          capture_output=True, text=True)
+
+
+def guide_pages() -> list[Path]:
+    return sorted(p for p in DOCS.rglob("*.md")
+                  if "_build" not in p.parts and p.parent != DOCS / "specs"
+                  and p != DOCS / "index.md")
+
+
+def diagram_names(puml: str) -> set[str]:
+    """Class and method names a sequence/class diagram claims exist."""
+    text = puml.replace("\\n", " ")
+    names = set()
+    for m in re.finditer(r'^\s*(?:participant|class|entity|enum)\s+"([^"]+)"', text, re.M):
+        names.add(m.group(1).replace(" ", ""))
+    for m in re.finditer(r"^\s*(?:participant|class|enum)\s+([A-Za-z_]\w*)\s*(?:\{|$)", text, re.M):
+        names.add(m.group(1))
+    body = "\n".join(l.split(":", 1)[1] for l in text.splitlines()
+                     if ":" in l and re.match(r"^\s*\w+\s*-+>", l))
+    names |= set(re.findall(r"([A-Za-z_]\w*)\(", body))        # calls: getDataPaged(
+    names |= set(re.findall(r"\.([a-zA-Z_]\w*)", body))        # .toFilterNode
+    return {n for n in names if n not in NOT_CODE and len(n) > 2}
+
+
+def diagrams_of(page: Path) -> list[Path]:
+    text = page.read_text(encoding="utf-8")
+    return [(page.parent / m).resolve()
+            for m in re.findall(r"^```\{uml\}\s+(\S+\.puml)", text, re.M)]
+
+
+def check_page(page: Path) -> tuple[list[str], list[str]]:
+    rel = page.relative_to(DOCS)
+    meta = frontmatter.read(page)
+    covers, verified = meta.get("covers") or {}, meta.get("verified") or {}
+    errors, stale = [], []
+    sources = []
+    for repo, files in covers.items():
+        sha = str(verified.get(repo, ""))
+        if git(repo, "cat-file", "-e", f"{sha}^{{commit}}").returncode != 0:
+            errors.append(f"{rel}: verified.{repo} {sha!r} is not a commit in {repo}")
+            continue
+        for f in files:
+            path = WORKSPACE / repo / f
+            if not path.is_file():
+                errors.append(f"{rel}: covered file {repo}/{f} does not exist")
+            else:
+                sources.append(path.read_text(encoding="utf-8", errors="replace"))
+        existing = [f for f in files if (WORKSPACE / repo / f).is_file()]
+        if existing:
+            diff = git(repo, "diff", "--name-only", sha, "--", *existing).stdout.split()
+            if diff:
+                n = git(repo, "rev-list", "--count", f"{sha}..HEAD", "--", *existing).stdout.strip()
+                stale.append(f"{rel}: {repo} changed since {sha} ({n} commit(s)"
+                             f"{', plus uncommitted edits' if git(repo, 'diff', '--quiet', 'HEAD', '--', *existing).returncode else ''}): "
+                             + ", ".join(Path(d).name for d in diff))
+    if covers and sources:
+        code = "\n".join(sources)
+        for puml in diagrams_of(page):
+            for name in sorted(diagram_names(puml.read_text(encoding="utf-8"))):
+                if not re.search(rf"\b{re.escape(name)}\b", code):
+                    errors.append(f"{rel}: diagram {puml.name} names {name!r}, "
+                                  f"not found in the page's covered files")
+    return errors, stale
+
+
+def set_verified(page_arg: str) -> int:
+    page = (DOCS / page_arg).with_suffix(".md") if not page_arg.endswith(".md") else DOCS / page_arg
+    if not page.is_file():
+        page = Path(page_arg).resolve()
+    meta = frontmatter.read(page)
+    text = page.read_text(encoding="utf-8")
+    for repo in (meta.get("covers") or {}):
+        head = git(repo, "rev-parse", "--short", "HEAD").stdout.strip()
+        text, n = re.subn(rf"(^verified:\n(?:  .*\n)*?  {re.escape(repo)}: )\S+",
+                          rf"\g<1>{head}", text, count=1, flags=re.M)
+        if n == 0:
+            print(f"{page}: no verified entry for {repo}", file=sys.stderr)
+            return 1
+        print(f"{page.relative_to(DOCS)}: verified.{repo} = {head}")
+    page.write_text(text, encoding="utf-8")
+    return 0
+
+
+def main() -> int:
+    if len(sys.argv) == 3 and sys.argv[1] == "--verified":
+        return set_verified(sys.argv[2])
+    errors, stale, n = [], [], 0
+    for page in guide_pages():
+        e, s = check_page(page)
+        errors += e
+        stale += s
+        n += 1
+    print(f"drift: {n} guide pages checked")
+    for s in stale:
+        print(f"  STALE {s}")
+    for e in errors:
+        print(f"  {e}")
+    print(f"drift: {'FAILED' if errors else 'OK'} ({len(errors)} problem(s), "
+          f"{len(stale)} stale page(s) to re-check)")
+    return 1 if errors else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

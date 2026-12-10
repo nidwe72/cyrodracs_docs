@@ -3,7 +3,10 @@
 #   ./build.sh setup   create .venv, install pinned requirements, fetch PlantUML jar
 #   ./build.sh build   strict HTML build (warnings are errors) into docs/_build/html
 #   ./build.sh serve   live-reload server on http://127.0.0.1:8000
-#   ./build.sh check   spec references in specs + code repos must resolve (tools/check_refs.py)
+#   ./build.sh check   spec references must resolve (tools/check_refs.py) and guide pages
+#                      must match the code (tools/check_drift.py; stale pages are listed)
+#   ./build.sh verified PAGE   after re-checking PAGE against the code: set its
+#                      'verified' commits to the repos' current HEAD
 #   ./build.sh clean   remove build output
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
@@ -45,11 +48,19 @@ case "${1:-build}" in
     ;;
   check)
     need_setup
-    "$VENV/bin/python" tools/check_refs.py
+    rc=0
+    "$VENV/bin/python" tools/check_refs.py || rc=1
+    "$VENV/bin/python" tools/check_drift.py || rc=1
+    exit $rc
+    ;;
+  verified)
+    need_setup
+    [[ -n "${2:-}" ]] || { echo "usage: $0 verified <page, e.g. dev/workflows/list-view>" >&2; exit 2; }
+    "$VENV/bin/python" tools/check_drift.py --verified "$2"
     ;;
   clean)
     rm -rf "$OUT"
     ;;
   *)
-    echo "usage: $0 {setup|build|serve|check|clean}" >&2; exit 2 ;;
+    echo "usage: $0 {setup|build|serve|check|verified PAGE|clean}" >&2; exit 2 ;;
 esac
