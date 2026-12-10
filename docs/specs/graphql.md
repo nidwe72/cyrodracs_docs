@@ -1,3 +1,8 @@
+---
+status: done
+topic: "GraphQL migration — code-first with JavaSchemaGenerator, partial data loading"
+---
+
 # GraphQL Migration Specification
 
 ## Overview

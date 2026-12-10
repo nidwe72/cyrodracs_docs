@@ -1,3 +1,10 @@
+---
+status: done
+topic: "GRID element, EditorStack, AddAction, context bindings, pending children"
+status_note: "latest: G1.6.8 / G1.6.9 / G7.8 — embedded-GRID hug-content sizing, row-count badge, pending-row dot-path resolution"
+shipped: 2026-05-03
+---
+
 # Grid Element Specification
 
 ## Overview

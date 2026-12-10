@@ -1,37 +1,25 @@
 # Master Specification Index
 
-Overview of all specification documents and their implementation status.
+Overview of all specification documents, their status, and the roadmap.
 
 ## Specification Documents
 
-| Document | Topic | Status |
-|---|---|---|
-| `appConfig.md` | AppConfig tree model, type system, persistence | Done |
-| `dataForms.md` | DataForm elements, field types, form rendering | Done |
-| `dataBinding.md` | Entity binding, EntityProvider, EntityRenderer, filters | Done |
-| `domainEntities.md` | Camera domain model (Producer, LensMount, Camera) | Done |
-| `viewIntegration.md` | ViewTree navigation, ViewNode types, view data endpoint | Done |
-| `frontendStyling.md` | Theme, panel styling, table consistency | Done |
-| `expressions.md` | Expression system, FilterInjectable, type resolver | Done |
-| `gridElement.md` | GRID element, EditorStack, AddAction, context bindings, pending children | Done |
-| `filteredEntitySelect.md` | Filtered ENTITY_SELECT via FilterInjectable, reloadOnChangeOf, mandatory, save validation | Done |
-| `graphql.md` | GraphQL migration — code-first with JavaSchemaGenerator, partial data loading | Done |
-| `components.md` | Table component refactor — per-column widths, sticky header, two-row header (label+sort / filter), server-side sort; adopted `trina_grid` | Done |
-| `columnFilters.md` | User-driven column filters and sort for ENTITY_LIST and GRID tables, User entity, advanced filter editor, SavedFilter | v1 Done (incl. CF3.4.3–CF3.4.6, CF3.6); v2/v3 Pending |
-| `entityTableUnification.md` | Future refactor — unify ENTITY_LIST and GRID under a single GRID abstraction | Future |
+Generated from each spec's front matter (`status`, `topic`, `status_note`,
+`shipped`); edit the spec, not this table. Allowed `status` values:
+`planned`, `in-progress`, `partial`, `done`, `future`.
+
+```{spec-index}
+```
 
 ## Pending Items
 
-### Recently shipped (2026-04-28 – 2026-05-03)
+### Recently shipped
 
-- **CF3.4.3 – CF3.4.6** (`columnFilters.md`): picker / ENUM-dropdown
-  candidate restriction by distinct row values, pending-row augmentation
-  in create-new mode, admin opt-out `restrictByVisibleRows`.
-- **CF2.5** (`columnFilters.md`): client-side sort of pending rows.
-- **CF3.6** (`columnFilters.md`): dot-path autoproposal for
-  `TableColumn.key` / `GridTableColumn.key`.
-- **G1.6.8 / G1.6.9 / G7.8** (`gridElement.md`): embedded-GRID
-  hug-content sizing, row-count badge, pending-row dot-path resolution.
+Generated from the `shipped` dates in the specs' front matter.
+
+```{spec-recently-shipped}
+:limit: 5
+```
 
 ### ⚠️ High priority: UI test automation (Playwright) + token-lean verification
 

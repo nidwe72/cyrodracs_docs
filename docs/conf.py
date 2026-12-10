@@ -12,6 +12,7 @@ language = "en"
 extensions = [
     "myst_parser",
     "sphinxcontrib.plantuml",
+    "specstatus",  # local: status front matter, generated index (docs/_ext/)
     "specrefs",  # local: spec ID anchors + auto-links (docs/_ext/)
 ]
 

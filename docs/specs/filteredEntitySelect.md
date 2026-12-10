@@ -1,3 +1,8 @@
+---
+status: done
+topic: "Filtered ENTITY_SELECT via FilterInjectable, reloadOnChangeOf, mandatory, save validation"
+---
+
 # Filtered ENTITY_SELECT Specification
 
 ## Overview

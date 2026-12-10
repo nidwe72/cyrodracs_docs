@@ -26,7 +26,20 @@ Run `build` and `check` after every spec change. Both must pass.
   free prefix and registers it in `README.md`.
 - Cross-references: write `` `gridElement.md` G7.8 `` or a bare `G7.8`; the
   build turns them into links and fails on unknown targets.
-- New spec: add the file to the toctree in `docs/index.md`.
+- Every spec except `specifications.md` starts with front matter:
+  ```yaml
+  ---
+  status: partial          # planned | in-progress | partial | done | future
+  topic: "One line for the index table"
+  status_note: "optional free text; IDs like CF3.6 become links"
+  shipped: 2026-05-03      # optional, date of the latest shipped part
+  ---
+  ```
+  The index table and "Recently shipped" in `specifications.md` are generated
+  from it (`{spec-index}`, `{spec-recently-shipped}`); never edit them by
+  hand. When something ships, update `status`/`status_note`/`shipped`.
+  `specifications.md` itself holds only plans (roadmap, open items).
+- New spec: front matter + add the file to the toctree in `docs/index.md`.
 - When a feature ships, update the spec in the same piece of work.
 - Before the move to this repo (2026-12-10) the specs lived in the backend
   repo root; `history/backend-commit-map.txt` maps old to new commit hashes.
@@ -41,4 +54,5 @@ in dark mode). Generated SVGs and `tools/plantuml.jar` are not versioned.
 
 `specids.py` is the single parser for IDs and references; `specrefs.py`
 (Sphinx) and `tools/check_refs.py` (check) both use it. Change rules there,
-not in two places.
+not in two places. `specstatus.py` validates the front matter and generates
+the index table and the shipped list.

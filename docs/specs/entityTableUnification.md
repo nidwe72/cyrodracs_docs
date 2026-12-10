@@ -1,3 +1,8 @@
+---
+status: future
+topic: "Future refactor — unify ENTITY_LIST and GRID under a single GRID abstraction"
+---
+
 # Entity Table Unification Specification
 
 **Status:** Future / Aspirational. Not scheduled; no target phase.

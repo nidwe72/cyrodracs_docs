@@ -1,3 +1,8 @@
+---
+status: done
+topic: "Table component refactor — per-column widths, sticky header, two-row header (label+sort / filter), server-side sort; adopted `trina_grid`"
+---
+
 # Components Specification
 
 ## Task C1 — Table Component

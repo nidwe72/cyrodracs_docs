@@ -1,3 +1,8 @@
+---
+status: done
+topic: "AppConfig tree model, type system, persistence"
+---
+
 # App Configuration Specification
 
 ## Overview

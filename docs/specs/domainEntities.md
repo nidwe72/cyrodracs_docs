@@ -1,3 +1,8 @@
+---
+status: done
+topic: "Camera domain model (Producer, LensMount, Camera)"
+---
+
 # Domain Entities
 
 ## Overview

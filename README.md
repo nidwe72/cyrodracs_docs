@@ -22,9 +22,17 @@ Needs Python 3.10+, Java (PlantUML) and Graphviz `dot`.
 | `docs/specs/` | Development specifications (moved from the backend repo with their git history) |
 | `docs/diagrams/` | PlantUML sources; `style.iuml` is the shared style (white background for dark mode) |
 | `docs/conf.py` | Sphinx configuration |
-| `docs/_ext/` | Local Sphinx extension `specrefs` + shared ID parser `specids.py` |
+| `docs/_ext/` | Local Sphinx extensions `specrefs` (IDs, links) and `specstatus` (front matter, generated index) + shared ID parser `specids.py` |
 | `tools/check_refs.py` | `./build.sh check` |
 | `history/backend-commit-map.txt` | Old backend commit hash → new commit hash in this repo, for the imported spec history |
+
+## Spec status
+
+Each spec has front matter with `status` (one of `planned`, `in-progress`,
+`partial`, `done`, `future`), `topic`, and optionally `status_note` and
+`shipped` (YYYY-MM-DD). The index table and the "Recently shipped" list in
+`specifications.md` are generated from it; the build fails on a missing or
+invalid field. Per-section status markers may come later.
 
 ## Spec IDs
 

@@ -1,3 +1,8 @@
+---
+status: done
+topic: "Theme, panel styling, table consistency"
+---
+
 # Frontend Styling Specification
 
 ## Overview

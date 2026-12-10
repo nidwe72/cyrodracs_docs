@@ -1,3 +1,10 @@
+---
+status: partial
+topic: "User-driven column filters and sort for ENTITY_LIST and GRID tables, User entity, advanced filter editor, SavedFilter"
+status_note: "v1 done, latest: CF3.4.3 – CF3.4.6 (picker / ENUM-dropdown candidate restriction, pending-row augmentation, restrictByVisibleRows opt-out), CF2.5 (client-side sort of pending rows), CF3.6 (dot-path autoproposal); v2/v3 pending"
+shipped: 2026-05-03
+---
+
 # Column Filters Specification
 
 ## Overview

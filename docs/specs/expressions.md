@@ -1,3 +1,8 @@
+---
+status: done
+topic: "Expression system, FilterInjectable, type resolver"
+---
+
 # Expression System Specification (IInjectible)
 
 ## Overview

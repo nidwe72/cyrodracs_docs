@@ -1,3 +1,8 @@
+---
+status: done
+topic: "Entity binding, EntityProvider, EntityRenderer, filters"
+---
+
 # Data Binding Specification
 
 ## Status Quo
