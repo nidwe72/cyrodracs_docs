@@ -136,7 +136,11 @@ def missing_descriptions() -> list[str]:
     return out
 
 
-SOURCES = {"cyrodracs": ("src/main/java", ".java"), "cyrodracs_frontend": ("lib", ".dart")}
+SOURCES = {
+    "cyrodracs": ("src/main/java", ".java"),
+    "cyrodracs_frontend": ("lib", ".dart"),
+    "photracs_tests_ui": ("testkit/src/main/java", ".java"),
+}
 
 
 def undocumented() -> list[str]:

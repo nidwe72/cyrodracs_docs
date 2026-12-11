@@ -24,12 +24,14 @@ Generated from the `shipped` dates in the specs' front matter.
 ### Order of the next tracks (agreed 2026-12-10, updated 2026-12-11)
 
 1. Human-facing documentation (done 2026-12-10/11, below)
-2. Fix the bugs found while writing the guides ("Bugs found while writing
-   the guides" below): understand each one first, then fix it, and delete
-   its `{known-issue}` boxes in the same piece of work
-3. Framework / application separation (below)
-4. The Lenses feature (below)
-5. UI test automation (Playwright): place in this order still to be decided
+2. UI tests with Playwright for Java (`testing.md`): before the bug fixes,
+   so every fix can bring a regression test (decided 2026-12-11)
+3. Fix the bugs found while writing the guides ("Bugs found while writing
+   the guides" below): understand each one first, then fix it, delete
+   its `{known-issue}` boxes, and add a test on the layer where the bug
+   shows, in the same piece of work
+4. Framework / application separation (below)
+5. The Lenses feature (below)
 
 ### ✅ Human-facing documentation: Developer Guide + Administrator Guide
 
@@ -66,38 +68,19 @@ Generated from the `shipped` dates in the specs' front matter.
   extension points instead of edits in framework code. Not yet specified;
   the Developer Guide page "Framework vs. application" documents the
   current coupling as the starting point.
+- Long-term (user, 2026-12-11): the photo/camera app moves to its own
+  repository **`photracs`**; the framework stays `cyrodracs`. Later a
+  generic framework demo application with standard use cases, to test
+  the framework and its concepts independent of a domain (the natural
+  place for a test-data factory, see `testing.md` T6).
 
-### ⚠️ High priority: UI test automation (Playwright) + token-lean verification
+### 🔜 UI tests (Playwright for Java)
 
-- **🔜 Playwright end-to-end tests** (added to the roadmap 2026-12-10,
-  high priority, not yet specified). Today a "does the app still work"
-  check after an implementation step is done by hand or ad hoc (e.g.
-  2026-12-10: release web build + headless Chrome screenshots driven by
-  a throwaway CDP script). Goal: a committed, repeatable E2E suite
-  against the real backend + Flutter web frontend.
-- **🔜 Discuss: how to test after implementation steps with few AI
-  tokens.** Verification by an AI assistant should not mean reading
-  screenshots and logs on every step. Points to discuss before the spec:
-  - One command (e.g. `./e2e.sh` / `npm test`) that builds, starts
-    backend + frontend against the **test DB**, runs the suite, stops
-    everything and prints only a short pass/fail summary.
-  - Screenshots, traces and logs only on failure, written to files —
-    read only when something is red.
-  - Assertions on data/text (row counts like "503 total", cell values)
-    instead of visual comparison by the assistant.
-  - Layering: backend JUnit (106 tests) + GraphQL smoke checks via
-    `curl` are cheapest; Playwright only for UI flows that need it.
-  - Which suite runs when: a fast smoke set after every step, the full
-    set before commits / on request.
-  - Capturing the launch recipe as a project skill so it is not
-    rediscovered each session.
-- **Open technical question:** Flutter web renders to a canvas, so
-  Playwright cannot find widgets via the DOM by default. Options:
-  enable Flutter semantics (`SemanticsBinding.instance.ensureSemantics()`
-  / `Semantics(identifier: …)` as stable test IDs), coordinate-based
-  clicks (fragile), or Flutter's own `integration_test` for widget-level
-  flows. To be decided in the spec.
-- Ordering relative to the Lenses feature: to be decided with the user.
+- Specified in `testing.md` (2026-12-11): one smoke set of 5–15 core
+  flows in a new repo `photracs_tests_ui`, test IDs from configuration
+  codes via Flutter semantics, one command `run.sh` with a short
+  summary, a committed DB snapshot as test data. Trial run done
+  (`testing.md` T9.2); next: infrastructure (T9.4).
 
 ### Next feature: Lenses (Objektive)
 

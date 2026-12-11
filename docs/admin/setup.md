@@ -14,8 +14,8 @@ covers:
     - lib/graphql_client.dart
     - lib/home_page.dart
 verified:
-  cyrodracs: fe6f63b
-  cyrodracs_frontend: 47b1f96
+  cyrodracs: adca997
+  cyrodracs_frontend: b7676af
 ---
 
 # Setup and operation
@@ -27,8 +27,10 @@ how to back it up.
 ```{important}
 cyrodracs currently runs as a **development setup** on one machine. There is
 no login, the backend accepts GraphQL requests from any web page
-(`allowedOrigins("*")`), and the frontend always talks to
-`http://localhost:8080`. Do not expose it on a network.
+(`allowedOrigins("*")`), and the frontend talks to `http://localhost:8080`
+(a build can be pointed at another address with
+`--dart-define=BACKEND_URL=...`; the UI tests do that). Do not expose it on a
+network.
 ```
 
 ## The parts

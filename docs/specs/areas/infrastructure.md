@@ -11,4 +11,5 @@ API layer and larger technical migrations.
 :hidden:
 
 ../graphql
+../testing
 ```

@@ -47,7 +47,7 @@ are cited in code comments and **must never change**.
   `specs/columnFilters.html#CF3.4.3`.
 - Each prefix belongs to one spec: C components, CF columnFilters, D domainEntities,
   E expressions, F filteredEntitySelect, G gridElement, S frontendStyling,
-  U entityTableUnification, V viewIntegration. A new spec picks a free prefix (L is
+  T testing, U entityTableUnification, V viewIntegration. A new spec picks a free prefix (L is
   reserved for lenses).
 - Not definitions: ranges (`Task G5–G8 Dependency Order`) and headings that repeat the
   ID of the heading they are nested in (`### E8 Implementation Status` under `## Task E8`).
@@ -55,4 +55,5 @@ are cited in code comments and **must never change**.
   `domainEntities.md Task D4`, or a bare `CF3.4.3` (bare IDs need a dot).
 - The build fails on a reference to a missing spec or section; `./build.sh check` does
   the same for the specs and the code repos (`cyrodracs/src`, `cyrodracs_frontend/lib`,
-  `cyrodracs_frontend/test`). Both use one parser: `docs/_ext/specids.py`.
+  `cyrodracs_frontend/test`, `photracs_tests_ui/testkit/src`, `photracs_tests_ui/suite/src`).
+  Both use one parser: `docs/_ext/specids.py`.

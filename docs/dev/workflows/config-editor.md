@@ -20,8 +20,8 @@ covers:
     - lib/models/app_config_node.dart
     - lib/app/app_view.dart
 verified:
-  cyrodracs: fe6f63b
-  cyrodracs_frontend: 47b1f96
+  cyrodracs: adca997
+  cyrodracs_frontend: b7676af
 ---
 
 # The AppConfig editor
@@ -298,8 +298,9 @@ switching tabs.
   (`_kEntityValues`) lists the camera entities, and binding proposals work
   only for entities in the enum {cls}`DataFormEntityType`. See
   {doc}`../framework-vs-app`.
-- **The backend URL is fixed.** {cls}`AppConfigService` talks to
-  `http://localhost:8080/graphql`.
+- **The backend URL is set at build time.** {cls}`AppConfigService` talks to
+  `backendUrl` from `lib/backend_url.dart` (default `http://localhost:8080`,
+  changed with `--dart-define=BACKEND_URL=...`).
 
 ## Where to look in the code
 

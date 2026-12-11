@@ -25,6 +25,8 @@ CODE_DIRS = [
     "cyrodracs/src",
     "cyrodracs_frontend/lib",
     "cyrodracs_frontend/test",
+    "photracs_tests_ui/testkit/src",
+    "photracs_tests_ui/suite/src",
 ]
 CODE_SUFFIXES = {".java", ".dart", ".kt", ".properties", ".sql", ".yaml", ".yml", ".graphqls"}
 

@@ -19,8 +19,8 @@ covers:
     - lib/app_config_editor/app_config_service.dart
     - lib/models/app_config_node.dart
 verified:
-  cyrodracs: fe6f63b
-  cyrodracs_frontend: 47b1f96
+  cyrodracs: adca997
+  cyrodracs_frontend: b7676af
 ---
 
 # App start and configuration loading
@@ -191,6 +191,8 @@ When everything is ready, the backend answers GraphQL requests on
 ### 5. The frontend starts
 
 `main()` in `lib/main.dart` starts {cls}`MyApp`, which shows {cls}`HomePage`.
+In a UI-test build (`--dart-define=E2E=true`) it first switches on Flutter's
+semantics tree, so the UI tests can find widgets in the page.
 The home page has three tabs: {ui}`App`, {ui}`Admin` and {ui}`Playground`. The
 {ui}`App` tab, open by default, is {cls}`AppView`.
 
@@ -202,7 +204,8 @@ That method sends
 query { appConfig { ...AppConfigFields } }
 ```
 
-to `http://localhost:8080/graphql`, without caching. The fragment
+to `<backend>/graphql`, without caching (`<backend>` is
+`http://localhost:8080` unless the build sets another one, see below). The fragment
 `AppConfigFields` in the same file asks for the whole configuration: forms
 with their elements, providers with filters and sort fields, renderers, the
 view tree and the expressions.
@@ -266,9 +269,11 @@ From here, a double-click on an entry opens the view, see
   `AppConfigNode.fromJson` reads them, but the schema generator leaves out
   every field ending in `NodeId` and the query does not ask for them. They
   are always empty in the frontend.
-- **The backend URL is fixed.** `http://localhost:8080/graphql` is written
-  into {cls}`AppConfigService` (which has its own GraphQL client) and into
-  `lib/graphql_client.dart`.
+- **The backend URL is set at build time, not at run time.** All backend
+  calls use `backendUrl` from `lib/backend_url.dart`: `http://localhost:8080`,
+  or the value of `--dart-define=BACKEND_URL=...` when the app was built.
+  {cls}`AppConfigService` still has its own GraphQL client next to the one
+  in `lib/graphql_client.dart`.
 - **The schema is partly camera-specific.** {cls}`GraphQLSchemaConfig` registers
   the camera entities and contains queries and mutations like `cameras` and
   `deleteCamera`. A new application currently has to change this class; see
