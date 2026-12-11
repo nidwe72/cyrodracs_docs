@@ -21,12 +21,15 @@ Generated from the `shipped` dates in the specs' front matter.
 :limit: 5
 ```
 
-### Order of the next tracks (agreed 2026-12-10)
+### Order of the next tracks (agreed 2026-12-10, updated 2026-12-11)
 
-1. Human-facing documentation (done 2026-12-10, below)
-2. Framework / application separation (below)
-3. UI test automation (Playwright) and the Lenses feature — order between
-   the two still to be decided
+1. Human-facing documentation (done 2026-12-10/11, below)
+2. Fix the bugs found while writing the guides ("Bugs found while writing
+   the guides" below): understand each one first, then fix it, and delete
+   its `{known-issue}` boxes in the same piece of work
+3. Framework / application separation (below)
+4. The Lenses feature (below)
+5. UI test automation (Playwright): place in this order still to be decided
 
 ### ✅ Human-facing documentation: Developer Guide + Administrator Guide
 

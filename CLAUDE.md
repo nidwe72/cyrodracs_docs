@@ -4,6 +4,20 @@ Documentation and the development specifications for cyrodracs
 (backend `../cyrodracs`, frontend `../cyrodracs_frontend`, DBs `../cyrodracs_db`).
 Sphinx + MyST Markdown + Furo, built locally only.
 
+## Working agreements
+
+- **Visual and formatting decisions:** render options as mock-ups or
+  screenshots (light and dark), recommend one, and let the user choose.
+  Readability is judged by looking, not by description.
+- **Bugs:** first explain the cause with the exact code places; the user
+  decides the fix. A fix deletes its `{known-issue}` boxes and updates the
+  bug list in `docs/specs/specifications.md` in the same piece of work.
+- **Docs vs. code:** docs describe the intended behaviour; checks report
+  deviations, never rewrite (see "Check, don't sync").
+- **Options:** when asked for options, give one recommendation with a short
+  reason.
+- Commit and push only when the user says so.
+
 ## Commands
 
 - `./build.sh setup` — once: `.venv`, pinned `requirements.txt`, PlantUML jar
