@@ -1,0 +1,589 @@
+scalar JSON
+scalar YearMonth
+
+enum DataFormEntityType {
+  CAMERA_PRODUCER
+  CAMERA_LENS_MOUNT
+  CAMERA_LENS_MOUNT_2_CAMERA_PRODUCER
+  CAMERA
+}
+
+enum DataFormElementType {
+  INPUT_STRING
+  INPUT_NUMBER
+  INPUT_EMAIL
+  INPUT_PASSWORD
+  TEXTAREA
+  SELECT
+  MULTI_SELECT
+  CHECKBOX_GROUP
+  RADIO_GROUP
+  CHECKBOX
+  TOGGLE
+  DATE_PICKER
+  TIME_PICKER
+  DATE_TIME_PICKER
+  DATE_RANGE_PICKER
+  SLIDER
+  RATING
+  DATE_PICKER__YEAR_MONTH
+  ENTITY_SELECT
+  GRID
+}
+
+enum ViewNodeType {
+  ENTITY_LIST
+  GROUP
+  STATIC_PAGE
+}
+
+enum FilterOperator {
+  EQUALS
+  NOT_EQUALS
+  GREATER_THAN
+  GREATER_THAN_OR_EQUAL
+  LESS_THAN
+  LESS_THAN_OR_EQUAL
+  IS_NULL
+  IS_NOT_NULL
+  IN
+  LIKE
+}
+
+enum FilterNodeType {
+  COMPARISON
+  AND_GROUP
+  OR_GROUP
+}
+
+enum InjectableBaseClass {
+  SCALAR_VALUE
+  BOOLEAN_VALUE
+  LIST_VALUE
+  FILTER
+}
+
+enum ExpressionType {
+  CONTEXT_PATH
+  SPEL
+  STATIC
+  INJECTABLE_SNIPPET
+  INJECTABLE_CLASS
+}
+
+enum SortDirection {
+  ASC
+  DESC
+}
+
+enum ColumnFilterType {
+  STRING
+  NUMBER
+  DATE
+  YEAR_MONTH
+  DATETIME
+  BOOLEAN
+  ENUM
+  ENTITY_REF
+  UNSUPPORTED
+}
+
+enum PhotoEquipmentMarketSegment {
+  ENTRY_LEVEL
+  ENTHUSIAST
+  PROSUMER
+  PROFESSIONAL
+}
+
+type AppConfig {
+  code: String
+  dataForms: [DataForm]
+  entityProviders: [EntityProvider]
+  entityRenderers: [EntityRenderer]
+  expressions: [Expression]
+  id: Int
+  viewTree: [ViewNode]
+}
+
+type DataForm {
+  code: String
+  elements: [DataFormElement]
+  entity: DataFormEntityType
+  id: Int
+}
+
+type DataFormElement {
+  addAction: AddAction
+  code: String
+  dataBinding: String
+  entityProviderRef: String
+  entityRendererRef: String
+  id: Int
+  reloadOnChangeOf: [String]
+  tableColumns: [TableColumn]
+  type: DataFormElementType
+  visibilityRule: VisibilityRule
+  mandatory: Boolean
+}
+
+type EntityProvider {
+  code: String
+  entityType: DataFormEntityType
+  filter: FilterNode
+  filterInjectableRef: String
+  id: Int
+  sortFields: [SortField]
+}
+
+type EntityRenderer {
+  code: String
+  entityType: DataFormEntityType
+  id: Int
+  searchFields: [String]
+  sortFields: [SortField]
+  template: String
+}
+
+type ViewNode {
+  children: [ViewNode]
+  code: String
+  content: String
+  dataFormRef: String
+  entityProviderRef: String
+  id: Int
+  label: String
+  tableColumns: [TableColumn]
+  type: ViewNodeType
+}
+
+type FilterNode {
+  children: [FilterNode]
+  code: String
+  expressionRef: String
+  field: String
+  id: Int
+  operator: FilterOperator
+  type: FilterNodeType
+  value: String
+  values: [String]
+}
+
+type Expression {
+  baseClass: InjectableBaseClass
+  code: String
+  description: String
+  expression: String
+  id: Int
+  type: ExpressionType
+}
+
+type TableColumn {
+  code: String
+  entityRendererRef: String
+  header: String
+  id: Int
+  key: String
+  restrictByVisibleRows: Boolean
+}
+
+type AddAction {
+  childLabel: String
+  code: String
+  contextBindings: [ContextBinding]
+  id: Int
+  targetDataFormRef: String
+}
+
+type ContextBinding {
+  code: String
+  id: Int
+  source: String
+  target: String
+}
+
+type VisibilityRule {
+  code: String
+  expressionRef: String
+  id: Int
+}
+
+type SortField {
+  code: String
+  direction: SortDirection
+  field: String
+  id: Int
+}
+
+type ColumnFilterMeta {
+  columnKey: String
+  entityProviderRef: String
+  entityRendererRef: String
+  enumValues: [String]
+  filterType: ColumnFilterType
+  restrictByVisibleRows: Boolean
+}
+
+type PickerCandidate {
+  id: Int
+  label: String
+}
+
+type PickerCandidatesPagedResult {
+  items: [PickerCandidate]
+  page: Int
+  pageSize: Int
+  totalCount: Int
+  totalPages: Int
+}
+
+type ResolvedDotPathValue {
+  columnKey: String
+  displayValue: String
+  leafId: Int
+  pendingRowIndex: Int
+}
+
+type EnumValuesResult {
+  values: [String]
+}
+
+type EntityOption {
+  id: Int
+  label: String
+}
+
+type ElementState {
+  options: [EntityOption]
+  visible: Boolean
+}
+
+type BindingProposalResponse {
+  completions: [BindingCompletion]
+  entityLabel: String
+}
+
+type BindingCompletion {
+  javaType: String
+  referencedEntityType: String
+  segment: String
+  suggestedElementType: String
+  leaf: Boolean
+}
+
+type DataFormData {
+  dataFormCode: String
+  entityId: Int
+  pendingChildren: [PendingChild]
+  values: JSON
+}
+
+type PendingChild {
+  contextBindingTarget: String
+  dataFormCode: String
+  pendingChildren: [PendingChild]
+  values: JSON
+}
+
+type AppConfigTypeEntity {
+  code: String
+  fieldName: String
+  id: Int
+  javaType: String
+  parentType: AppConfigTypeEntity
+  collection: Boolean
+  enumType: Boolean
+}
+
+type Camera {
+  cameraLensMount2CameraProducer: CameraLensMount2CameraProducer
+  id: Int
+  name: String
+  photoEquipmentMarketSegment: PhotoEquipmentMarketSegment
+  producer: CameraProducer
+  releaseYear: YearMonth
+}
+
+type CameraProducer {
+  foundationYear: YearMonth
+  id: Int
+  name: String
+  shutdownYear: YearMonth
+}
+
+type CameraLensMount {
+  id: Int
+  name: String
+  producer: CameraProducer
+}
+
+type CameraLensMount2CameraProducer {
+  cameraLensMount: CameraLensMount
+  cameraProducer: CameraProducer
+  comment: String
+  id: Int
+}
+
+type MethodInfo {
+  name: String
+  returnType: String
+  returnsResolvable: Boolean
+}
+
+type CompileCheckResult {
+  errors: [CompileError]
+  typeContext: TypeContext
+  valid: Boolean
+  warnings: [CompileWarning]
+}
+
+type CompileError {
+  line: Int
+  message: String
+}
+
+type CompileWarning {
+  message: String
+}
+
+type TypeContext {
+  methods: [[MethodInfo]]
+  variables: [String]
+}
+
+type Query {
+    appConfig: AppConfig
+    appConfigTypes: [AppConfigTypeEntity]
+    appConfigTypeEnumValues(typeCode: String!): [String]
+    dataFormData(dataFormCode: String!, entityId: Int!): DataFormData
+    evaluateDataForm(input: EvaluateInput!): EvaluateResult
+    bindingProposals(entityType: String!, prefix: String): BindingProposalResponse
+    entitySelectOptions(provider: String!, renderer: String!): [EntityOption]
+    viewData(viewNodeCode: String!, page: Int, size: Int,
+             userFilter: FilterNodeInput, userSort: [SortFieldInput!]): PagedResult
+    gridData(input: GridDataInput!): PagedResult
+    columnFilterMetadata(scope: ColumnFilterScopeInput!): [ColumnFilterMeta!]!
+    entityRefPickerCandidates(input: PickerCandidatesInput!): PickerCandidatesPagedResult!
+    resolveDotPathValues(input: ResolveDotPathValuesInput!): [ResolvedDotPathValue!]!
+    enumValuesForColumn(input: EnumValuesInput!): EnumValuesResult!
+    cameras: [Camera]
+    cameraProducers: [CameraProducer]
+    cameraLensMounts: [CameraLensMount]
+    compileCheckExpression(input: CompileCheckInput!): CompileCheckResultView
+}
+
+type Mutation {
+    addAppConfigNode(input: AddNodeInput!): AppConfig
+    updateAppConfigNode(id: Int!, input: UpdateNodeInput!): AppConfig
+    copyAppConfigNode(id: Int!, newCode: String!): AppConfig
+    deleteAppConfigNode(id: Int!): AppConfig
+    addDataFormElement(input: AddDataFormElementInput!): AppConfig
+    updateDataFormElementFull(input: UpdateDataFormElementFullInput!): AppConfig
+    updateDataForm(input: UpdateDataFormInput!): AppConfig
+    updateEntityProvider(input: UpdateEntityProviderInput!): AppConfig
+    updateEntityRenderer(input: UpdateEntityRendererInput!): AppConfig
+    saveDataFormData(input: DataFormDataInput!): DataFormDataResult
+    deleteCamera(id: Int!): Boolean
+    deleteCameraProducer(id: Int!): Boolean
+    deleteCameraLensMount(id: Int!): Boolean
+    deleteViewEntity(viewNodeCode: String!, id: Int!): Boolean
+    deleteGridEntity(dataFormCode: String!, elementCode: String!, entityId: Int!): Boolean
+}
+
+input EvaluateInput {
+    dataFormCode: String!
+    entityId: Int
+    changedElement: String
+    formState: [MapEntryInput!]
+}
+input GridDataInput {
+    dataFormCode: String!
+    elementCode: String!
+    entityId: Int!
+    formState: [MapEntryInput!]
+    page: Int
+    size: Int
+    userFilter: FilterNodeInput
+    userSort: [SortFieldInput!]
+}
+input FilterNodeInput {
+    type: FilterNodeType!
+    field: String
+    operator: FilterOperator
+    value: String
+    values: [String!]
+    children: [FilterNodeInput!]
+}
+input SortFieldInput {
+    field: String!
+    direction: SortDirection!
+}
+input ColumnFilterScopeInput {
+    viewNodeCode: String
+    dataFormCode: String
+    elementCode: String
+}
+input PickerCandidatesInput {
+    scope: ColumnFilterScopeInput!
+    columnKey: String!
+    term: String
+    page: Int
+    size: Int
+    userFilter: FilterNodeInput
+    editorEntityId: Int
+    # CF3.4.4 — pending-row direct field values for picker
+    # candidate augmentation in create-new mode. Null/empty
+    # → no augmentation (CF3.4.3 behaviour).
+    pendingRowDirectValues: [PendingRowDirectValueInput!]
+}
+input PendingRowDirectValueInput {
+    # Name of a DIRECT field on the row entity (no dots).
+    fieldName: String!
+    # Ids of the entities referenced from each pending row's
+    # value for this field (frontend dedupes and drops nulls).
+    ids: [Int!]!
+}
+# G7.8 — Pending-row dot-path resolution. Backend resolves the
+# row entity type from (dataFormCode, elementCode) — frontend
+# doesn't need to know the FQCN.
+input ResolveDotPathValuesInput {
+    dataFormCode: String!
+    elementCode: String!
+    # Direct field IDs the frontend captured at child-editor
+    # save time, one entry per (pendingRowIndex, fieldName).
+    directValues: [DirectFieldValueInput!]!
+    # Which dot-path columns to resolve, with optional renderer
+    # refs for display rendering.
+    dotPathColumns: [DotPathColumnInput!]!
+}
+input DirectFieldValueInput {
+    pendingRowIndex: Int!
+    fieldName: String!
+    id: Int
+}
+input DotPathColumnInput {
+    columnKey: String!
+    rendererRef: String
+}
+# CF3.4.5 — ENUM dropdown options request. Backend handles the
+# restrictByVisibleRows flag (uniform frontend code path).
+input EnumValuesInput {
+    scope: ColumnFilterScopeInput!
+    columnKey: String!
+    userFilter: FilterNodeInput
+    editorEntityId: Int
+    # CF3.4.6 — pending row enum values to OR-union into the
+    # restricted result. One entry per direct ENUM field on
+    # the row entity. Null/empty → no augmentation.
+    pendingRowEnumValues: [PendingRowEnumValueInput!]
+}
+input PendingRowEnumValueInput {
+    # Direct field name on the row entity (no dots).
+    fieldName: String!
+    # Enum constant names from pending rows.
+    values: [String!]!
+}
+input MapEntryInput {
+    key: String!
+    value: String!
+}
+input DataFormDataInput {
+    dataFormCode: String!
+    entityId: Int
+    values: JSON
+    pendingChildren: [PendingChildInput]
+}
+input PendingChildInput {
+    dataFormCode: String!
+    contextBindingTarget: String!
+    values: JSON
+    pendingChildren: [PendingChildInput]
+}
+input AddNodeInput {
+    parentObjectId: Int
+    typeCode: String!
+    code: String!
+    enumValue: String
+}
+input UpdateNodeInput {
+    code: String
+    enumValue: String
+}
+input AddDataFormElementInput {
+    parentFormId: Int!
+    code: String!
+    type: DataFormElementType
+}
+input UpdateDataFormElementFullInput {
+    elementId: Int!
+    code: String
+    type: DataFormElementType
+    dataBinding: String
+    entityProviderRef: String
+    entityRendererRef: String
+}
+input UpdateDataFormInput {
+    formId: Int!
+    code: String
+    entity: DataFormEntityType
+}
+input UpdateEntityProviderInput {
+    providerId: Int!
+    code: String
+    entityType: DataFormEntityType
+}
+input UpdateEntityRendererInput {
+    rendererId: Int!
+    code: String
+    entityType: DataFormEntityType
+    template: String
+}
+input CompileCheckInput {
+    type: String!
+    baseClass: String!
+    expression: String!
+    expectedEntityType: String
+}
+
+type EvaluateResult {
+    elements: [ElementStateEntry]
+}
+type ElementStateEntry {
+    key: String!
+    value: ElementState
+}
+type PagedResult {
+    items: [JSON]
+    totalCount: Int
+    page: Int
+    pageSize: Int
+    totalPages: Int
+    # Count of rows matching the effective filter with userFilter
+    # stripped — drives the embedded-GRID row-count badge per
+    # gridElement.md G1.6.9. Populated only by gridData; null on
+    # ENTITY_LIST viewData responses.
+    baselineTotal: Int
+}
+type DataFormDataResult {
+    success: Boolean!
+    error: String
+    dataFormCode: String
+    data: DataFormData
+}
+type CompileCheckResultView {
+    valid: Boolean
+    errors: [CompileError]
+    warnings: [CompileWarning]
+    typeContext: TypeContextView
+}
+type TypeContextView {
+    variables: [StringMapEntry]
+    methods: [MethodInfoListEntry]
+}
+type StringMapEntry {
+    key: String!
+    value: String!
+}
+type MethodInfoListEntry {
+    key: String!
+    value: [MethodInfo]
+}

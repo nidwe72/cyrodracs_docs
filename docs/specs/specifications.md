@@ -23,14 +23,16 @@ Generated from the `shipped` dates in the specs' front matter.
 
 ### Order of the next tracks (agreed 2026-12-10)
 
-1. Human-facing documentation (in progress, below)
+1. Human-facing documentation (done 2026-12-10, below)
 2. Framework / application separation (below)
 3. UI test automation (Playwright) and the Lenses feature — order between
    the two still to be decided
 
-### 🔜 Human-facing documentation: Developer Guide + Administrator Guide
+### ✅ Human-facing documentation: Developer Guide + Administrator Guide
 
-- **In progress** (agreed 2026-12-10). The specs are design and task
+- **Done** 2026-12-10 (phases G0–G9; all guide pages written, verified
+  against cyrodracs fe6f63b / cyrodracs_frontend 47b1f96). Findings went
+  into "Bugs found while writing the guides" below. Agreed 2026-12-10: The specs are design and task
   records; on top of them the docs site gets guides for people, written in
   the current state, self-contained and easy to read, in English:
   - *Introduction:* what the framework is (the camera app is one example
@@ -134,6 +136,159 @@ Generated from the `shipped` dates in the specs' front matter.
   `cameraProducers`, renderer `cameraProducerName`, mandatory) and
   `reloadOnChangeOf: ["cameraProducer"]` — see `CameraFormSeederTest`.
   Update the example (and F7.2 wording) to match.
+
+- **Demo leftovers and naming traps** (found for the concept pages,
+  2026-12-11). Remove the demo forms `testForm` / `testForm2` from the
+  dev and test configuration, `HelloController` + `TestNode` + the
+  root-package `DataForm` / `DataFormElement` records, the *Playground*
+  tab (`basic/basic_tab.dart`, `data_form_renderer/`) and the *Admin →
+  Config* test tree (`admin/config_view.dart`, `/api/tree`); decide on
+  the unused `user` package. Rename where names mislead (e.g.
+  `ColumnRenderer` vs. `EntityRenderer`). Then update
+  `cyrodracs_demo_config` in `docs/conf.py` and the guide page
+  dev/architecture ("Which classes matter", "Not to be confused with").
+
+- **Docs round 2: didactics (done, 2026-12-11).** Shared *Concepts* section
+  with pages 0–5 (configuration, showing data, screens and navigation,
+  building a form, related data, dynamic forms), cheat sheet, slim glossary,
+  architecture map, generated configuration maps, the typed-name notation
+  with formatted tooltips, "check, don't sync", `{known-issue}` boxes (listed
+  by `check`), both guides and all older pages in the notation, guide entry
+  pages as learning paths, specs sidebar as a tree by area (rules:
+  `cyrodracs_docs` CLAUDE.md, reader side: concepts/notation). Still open:
+  when pages need computed examples, a backend fact snapshot that only
+  *compares* (like `SchemaSnapshotTest`); when a bug is fixed, delete its
+  known-issue boxes (`./build.sh check` lists them).
+
+### Bugs found while writing the guides (2026-12-10)
+
+Found by tracing the code for the Developer/Administrator Guide; each is
+also described under "Good to know" on the guide page named in brackets.
+✔ = confirmed by a second look at the code; the others are from one
+reading and need a check before fixing. Not yet prioritised.
+
+Data loss / wrong data:
+
+- ✔ **Form fields lose stored values** (guide page dev/workflows/forms).
+  `form_renderer_view.dart` (~336ff): `INPUT_NUMBER`, `INPUT_EMAIL`,
+  `TEXTAREA` and others have no `initialValue`, so editing an existing
+  record shows them empty and Submit saves null/empty over the stored
+  value. Camera forms don't use these types yet.
+- ✔ **Grid column edits are ignored** (`dev/workflows/config-editor.md`).
+  `app_config_node.dart:187` gives grid columns type `TableColumn`
+  instead of `GridTableColumn`; saved rows are never read by
+  `AppConfigTreeBuilder`.
+- **Config editor creates duplicate child rows** — the `*NodeId` item in
+  "Small open items" above; real case in the dev DB: column `col_segment`
+  has two `TableColumnRestrictByVisibleRows` rows (ids 319 `false`, 320
+  `true`). Which one wins depends on row order.
+- **DB and in-memory config can diverge** (`config-editor.md`). The DB
+  write commits before `AppConfigStore.reload`; if `buildTree` fails (e.g.
+  `validateReloadOnChangeOfReferences`), memory keeps the old config and
+  the next backend start fails on the same check.
+
+- **Saving enum or `LocalDate` fields probably fails**
+  (`dev/framework-vs-app` / howtos page): `DataFormPersistenceService.convertValue`
+  (~391) converts neither, although `DataBindingService` proposes
+  `DATE_PICKER` for `LocalDate` fields. Not run.
+
+Behaviour:
+
+- ✔ **Changed expression code needs a backend restart**
+  (`dev/workflows/expressions.md`). `InjectableExecutor.invalidateCache`
+  has no callers; the compile cache is keyed by expression code.
+- ✔ **Column filters: one shared debouncer** (`column-filters.md`).
+  `app_view.dart:215`: typing in two columns within 300 ms drops the
+  first column's update.
+- **Visibility only re-evaluates via `reloadOnChangeOf`** (guide page dev/workflows/forms,
+  `form_renderer_view.dart:85-97`).
+- **Expression filters ignored in list views** (`list-view.md`):
+  `ViewDataService:72` passes no `ExpressionContext`.
+- **Entity selects first show unfiltered options**, then the filtered
+  ones (`expressions.md`, `EntityQueryController.java:28`).
+- **Save-time check of filtered selects uses an empty `formState`**
+  (guide page dev/workflows/forms, `DataFormPersistenceService` ~187).
+- **App tab loads the view tree only in `AppView.initState`**
+  (`app-start.md`); new views appear after switching tabs (no keep-alive,
+  so `AppView` is rebuilt — not run) or reloading the page.
+- **View tree limited to three levels** by the `ViewNodeFields` fragment
+  (`app-start.md`, `app_config_service.dart` ~122-133).
+- **Sorting a related-entity column sorts by the reference id**, not the
+  shown text (`column-filters.md`, `FilterExecutor.java:103-105`; not run).
+- **Filter types without value conversion**: `BigDecimal`, `BigInteger`,
+  `Short`, `Instant`, `OffsetDateTime` get a filter input but
+  `FilterExecutor.convertValue` can't convert them (`column-filters.md`).
+- `%` and `_` typed into a text filter act as wildcards (`column-filters.md`).
+
+Config editor gaps:
+
+- **Fields of a form element can't be cleared** (empty is sent as null,
+  old value stays; `app_config_detail_panel.dart` ~1299).
+- **Several fields can't be edited** in the editor: `mandatory`,
+  `reloadOnChangeOf`, a GRID's `entityProviderRef`, `addAction` and its
+  context bindings, renderer `searchFields`/`sortFields`, filter
+  `expressionRef`/`values` (workaround documented: GraphiQL
+  `addAppConfigNode`, guide page admin/howtos).
+- **Add under `contextBindings` creates an orphan row** (collection node
+  has no `parentId`, `app_config_node.dart` ~246).
+- Add form under `expressions` is titled "Add DataForm"
+  (`app_config_detail_panel.dart` ~593).
+- **Backend accepts any node type under any parent**
+  (`AppConfigMutationService.addNode`).
+- Editor uses hard-coded value lists (`app_config_detail_panel.dart:8-82`)
+  instead of the existing `appConfigTypes` / `appConfigTypeEnumValues`
+  queries.
+
+Smaller:
+
+- Slider/rating `min`/`max` and select `options` can't be configured
+  (no config fields; `_buildDataFormByCode` never sets them).
+- Unknown element type silently falls back to `inputString`;
+  `_toCamelCase` duplicated in `app_view.dart` and `data_form_renderer_view.dart`.
+- Camera queries/mutations (`cameras`, `deleteCamera*` …) are unused by the
+  frontend; `DataMutationController` needs the camera repositories to start
+  (see the framework/application separation track).
+
+- Mandatory is checked only on the server and only rejects null: a
+  cleared text field sends "" and passes; the form shows no marker. Also an
+  untouched empty text field sends "" on Submit (`onSaved`,
+  `form_renderer_view.dart:331-334`; `_updateValue` :84 keeps it), so a new
+  camera without a name is saved.
+- Form field labels show the element code.
+- Grid row delete is immediate (not part of the form's save).
+- Pending children only one level deep (`PendingChild.toJson` sends `[]`).
+- Type-mismatch warning in the expression editor never fires
+  (`expectedEntityType` not sent, `expression_editor_dialog.dart:152`).
+- `ColumnFilterMeta.entityProviderRef` requested but never set.
+- Entity-ref filter picker shows only the first 25 candidates.
+- Expressions are not sandboxed (app class loader; only the 100 ms
+  timeout limits them); `routeParams`/`sessionData` are always empty.
+
+Found while writing the concept pages (2026-12-11, not yet verified by running):
+
+- **Unsaved form edits are lost without asking** when the user double-clicks
+  another tree entry (`_fetchEntities` → `_editorStack.clear()`,
+  `app_view.dart` ~389/~750) or switches to the Admin tab and back (no
+  keep-alive, `home_page.dart:53-55`). The path above the form does ask.
+- **Dotted data bindings can't be loaded or saved**: the binding picker
+  proposes paths (`DataBindingService.walkPrefix`), but
+  `DataFormPersistenceService` `getProperty`/`setProperty` (~316-358) handle
+  only a single attribute name. A wrong binding also makes *opening* an
+  existing record fail (:356), not only saving.
+- **Duplicate top-level view-node codes**: `AppConfigTreeBuilder` keeps them
+  in a map by code (:71, :85-87); the later one silently wins (same in the
+  `findViewNodeRecursive` copies, e.g. `ViewDataService:170`).
+- A visibility rule can't be removed in the editor (save path
+  `app_config_detail_panel.dart` ~1308-1314 needs
+  `visibilityExpressionRefNodeId`, never sent) — same root cause as the
+  `*NodeId` item and "fields can't be cleared".
+- Hidden form elements still send their value on save
+  (`form_renderer_view.dart:195-200`). Intended?
+- A `GROUP` view node does nothing on double-click (`_onNodeActivated`,
+  `app_view.dart:749-765`); a node without type counts as `GROUP` (:173).
+  Probably intended (folder), but nothing in the config shows one yet.
+- Tree order is `findAll()` order (no ORDER BY); "the record added last
+  wins" for duplicate child rows holds only by SQLite rowid order.
 
 ### Other open tracks
 

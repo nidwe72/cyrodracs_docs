@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 470" width="100%" style="max-width:920px;height:auto" font-family="Roboto, 'Segoe UI', Arial, sans-serif" font-size="14">
+  <!-- Schematic of the "Nikon" list view (App tab), drawn after a screenshot of the
+       real application (cyrodracs_frontend 47b1f96, dev configuration 2026-12-11).
+       Numbered markers are explained in docs/concepts/showing-data.md; their tooltips are
+       built from those table rows (marker-N) by _static/notation.js, so there is one source. -->
+  <style>
+    .marker circle { fill: #EAEEF2; stroke: #1F2328; stroke-width: 1.5; } a:hover .marker circle { fill: #C9D1D9; }
+    .marker text { text-decoration: none; fill: #1F2328; font-weight: 600; font-size: 13px; text-anchor: middle; dominant-baseline: central; }
+    .muted { fill: #6E7781; }
+    .cell { fill: #1F2328; }
+  </style>
+  <rect x="0" y="0" width="920" height="470" fill="#FFFFFF"/>
+
+  <!-- app bar -->
+  <rect x="0" y="0" width="920" height="40" fill="#24292F"/>
+  <text x="16" y="26" fill="#FFFFFF" font-size="17">Cyrodracs</text>
+  <text x="330" y="64" fill="#0969DA">App</text>
+  <text x="520" y="64" class="muted">Admin</text>
+  <text x="700" y="64" class="muted">Playground</text>
+  <line x1="300" y1="75" x2="800" y2="75" stroke="#D0D7DE"/>
+  <line x1="318" y1="75" x2="362" y2="75" stroke="#0969DA" stroke-width="3"/>
+
+  <!-- view tree -->
+  <rect x="0" y="76" width="190" height="394" fill="#FBF8FF"/>
+  <line x1="190" y1="76" x2="190" y2="470" stroke="#D0D7DE"/>
+  <g font-size="13">
+    <text x="20" y="104">CameraProducers</text>
+    <text x="20" y="130">Cameras</text>
+    <rect x="8" y="140" width="174" height="24" rx="4" fill="#DDF4FF"/>
+    <text x="20" y="157" font-weight="bold">Nikon</text>
+    <text x="20" y="182">Minolta</text>
+    <text x="20" y="208">Camera Lens Mounts</text>
+    <text x="20" y="234">Lens Mount Assignm…</text>
+    <text x="20" y="260">Chinon Cameras</text>
+  </g>
+
+  <!-- list header -->
+  <rect x="191" y="76" width="729" height="34" fill="#F6F8FA"/>
+  <text x="206" y="98" font-weight="bold">Nikon</text>
+  <text x="256" y="98" class="muted" font-size="12">(351 total)</text>
+  <text x="836" y="99" font-size="18">+</text>
+  <text x="862" y="98" class="muted" font-size="13">⊘</text>
+  <text x="888" y="98" class="muted" font-size="14">↻</text>
+
+  <!-- column headers + filter inputs -->
+  <rect x="191" y="110" width="729" height="62" fill="#F3F4F6"/>
+  <text x="236" y="132" font-weight="bold">Name</text>
+  <text x="566" y="132" font-weight="bold">Producer</text>
+  <rect x="232" y="142" width="318" height="22" fill="#FFFFFF" stroke="#8C959F"/>
+  <rect x="562" y="142" width="318" height="22" fill="#FFFFFF" stroke="#8C959F"/>
+
+  <!-- rows -->
+  <g font-size="13">
+    <rect x="191" y="172" width="729" height="36" fill="#FFFFFF"/>
+    <rect x="191" y="208" width="729" height="36" fill="#F6F8FA"/>
+    <rect x="191" y="244" width="729" height="36" fill="#FFFFFF"/>
+    <text x="203" y="195">✎</text><text x="236" y="195" class="cell">Nikon D1</text><text x="566" y="195" class="cell">Nikon (1917-07-Now)</text><text x="894" y="195">🗑</text>
+    <text x="203" y="231">✎</text><text x="236" y="231" class="cell">Nikon D1H</text><text x="566" y="231" class="cell">Nikon (1917-07-Now)</text><text x="894" y="231">🗑</text>
+    <text x="203" y="267">✎</text><text x="236" y="267" class="cell">Nikon D1X</text><text x="566" y="267" class="cell">Nikon (1917-07-Now)</text><text x="894" y="267">🗑</text>
+    <text x="236" y="300" class="muted">…</text>
+  </g>
+  <line x1="225" y1="110" x2="225" y2="280" stroke="#D0D7DE"/>
+  <line x1="555" y1="110" x2="555" y2="280" stroke="#D0D7DE"/>
+  <line x1="885" y1="110" x2="885" y2="280" stroke="#D0D7DE"/>
+
+  <!-- paging -->
+  <rect x="191" y="420" width="729" height="50" fill="#F3F4F6"/>
+  <text x="740" y="450" font-size="12">|‹   ‹   Page 1 of 36   ›   ›|</text>
+
+  <!-- markers -->
+  <a href="#marker-1" class="cy-marker-link" aria-label="Marker 1, explained in row 1 of the table below"><g class="marker"><circle cx="160" cy="152" r="12"/><text x="160" y="152">1</text></g></a>
+  <a href="#marker-2" class="cy-marker-link" aria-label="Marker 2, explained in row 2 of the table below"><g class="marker"><circle cx="420" cy="232" r="12"/><text x="420" y="232">2</text></g></a>
+  <a href="#marker-3" class="cy-marker-link" aria-label="Marker 3, explained in row 3 of the table below"><g class="marker"><circle cx="330" cy="126" r="12"/><text x="330" y="126">3</text></g></a>
+  <a href="#marker-4" class="cy-marker-link" aria-label="Marker 4, explained in row 4 of the table below"><g class="marker"><circle cx="760" cy="226" r="12"/><text x="760" y="226">4</text></g></a>
+  <a href="#marker-5" class="cy-marker-link" aria-label="Marker 5, explained in row 5 of the table below"><g class="marker"><circle cx="530" cy="153" r="12"/><text x="530" y="153">5</text></g></a>
+  <a href="#marker-6" class="cy-marker-link" aria-label="Marker 6, explained in row 6 of the table below"><g class="marker"><circle cx="212" cy="320" r="12"/><text x="212" y="320">6</text></g></a>
+  <line x1="212" y1="308" x2="207" y2="200" stroke="#57606A" stroke-width="1" stroke-dasharray="3 2"/>
+  <a href="#marker-6" class="cy-marker-link" aria-label="Marker 6, explained in row 6 of the table below"><g class="marker"><circle cx="812" cy="93" r="12"/><text x="812" y="93">6</text></g></a>
+  <a href="#marker-7" class="cy-marker-link" aria-label="Marker 7, explained in row 7 of the table below"><g class="marker"><circle cx="700" cy="445" r="12"/><text x="700" y="445">7</text></g></a>
+</svg>

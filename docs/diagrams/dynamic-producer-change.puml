@@ -1,0 +1,36 @@
+@startuml dynamic-producer-change
+' Concept: what happens in the form "camera" when the user picks another producer.
+' Traced from the code; see the covers/verified front matter of concepts/dynamic-forms.md.
+' Real configuration: element cameraLensMount2CameraProducer has reloadOnChangeOf = cameraProducer,
+' visibility expression isCameraProducerSelected, provider mountsForCamera (filter cameraMountFilter).
+!include style.iuml
+autonumber "<b>0"
+hide footbox
+
+actor User
+box "Frontend (Flutter)" #FFFFFF
+  participant "FormRenderer\nView" as FRV
+end box
+box "Backend (Spring)" #FFFFFF
+  participant "DataForm\nEvaluationService" as DES
+  participant "Expression\nResolver" as ER
+  participant "EntitySelect\nService" as ESS
+  participant "Filter\nExecutor" as FE
+end box
+
+User -> FRV : picks a producer\nin the field cameraProducer
+FRV -> FRV : _updateValue(cameraProducer)\nclears cameraLensMount2CameraProducer,\nwhich lists cameraProducer in reloadOnChangeOf
+FRV -> DES : evaluate(camera, changedElement cameraProducer,\nformState with the new producer)
+DES -> DES : resolveAffectedElements(camera, cameraProducer)\n= cameraLensMount2CameraProducer
+DES -> DES : editor = the camera as entered,\nwith the new producer
+DES -> ER : resolveBoolean(isCameraProducerSelected)
+ER --> DES : true, so the field is visible
+DES -> ESS : getOptions(mountsForCamera,\nmountMappingCaption, formState)
+ESS -> FE : executePagedQuery(mountsForCamera, context)
+FE -> ER : resolveFilter(cameraMountFilter)
+ER --> FE : cameraProducer id EQUALS\nthe new producer's id
+FE --> ESS : the matching lens mount assignments
+ESS --> DES : options, one text per record
+DES --> FRV : visible and options\nfor cameraLensMount2CameraProducer
+FRV --> User : shows the field\nwith the new choices
+@enduml

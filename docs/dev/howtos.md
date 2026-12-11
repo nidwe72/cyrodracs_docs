@@ -1,12 +1,418 @@
 ---
-covers: {}
-verified: {}
+covers:
+  cyrodracs:
+    - src/main/java/sciens/cyrodracs/camera/CameraLensMount.java
+    - src/main/java/sciens/cyrodracs/camera/CameraLensMountRepository.java
+    - src/main/java/sciens/cyrodracs/appconfig/DataFormEntityType.java
+    - src/main/java/sciens/cyrodracs/appconfig/DataFormElementType.java
+    - src/main/java/sciens/cyrodracs/appconfig/InjectableBaseClass.java
+    - src/main/java/sciens/cyrodracs/appconfig/EntityOption.java
+    - src/main/java/sciens/cyrodracs/appconfig/service/DataBindingService.java
+    - src/main/java/sciens/cyrodracs/appconfig/service/DataFormPersistenceService.java
+    - src/main/java/sciens/cyrodracs/appconfig/service/DataFormEvaluationService.java
+    - src/main/java/sciens/cyrodracs/appconfig/service/FilterExecutor.java
+    - src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTypeSeeder.java
+    - src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTreeBuilder.java
+    - src/main/java/sciens/cyrodracs/graphql/GraphQLSchemaConfig.java
+    - src/main/java/sciens/cyrodracs/graphql/JavaSchemaGenerator.java
+    - src/main/java/sciens/cyrodracs/graphql/controller/EntityQueryController.java
+    - src/main/java/sciens/cyrodracs/graphql/controller/AppConfigSchemaController.java
+    - src/main/java/sciens/cyrodracs/expression/FilterInjectable.java
+    - src/main/java/sciens/cyrodracs/expression/BooleanInjectable.java
+    - src/main/java/sciens/cyrodracs/expression/InjectableExecutor.java
+    - src/main/java/sciens/cyrodracs/expression/ExpressionResolver.java
+    - src/main/java/sciens/cyrodracs/expression/InjectableSourceBuilder.java
+    - src/main/java/sciens/cyrodracs/expression/ExpressionTypeResolver.java
+    - src/main/java/sciens/cyrodracs/expression/CompileCheckService.java
+    - src/test/java/sciens/cyrodracs/graphql/SchemaSnapshotTest.java
+  cyrodracs_frontend:
+    - lib/models/data_form_element.dart
+    - lib/basic/form_renderer_view.dart
+    - lib/app/app_view.dart
+    - lib/app_config_editor/app_config_detail_panel.dart
+    - lib/app_config_editor/app_config_service.dart
+    - lib/app_config_editor/expression_editor_dialog.dart
+verified:
+  cyrodracs: fe6f63b
+  cyrodracs_frontend: 47b1f96
 ---
 
 # How-to guides
 
-Add a domain entity, a form element type, a GraphQL query, an expression base class.
+Recipes for extending the framework: a new domain entity, a new form element
+type, a new GraphQL query and a new expression base class. Each recipe lists
+the files to change, in order. Paths are relative to the backend repository
+`cyrodracs/` (Java code under `src/main/java/sciens/cyrodracs/`) or the
+frontend repository `cyrodracs_frontend/`.
 
-```{admonition} Planned
-This page is not written yet (phase G9).
+Some steps exist only because the framework still names the camera
+application in a few places; {doc}`framework-vs-app` lists them all. The
+ideas behind the recipes (entity types, providers, forms, expressions) are
+explained in the {doc}`/concepts/index`.
+
+**Reference pages update themselves.** The pages under {doc}`/reference/index`
+read enum values, configuration types and the GraphQL schema from the code
+on every docs build. Two things still need a hand:
+
+- Every new enum value needs an explanation in
+  `cyrodracs_docs/docs/reference/descriptions.yaml`. `cyrodracs_docs/build.sh check`
+  lists values without one as MISSING.
+- The GraphQL schema on {doc}`/reference/graphql` is a snapshot. After
+  **any** change that affects the schema (a query, a type, but also a new
+  value of an enum the schema uses, such as {cls}`DataFormEntityType`,
+  {cls}`DataFormElementType` or {cls}`InjectableBaseClass`), run
+  `cyrodracs_docs/build.sh schema` and commit the new
+  `docs/reference/_generated/schema.graphqls`.
+
+## Add a domain entity
+
+A **domain entity** is a JPA entity whose rows the application shows and
+edits, like {cls}`Camera` or {cls}`CameraLensMount`. The framework reads and
+writes it generically through the JPA `EntityManager`; it only needs to know
+that the class exists. How the configuration refers to it, by an entity
+type: {doc}`/concepts/configuration`.
+
+### 1. Write the JPA entity
+
+Put the class in a package below `sciens.cyrodracs` (Spring Boot scans from
+{cls}`CyrodracsApplication`), for example next to the camera entities in
+`camera/`. `camera/CameraLensMount.java` is a good model:
+
+```java
+@Entity
+@Table(name = "CAMERA_LENS_MOUNT")
+public class CameraLensMount {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(name = "name")
+    private String name;
+
+    @ManyToOne
+    @JoinColumn(name = "producer_id")
+    private CameraProducer producer;
+
+    // getters and setters for every field
+}
 ```
+
+What the framework relies on:
+
+- **A `Long` id named `id` with `getId()`.** Services read it by reflection
+  (`getMethod("getId")` in {cls}`ColumnRenderer`, {cls}`DataFormPersistenceService`,
+  {cls}`EntitySelectService`, {cls}`PickerCandidatesService`) and by field name in
+  {cls}`PendingDotPathResolverService`.
+- **A public getter and setter per field.** Forms read and write values
+  through `get<Field>` / `set<Field>` (`DataFormPersistenceService.getProperty`
+  and `setProperty`); list columns use the getters ({cls}`ColumnRenderer`).
+- **Relations as `@ManyToOne`.** These become entity pickers in forms
+  (`ENTITY_SELECT`) and can be followed in column paths such as
+  {attribute}`cameraLensMount.producer <CameraLensMount2CameraProducer>`
+  (see {doc}`/concepts/related-data`).
+- **`YearMonth` fields** need `@Convert(converter = YearMonthConverter.class)`
+  (the converter currently lives in the `camera` package).
+
+The table is created on the next backend start: Hibernate runs with
+`spring.jpa.hibernate.ddl-auto=update` against the active database. Tests
+use `cyrodracs_db/test/appConfig.db`, which gets its table on the first test
+run.
+
+A Spring Data repository (like {cls}`CameraLensMountRepository`) is optional. The
+framework does not use repositories; only the camera-specific query and
+delete endpoints and the tests do.
+
+### 2. Register the class in `DataFormEntityType`
+
+Add a constant with the fully qualified class name to
+`appconfig/DataFormEntityType.java`:
+
+```java
+CAMERA_LENS_MOUNT("sciens.cyrodracs.camera.CameraLensMount"),
+```
+
+This enum ({cls}`DataFormEntityType`) is the only list of entity classes the
+framework knows. The configuration refers to an entity by this constant, the
+**entity type** ({attribute}`entity <DataForm>`,
+{attribute}`entityType <EntityProvider>`,
+{attribute}`entityType <EntityRenderer>`), and the services load the class
+with `Class.forName(getFqcn())`.
+
+Name the constant after the class's simple name in SCREAMING_SNAKE_CASE
+(`CameraLensMount2CameraProducer` → `CAMERA_LENS_MOUNT_2_CAMERA_PRODUCER`).
+`CompileCheckService.toPascalCase` turns the constant back into the class
+name when it checks expression code.
+
+### 3. Add the value to the configuration editor
+
+The frontend keeps its own copy of the enum values:
+`_kEntityValues` in `lib/app_config_editor/app_config_detail_panel.dart`.
+Add the same constant there, otherwise the editor's dropdown {ui}`Entity`
+does not offer it.
+
+### 4. If the entity is in a new package: expression imports
+
+Expression code is compiled with a fixed import list. For a package other
+than `sciens.cyrodracs.camera`, add it in three places, or expressions have
+to use the fully qualified class name:
+
+- `PACKAGE_AND_IMPORTS` and `IMPORTS_DISPLAY` in
+  `expression/InjectableSourceBuilder.java` (add the line to both, so the
+  scaffold line counts stay equal),
+- `IMPORT_PREFIXES` in `expression/ExpressionTypeResolver.java` (autocomplete),
+- `_kImports` in `lib/app_config_editor/expression_editor_dialog.dart`
+  (display only).
+
+### 5. Update the docs
+
+- Add the constant to the {cls}`DataFormEntityType` block in
+  `cyrodracs_docs/docs/reference/descriptions.yaml`.
+- Run `cyrodracs_docs/build.sh schema` (the enum is part of the schema).
+- If the entity belongs to the camera application, add it to
+  `cyrodracs_docs/docs/diagrams/domain-entities.puml`.
+
+### What you do not need
+
+- **No GraphQL registration.** List views, embedded grids, forms and pickers
+  send entity data as `JSON` (`viewData`, `gridData`, `dataFormData`,
+  `entitySelectOptions`). Only register the class in {cls}`GraphQLSchemaConfig`
+  if you add a query that returns the entity itself (see
+  [Add a GraphQL query](#add-a-graphql-query)).
+- **No delete mutation.** List views delete through `deleteViewEntity`,
+  embedded grids through `deleteGridEntity`.
+
+### Then: configure it
+
+Everything visible is configuration, done in the configuration editor (see
+{doc}`/admin/tutorial`; the building blocks are explained in
+{doc}`/concepts/showing-data` and {doc}`/concepts/building-a-form`). For the
+lens mount, the real configuration has for example:
+
+- an **entity provider** {cfg}`allCameraLensMounts <EntityProvider>` with
+  entity type `CAMERA_LENS_MOUNT`,
+- an **entity renderer** {cfg}`lensMountWithProducerCaption <EntityRenderer>`
+  for `CAMERA_LENS_MOUNT` with the template {val}`{{name}} ({{producer.name}})`,
+- a **data form** {cfg}`cameraLensMount <DataForm>` with entity
+  `CAMERA_LENS_MOUNT`.
+
+## Add a form element type
+
+A **form element type** ({cls}`DataFormElementType`) decides which input a
+data form shows, for example `RATING` or `DATE_PICKER__YEAR_MONTH`. It is
+the field {attribute}`type <DataFormElement>` of a form element (see
+{doc}`/concepts/building-a-form`), stored as an enum value in the
+configuration; no database change is needed.
+
+1. **Backend enum.** Add the constant to `appconfig/DataFormElementType.java`.
+   {cls}`AppConfigTreeBuilder` reads it with `DataFormElementType.valueOf`, so the
+   configuration can use it immediately.
+2. **Frontend enum.** Add the camelCase name to `enum DataFormElementType` in
+   `lib/models/data_form_element.dart`. The frontend converts the backend
+   name: lower case, then every `_` starts a new capitalised word, empty
+   parts are dropped (`DATE_PICKER__YEAR_MONTH` → `datePickerYearMonth`).
+   The conversion is `_toCamelCase`, which exists twice: in
+   `lib/app/app_view.dart` and in
+   `lib/data_form_renderer/data_form_renderer_view.dart`. An unknown name
+   silently falls back to `inputString`.
+3. **Widget.** In `lib/basic/form_renderer_view.dart`, `_buildField` has a
+   `switch (e.type)` that returns one widget per type. The switch has no
+   default branch, so Dart refuses to compile until the new type has a case.
+   Write the widget as a private class in the same file, like
+   `_RatingField` or `_YearMonthField`, and pass `onSaved` / `onChanged`
+   that call `_updateValue(e.key, v)`.
+4. **Initial value (optional).** If an empty field needs a value other than
+   `null`, add it to the `switch (e.type)` in `initState` of the same file
+   (for example `rating` starts at `0`, `checkbox` at `false`).
+5. **Configuration editor.** Add the backend name to `_kTypeValues` in
+   `lib/app_config_editor/app_config_detail_panel.dart`; it feeds the
+   dropdown {ui}`Type` of form elements.
+6. **Binding suggestion (optional).** `TYPE_TO_ELEMENT` in
+   `appconfig/service/DataBindingService.java` decides which element type
+   the editor suggests for a Java field type when you pick a binding
+   ({attribute}`dataBinding <DataFormElement>`).
+7. **Saving (only for a new value type).** Form values arrive as JSON and are
+   converted to the field's Java type in
+   `DataFormPersistenceService.convertValue`. It handles `String`, `Long`,
+   `Integer`, `Double`, `Boolean` and `YearMonth` (and related entities by
+   id). A widget that saves another type needs a conversion there.
+8. **Docs.** Add the value with a one-line explanation to the
+   `DataFormElementType` block in `cyrodracs_docs/docs/reference/descriptions.yaml`,
+   and run `cyrodracs_docs/build.sh schema`. The table on
+   {doc}`/reference/element-types` shows the new value and its widget
+   automatically; it shows **not rendered** if step 3 is missing.
+
+If the element needs its own settings (like
+{attribute}`entityProviderRef <DataFormElement>` and
+{attribute}`entityRendererRef <DataFormElement>` of `ENTITY_SELECT`, see
+{doc}`/concepts/related-data`), that is a new configuration field: a type in
+`AppConfigTypeSeeder.seedTypes()`, a field on `appconfig/DataFormElement.java`,
+reading it in `AppConfigTreeBuilder.buildDataFormElement`, and parsing it in
+`_buildDataFormByCode` (`lib/app/app_view.dart`).
+
+## Add a GraphQL query
+
+The schema is not a `.graphqls` file. {cls}`GraphQLSchemaConfig` builds it at
+startup: object types are generated from Java classes by
+{cls}`JavaSchemaGenerator`, while `Query`, `Mutation` and input types are
+hand-written SDL strings in the same class. The query `entitySelectOptions`
+is a compact real example.
+
+1. **Declare the query** in `QUERY_SDL` in `graphql/GraphQLSchemaConfig.java`:
+
+   ```text
+   entitySelectOptions(provider: String!, renderer: String!): [EntityOption]
+   ```
+
+   Input types and result types that are not Java classes (for example
+   `PagedResult`, `EvaluateResult`) go into `INPUT_AND_HELPER_TYPES_SDL`.
+   A mutation goes into `MUTATION_SDL`.
+
+2. **Register the result class** in `javaSchemaGenerator()` of the same file:
+
+   ```java
+   gen.addType(EntityOption.class);
+   ```
+
+   {cls}`JavaSchemaGenerator` turns every public getter into a field and
+   discovers referenced classes and enums by itself, so only the root type
+   needs `addType`. `String`, `Integer`/`Long` (→ `Int`), `Boolean`,
+   `Double`/`Float` (→ `Float`) and `YearMonth` are scalars; `List<X>`
+   becomes `[X]`, `Map<String, Object>` becomes `JSON`. Fields whose name
+   ends in `NodeId` are left out. Java records are supported (their
+   components become fields).
+
+3. **Implement it** in a `@Controller` in `graphql/controller/` with a
+   `@QueryMapping` method of the same name. Arguments use `@Argument`; the
+   real one is in {cls}`EntityQueryController`:
+
+   ```java
+   @QueryMapping
+   public List<EntityOption> entitySelectOptions(@Argument String provider, @Argument String renderer) {
+       return entitySelectService.getOptions(provider, renderer);
+   }
+   ```
+
+   Several controllers take a whole input object as
+   `@Argument Map<String, Object> input` and return a `Map` for helper
+   result types (for example `ViewQueryController.gridData`).
+
+4. **Map-valued fields.** A getter returning `Map<String, X>` is declared as
+   `[X]` in the schema, but Spring's default data fetcher would return the
+   map itself. Add a `@SchemaMapping` that returns the values, as
+   {cls}`AppConfigSchemaController` does for {attribute}`dataForms <AppConfig>` and others.
+
+5. **Call it from Flutter.** Queries are plain strings sent with the shared
+   client from `lib/graphql_client.dart`; `fetchEntityOptions` in
+   `lib/app_config_editor/app_config_service.dart` calls
+   `entitySelectOptions`.
+
+6. **Docs.** Run `cyrodracs_docs/build.sh schema`. It runs the backend test
+   `SchemaSnapshotTest`, writes `docs/reference/_generated/schema.graphqls`
+   and marks {doc}`/reference/graphql` as verified. Commit the snapshot.
+
+GraphiQL at `http://localhost:8080/graphiql` shows the live schema while the
+backend is running.
+
+## Add an expression base class
+
+An **injectable expression** ({cls}`Expression`) is Java code in the
+configuration that extends one of the base classes listed in
+{cls}`InjectableBaseClass` (`SCALAR_VALUE`, `BOOLEAN_VALUE`, `LIST_VALUE`,
+`FILTER`); the expression names it in {attribute}`baseClass <Expression>`.
+What expressions are for: {doc}`/concepts/dynamic-forms`. How they are
+compiled and run: {doc}`workflows/expressions`.
+
+1. **Write the base class** in the package `sciens.cyrodracs.expression`,
+   following {cls}`BooleanInjectable` or {cls}`FilterInjectable`:
+
+   ```java
+   public abstract class BooleanInjectable implements IInjectable {
+       private InjectionContext injectionContext;
+       private Boolean result;
+
+       public abstract void execute();
+
+       final void setInjectionContext(InjectionContext ctx) { this.injectionContext = ctx; }
+       protected InjectionContext getInjectionContext() { return injectionContext; }
+       protected void setResult(boolean value) { this.result = value; }
+       public final Boolean getResult() { return result; }
+   }
+   ```
+
+   It must be in this package: `setInjectionContext` is package-private and
+   is called by {cls}`InjectableExecutor`. Helper methods for expression authors
+   go here too ({cls}`FilterInjectable` has `comparison`, `and`, `or`, `in`,
+   `isNull`, `isNotNull`).
+
+2. **Register it** with its fully qualified name in
+   `appconfig/InjectableBaseClass.java`:
+
+   ```java
+   BOOLEAN_VALUE("sciens.cyrodracs.expression.BooleanInjectable"),
+   ```
+
+   {cls}`InjectableSourceBuilder` uses `getFqcn()` for the `extends` clause, so
+   compiling and the editor's compile check work from here on.
+
+3. **Inject the context** in `InjectableExecutor.injectContext`, which has
+   one `instanceof` branch per base class. Without a branch the expression
+   runs with `getInjectionContext()` returning `null`.
+
+4. **Return the result.** Either add the class to
+   `InjectableExecutor.executeAndExtractString` (then it works wherever a
+   text value is resolved through `ExpressionResolver.resolve`, for example
+   filter values with {attribute}`expressionRef <FilterNode>`, configuration
+   type `FilterExpressionRef`), or add a typed method like
+   `executeBoolean` / `executeFilter` plus a matching
+   `ExpressionResolver.resolveBoolean` / `resolveFilter` that checks
+   `expr.getBaseClass()` first.
+
+5. **Use it.** Some framework code has to call the resolver, usually for a
+   configuration field that names the expression. Existing examples:
+   {attribute}`expressionRef <VisibilityRule>` (type `VisibilityExpressionRef`)
+   → {cls}`DataFormEvaluationService` → `resolveBoolean`, used by
+   {cfg}`isCameraProducerSelected <Expression>`;
+   {attribute}`filterInjectableRef <EntityProvider>` (type
+   `FilterInjectableRef`) → {cls}`FilterExecutor` → `resolveFilter`, used by
+   {cfg}`producerMountFilter <Expression>`. A new field is a type in
+   `AppConfigTypeSeeder.seedTypes()`, a field on the model class and a
+   branch in `AppConfigTreeBuilder`.
+
+6. **Configuration editor.** In the frontend add the enum name to
+   `_kInjectableBaseClasses` in
+   `lib/app_config_editor/app_config_detail_panel.dart`, and the simple class
+   name to `_kBaseClassNames` in
+   `lib/app_config_editor/expression_editor_dialog.dart` (dialog title).
+   Autocomplete for the helper methods is static: `_kFilterPrompts` is added
+   only when the base class is `FILTER`; add a list like it for new helpers.
+
+7. **Docs.** Add the value to the `InjectableBaseClass` block in
+   `cyrodracs_docs/docs/reference/descriptions.yaml` (shown on
+   {doc}`/reference/expression-types`) and run `cyrodracs_docs/build.sh schema`.
+
+## Good to know
+
+- **The configuration editor copies all enums by hand.** Element types,
+  entity types, base classes, view node types, filter operators and
+  expression types are constant lists at the top of
+  `app_config_detail_panel.dart`. Nothing checks that they match the
+  backend. The backend could deliver them (query `appConfigTypeEnumValues`),
+  but the editor does not use it.
+- **Form saving does not convert enums or dates.** `convertValue` passes
+  values of other types (for example an enum or `LocalDate`) to the setter
+  unchanged, so saving such a field from a form fails, although
+  `DataBindingService` suggests `DATE_PICKER` for `LocalDate` fields. The
+  camera forms bind only text, number, `YearMonth` and relation fields.
+- **Slider and rating limits are not configurable.** The Flutter
+  `DataFormElement` has `min`, `max` and `options`, but the configuration has
+  no fields for them, and `_buildDataFormByCode` does not set them; the
+  widgets use their defaults (slider 0–100, rating 5 stars).
+- **Non-scalar value types in GraphQL.** `JavaSchemaGenerator` maps only the
+  types listed in step 2 of the GraphQL recipe to scalars. Any other class
+  in a getter, such as `LocalDate`, is treated as an object type and built
+  from its getters. Return such values as text, or extend the generator.
+- **The entity type warning of the compile check is never triggered from the
+  editor.** `CompileCheckService` warns when code calls
+  `getEditorEntity(X.class)` for the wrong entity, but only if
+  `expectedEntityType` is sent, and the expression editor does not send it.

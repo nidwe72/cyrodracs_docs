@@ -1,0 +1,38 @@
+@startuml concept-map
+' The configuration concepts and how they relate — simplified from the appconfig
+' package (cyrodracs fe6f63b). Full class diagram: appconfig-model.puml.
+!include style.iuml
+set separator none
+hide circle
+hide members
+' Neutral boxes, colours only in the names as in the text (docs/_static/notation.css):
+' framework classes blue, application classes orange. Concept in plain words, class name below it.
+skinparam ClassBorderColor #8C959F
+skinparam ClassBackgroundColor #F6F8FA
+hide stereotype
+
+class "View node (tree entry)\n<color:#0550AE><font:monospaced>ViewNode" as View
+class "Table column\n<color:#0550AE><font:monospaced>TableColumn" as Col
+class "Entity provider (which records)\n<color:#0550AE><font:monospaced>EntityProvider" as Prov
+class "Filter\n<color:#0550AE><font:monospaced>FilterNode" as Filter
+class "Entity renderer (record → text)\n<color:#0550AE><font:monospaced>EntityRenderer" as Rend
+class "Data form\n<color:#0550AE><font:monospaced>DataForm" as Form
+class "Form element (field)\n<color:#0550AE><font:monospaced>DataFormElement" as El
+class "Expression (computed)\n<color:#0550AE><font:monospaced>Expression" as Expr
+class "Entity type → entity class\n<color:#B35900><font:monospaced>Camera, CameraProducer, …" as Type <<code>>
+
+View *-- Col : has
+View --> Prov : shows rows of
+View --> Form : edit / add opens
+Col --> Rend : formatted by
+Prov *-- Filter : has
+Prov --> Type : records of
+Filter --> Expr : computed by
+Form *-- El : has
+Form --> Type : edits a
+El --> Prov : choices / rows from\n(select, grid)
+El --> Rend : formatted by
+El --> Form : grid "add" opens
+El --> Expr : visible if
+Rend --> Type : for a
+@enduml

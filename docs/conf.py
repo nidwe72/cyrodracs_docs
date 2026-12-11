@@ -15,6 +15,9 @@ extensions = [
     "specstatus",  # local: status front matter, generated index (docs/_ext/)
     "specrefs",  # local: spec ID anchors + auto-links (docs/_ext/)
     "guidemeta",  # local: covers/verified front matter of guide pages
+    "reference",  # local: reference tables generated from the code
+    "configmap",  # local: diagram of the real configuration (reads appConfig.db)
+    "notation", "knownissue",  # local: typed names {cls} {cfg} {rec} {ui}
 ]
 
 source_suffix = {".md": "markdown"}
@@ -57,3 +60,7 @@ def setup(app):
     # dataBinding.md uses ```mustache fences; Mustache is a subset of Handlebars.
     from pygments.lexers.templates import HandlebarsLexer
     app.add_lexer("mustache", HandlebarsLexer)
+cyrodracs_workspace = str(Path(__file__).resolve().parents[2])  # folder holding all repos
+cyrodracs_config_db = str(Path(cyrodracs_workspace) / "cyrodracs_db" / "appConfig.db")  # read-only
+# Demo leftovers in the configuration that are not part of the camera application.
+cyrodracs_demo_config = ["DataForm:testForm", "DataForm:testForm2"]

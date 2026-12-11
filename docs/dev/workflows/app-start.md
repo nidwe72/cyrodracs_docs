@@ -1,12 +1,292 @@
 ---
-covers: {}
-verified: {}
+covers:
+  cyrodracs:
+    - src/main/resources/application.properties
+    - src/main/java/sciens/cyrodracs/bootstrap/BootstrapDataSourceConfig.java
+    - src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTypeSeeder.java
+    - src/main/java/sciens/cyrodracs/appconfig/AppConfigStore.java
+    - src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTreeBuilder.java
+    - src/main/java/sciens/cyrodracs/graphql/GraphQLSchemaConfig.java
+    - src/main/java/sciens/cyrodracs/graphql/GraphQlSourceConfig.java
+    - src/main/java/sciens/cyrodracs/graphql/JavaSchemaGenerator.java
+    - src/main/java/sciens/cyrodracs/graphql/controller/AppConfigQueryController.java
+    - src/main/java/sciens/cyrodracs/graphql/controller/AppConfigSchemaController.java
+    - src/main/java/sciens/cyrodracs/graphql/controller/AppConfigMutationController.java
+  cyrodracs_frontend:
+    - lib/main.dart
+    - lib/home_page.dart
+    - lib/app/app_view.dart
+    - lib/app_config_editor/app_config_service.dart
+    - lib/models/app_config_node.dart
+verified:
+  cyrodracs: fe6f63b
+  cyrodracs_frontend: 47b1f96
 ---
 
 # App start and configuration loading
 
-How the backend finds its database through the bootstrap DB, builds the configuration tree, and how the frontend loads it.
+cyrodracs is driven by its **configuration** ({cls}`AppConfig`): a tree of
+views, forms, entity providers, renderers and expressions stored in the
+database. This page follows the start of the backend, from finding the
+database to holding the configuration in memory and generating the GraphQL
+schema, and then the start of the frontend, up to the moment the view tree
+appears on the left of the screen.
 
-```{admonition} Planned
-This page is not written yet (phase G8).
+*The idea behind it, without code:* {doc}`/concepts/screens-and-navigation`.
+
+How to install and start the parts is described in {doc}`/admin/setup`;
+how the configuration is stored in tables is shown in the storage model on
+{doc}`../architecture`.
+
+## In short
+
+1. The backend reads the path of a small **bootstrap database** from
+   `application.properties`. That database contains one active row with the
+   JDBC URL of the real database, normally `appConfig.db`.
+2. It makes sure all **configuration types** ({cls}`AppConfigTypeEntity`)
+   exist in the database (they describe which kinds of nodes the tree may
+   contain), and creates an empty root node if the database is empty.
+3. It reads all configuration rows once and builds the **configuration tree**
+   as Java objects. The tree stays in memory; it is rebuilt only after a
+   change in the configuration editor.
+4. It generates the **GraphQL schema** from Java classes plus a hand-written
+   list of queries and mutations.
+5. The Flutter frontend starts, sends the GraphQL query `appConfig`, turns
+   the answer into a tree of nodes and shows the
+   {attribute}`viewTree <AppConfig>` part of it as the navigation on the left.
+
+## Sequence diagram
+
+```{uml} ../../diagrams/workflow-app-start.puml
+:caption: App start and configuration loading — click to enlarge
+:alt: Sequence diagram of the backend start (bootstrap database, type seeding, building the in-memory configuration tree, GraphQL schema generation) and the frontend start (appConfig query, building the view tree)
 ```
+
+## Step by step
+
+### 1. Finding the database
+
+`application.properties` (in `cyrodracs/src/main/resources/`) does not name
+the database directly. It holds two settings:
+
+| Setting | Meaning |
+|---|---|
+| `app.bootstrap.path` | File path of the bootstrap database `appConfigBootstrap.db` |
+| `app.default-db.url` | JDBC URL used only when the bootstrap database has to be created |
+
+`BootstrapDataSourceConfig.dataSource()` provides the application's one
+`DataSource` (marked `@Primary`, so JPA and all repositories use it):
+
+- `ensureBootstrapDbExists()` checks whether the bootstrap file exists. If
+  not, it creates it with the table `APP_CONFIG_DATABASE` and one row with
+  code `default`, the URL from `app.default-db.url` and `active = 1`.
+- It reads `jdbc_url`, `db_username`, `db_password` and `schema_name` from
+  the first row of `APP_CONFIG_DATABASE` with `active = 1`. If there is no
+  such row, the start fails with an error.
+- It builds a Hikari connection pool for that URL. For SQLite URLs
+  (`jdbc:sqlite:…`) the pool is limited to one connection, because SQLite
+  allows only one writer at a time.
+
+In the development setup the bootstrap row points to
+`cyrodracs_db/appConfig.db`. The tests use their own
+`application.properties` (in `src/test/resources/`), which points to
+`cyrodracs_db/test/`.
+
+Once the data source exists, Hibernate creates or updates the tables to
+match the JPA entities (`spring.jpa.hibernate.ddl-auto=update`).
+
+### 2. Seeding the configuration types
+
+The configuration is stored generically: every node is a row in
+`app_config_object` ({cls}`AppConfigObjectEntity`), and its kind is a row in `app_config_type` (for example
+`ViewNode`, `ViewNodeLabel`, `DataForm`). The types form their own tree:
+each type knows its parent type, the field name it fills in the parent
+(`viewTree`, `label`, …), whether it is a collection, whether its value is an
+enum, and the Java type behind it.
+
+`AppConfigTypeSeeder.seedIfNeeded()` runs at start (`@PostConstruct`):
+
+- `seedTypes()` calls `ensureType(...)` for every type the framework knows.
+  `ensureType` creates a type only if no type with that code exists yet.
+- `seedDefaultRootIfAbsent()` creates a root node of type {cls}`AppConfig` with
+  code `default` if `app_config_object` is completely empty.
+
+The full list of types is generated from `seedTypes()` on
+{doc}`/reference/config`.
+
+### 3. Building the configuration tree in memory
+
+{cls}`AppConfigStore` holds the live configuration. Its constructor takes the
+seeder as a parameter only to make Spring run the seeder first. Its
+`@PostConstruct` method `load()` calls `reload()`, which calls
+`AppConfigTreeBuilder.buildTree()` and keeps the result.
+
+`buildTree()` works in one pass over the data:
+
+- It loads **all** rows of `app_config_object` with `findAll()` and groups
+  them by `parent_object_id`.
+- The first row without a parent is the root. If there is no row at all,
+  the result is `null`.
+- `buildAppConfig(root)` walks the children and builds Java objects by type
+  code: {cls}`DataForm`, {cls}`EntityProvider`, {cls}`EntityRenderer`,
+  {cls}`ViewNode` and {cls}`Expression`. Each builder reads its own children
+  the same way. Simple values are child rows too: for a {cls}`ViewNode`, the
+  child of type `ViewNodeLabel` holds the {attribute}`label <ViewNode>` in its
+  `code` column, the child of type `ViewNodeType` holds the
+  {attribute}`type <ViewNode>` in its `enum_value` column. Child view nodes
+  are built recursively.
+- Finally it checks that every {attribute}`reloadOnChangeOf <DataFormElement>`
+  entry of a form element names an existing element of the same form.
+
+The result is an {cls}`AppConfig` object with five maps keyed by code:
+{attribute}`dataForms <AppConfig>`, {attribute}`entityProviders <AppConfig>`,
+{attribute}`entityRenderers <AppConfig>`, {attribute}`viewTree <AppConfig>` and
+{attribute}`expressions <AppConfig>`. In the current camera configuration,
+{attribute}`viewTree <AppConfig>` contains seven `ENTITY_LIST` views such as
+{cfg}`cameras <ViewNode>` (label {ui}`Cameras`),
+{cfg}`cameraProducers <ViewNode>` and {cfg}`lensMountMappings <ViewNode>`
+(label {ui}`Lens Mount Assignments`).
+
+From now on, requests read the configuration only through
+`AppConfigStore.getAppConfig()`, never from the configuration tables. Every
+mutation in {cls}`AppConfigMutationController` (adding, changing, copying or
+deleting nodes in the configuration editor) writes to the database and then
+calls `reload()`, which builds the whole tree again and replaces the old
+one.
+
+### 4. Generating the GraphQL schema
+
+The backend has no `.graphqls` files. {cls}`GraphQLSchemaConfig` builds the
+schema as a string:
+
+- `javaSchemaGenerator()` creates a {cls}`JavaSchemaGenerator` and registers
+  the classes that appear in results with `addType(...)`: the configuration
+  classes ({cls}`AppConfig`, {cls}`ViewNode`, {cls}`DataForm`, …), helper
+  result classes, and the camera entities ({cls}`Camera`,
+  {cls}`CameraProducer`, {cls}`CameraLensMount`,
+  {cls}`CameraLensMount2CameraProducer`).
+- `graphqlSchemaSDL()` calls `generateSDL(QUERY_SDL, MUTATION_SDL,
+  INPUT_AND_HELPER_TYPES_SDL)`. The generator reads the getters of each
+  registered class by reflection and turns them into GraphQL fields. Classes
+  it meets along the way are added automatically, Java enums become GraphQL
+  enums, and a `Map<String, X>` becomes a list `[X]`. Fields named
+  `parentObjectId` or `parentTypeId`, fields ending in `NodeId` and fields
+  marked `@GraphQLInternal` are left out. The `Query`, `Mutation` and input
+  types are hand-written strings in {cls}`GraphQLSchemaConfig` and are appended
+  as they are.
+- `GraphQlSourceConfig.graphQlSource(...)` parses this string, adds the
+  custom scalars `JSON` and `YearMonth` and the wiring of the
+  `@QueryMapping`/`@MutationMapping` controllers, and builds the executable
+  schema. Because this bean exists, Spring for GraphQL does not look for
+  schema files.
+
+The size of the generated schema is logged at start. The schema can be
+explored with GraphiQL at `/graphiql`; a snapshot is shown on
+{doc}`/reference/graphql`.
+
+Spring decides the order of steps 3 and 4; they do not depend on each other.
+When everything is ready, the backend answers GraphQL requests on
+`http://localhost:8080/graphql`.
+
+### 5. The frontend starts
+
+`main()` in `lib/main.dart` starts {cls}`MyApp`, which shows {cls}`HomePage`.
+The home page has three tabs: {ui}`App`, {ui}`Admin` and {ui}`Playground`. The
+{ui}`App` tab, open by default, is {cls}`AppView`.
+
+`AppView.initState()` calls `_loadViewTree()`, which calls
+`AppConfigService.fetchTree()` (`lib/app_config_editor/app_config_service.dart`).
+That method sends
+
+```graphql
+query { appConfig { ...AppConfigFields } }
+```
+
+to `http://localhost:8080/graphql`, without caching. The fragment
+`AppConfigFields` in the same file asks for the whole configuration: forms
+with their elements, providers with filters and sort fields, renderers, the
+view tree and the expressions.
+
+On the backend, `AppConfigQueryController.appConfig()` returns the object
+from `AppConfigStore.getAppConfig()`. The maps of {cls}`AppConfig` (and the
+{attribute}`elements <DataForm>` of each {cls}`DataForm`) are turned into
+lists by {cls}`AppConfigSchemaController`, because the schema declares them as
+lists.
+
+### 6. Building the view tree
+
+`AppConfigNode.fromJson(...)` (`lib/models/app_config_node.dart`) turns the
+JSON into a generic tree of {cls}`AppConfigNode` objects. The root gets five
+collection nodes: `dataForms`, `entityProviders`, `entityRenderers`,
+`viewTree` and `expressions`. The configuration editor in the {ui}`Admin` tab
+works on the same kind of tree (see {doc}`config-editor`).
+
+{cls}`AppView` uses only the `viewTree` collection. `_buildViewDefs(root)`
+turns each view node into a {cls}`_ViewDef` with code, label (the configured label, or
+the code if there is none), type (`GROUP` if none is set), form reference,
+static content, columns and child views.
+
+`build` then shows a 240-pixel-wide panel on the left. `_buildTreeNodes`
+creates one {cls}`_TreeNode` per view, indented by depth; children are shown
+only below `GROUP` views. A group shows a folder icon, any other view a
+list icon. Groups are always expanded; there is no collapsing. While the
+request runs, a progress indicator is shown; if it fails, the error text.
+
+From here, a double-click on an entry opens the view, see
+{doc}`list-view`.
+
+## Good to know
+
+- **A wrong database path does not fail the start.** If `app.bootstrap.path`
+  points to a missing file, a new bootstrap database is created with the
+  default URL. If the JDBC URL points to a missing SQLite file, SQLite
+  creates an empty one, Hibernate creates the tables and the seeder adds the
+  types and an empty `default` root. The backend then starts with an empty
+  configuration. If the view tree is suddenly empty, check the paths first.
+- **Existing types are never updated.** `ensureType` only creates missing
+  types. If the parent, field name or Java type of an existing type is
+  changed in `seedTypes()`, the database keeps the old values until the row
+  is fixed by hand.
+- **An invalid {attribute}`reloadOnChangeOf <DataFormElement>` stops the backend.** `buildTree()` throws
+  an exception if an element names a sibling that does not exist. At start
+  this fails the whole application; after an editor change the mutation
+  returns an error.
+- **The view tree has at most three levels.** The fragment `ViewNodeFields`
+  in `app_config_service.dart` asks for view nodes, their children and
+  grandchildren, but no deeper. Deeper views exist in the backend but never
+  reach the frontend. The current camera configuration has only top-level
+  views, so this does not show today.
+- **The view tree is loaded once.** {cls}`AppView` loads it in `initState` and
+  does not listen for changes made in the configuration editor; a new view
+  appears only when {cls}`AppView` is created again, for example after reloading
+  the page. Opening a form, in contrast, fetches the whole configuration
+  again each time (`_pushEditor` calls `fetchTree()`).
+- **`*NodeId` fields never reach the frontend.** The configuration classes
+  have fields like {attribute}`labelNodeId <ViewNode>` (the id of the row holding a value), and
+  `AppConfigNode.fromJson` reads them, but the schema generator leaves out
+  every field ending in `NodeId` and the query does not ask for them. They
+  are always empty in the frontend.
+- **The backend URL is fixed.** `http://localhost:8080/graphql` is written
+  into {cls}`AppConfigService` (which has its own GraphQL client) and into
+  `lib/graphql_client.dart`.
+- **The schema is partly camera-specific.** {cls}`GraphQLSchemaConfig` registers
+  the camera entities and contains queries and mutations like `cameras` and
+  `deleteCamera`. A new application currently has to change this class; see
+  {doc}`../framework-vs-app`.
+
+## Where to look in the code
+
+| What | Where |
+|---|---|
+| Path of the bootstrap database | `cyrodracs/src/main/resources/application.properties` (`app.bootstrap.path`, `app.default-db.url`) |
+| Bootstrap database, data source | `BootstrapDataSourceConfig.dataSource`, `ensureBootstrapDbExists` |
+| Configuration types, empty root | `AppConfigTypeSeeder.seedTypes`, `seedDefaultRootIfAbsent` |
+| Configuration in memory, reload | `AppConfigStore.load`, `reload`, `getAppConfig` |
+| Rows → {cls}`AppConfig` objects | `AppConfigTreeBuilder.buildTree` |
+| Reload after editor changes | {cls}`AppConfigMutationController` |
+| GraphQL schema | `GraphQLSchemaConfig`, `JavaSchemaGenerator.generateSDL`, `GraphQlSourceConfig.graphQlSource` |
+| `appConfig` query, maps as lists | `AppConfigQueryController.appConfig`, {cls}`AppConfigSchemaController` |
+| Frontend start, tabs | `cyrodracs_frontend/lib/main.dart`, `lib/home_page.dart` |
+| Configuration query and fragment | `cyrodracs_frontend/lib/app_config_editor/app_config_service.dart` (`fetchTree`, `AppConfigFields`) |
+| JSON → generic node tree | `cyrodracs_frontend/lib/models/app_config_node.dart` (`AppConfigNode.fromJson`) |
+| View tree on the left | `cyrodracs_frontend/lib/app/app_view.dart` (`_loadViewTree`, `_buildViewDefs`, `_buildTreeNodes`, `_TreeNode`) |

@@ -1,0 +1,140 @@
+---
+covers:
+  cyrodracs:
+    - src/main/java/sciens/cyrodracs/appconfig/AppConfig.java
+    - src/main/java/sciens/cyrodracs/appconfig/DataFormEntityType.java
+    - src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTreeBuilder.java
+    - src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTypeSeeder.java
+    - src/main/java/sciens/cyrodracs/appconfig/service/AppConfigMutationService.java
+    - src/main/java/sciens/cyrodracs/appconfig/service/ViewDataService.java
+verified:
+  cyrodracs: fe6f63b
+---
+
+# 0. The configuration
+
+**In one sentence:** a cyrodracs application is a set of Java entity classes
+plus a **configuration**: a tree of named building blocks that refer to each
+other by name.
+
+## The equation
+
+> **application = framework + entity classes + configuration**
+
+| Part | What it is | In the camera catalog | Changes when … |
+|---|---|---|---|
+| **Framework** | the generic machinery: lists, forms, filters, the editor | the same for every application | the framework is developed further |
+| **Entity classes** | Java classes for the records, one per table | {cls}`Camera`, {cls}`CameraProducer`, {cls}`CameraLensMount`, {cls}`CameraLensMount2CameraProducer` | the application needs a new kind of record (a developer's job) |
+| **Configuration** | rows in the database that describe screens | the list {cfg}`Nikon <ViewNode>`, the form {cfg}`camera <DataForm>`, … | an administrator changes it in the config editor; takes effect at once |
+
+Most of what you see on the screen comes from the third part. That is why
+the rest of these concept pages are about the configuration.
+
+## The five kinds of building blocks
+
+| Building block | Answers the question | More |
+|---|---|---|
+| **Entity provider** ({cls}`EntityProvider`) | *Which* records? (type, filter, sort order) | {doc}`showing-data` |
+| **Entity renderer** ({cls}`EntityRenderer`) | How does *one* record read as text? | {doc}`showing-data` |
+| **View node** ({cls}`ViewNode`) | What is in the tree on the left? | {doc}`screens-and-navigation` |
+| **Data form** ({cls}`DataForm`) | How is one record edited? | {doc}`building-a-form`, {doc}`related-data` |
+| **Expression** ({cls}`Expression`) | What must be computed while the application runs? | {doc}`dynamic-forms` |
+
+## One tree, connected by names
+
+All building blocks hang in one tree under a root called `default`. Each has
+a **code**, a name that is unique within its kind. Building blocks never
+contain each other across kinds; they **refer to each other by code**, in
+fields whose names end in `Ref`:
+
+```text
+AppConfig "default"
+├── viewTree
+│   └── ViewNode "Nikon"            entityProviderRef: nikonCameras
+│                                   dataFormRef:       camera
+├── entityProviders
+│   └── EntityProvider "nikonCameras"
+├── entityRenderers
+│   └── EntityRenderer "cameraProducerName"
+├── dataForms
+│   └── DataForm "camera"
+└── expressions
+    └── Expression "isCameraProducerSelected"
+```
+
+So the view {cfg}`Nikon <ViewNode>` does not contain its provider
+{cfg}`nikonCameras <EntityProvider>`; it names it. The same
+provider or renderer can therefore be used by many views and forms.
+
+## The whole example configuration
+
+The picture below is generated from the real configuration of the camera
+catalog every time these docs are built. Each box is one configuration
+element, written as *code : type*; each arrow is one reference. The elements
+are grouped by the kind of record they work with.
+
+```{config-map}
+:overview:
+:caption: The camera catalog's configuration at a glance. Every box is a configuration element: its code in green, its type (a framework class) in blue. Click to enlarge.
+:alt: Overview diagram of all configuration elements of the camera catalog in four areas (cameras, producers, lens mounts, lens mount assignments), connected by their references.
+```
+
+What it shows: four areas, one per kind of record. Most arrows run from a
+view to its provider and form, and from forms to the providers and renderers
+of their selection lists. Many views share a few forms and renderers: the four
+camera lists all open the same form {cfg}`camera <DataForm>`.
+
+Each list with its building blocks, and the whole configuration with all
+details: {doc}`/reference/example-config`.
+
+```{note}
+The configuration also contains two forms, {cfg}`testForm <DataForm>` and
+{cfg}`testForm2 <DataForm>`, that
+are left over from early development. They are not part of the camera catalog
+and are left out of the picture.
+```
+
+## Entity types: where configuration meets code
+
+Providers, renderers and forms say which kind of record they work with, by an
+**entity type** such as `CAMERA` or `CAMERA_PRODUCER`. Each entity type stands
+for one entity class. The list of entity types is fixed in the code today
+({cls}`DataFormEntityType`), so a new kind of record needs a developer; see
+{doc}`/dev/framework-vs-app`.
+
+## Common misunderstandings
+
+- **"A view contains its list and its form."** It only names them. Deleting
+  the view leaves provider and form untouched, and another view can use them.
+- **"Renaming is safe."** Renaming a provider, renderer, form or expression
+  does not update the building blocks that refer to it. They keep the old
+  code; a list view whose provider is gone shows the error
+  {ui}`EntityProvider '…' not found`. (Only renaming a form element updates the
+  `reloadOnChangeOf` entries that name it.)
+
+## Check yourself
+
+<details>
+<summary>The view <em>Minolta</em> and the view <em>Nikon</em> both open the form <code>camera</code>. How many copies of that form are there in the configuration?</summary>
+
+One. Both views refer to the same form by its code: {cfg}`camera <DataForm>`.
+A change to the form shows up in both.
+</details>
+
+## As an administrator
+
+The config editor (tab {ui}`Admin` → {ui}`Config editor`) shows this tree. The
+{doc}`/admin/tutorial` builds the building blocks above one by one; every
+field is listed in {doc}`/reference/config`.
+
+## Under the hood
+
+| Class | Role |
+|---|---|
+| {cls}`AppConfigTypeSeeder` | defines which building blocks and fields exist |
+| {cls}`AppConfigTreeBuilder` | reads the rows and builds the tree in memory |
+| {cls}`AppConfig` | the root of the tree in memory |
+| {cls}`DataFormEntityType` | the fixed list of entity types |
+
+How the tree is loaded: {doc}`/dev/workflows/app-start`. How the editor
+changes it: {doc}`/dev/workflows/config-editor`.

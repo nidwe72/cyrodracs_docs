@@ -1,0 +1,66 @@
+@startuml workflow-config-editor
+' Workflow: editing a DataFormElement in the AppConfig editor and saving it.
+' Traced from the code; see the covers/verified front matter of dev/workflows/config-editor.md.
+!include style.iuml
+autonumber "<b>0"
+hide footbox
+
+actor User
+box "Frontend (Flutter)" #FFFFFF
+  participant "AppConfig\nEditorView" as AEV
+  participant "AppConfig\nDetailPanel" as DP
+  participant "AppConfig\nService" as SVC
+end box
+box "Backend (Spring)" #FFFFFF
+  participant "EntityQuery\nController" as EQC
+  participant "DataBinding\nService" as DBS
+  participant "AppConfigMutation\nController" as AMC
+  participant "AppConfigMutation\nService" as AMS
+  participant "AppConfig\nStore" as ACS
+  participant "AppConfig\nTreeBuilder" as ATB
+end box
+database "SQLite\nappConfig.db" as DB
+
+User -> AEV : double-click element\nin the config tree
+AEV -> AEV : _showDetail(key, node)
+AEV -> DP : new panel for the node\n(keyed by tree key)
+DP -> DP : initState:\n_findParentEntityType()\n→ CAMERA
+
+== Completion for the Data Binding field ==
+DP -> SVC : fetchBindingProposals(\nentityType)
+SVC -> EQC : query bindingProposals(\nentityType, prefix)
+EQC -> DBS : getProposals(entityType, prefix)
+DBS -> DBS : walk JPA metamodel\nof the entity class
+DBS --> SVC : entityLabel, completions\n(segment, javaType, leaf)
+SVC --> DP : BindingProposalResponse
+User -> DP : pick "producer"
+DP -> DP : _acceptCompletion(c)\nrelation → type ENTITY_SELECT
+
+== Save ==
+User -> DP : click Save
+DP -> DP : _onSave(n)\ncompare fields with node
+DP -> SVC : updateDataFormElementFull(\nelementId, changed fields)
+SVC -> AMC : mutation\nupdateDataFormElementFull(input)
+loop each changed field
+  AMC -> AMC : upsertChild(elementId,\nchild type, value)
+  alt child row exists
+    AMC -> AMS : updateNode(id, …)
+    AMS -> DB : UPDATE app_config_object
+  else no child row yet
+    AMC -> AMS : addNode(…)
+    AMS -> DB : INSERT app_config_object
+  end
+end
+AMC -> AMC : reloadAndReturn()
+AMC -> ACS : reload()
+ACS -> ATB : buildTree()
+ATB -> DB : findAll()
+DB --> ATB : all config rows
+ATB --> ACS : new AppConfig\n(replaces the old one)
+AMC -> ACS : getAppConfig()
+AMC --> SVC : AppConfig\n(AppConfigFields fragment)
+SVC -> SVC : AppConfigNode.fromJson(…)
+SVC --> DP : new tree
+DP -> AEV : onTreeChanged(tree)
+AEV --> User : tree redrawn,\ndetail panel cleared
+@enduml

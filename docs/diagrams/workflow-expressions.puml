@@ -1,0 +1,79 @@
+@startuml workflow-expressions
+' Workflow: expressions at runtime (form evaluation) and the editor's compile check.
+' Traced from the code; see the covers/verified front matter of dev/workflows/expressions.md.
+!include style.iuml
+autonumber "<b>0"
+hide footbox
+
+actor User
+box "Frontend (Flutter)" #FFFFFF
+  participant "FormRenderer\nView" as FRV
+  participant "Expression\nEditorDialog" as EED
+end box
+box "Backend (Spring)" #FFFFFF
+  participant "DataFormQuery\nController" as DQC
+  participant "DataForm\nEvaluationService" as DES
+  participant "EditorEntity\nBuilder" as EEB
+  participant "EntitySelect\nService" as ESS
+  participant "Filter\nExecutor" as FE
+  participant "Expression\nResolver" as ER
+  participant "Injectable\nExecutor" as IE
+  participant "SimpleCompiler" as SC
+  participant "ExpressionQuery\nController" as EQC
+  participant "CompileCheck\nService" as CCS
+  participant "ExpressionType\nResolver" as ETR
+end box
+database "SQLite\nappConfig.db" as DB
+
+== Run: a form is opened or a field changes ==
+User -> FRV : open form / change\na reloadOnChangeOf field
+FRV -> FRV : _evaluateForm(changedElement)\n_buildFormState()
+FRV -> DQC : query evaluateDataForm(\ndataFormCode, entityId,\nchangedElement, formState)
+DQC -> DES : evaluate(dataFormCode, entityId,\nchangedElement, formState)
+DES -> EEB : buildFromFormState(class,\nentityId, formState)
+EEB -> DB : find related entities\n(ManyToOne ids)
+EEB --> DES : transient editor entity
+DES -> DES : ExpressionContext:\n"editor", "formState"
+group visibility rule (BOOLEAN_VALUE)
+  DES -> ER : resolveBoolean(expressionRef, ctx)
+  ER -> IE : executeBoolean(expr, ctx)
+  IE -> IE : getOrCompile(expr, …)\ncache by expression code
+  opt not compiled yet
+    IE -> SC : cook(source)\nInjectableSourceBuilder scaffold
+    SC --> IE : compiled class
+  end
+  IE -> IE : newInstance, setInjectionContext,\nexecute() within 100 ms
+  IE --> ER : getResult()
+  ER --> DES : Boolean → visible
+end
+group options of an entity select (FILTER)
+  DES -> ESS : getOptions(provider, renderer,\ndataFormCode, entityId, formState)
+  ESS -> FE : executePagedQuery(provider,\nentityClass, …, context)
+  FE -> FE : materialiseFilter(provider, context)
+  FE -> ER : resolveFilter(filterInjectableRef, ctx)
+  ER -> IE : executeFilter(expr, ctx)
+  IE --> ER : FilterNode (or null)
+  ER --> FE : FilterNode
+  FE -> FE : mergeFilters(static filter,\ninjectable filter)
+  FE -> DB : count + data query
+  DB --> FE : entities
+  FE --> ESS : PagedResult
+  ESS --> DES : options (id, label)
+end
+DES --> DQC : ElementState per element
+DQC --> FRV : elements { visible options }
+FRV --> User : hide / show fields,\nnew option lists
+
+== Edit: compile check in the configuration editor ==
+User -> EED : type in "Edit Source"
+EED -> EED : _compileCheck()\n500 ms after the last key
+EED -> EQC : query compileCheckExpression(\ntype, baseClass, expression)
+EQC -> CCS : check(type, baseClass,\nexpression, expectedEntityType)
+CCS -> ETR : resolve(type, baseClass, expression)
+ETR --> CCS : TypeContext\n(variables, methods)
+CCS -> SC : compileOnly(source)\ncook, never run
+SC --> CCS : ok / CompileException
+CCS --> EQC : CompileCheckResult
+EQC --> EED : valid, errors (line, message),\nwarnings, typeContext
+EED --> User : error list,\nautocomplete
+@enduml

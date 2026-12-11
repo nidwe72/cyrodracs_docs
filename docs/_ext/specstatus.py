@@ -40,7 +40,18 @@ STATUSES = {
     "done": "Done",
     "future": "Future",
 }
-REQUIRED = ("status", "topic")
+# Areas of the specs sidebar tree: slug -> title. Each area has a page
+# specs/areas/<slug>.md whose toctree lists exactly the specs of that area.
+AREAS = {
+    "configuration-model": "Configuration model",
+    "forms": "Forms",
+    "lists": "Lists, tables and filters",
+    "expressions": "Expressions",
+    "frontend": "Frontend and UI",
+    "infrastructure": "Infrastructure and migration",
+}
+AREA_DIR = "specs/areas/"
+REQUIRED = ("status", "topic", "area")
 OPTIONAL = ("status_note", "shipped")
 # Keys Sphinx/MyST put into the same metadata dict themselves.
 INTERNAL = {"myst_slugs", "wordcount", "tocdepth", "orphan", "nocomments", "nosearch"}
@@ -56,8 +67,10 @@ class spec_shipped(nodes.General, nodes.Element):
 
 
 class SpecIndexDirective(SphinxDirective):
+    option_spec = {"area": directives.unchanged}
+
     def run(self):
-        return [spec_index()]
+        return [spec_index(area=self.options.get("area"))]
 
 
 class SpecShippedDirective(SphinxDirective):
@@ -68,7 +81,8 @@ class SpecShippedDirective(SphinxDirective):
 
 
 def _is_spec(docname: str) -> bool:
-    return docname.startswith(SPEC_DIR) and docname != INDEX_SPEC
+    return (docname.startswith(SPEC_DIR) and docname != INDEX_SPEC
+            and not docname.startswith(AREA_DIR))
 
 
 def _meta(env, docname) -> dict:
@@ -98,16 +112,41 @@ def on_doctree_read(app, doctree):
     for key in meta:
         if key not in REQUIRED + OPTIONAL and key not in INTERNAL:
             warn(f"unknown field {key!r}")
+    area = meta.get("area")
+    if area is not None and area not in AREAS:
+        warn(f"area {area!r} is not one of {', '.join(AREAS)}")
     shipped = meta.get("shipped")
     if shipped is not None and not _DATE.match(str(shipped)):
         warn(f"shipped {shipped!r} must be YYYY-MM-DD")
 
 
-def _spec_docs(env) -> list[str]:
-    """Specs in the order of the root toctree, then any others."""
-    ordered = [d for d in env.toctree_includes.get(env.config.root_doc, []) if _is_spec(d)]
+def _spec_docs(env, area: str | None = None) -> list[str]:
+    """Specs in sidebar order (root toctree, then the area pages), then any others."""
+    ordered, seen = [], set()
+
+    def walk(doc):
+        for d in env.toctree_includes.get(doc, []):
+            if d in seen:
+                continue
+            seen.add(d)
+            if _is_spec(d):
+                ordered.append(d)
+            walk(d)
+    walk(env.config.root_doc)
     rest = sorted(d for d in env.found_docs if _is_spec(d) and d not in ordered)
-    return ordered + rest
+    docs = ordered + rest
+    return [d for d in docs if area is None or _meta(env, d).get("area") == area]
+
+
+def on_consistency(app, env):
+    """Each spec sits in the toctree of exactly its own area page."""
+    for d in sorted(x for x in env.found_docs if _is_spec(x)):
+        area = _meta(env, d).get("area")
+        parents = [p for p, inc in env.toctree_includes.items() if d in inc and p.startswith(AREA_DIR)]
+        if area in AREAS and parents != [AREA_DIR + area]:
+            logger.warning(f"front matter: area {area!r}, but the spec is listed under "
+                           f"{parents or 'no area page'}; add it to {AREA_DIR}{area}.md only",
+                           location=(d, 1), type="specstatus")
 
 
 def _inline(text: str) -> list[nodes.Node]:
@@ -163,10 +202,15 @@ def on_doctree_resolved(app, doctree, docname):
     env = app.env
     for node in list(doctree.findall(spec_index)):
         rows = []
-        for d in _spec_docs(env):
+        area = node.get("area")
+        for d in _spec_docs(env, area):
             m = _meta(env, d)
-            rows.append(((_file_literal(d),), str(m.get("topic", "")), _status_text(m)))
-        node.replace_self(_table(["Document", "Topic", "Status"], rows, [22, 45, 33]))
+            row = ((_file_literal(d),), str(m.get("topic", "")), _status_text(m))
+            rows.append(row if area else (AREAS.get(m.get("area"), "?"),) + row)
+        if area:
+            node.replace_self(_table(["Document", "Topic", "Status"], rows, [22, 45, 33]))
+        else:
+            node.replace_self(_table(["Area", "Document", "Topic", "Status"], rows, [16, 20, 38, 26]))
 
     for node in list(doctree.findall(spec_shipped)):
         shipped = [(m["shipped"], d, m) for d in _spec_docs(env)
@@ -186,6 +230,7 @@ def setup(app):
     app.add_directive("spec-index", SpecIndexDirective)
     app.add_directive("spec-recently-shipped", SpecShippedDirective)
     app.connect("doctree-read", on_doctree_read)
+    app.connect("env-check-consistency", on_consistency)
     # Before specrefs (priority 500), so generated cells get linked too.
     app.connect("doctree-resolved", on_doctree_resolved, priority=400)
     return {"version": "1.0", "parallel_read_safe": True, "parallel_write_safe": True}

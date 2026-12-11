@@ -1,4 +1,5 @@
 ---
+area: frontend
 status: done
 topic: "Theme, panel styling, table consistency"
 ---

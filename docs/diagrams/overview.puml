@@ -1,0 +1,48 @@
+@startuml overview
+' Big picture for intro/overview.md — hand-written from the code (cyrodracs fe6f63b, cyrodracs_frontend 47b1f96).
+' Neutral boxes; colours only in the names (docs/_static/notation.css):
+' framework blue #0550AE, application orange #B35900, configuration green #1A7F37.
+!include style.iuml
+skinparam RectangleBackgroundColor #F6F8FA
+skinparam RectangleBorderColor #8C959F
+skinparam PackageBorderColor #8C959F
+skinparam DatabaseBackgroundColor #F6F8FA
+skinparam DatabaseBorderColor #8C959F
+skinparam ActorBackgroundColor #F6F8FA
+set separator none
+left to right direction
+
+actor "User" as user
+
+package "Browser (Flutter web)" {
+  rectangle "<color:#0550AE>App tab</color>\nview tree, lists, forms" as app
+  rectangle "<color:#0550AE>Config editor</color>\nchanges the configuration" as editor
+}
+
+package "Backend (Spring Boot)" {
+  rectangle "<color:#0550AE>GraphQL API</color>\n/graphql" as gql
+  rectangle "<color:#0550AE>Configuration in memory</color>" as store
+  rectangle "<color:#0550AE>Services</color>\nlists, forms, grids, filters" as services
+  rectangle "<color:#0550AE>Expressions</color>\ncompiled while running" as expr
+  rectangle "<color:#B35900>Entity classes</color>\ncamera catalog: Java/JPA" as entities
+}
+
+database "appConfig.db" as db {
+  rectangle "<color:#1A7F37>configuration rows</color>" as cfg
+  rectangle "<color:#B35900>record tables</color>" as tables
+}
+database "appConfigBootstrap.db\nwhich DB to use" as boot
+
+user --> app
+user --> editor
+app --> gql
+editor --> gql
+gql --> services
+gql --> store : config changes
+services --> store : reads
+services --> expr
+services --> entities
+entities --> tables
+store --> cfg
+boot ..> db : points to
+@enduml

@@ -15,4 +15,5 @@ element-types
 filters
 expression-types
 graphql
+example-config
 ```

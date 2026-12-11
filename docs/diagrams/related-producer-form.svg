@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 510" width="100%" style="max-width:920px;height:auto" font-family="Roboto, 'Segoe UI', Arial, sans-serif" font-size="14">
+  <!-- Schematic of the form "cameraProducer" editing the producer Pentax (id 7), opened from the
+       list "CameraProducers" in the App tab. Layout follows the widget code
+       (cyrodracs_frontend 47b1f96: AppView._buildStackPathTree, FormRendererView._buildRows,
+       _GridField.build) and the dev configuration/data of 2026-12-11.
+       Numbered markers are explained in docs/concepts/related-data.md; their tooltips are
+       built from those table rows (marker-N) by _static/notation.js, so there is one source. -->
+  <style>
+    .marker circle { fill: #EAEEF2; stroke: #1F2328; stroke-width: 1.5; } a:hover .marker circle { fill: #C9D1D9; }
+    .marker text { text-decoration: none; fill: #1F2328; font-weight: 600; font-size: 13px; text-anchor: middle; dominant-baseline: central; }
+    .muted { fill: #6E7781; }
+    .cell { fill: #1F2328; }
+    .label { fill: #57606A; font-size: 11px; }
+  </style>
+  <rect x="0" y="0" width="920" height="510" fill="#FFFFFF"/>
+
+  <!-- app bar -->
+  <rect x="0" y="0" width="920" height="40" fill="#24292F"/>
+  <text x="16" y="26" fill="#FFFFFF" font-size="17">Cyrodracs</text>
+  <text x="330" y="64" fill="#0969DA">App</text>
+  <text x="520" y="64" class="muted">Admin</text>
+  <text x="700" y="64" class="muted">Playground</text>
+  <line x1="300" y1="75" x2="800" y2="75" stroke="#D0D7DE"/>
+  <line x1="318" y1="75" x2="362" y2="75" stroke="#0969DA" stroke-width="3"/>
+
+  <!-- view tree -->
+  <rect x="0" y="76" width="190" height="434" fill="#FBF8FF"/>
+  <line x1="190" y1="76" x2="190" y2="510" stroke="#D0D7DE"/>
+  <g font-size="13">
+    <rect x="8" y="88" width="174" height="24" rx="4" fill="#DDF4FF"/>
+    <text x="20" y="105" font-weight="bold">CameraProducers</text>
+    <text x="20" y="130">Cameras</text>
+    <text x="20" y="156">Nikon</text>
+    <text x="20" y="182">Minolta</text>
+    <text x="20" y="208">Camera Lens Mounts</text>
+    <text x="20" y="234">Lens Mount Assignm…</text>
+    <text x="20" y="260">Chinon Cameras</text>
+  </g>
+
+  <!-- stack path above the form -->
+  <rect x="191" y="76" width="729" height="52" fill="#FAFAFA"/>
+  <g font-size="13">
+    <text x="204" y="97" class="muted">▶</text>
+    <text x="220" y="97" fill="#0969DA" text-decoration="underline">CameraProducers</text>
+    <text x="224" y="119">●</text>
+    <text x="240" y="119" font-weight="bold">CameraProducers #7</text>
+  </g>
+  <line x1="191" y1="128" x2="920" y2="128" stroke="#D0D7DE"/>
+
+  <!-- form fields: one per row, label = element code -->
+  <rect x="230" y="146" width="650" height="34" rx="4" fill="#FFFFFF" stroke="#8C959F"/>
+  <rect x="238" y="140" width="34" height="12" fill="#FFFFFF"/><text x="241" y="150" class="label">name</text>
+  <text x="244" y="168" class="cell">Pentax</text>
+
+  <rect x="230" y="194" width="650" height="34" rx="4" fill="#FFFFFF" stroke="#8C959F"/>
+  <rect x="238" y="188" width="84" height="12" fill="#FFFFFF"/><text x="241" y="198" class="label">foundationYear</text>
+  <text x="244" y="216" class="cell">1919-11</text>
+  <text x="836" y="216" class="muted" font-size="13">✕</text>
+  <rect x="856" y="204" width="13" height="13" rx="2" fill="none" stroke="#57606A"/><line x1="856" y1="208" x2="869" y2="208" stroke="#57606A"/>
+
+  <rect x="230" y="242" width="650" height="34" rx="4" fill="#FFFFFF" stroke="#8C959F"/>
+  <rect x="238" y="236" width="80" height="12" fill="#FFFFFF"/><text x="241" y="246" class="label">shutdownYear</text>
+  <text x="244" y="264" class="muted">YYYY-MM</text>
+  <rect x="856" y="252" width="13" height="13" rx="2" fill="none" stroke="#57606A"/><line x1="856" y1="256" x2="869" y2="256" stroke="#57606A"/>
+
+  <!-- GRID element: panel header -->
+  <rect x="230" y="292" width="650" height="144" fill="#FFFFFF" stroke="#8C959F"/>
+  <rect x="231" y="293" width="648" height="29" fill="#F3F4F6"/>
+  <text x="242" y="312" font-weight="bold">lensMountMappings</text>
+  <text x="372" y="312" class="muted" font-size="13">(2)</text>
+  <text x="808" y="313" font-size="18">+</text>
+  <text x="834" y="312" class="muted" font-size="13">⊘</text>
+  <text x="858" y="312" class="muted" font-size="14">↻</text>
+
+  <!-- GRID column headers + filter inputs -->
+  <rect x="231" y="323" width="648" height="49" fill="#F6F8FA"/>
+  <g font-weight="bold" font-size="13">
+    <text x="272" y="341">Lens Mount</text>
+    <text x="472" y="341">Inventor</text>
+    <text x="672" y="341">Comment</text>
+  </g>
+  <rect x="270" y="349" width="184" height="18" fill="#FFFFFF" stroke="#8C959F"/>
+  <rect x="470" y="349" width="184" height="18" fill="#FFFFFF" stroke="#8C959F"/>
+  <rect x="670" y="349" width="164" height="18" fill="#FFFFFF" stroke="#8C959F"/>
+
+  <!-- GRID rows, sorted by lens mount name -->
+  <g font-size="13">
+    <rect x="231" y="372" width="648" height="32" fill="#FFFFFF"/>
+    <rect x="231" y="404" width="648" height="31" fill="#F6F8FA"/>
+    <text x="240" y="393">✎</text><text x="272" y="393" class="cell">K-mount</text><text x="472" y="393" class="cell">Pentax</text><text x="853" y="393">🗑</text>
+    <text x="240" y="425">✎</text><text x="272" y="425" class="cell">M42</text><text x="472" y="425" class="cell">ZeissIkon</text><text x="853" y="425">🗑</text>
+  </g>
+  <line x1="262" y1="323" x2="262" y2="435" stroke="#D0D7DE"/>
+  <line x1="462" y1="323" x2="462" y2="435" stroke="#D0D7DE"/>
+  <line x1="662" y1="323" x2="662" y2="435" stroke="#D0D7DE"/>
+  <line x1="842" y1="323" x2="842" y2="435" stroke="#D0D7DE"/>
+
+  <!-- Submit -->
+  <rect x="230" y="456" width="80" height="32" rx="16" fill="#EAEEF2" stroke="#8C959F"/>
+  <text x="270" y="477" text-anchor="middle" font-size="13">Submit</text>
+
+  <!-- markers -->
+  <a href="#marker-1" class="cy-marker-link" aria-label="Marker 1, explained in row 1 of the table below"><g class="marker"><circle cx="410" cy="307" r="12"/><text x="410" y="307">1</text></g></a>
+  <a href="#marker-2" class="cy-marker-link" aria-label="Marker 2, explained in row 2 of the table below"><g class="marker"><circle cx="760" cy="404" r="12"/><text x="760" y="404">2</text></g></a>
+  <a href="#marker-3" class="cy-marker-link" aria-label="Marker 3, explained in row 3 of the table below"><g class="marker"><circle cx="580" cy="337" r="12"/><text x="580" y="337">3</text></g></a>
+  <a href="#marker-4" class="cy-marker-link" aria-label="Marker 4, explained in row 4 of the table below"><g class="marker"><circle cx="784" cy="307" r="12"/><text x="784" y="307">4</text></g></a>
+  <a href="#marker-5" class="cy-marker-link" aria-label="Marker 5, explained in row 5 of the table below"><g class="marker"><circle cx="210" cy="404" r="12"/><text x="210" y="404">5</text></g></a>
+  <line x1="222" y1="404" x2="238" y2="389" stroke="#57606A" stroke-width="1" stroke-dasharray="3 2"/>
+  <a href="#marker-6" class="cy-marker-link" aria-label="Marker 6, explained in row 6 of the table below"><g class="marker"><circle cx="902" cy="404" r="12"/><text x="902" y="404">6</text></g></a>
+  <a href="#marker-7" class="cy-marker-link" aria-label="Marker 7, explained in row 7 of the table below"><g class="marker"><circle cx="420" cy="108" r="12"/><text x="420" y="108">7</text></g></a>
+  <a href="#marker-8" class="cy-marker-link" aria-label="Marker 8, explained in row 8 of the table below"><g class="marker"><circle cx="332" cy="472" r="12"/><text x="332" y="472">8</text></g></a>
+</svg>

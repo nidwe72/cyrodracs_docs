@@ -1,0 +1,131 @@
+/* Typed names (docs/_ext/notation.py). Colours match the layer picture:
+   blue = framework code, orange = application code and data, green = configuration. */
+:root {
+  --cy-framework: #0550AE; --cy-framework-bg: #DDF4FF;
+  --cy-application: #B35900; --cy-application-bg: #FFE4C2;
+  --cy-config: #1A7F37; --cy-config-bg: #D2F5DC;
+  --cy-ui-border: #8C959F; --cy-ui-bg: #F6F8FA;
+  --cy-literal-bg: #DDE2E7;
+  --cy-rec-line: #424A53;
+  --cy-target-bg: #EAEEF2;
+}
+@media (prefers-color-scheme: dark) {
+  body:not([data-theme="light"]) {
+    --cy-framework: #79C0FF; --cy-framework-bg: #0C2D6B;
+    --cy-application: #FFB46B; --cy-application-bg: #4D2A00;
+    --cy-config: #56D364; --cy-config-bg: #0F3D1A;
+    --cy-ui-border: #6E7681; --cy-ui-bg: #21262D;
+    --cy-literal-bg: #343A42;
+    --cy-rec-line: #B7BDC8;
+    --cy-target-bg: #2D333B;
+  }
+}
+body[data-theme="dark"] {
+  --cy-framework: #79C0FF; --cy-framework-bg: #0C2D6B;
+  --cy-application: #FFB46B; --cy-application-bg: #4D2A00;
+  --cy-config: #56D364; --cy-config-bg: #0F3D1A;
+  --cy-ui-border: #6E7681; --cy-ui-bg: #21262D;
+  --cy-literal-bg: #343A42;
+  --cy-rec-line: #B7BDC8;
+  --cy-target-bg: #2D333B;
+}
+
+span.cy-cls, span.cy-cfg, span.cy-rec, span.cy-ui, span.cy-attr, span.cy-val { cursor: help; white-space: nowrap; }
+
+/* Inline code (fields, fixed values like ENTITY_LIST): grey background, no box.
+   Monospace fonts sit high in their line box, so the background looks taller
+   below the text than above it; shift the padding to even it out. */
+/* Low specificity, so the coloured names below keep their own background. */
+:where(article, .cy-tipbox) code.literal { background: var(--cy-literal-bg); }
+article code.literal, article p code.literal, .cy-tipbox code {
+  border: 0;
+  padding: 0.15em 0.25em 0.02em;
+}
+
+span.cy-cls.cy-framework code { color: var(--cy-framework); background: var(--cy-framework-bg); border-color: transparent; }
+span.cy-cls.cy-application code { color: var(--cy-application); background: var(--cy-application-bg); border-color: transparent; }
+
+span.cy-cfg code { color: var(--cy-config); background: var(--cy-config-bg); border-color: transparent; }
+span.cy-cfg .cy-type-sep { opacity: 0.6; }
+span.cy-cfg span.cy-type code { font-size: 0.8em; }
+span.cy-cfg span.cy-type:not(.cy-cls) { font-size: 0.8em; opacity: 0.75; }
+
+/* Data record: plain text, dotted underline */
+span.cy-rec { text-decoration: underline dotted var(--cy-rec-line); text-decoration-thickness: 2px; text-underline-offset: 0.28em; }
+
+/* Attribute: colour of its class, no background */
+span.cy-attr code { background: none; padding: 0; }
+span.cy-attr.cy-application code { color: var(--cy-application); }
+span.cy-attr.cy-framework code { color: var(--cy-framework); }
+
+/* Free value: in quotes, no background */
+span.cy-val code { background: none; padding: 0; }
+span.cy-val code::before, span.cy-val code::after { content: "'"; }
+
+/* Screen text: a literal, just typewriter font, no box. */
+span.cy-ui { font-family: var(--font-stack--monospace, monospace); font-size: 0.85em; }
+
+/* Formatted tooltip box (notation.js) */
+.cy-tipbox {
+  position: absolute; z-index: 1000; max-width: 28rem;
+  background: var(--color-background-primary, #fff); color: var(--color-foreground-primary, #1F2328);
+  border: 1px solid var(--cy-ui-border); border-radius: 6px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  font-size: 0.8rem; line-height: 1.4; overflow: hidden;
+  display: flex; flex-direction: column;
+}
+.cy-tipbox .cy-tip-head { font-weight: 600; padding: 0.3rem 0.6rem; }
+.cy-tipbox .cy-tip-head.cy-framework { background: var(--cy-framework-bg); color: var(--cy-framework); }
+.cy-tipbox .cy-tip-head.cy-application { background: var(--cy-application-bg); color: var(--cy-application); }
+.cy-tipbox .cy-tip-head.cy-config { background: var(--cy-config-bg); color: var(--cy-config); }
+.cy-tipbox .cy-tip-head.cy-ui-kind, .cy-tipbox .cy-tip-head.cy-marker { background: var(--cy-ui-bg); }
+.cy-tipbox .cy-tip-body { padding: 0.5rem 0.6rem 0.2rem; font-size: 0.85rem; line-height: 1.6; }
+.cy-tipbox .cy-tip-body code, .cy-tipbox .cy-tip-head code { font-size: 0.75rem; }
+.cy-tipbox .cy-tip-row { display: flex; gap: 0.6rem; padding: 0.15rem 0.6rem; }
+.cy-tipbox .cy-tip-row:first-of-type { padding-top: 0.4rem; }
+.cy-tipbox .cy-tip-key { min-width: 4.5rem; opacity: 0.7; }
+.cy-tipbox .cy-tip-val { min-width: 0; }
+/* Values in tooltips: the same styles as in the text */
+.cy-tipbox .cy-tip-val code { font-size: 0.75rem; border: 0; border-radius: 0.2em; padding: 0.15em 0.25em 0.02em; white-space: normal; word-break: break-word; background: var(--cy-literal-bg); }
+.cy-tipbox code.cy-v-cfg { color: var(--cy-config); background: var(--cy-config-bg); }
+.cy-tipbox code.cy-v-framework { color: var(--cy-framework); background: var(--cy-framework-bg); }
+.cy-tipbox code.cy-v-application { color: var(--cy-application); background: var(--cy-application-bg); }
+.cy-tipbox code.cy-v-ui, .cy-tipbox code.cy-v-val { background: none; padding: 0; }
+.cy-tipbox code.cy-v-attr { color: var(--cy-application); background: none; padding: 0; }
+.cy-tipbox code.cy-v-field { color: var(--cy-framework); background: none; padding: 0; }
+.cy-tipbox .cy-v-rec { text-decoration: underline dotted var(--cy-rec-line); text-decoration-thickness: 2px; text-underline-offset: 0.28em; }
+.cy-tipbox .cy-type-sep { opacity: 0.6; }
+.cy-tipbox .cy-tip-note { padding: 0.4rem 0.6rem; opacity: 0.8; font-style: italic; border-top: 1px solid var(--cy-ui-border); margin-top: 0.3rem; }
+
+/* Links: no colour, so colour only ever means a kind of name (see concepts/notation.md).
+   Solid underline = link, dotted underline = data record. Applies to the text and the
+   navigation; the current page and section stay bold (Furo). The :is() selector has the
+   specificity of Furo's light/dark theme rules and comes later, so it wins in every mode. */
+body:is([data-theme], :not([data-theme])) {
+  --color-brand-primary: var(--color-foreground-primary);
+  --color-brand-content: var(--color-foreground-primary);
+  --color-brand-visited: var(--color-foreground-primary);
+  --color-link: var(--color-foreground-primary);
+  --color-link--hover: var(--color-foreground-primary);
+  --color-link--visited: var(--color-foreground-primary);
+  --color-link--visited--hover: var(--color-foreground-primary);
+  --color-link-underline: var(--cy-ui-border);
+  --color-link-underline--hover: var(--color-foreground-primary);
+  --color-link-underline--visited: var(--cy-ui-border);
+  --color-link-underline--visited--hover: var(--color-foreground-primary);
+  /* the heading you jumped to (#anchor): grey instead of Furo's yellow */
+  --color-highlight-on-target: var(--cy-target-bg);
+}
+article a.reference, article a.reference:visited { text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+article a.reference:hover { text-decoration-thickness: 2px; }
+svg a, svg a:hover { text-decoration: none; }  /* note: a <style> inside an inline SVG is page-wide, so scope rules there to .marker */
+
+/* {known-issue} boxes (docs/_ext/knownissue.py): neutral grey, a dark left edge */
+.admonition.known-issue { border-left: 0.2rem solid var(--color-foreground-primary); background: var(--cy-ui-bg); }
+.admonition.known-issue > .admonition-title { background: var(--cy-literal-bg); color: var(--color-foreground-primary); }
+.admonition.known-issue > .admonition-title::before { background-color: var(--color-foreground-primary); }
+
+/* Long names (cameraLensMount2CameraProducer : DataFormElement) must not push
+   tables past the text column: let them break inside table cells. */
+article table.docutils td :is(code, .cy-cls, .cy-cfg, .cy-attr, .cy-ui) { overflow-wrap: anywhere; word-break: break-word; white-space: normal; }
+article table.docutils { width: 100%; }

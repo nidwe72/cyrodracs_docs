@@ -1,4 +1,5 @@
 ---
+area: configuration-model
 status: done
 topic: "AppConfig tree model, type system, persistence"
 ---

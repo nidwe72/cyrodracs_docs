@@ -1,0 +1,55 @@
+@startuml workflow-app-start
+' Workflow: backend start (bootstrap DB, seeding, in-memory config, GraphQL schema)
+' and frontend start (appConfig query, view tree).
+' Traced from the code; see the covers/verified front matter of dev/workflows/app-start.md.
+!include style.iuml
+autonumber "<b>0"
+hide footbox
+
+actor User
+box "Frontend (Flutter)" #FFFFFF
+  participant "AppView" as AV
+  participant "AppConfig\nService" as ACSV
+end box
+box "Backend (Spring)" #FFFFFF
+  participant "BootstrapData\nSourceConfig" as BDC
+  participant "AppConfigType\nSeeder" as SEED
+  participant "AppConfig\nStore" as ACS
+  participant "AppConfig\nTreeBuilder" as TB
+  participant "GraphQLSchema\nConfig" as GSC
+  participant "AppConfigQuery\nController" as QC
+end box
+database "SQLite\nappConfigBootstrap.db" as BDB
+database "SQLite\nappConfig.db" as DB
+
+== Backend start ==
+BDC -> BDB : ensureBootstrapDbExists()\n(create with default row if missing)
+BDC -> BDB : SELECT jdbc_url, …\nFROM APP_CONFIG_DATABASE\nWHERE active = 1
+BDB --> BDC : jdbc_url
+BDC -> DB : dataSource()\nHikariDataSource(jdbc_url)
+note over DB : Hibernate creates or\nupdates the tables
+SEED -> DB : seedIfNeeded():\nseedTypes() via ensureType(...)
+SEED -> DB : seedDefaultRootIfAbsent()
+ACS -> TB : load() → reload()\n→ buildTree()
+TB -> DB : findAll()\n(all config rows)
+DB --> TB : app_config_object rows
+TB -> TB : group by parent,\nbuildAppConfig(root)
+TB --> ACS : AppConfig\n(held in memory)
+GSC -> GSC : javaSchemaGenerator()\naddType(...) per class
+GSC -> GSC : graphqlSchemaSDL()\ngenerateSDL(QUERY_SDL, …)
+note over GSC : GraphQlSourceConfig parses\nthe SDL into the executable schema
+
+== Frontend start ==
+User -> AV : open the app\n(App tab)
+AV -> AV : initState()\n_loadViewTree()
+AV -> ACSV : fetchTree()
+ACSV -> QC : query { appConfig\n{ ...AppConfigFields } }
+QC -> ACS : getAppConfig()
+ACS --> QC : AppConfig (in memory)
+QC --> ACSV : AppConfig as JSON
+ACSV -> ACSV : AppConfigNode.fromJson(...)
+ACSV --> AV : AppConfigNode (root)
+AV -> AV : _buildViewDefs(root)\n→ _ViewDef per ViewNode
+AV -> AV : _buildTreeNodes(...)\n→ _TreeNode per entry
+AV --> User : view tree on the left
+@enduml

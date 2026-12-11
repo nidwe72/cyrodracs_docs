@@ -20,12 +20,15 @@ verified:
 # Rendering a list view
 
 A **list view** is a table of entities, for example all cameras. In the
-configuration it is a `ViewNode` of type `ENTITY_LIST`. This page follows one
-list view from the click in the browser to the filled table.
+configuration it is a **view node** ({cls}`ViewNode`) of type `ENTITY_LIST`.
+This page follows one list view from the click in the browser to the filled
+table.
+
+*The idea behind it, without code:* {doc}`/concepts/showing-data`.
 
 **Before this starts**, the frontend has already loaded the configuration and
 shows the view tree on the left (see {doc}`app-start`). Every entry in that
-tree is a `ViewNode`.
+tree is a {cls}`ViewNode`.
 
 ## In short
 
@@ -34,8 +37,9 @@ tree is a `ViewNode`.
    which filter input fits each column, the other asks for the first page of
    data.
 3. The backend looks up the view in the configuration (held in memory), finds
-   its **entity provider** (which entity class, which filter, which sort
-   order) and runs two database queries: a count and one page of rows.
+   its **entity provider** ({cls}`EntityProvider`: which entity class, which
+   filter, which sort order) and runs two database queries: a count and one
+   page of rows.
 4. For each row and column, the backend turns the value into display text.
    A related entity (such as a camera's producer) is rendered with a text
    template from the configuration.
@@ -52,7 +56,7 @@ tree is a `ViewNode`.
 
 ### 1. The click
 
-Each tree entry is a `_TreeNode` widget in `AppView`
+Each tree entry is a {cls}`_TreeNode` widget in {cls}`AppView`
 (`lib/app/app_view.dart`). A double-click calls `_onNodeActivated`. For a
 list view it first resets the sort order and all column filters, because
 they belong to the previous table, and then starts both requests without
@@ -61,56 +65,63 @@ waiting for either.
 ### 2. Request 1: which filter fits which column
 
 `_fetchColumnMeta` sends the GraphQL query `columnFilterMetadata` with the
-view's code. On the backend, `ColumnFilterController` hands it to
+view's code. On the backend, {cls}`ColumnFilterController` hands it to
 `ColumnFilterMetadataService.getMetadata`. That service follows each
 column's path through the entity model, for example
-`cameraLensMount.producer`, to the final attribute,
-and maps its type to a filter type (text, number, date, year-month, enum,
-related entity, …). The frontend uses the answer to put the right input
-field under each column header. How the filters then work is described in
-{doc}`column-filters`.
+{attribute}`cameraLensMount.producer <CameraLensMount2CameraProducer>`, to
+the final attribute, and maps its type to a filter type (text, number, date,
+year-month, enum, related entity, …). The frontend uses the answer to put
+the right input field under each column header. How the filters then work is
+described in {doc}`column-filters`.
 
 ### 3. Request 2: one page of data
 
 `_fetchEntities` sends the GraphQL query `viewData` with the view's code,
-the page number, the page size (fixed at 10 in the frontend) and the
-current user filter and sort order, if any.
+the page number, the page size (fixed at
+{codeval}`10 <cyrodracs_frontend/lib/app/app_view.dart _pageSize>` in the
+frontend) and the current user filter and sort order, if any.
 
 **Controller.** `ViewQueryController.viewData` converts the GraphQL input
-into a filter tree and sort fields (`UserFilterInputs`) and calls
+into a filter tree and sort fields ({cls}`UserFilterInputs`) and calls
 `ViewDataService.getDataPaged`.
 
-**Configuration lookup.** `ViewDataService` gets the configuration from
-`AppConfigStore`. The store keeps the whole configuration tree in memory:
+**Configuration lookup.** {cls}`ViewDataService` gets the configuration from
+{cls}`AppConfigStore`. The store keeps the whole configuration tree in memory:
 it is built from the database when the backend starts and rebuilt after
 every change made in the configuration editor, so a request never reads
-configuration tables. The service finds the `ViewNode` by its code, then the
-`EntityProvider` the view refers to, and from the provider's entity type
-the Java entity class.
+configuration tables. The service finds the {cls}`ViewNode` by its code, then
+the {cls}`EntityProvider` the view refers to
+({attribute}`entityProviderRef <ViewNode>`), and from the provider's
+{attribute}`entityType <EntityProvider>` the Java entity class.
 
 **Query.** `FilterExecutor.executePagedQuery` builds the database query
 with the JPA Criteria API:
 
-- *Filter:* the provider's configured filter and the user's column filters
-  are combined with AND. The user can narrow the configured result, never
-  widen it.
+- *Filter:* the provider's configured {attribute}`filter <EntityProvider>`
+  and the user's column filters are combined with AND. The user can narrow
+  the configured result, never widen it.
 - *Sort:* if the user sorted a column, that sort order **replaces** the
-  provider's sort order. The entity `id` is always added last, so rows keep
-  a stable order across pages.
-- *Two queries:* one counts all matching rows (for "page 1 of 51"), the
-  other fetches only the rows of the requested page.
+  provider's {attribute}`sortFields <EntityProvider>`. The entity `id` is
+  always added last, so rows keep a stable order across pages.
+- *Two queries:* one counts all matching rows (for {ui}`Page 1 of …` below
+  the table), the other fetches only the rows of the requested page.
 
-**Rendering.** For every entity and every column of the view,
-`ColumnRenderer.resolveAndRender` follows the column's path (a plain field
-like `name`, or a path like `cameraLensMount.producer`). If the result is a
-plain value (text, number, date), it is returned as is. If it is another
-entity, the column's **entity renderer** from the configuration is applied:
-a Mustache template. In the camera list, the *Producer* column holds a
-`CameraProducer` entity; its renderer template
+**Rendering.** For every entity and every column ({cls}`TableColumn`) of the
+view, `ColumnRenderer.resolveAndRender` follows the column's
+{attribute}`key <TableColumn>` (a plain field like
+{attribute}`name <Camera>`, or a path like
+{attribute}`cameraLensMount.producer <CameraLensMount2CameraProducer>`). If
+the result is a plain value (text, number, date), it is returned as is. If
+it is another entity, the column's **entity renderer** ({cls}`EntityRenderer`,
+named in {attribute}`entityRendererRef <TableColumn>`) from the configuration
+is applied: a Mustache template. In the list {cfg}`cameras <ViewNode>`, the
+{ui}`Producer` column holds a {cls}`CameraProducer` entity; its renderer
+{cfg}`cameraProducerName <EntityRenderer>` has the template
 `{{name}}{{#foundationYear}} ({{foundationYear}}-…){{/foundationYear}}`
-turns it into "Mamiya (1940-05-Now)". Without a renderer, the entity's id
-is shown. Each row is returned as a map from column key to display value, plus
-the entity's `id`.
+and turns the record {rec}`Mamiya <CameraProducer>` into
+{ui}`Mamiya (1940-05-Now)`. Without a renderer, the entity's id is shown.
+Each row is returned as a map from column key to display value, plus the
+entity's `id`.
 
 ### 4. Back in the browser
 
@@ -124,17 +135,18 @@ previous or next page number; the whole sequence from step 3 repeats.
 ## Good to know
 
 - **Expression-based filters do not apply in list views.** An entity
-  provider can have a filter computed by an expression (`filterInjectableRef`)
-  or filter nodes whose value comes from an expression. List views call the
-  query without an expression context, so only the provider's fixed filter
-  and the user's column filters are used. Form fields and embedded grids do
-  use expression-based filters.
+  provider can have a filter computed by an expression
+  ({attribute}`filterInjectableRef <EntityProvider>`) or filter nodes whose
+  value comes from an expression ({attribute}`expressionRef <FilterNode>`).
+  List views call the query without an expression context, so only the
+  provider's fixed filter and the user's column filters are used. Form fields
+  and embedded grids do use expression-based filters.
 - **Configuration changes are visible immediately.** Saving in the
   configuration editor rebuilds the in-memory configuration; the next
   request already uses it.
 - **Entity types are currently camera-specific.** The entity class comes
-  from the enum `DataFormEntityType`, which lists the camera entities. A new
-  application currently has to extend this enum; see
+  from the enum {cls}`DataFormEntityType`, which lists the camera entities. A
+  new application currently has to extend this enum; see
   {doc}`../framework-vs-app`.
 
 ## Where to look in the code
@@ -147,4 +159,4 @@ previous or next page number; the whole sequence from step 3 repeats.
 | View → provider → page of rows | `ViewDataService.getDataPaged` |
 | Filter merge, sort, count and data query | `FilterExecutor.executePagedQuery` |
 | Display values, renderer templates | `ColumnRenderer.resolveAndRender` |
-| Configuration in memory | `AppConfigStore` |
+| Configuration in memory | {cls}`AppConfigStore` |

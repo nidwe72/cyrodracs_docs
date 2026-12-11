@@ -82,6 +82,7 @@ Run `build` and `check` after every spec change. Both must pass.
   ---
   status: partial          # planned | in-progress | partial | done | future
   topic: "One line for the index table"
+  area: forms             # one of AREAS in docs/_ext/specstatus.py
   status_note: "optional free text; IDs like CF3.6 become links"
   shipped: 2026-05-03      # optional, date of the latest shipped part
   ---
@@ -90,7 +91,12 @@ Run `build` and `check` after every spec change. Both must pass.
   from it (`{spec-index}`, `{spec-recently-shipped}`); never edit them by
   hand. When something ships, update `status`/`status_note`/`shipped`.
   `specifications.md` itself holds only plans (roadmap, open items).
-- New spec: front matter + add the file to the toctree in `docs/index.md`.
+- Every spec belongs to one **area** (`area:` in the front matter; areas and
+  their titles in `AREAS` in `docs/_ext/specstatus.py`). The sidebar shows the
+  specs as a tree: `docs/specs/areas/<area>.md` lists the specs of an area in
+  its toctree; the build fails if a spec's `area` and its area page disagree.
+- New spec: front matter (with `area`) + add the file to the toctree of its
+  area page `docs/specs/areas/<area>.md`.
 - When a feature ships, update the spec in the same piece of work.
 - Before the move to this repo (2026-12-10) the specs lived in the backend
   repo root; `history/backend-commit-map.txt` maps old to new commit hashes.
@@ -113,3 +119,90 @@ diagram opens it full size (`docs/_static/diagram-zoom.js`).
 (Sphinx) and `tools/check_refs.py` (check) both use it. Change rules there,
 not in two places. `specstatus.py` validates the front matter and generates
 the index table and the shipped list.
+
+## Reference (`docs/reference/`)
+
+Generated at build time from the code by `docs/_ext/reference.py`, which reads
+the sources through `docs/_ext/codefacts.py` (shared with the drift check):
+
+- `{enum-table} Name`: values of `appconfig/Name.java`; for
+  `DataFormElementType` also the Flutter widget from
+  `lib/basic/form_renderer_view.dart` ("not rendered" if missing).
+- `{config-tree}`: types and fields from `AppConfigTypeSeeder.seedTypes()`.
+- `{graphql-schema}`: `docs/reference/_generated/schema.graphqls`, written
+  by the backend test `SchemaSnapshotTest` via `./build.sh schema`
+  (also marks `reference/graphql.md` verified). Commit the snapshot.
+
+Explanations are hand-written in `docs/reference/descriptions.yaml`, checked
+against the code that implements each value. An entry for a value that no
+longer exists fails the build; values without an entry are listed by
+`check` as MISSING. Config field explanations (`config:`) come in phase G7.
+
+## Check, don't sync
+
+Docs describe the **intended** behaviour, so a bug in the code must not
+silently change them.
+
+- **Reference** (`docs/reference/`, configuration maps): generated from code
+  and database; it mirrors the current state, for looking things up.
+- **Concepts and guides**: hand-written and stable. Checks only **report**
+  deviations (unknown names, STALE pages, `{codeval}` mismatches); they never
+  rewrite text. A deviation means: docs out of date, or a bug in the code.
+  Decide which before changing the page.
+- Values a page states and the code also sets: `{codeval}`10 <repo/file NAME>``.
+- Don't state values that change with ordinary data entry (record counts).
+- `check` also lists (HINT) source files no page covers or names with {cls}:
+  new code that may need documentation. Not every helper needs a page.
+
+## Notation in guide pages (`docs/_ext/notation.py`, reader side: `concepts/notation.md`)
+
+Principle: **colour marks only the kind of a name**, nowhere else. Green =
+configuration element, blue = framework class (and its fields), orange =
+application class (and its attributes); with background for classes and
+elements, without for fields/attributes. No colour for boxes (diagram boxes
+are neutral grey), links (solid underline), markers (grey circles) or kinds
+of elements (no kind colours, icons or sidebars: the blue type name says
+it). Any new style must fit this; add it to `concepts/notation.md` too.
+
+
+- Concept in plain words, **bold** at first mention on a page, followed by
+  the class: `**entity provider** ({cls}`EntityProvider`)`.
+- {cls}`Name` — class in the code (blue framework / orange application,
+  decided by package). Unknown names fail the build.
+- {cfg}`code <Type>` — configuration element; must exist in appConfig.db.
+- {rec}`Nikon <CameraProducer>` — a data record (plain, dotted underline).
+- {attribute}`producer.name <Camera>` — attribute: colour of its class, no background.
+- {val}`Nikon` — free value typed in by the administrator, shown in quotes.
+- {ui}`Producer` — text exactly as on the screen (typewriter, no background).
+- {codeval}`10 <repo/file NAME>` — a value the code also sets; compared, never synced.
+- Every typed name gets a formatted tooltip (`_static/notation.js`); a
+  configuration element's tooltip shows its details from the database.
+  Tooltip values are styled like the text: kind `cfg` (`code : Type`),
+  `framework`, `application`, `code`, `ui`, `rec`, `text`, `attr`, `val`,
+  `filter` (split into attribute, operator, value). Diagram markers
+  in inline SVG (`<a href="#marker-N" class="cy-marker-link">`) take their
+  tooltip from the table row with `id="marker-N"` (see `anatomy-list-view.svg`,
+  `concepts/showing-data.md`): one source, checked by the build. Never write
+  marker texts into the SVG.
+- Fixed values (enum constants) in plain code, grey background (`ENTITY_LIST`).
+  Formulas part by part: {attribute}`producer.name <Camera>` `EQUALS` {val}`Nikon`.
+- Links (text and navigation) are uncoloured with a solid underline
+  (`notation.css`); colour only ever marks a kind of name.
+- Concept pages (`docs/concepts/`): answer in one sentence first, then
+  picture, real example, misunderstandings, self-check (`<details>`),
+  "As an administrator", "Under the hood" (class table + links only).
+
+## Configuration maps (`docs/_ext/configmap.py`)
+
+`{config-map}` draws the real configuration from `../cyrodracs_db/appConfig.db`
+(read-only) in UML instance notation (`code : Type`), with neutral grey boxes;
+the colours are only in the names: code green, type blue, fields of the
+element's class blue under their real Java names (checked against
+`appconfig/<Type>.java`), sub-element codes green (`{name, cameraProducer}`),
+attributes of entity classes orange,
+fixed values on grey, free values in quotes, screen text (`label`) in
+typewriter font (`value_parts()`, shared with the tooltips). Hand-written diagrams use the same
+colours (framework blue, application orange, configuration green). Options: `:overview:`
+(names only, grouped by area), `:focus: ViewNode:Nikon` + `:depth:`,
+`:per-view:` (one small map per list view). Demo leftovers to leave out:
+`cyrodracs_demo_config` in `docs/conf.py`.

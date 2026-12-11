@@ -1,12 +1,50 @@
 ---
-covers: {}
-verified: {}
+covers:
+  cyrodracs:
+    - src/main/java/sciens/cyrodracs/appconfig/FilterNodeType.java
+    - src/main/java/sciens/cyrodracs/appconfig/FilterOperator.java
+    - src/main/java/sciens/cyrodracs/appconfig/ColumnFilterType.java
+    - src/main/java/sciens/cyrodracs/appconfig/SortDirection.java
+    - src/main/java/sciens/cyrodracs/appconfig/service/FilterExecutor.java
+    - src/main/java/sciens/cyrodracs/appconfig/service/ColumnFilterMetadataService.java
+  cyrodracs_frontend: [lib/app/app_view.dart, lib/widgets/filters/column_filter_input.dart]
+verified:
+  cyrodracs: fe6f63b
+  cyrodracs_frontend: 47b1f96
 ---
 
 # Filters
 
-Filter node types and operators.
+A filter is a tree of **filter nodes**. Group nodes combine their children;
+comparison nodes compare one attribute of the entity with a value. The same
+tree format is used for the filter of an entity provider (configured) and for
+the column filters a user types into a table header (built by the frontend).
+Both are combined with AND, so a user can only narrow a configured list.
 
-```{admonition} Planned
-This page is not written yet (phase G3).
+## Node types
+
+```{enum-table} FilterNodeType
+```
+
+## Operators
+
+The `field` of a comparison is an attribute path of the entity, e.g. `name`
+or `cameraLensMount.producer`. The value is text and is converted to the
+attribute's type before comparing.
+
+```{enum-table} FilterOperator
+```
+
+## Column filter types
+
+For each column of a list view the backend decides which filter input the
+header shows, from the Java type at the end of the column's path. The
+frontend turns what the user enters into comparison nodes as described.
+
+```{enum-table} ColumnFilterType
+```
+
+## Sort direction
+
+```{enum-table} SortDirection
 ```

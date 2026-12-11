@@ -1,0 +1,63 @@
+@startuml workflow-column-filters
+' Workflow: column filters and sorting in a list view (ENTITY_LIST ViewNode).
+' Traced from the code; see the covers/verified front matter of dev/workflows/column-filters.md.
+!include style.iuml
+autonumber "<b>0"
+hide footbox
+
+actor User
+box "Frontend (Flutter)" #FFFFFF
+  participant "AppView" as AV
+  participant "StringFilter\nInput" as SFI
+  participant "EntityRef\nFilterInput" as ERI
+end box
+box "Backend (Spring)" #FFFFFF
+  participant "ColumnFilter\nController" as CFC
+  participant "ColumnFilter\nMetadataService" as CFMS
+  participant "PickerCandidates\nService" as PCS
+  participant "ViewQuery\nController" as VQC
+  participant "Filter\nExecutor" as FE
+end box
+database "SQLite\nappConfig.db" as DB
+
+== Filter inputs for the header ==
+AV -> CFC : query\ncolumnFilterMetadata(scope)
+CFC -> CFMS : getMetadata(viewNodeCode, …)
+loop each column
+  CFMS -> CFMS : walkToLeaf(column key)\nmapBasicType / enum / ENTITY_REF
+end
+CFMS --> AV : List<ColumnFilterMeta>
+AV -> AV : buildColumnFilterInput(meta, …)\nper column header
+
+== Typing into a text filter ==
+User -> SFI : types into "Name"
+SFI -> SFI : Debouncer.run\n(300 ms quiet time)
+SFI -> AV : _onColumnFilterChanged(key, value)
+
+== Picking a related entity ==
+User -> ERI : focus "Producer" filter
+ERI -> CFC : query entityRefPickerCandidates\n(scope, columnKey, term, userFilter)
+CFC -> PCS : getCandidates(…)
+PCS -> PCS : stripPickerOwnFilter;\nmaterialiseFilter
+PCS -> DB : candidates restricted to\nvalues in the visible rows
+DB --> PCS : entities
+PCS --> ERI : items (id, label)
+User -> ERI : selects a candidate
+ERI -> AV : _onColumnFilterChanged(key,\n{id, label})
+
+== Clicking a column header ==
+User -> AV : click header label
+AV -> AV : _onSortToggle(key)\ncycleSortDirection
+
+== Fetching page 0 with filter and sort ==
+AV -> AV : _composeUserFilter()\nuserSort = [field, direction]
+AV -> VQC : query viewData(viewNodeCode, page 0,\nsize, userFilter, userSort)
+VQC -> VQC : UserFilterInputs\n.toFilterNode / .toSortFields
+VQC -> FE : via ViewDataService.getDataPaged:\nexecutePagedQuery(…, userFilter, userSort)
+FE -> FE : mergeFilters(provider filter,\nuserFilter) → AND_GROUP
+FE -> FE : sort = userSort if set,\nelse provider sortFields; then id
+FE -> DB : count + data query\n(buildPredicate, walkPath)
+DB --> FE : totalCount, entities
+FE --> AV : rendered rows (see list view)
+AV --> User : filtered, sorted table
+@enduml

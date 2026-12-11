@@ -1,12 +1,329 @@
 ---
-covers: {}
-verified: {}
+covers:
+  cyrodracs:
+    - src/main/java/sciens/cyrodracs/graphql/controller/ColumnFilterController.java
+    - src/main/java/sciens/cyrodracs/graphql/controller/ViewQueryController.java
+    - src/main/java/sciens/cyrodracs/appconfig/ColumnFilterMeta.java
+    - src/main/java/sciens/cyrodracs/appconfig/ColumnFilterType.java
+    - src/main/java/sciens/cyrodracs/appconfig/TableColumn.java
+    - src/main/java/sciens/cyrodracs/appconfig/service/ColumnFilterMetadataService.java
+    - src/main/java/sciens/cyrodracs/appconfig/service/PickerCandidatesService.java
+    - src/main/java/sciens/cyrodracs/appconfig/service/EnumValuesService.java
+    - src/main/java/sciens/cyrodracs/appconfig/service/UserFilterInputs.java
+    - src/main/java/sciens/cyrodracs/appconfig/service/ViewDataService.java
+    - src/main/java/sciens/cyrodracs/appconfig/service/FilterExecutor.java
+  cyrodracs_frontend:
+    - lib/app/app_view.dart
+    - lib/models/column_filter_meta.dart
+    - lib/widgets/filters/column_filter_input.dart
+    - lib/widgets/filters/debouncer.dart
+    - lib/widgets/filters/string_filter_input.dart
+    - lib/widgets/filters/number_range_filter_input.dart
+    - lib/widgets/filters/boolean_filter_input.dart
+    - lib/widgets/filters/date_range_filter_input.dart
+    - lib/widgets/filters/year_month_range_filter_input.dart
+    - lib/widgets/filters/datetime_range_filter_input.dart
+    - lib/widgets/filters/entity_ref_filter_input.dart
+    - lib/widgets/filters/enum_filter_input.dart
+    - lib/widgets/grid/column_sort.dart
+    - lib/widgets/grid/trina_grid_adapter.dart
+    - lib/widgets/grid/trina_grid_header.dart
+verified:
+  cyrodracs: fe6f63b
+  cyrodracs_frontend: 47b1f96
 ---
 
 # Column filters and sorting
 
-How a filter typed into a column header becomes part of the database query.
+Every list view has a two-row header: the column label, which you click to
+sort, and below it a **filter input** that fits the column's data type. This
+page follows a filter or a sort click from the header to the database query.
 
-```{admonition} Planned
-This page is not written yet (phase G8).
+*The idea behind it, without code:* {doc}`/concepts/showing-data`.
+
+**Before this starts**, the list view is already on screen. The basic data
+request (`viewData`, the configuration lookup, the count and data query,
+column rendering) is described in {doc}`list-view`. This page covers only
+what filters and sorting add to it. Terms such as **view node**
+({cls}`ViewNode`), **entity provider** ({cls}`EntityProvider`) and **entity
+renderer** ({cls}`EntityRenderer`) are explained in the
+{doc}`/intro/glossary`.
+
+## In short
+
+1. When a list view opens, the frontend asks the backend **which filter type
+   fits each column** (`columnFilterMetadata`). The backend decides this from
+   the Java type at the end of the column's path.
+2. The frontend puts a matching widget under each header: a text field, a
+   from/to range, a yes/no switch, a dropdown for enums, or a search-as-you-type
+   picker for related entities.
+3. When a filter value changes or a header is clicked, the frontend builds
+   **one user filter** (all active column filters combined with AND) and at
+   most **one sort field**, and requests page 0 again.
+4. The backend combines the user filter with the entity provider's own filter
+   using AND, so the user can only narrow the configured result. A user sort
+   **replaces** the provider's sort; the entity `id` is always the last sort
+   key.
+
+## Sequence diagram
+
+```{uml} ../../diagrams/workflow-column-filters.puml
+:caption: Column filters and sorting — click to enlarge
+:alt: Sequence diagram showing the filter metadata request, a debounced text filter, the related-entity picker, a sort click and the filtered, sorted viewData request with the backend filter merge
 ```
+
+## Step by step
+
+### 1. Which filter fits which column
+
+When a list view is opened, `AppView._fetchColumnMeta` sends the GraphQL
+query `columnFilterMetadata` with a scope `{viewNodeCode}`. The same query
+also accepts `{dataFormCode, elementCode}` for a grid inside a form; exactly
+one of the two must be given.
+
+`ColumnFilterController.columnFilterMetadata` passes the scope to
+`ColumnFilterMetadataService.getMetadata`. The service finds the
+{cls}`ViewNode` (it must be of type `ENTITY_LIST`), its entity provider and the provider's
+entity class. Then, for every table column, `buildMeta` walks the column
+{attribute}`key <TableColumn>` through the JPA metamodel (`walkToLeaf`):
+every segment except the last must be a single reference to another entity, and the last segment is the
+attribute that decides the filter type:
+
+| Attribute at the end of the path | Filter type |
+|---|---|
+| `String` | `STRING` |
+| `Integer`, `Long`, `Short`, `BigInteger`, `Double`, `Float`, `BigDecimal` (and primitives) | `NUMBER` |
+| `LocalDate`, `java.sql.Date` | `DATE` |
+| `YearMonth` | `YEAR_MONTH` |
+| `LocalDateTime`, `Instant`, `OffsetDateTime` | `DATETIME` |
+| `Boolean` / `boolean` | `BOOLEAN` |
+| any Java enum | `ENUM`, with all enum constants in `enumValues` |
+| a reference to another entity (many-to-one / one-to-one) | `ENTITY_REF`, **only if** the column has an entity renderer with at least one search field; otherwise `UNSUPPORTED` |
+| anything else (collections, embedded objects, unknown types, paths that cannot be resolved) | `UNSUPPORTED` |
+
+The answer is a list of {cls}`ColumnFilterMeta` objects (column key, filter
+type, renderer reference, enum values and the column's
+{attribute}`restrictByVisibleRows <TableColumn>` setting, explained in
+step 3).
+
+Examples from the camera list (view {cfg}`cameras <ViewNode>`, entity
+{cls}`Camera`):
+
+| Column header | Column key | Java type | Filter type |
+|---|---|---|---|
+| {ui}`Name` | {attribute}`name <Camera>` | `String` | `STRING` |
+| {ui}`Producer` | {attribute}`producer <Camera>` | {cls}`CameraProducer` reference, renderer {cfg}`cameraProducerName <EntityRenderer>` with search field {attribute}`name <CameraProducer>` | `ENTITY_REF` |
+| {ui}`Release` | {attribute}`releaseYear <Camera>` | `YearMonth` | `YEAR_MONTH` |
+| {ui}`Segment` | {attribute}`photoEquipmentMarketSegment <Camera>` | enum {cls}`PhotoEquipmentMarketSegment` | `ENUM` (`ENTRY_LEVEL`, `ENTHUSIAST`, `PROSUMER`, `PROFESSIONAL`) |
+
+In the view {cfg}`lensMountMappings <ViewNode>`, the {ui}`Lens Mount` column
+(key {attribute}`cameraLensMount <CameraLensMount2CameraProducer>`) uses the
+renderer {cfg}`lensMountWithProducerCaption <EntityRenderer>`, which has no
+search fields. That column therefore gets `UNSUPPORTED` and shows no filter
+input, while its {ui}`Producer` column (renderer
+{cfg}`producerCaption <EntityRenderer>`, search fields
+{attribute}`name <CameraProducer>`, {attribute}`foundationYear <CameraProducer>`,
+{attribute}`shutdownYear <CameraProducer>`) gets a picker.
+
+### 2. The filter widgets
+
+The frontend stores the answer in `_columnMeta` (a map from column key to
+{cls}`ColumnFilterMeta`; the wire name `ENUM` becomes `ColumnFilterType.entityEnum`
+in Dart). For each column header, `_buildFilterInputFor` calls
+`buildColumnFilterInput` (`lib/widgets/filters/column_filter_input.dart`),
+which picks the widget:
+
+| Filter type | Widget | Value it reports |
+|---|---|---|
+| `STRING` | {cls}`StringFilterInput` | the typed text |
+| `NUMBER` | {cls}`NumberRangeFilterInput` | `{from, to}`, each optional |
+| `DATE` | {cls}`DateRangeFilterInput` | `{from, to}` as `yyyy-MM-dd` |
+| `YEAR_MONTH` | {cls}`YearMonthRangeFilterInput` | `{from, to}` as `yyyy-MM` |
+| `DATETIME` | {cls}`DateTimeRangeFilterInput` | `{from, to}`; *from* at `00:00:00`, *to* at `23:59:59` of the picked day |
+| `BOOLEAN` | {cls}`BooleanFilterInput` | `true`, `false` or nothing ({ui}`any`) |
+| `ENUM` | {cls}`EnumFilterInput` | one enum constant name, or nothing ({ui}`any`) |
+| `ENTITY_REF` | {cls}`EntityRefFilterInput` | `{id, label}` of the picked entity |
+| `UNSUPPORTED` | no widget | — |
+
+**Debouncing.** The text and number fields do not react to every keystroke.
+They call `Debouncer.run` (`debouncer.dart`), which restarts a 300 ms timer
+on each call; only when the user stops typing for 300 ms is the value passed
+on. Date, year-month, boolean, enum and entity choices are deliberate clicks
+and are passed on immediately.
+
+Every widget ends in the same callback, `AppView._onColumnFilterChanged`. It
+stores the value in `_columnFilters` (an empty value removes the column's
+entry), redraws the headers and calls `_fetchEntities` for **page 0**.
+
+### 3. The pickers: related entities and enums
+
+The two picker widgets ask the backend for their options. Both send the
+current user filter along, so the options can follow the other filters.
+
+**Related entities ({cls}`EntityRefFilterInput`).** When the field gets focus,
+it opens an overlay and sends the GraphQL query
+`entityRefPickerCandidates` with the scope, the column key, the typed term
+(after 300 ms of quiet time, none on first open), page 0, size 25, and the
+current user filter. `PickerCandidatesService.getCandidates`:
+
+- finds the column's target entity class (for {ui}`Producer` in
+  {cfg}`cameras <ViewNode>`: {cls}`CameraProducer`) and the column's entity
+  renderer;
+- removes the picker's own column from the user filter
+  (`stripPickerOwnFilter`), so a value already chosen in this column does
+  not hide the alternatives;
+- if the column's {attribute}`restrictByVisibleRows <TableColumn>` is true
+  (the default), restricts
+  the candidates to entities that actually occur in the rows the list would
+  show with the provider's filter (`materialiseFilter`) and the *other*
+  column filters. For simple cases it rewrites the row filter into a filter
+  on the candidate entity; otherwise it uses a `SELECT DISTINCT` subquery
+  over the rows. If the flag is false, all entities of the target type are
+  candidates;
+- matches the typed term case-insensitively (`LIKE %term%`) against the
+  renderer's {attribute}`searchFields <EntityRenderer>` (for
+  {cfg}`cameraProducerName <EntityRenderer>`: {attribute}`name <CameraProducer>`), combined
+  with OR;
+- sorts by the renderer's {attribute}`sortFields <EntityRenderer>`, then
+  `id`, and renders each
+  candidate's label with the renderer's Mustache template.
+
+Picking a candidate reports `{id, label}`; the clear icon reports nothing.
+When any other column filter changes, the open overlay closes, because its
+candidates may no longer fit.
+
+**Enums ({cls}`EnumFilterInput`).** Each time the dropdown opens, it sends the
+GraphQL query `enumValuesForColumn` (scope, column key, user filter).
+`EnumValuesService.getValues` returns all enum constants if the column's
+{attribute}`restrictByVisibleRows <TableColumn>` is false. Otherwise it runs a `SELECT DISTINCT` on
+the column over the rows matching the provider's filter and the other
+column filters, and returns only those values, in the enum's declaration
+order. The column must be stored as `@Enumerated(EnumType.STRING)`. If the
+request fails, the dropdown silently falls back to the constants from
+`ColumnFilterMeta.enumValues`. The first entry, {ui}`any`, clears the filter.
+
+### 4. Sorting
+
+Clicking a header label calls `AppView._onSortToggle`. `cycleSortDirection`
+(`lib/widgets/grid/column_sort.dart`) moves the column through *unsorted →
+ascending → descending → unsorted*. Clicking another column starts that one
+at ascending; only **one column** is sorted at a time. The header shows an
+arrow for the active column. Then `_fetchEntities` loads page 0.
+
+### 5. Composing the request
+
+`_fetchEntities` adds two variables to the `viewData` query:
+
+- `userSort`: `[{field: <column key>, direction: ASC|DESC}]`, or nothing.
+- `userFilter`: built by `_composeUserFilter` from `_columnFilters`. Each
+  active column becomes one `COMPARISON` node; all of them go into one
+  `AND_GROUP`. If no filter is active, nothing is sent.
+
+| Filter type | Comparison sent |
+|---|---|
+| `STRING` | `field LIKE %text%` |
+| `NUMBER`, `DATE`, `YEAR_MONTH`, `DATETIME` | `field GREATER_THAN_OR_EQUAL from` and/or `field LESS_THAN_OR_EQUAL to` |
+| `BOOLEAN` | `field EQUALS true/false` |
+| `ENUM` | `field EQUALS <constant>` |
+| `ENTITY_REF` | `<field>.id EQUALS <id>` |
+
+For example, typing {val}`D1` into {ui}`Name` and picking
+{rec}`Nikon <CameraProducer>` under {ui}`Producer` in the camera list (Nikon
+has id 3 in the dev data) sends:
+
+```json
+{
+  "type": "AND_GROUP",
+  "children": [
+    {"type": "COMPARISON", "field": "name", "operator": "LIKE", "value": "%D1%"},
+    {"type": "COMPARISON", "field": "producer.id", "operator": "EQUALS", "value": "3"}
+  ]
+}
+```
+
+### 6. Merging on the backend
+
+`ViewQueryController.viewData` converts the GraphQL input with
+`UserFilterInputs.toFilterNode` and `UserFilterInputs.toSortFields` into the
+same {cls}`FilterNode` and {cls}`SortField` objects the configuration uses. The input
+type `FilterNodeInput` has no expression reference, so users cannot run
+expressions through a filter. A `COMPARISON` without field or operator, or a
+sort entry without field or direction, is rejected.
+
+`ViewDataService.getDataPaged` passes both to
+`FilterExecutor.executePagedQuery`:
+
+- **Filter merge.** `mergeFilters(provider filter, user filter)` returns
+  whichever exists, or a new `AND_GROUP` with both as children. Example: the
+  view {cfg}`Nikon <ViewNode>` uses the provider
+  {cfg}`nikonCameras <EntityProvider>`, whose filter is an `AND_GROUP` with
+  {attribute}`producer.name <Camera>` `EQUALS` {val}`Nikon`. A user filter
+  on {ui}`Name` is
+  added next to it with AND, so the user can search within Nikon cameras but
+  never see other producers.
+- **Building the predicate.** `buildPredicate` turns the tree into a JPA
+  Criteria predicate. `walkPath` follows dotted fields such as `producer.id`
+  with left joins. `LIKE` compares in lower case, so text filters ignore
+  case. Values arrive as text and are converted to the attribute's Java type
+  (`convertValue`): numbers, booleans, enums, `YearMonth`, `LocalDate`,
+  `LocalDateTime`.
+- **Sort replacement.** If `userSort` is not empty it is used *instead of*
+  the provider's sort fields; otherwise the provider's sort fields apply.
+  Example: the provider {cfg}`allLensMountMappings <EntityProvider>` sorts
+  by {attribute}`cameraProducer.name <CameraLensMount2CameraProducer>`
+  ascending; clicking the {ui}`Lens Mount` header sorts by
+  {attribute}`cameraLensMount <CameraLensMount2CameraProducer>` only, the
+  producer-name order is gone.
+- **Tiebreaker.** `id ASC` is always added as the last sort key, so rows
+  with equal sort values keep the same order from page to page.
+
+The same merged filter is used for the count query, so the page count
+("page 1 of …") reflects the filter. The rest is the normal list view flow.
+
+## Good to know
+
+- **One debouncer for all columns.** {cls}`AppView` passes a single {cls}`Debouncer`
+  to every text and number filter. Typing in one column and then in another
+  within 300 ms cancels the first column's pending update; its text stays in
+  the field, but it is not applied until it is edited again.
+- **Sorting a related-entity column does not sort by the displayed text.**
+  Every column header is sortable, and the column key is sent as the sort
+  field. For a column like {ui}`Producer` ({attribute}`producer <Camera>`)
+  the database orders by
+  the reference itself (in practice the foreign key), not by the rendered
+  label.
+- **`%` and `_` in a text filter act as wildcards**, because the text is
+  sent unchanged inside `LIKE %…%`.
+- **Some types get a filter widget but cannot be converted.** `BigDecimal`,
+  `BigInteger`, `Short`, `Instant` and `OffsetDateTime` are mapped to
+  `NUMBER` or `DATETIME`, but `FilterExecutor.convertValue` has no
+  conversion for them. None of the current camera entities uses these types.
+- **Only the first 25 picker candidates are shown.** The entity picker always
+  asks for page 0 with size 25; type to narrow the list.
+- **One value per picker.** Entity and enum filters select exactly one
+  value (`EQUALS`); there is no multi-select.
+- **Filters and sort are reset when another view is opened**
+  (`_resetFilterStateForViewChange`), and the {ui}`Clear filters` button
+  above the table calls
+  `_clearColumnFilters` to clear all filters at once.
+- **If the metadata request fails**, `_columnMeta` stays empty and the list
+  shows no filter inputs; the data is still loaded.
+- **Grids inside forms use the same filter machinery** with the scope
+  `{dataFormCode, elementCode}`; see {doc}`forms`.
+- **The filterable types come from the entity classes.** The camera
+  entities ({cls}`Camera`, {cls}`CameraProducer`, …) are the current example
+  application; a new application gets filters automatically as long as its
+  attributes use the types in the table in step 1.
+
+## Where to look in the code
+
+| What | Where |
+|---|---|
+| Metadata request, filter and sort state, request composition | `cyrodracs_frontend/lib/app/app_view.dart` (`_fetchColumnMeta`, `_buildFilterInputFor`, `_onColumnFilterChanged`, `_onSortToggle`, `_composeUserFilter`, `_fetchEntities`) |
+| Filter widgets | `cyrodracs_frontend/lib/widgets/filters/` (`buildColumnFilterInput`, {cls}`Debouncer`, {cls}`EntityRefFilterInput`, {cls}`EnumFilterInput`, …) |
+| Header with sort arrow and filter row | `cyrodracs_frontend/lib/widgets/grid/trina_grid_header.dart` ({cls}`SortableFilterableHeader`), `column_sort.dart` |
+| GraphQL entry points | {cls}`ColumnFilterController` (`columnFilterMetadata`, `entityRefPickerCandidates`, `enumValuesForColumn`), `ViewQueryController.viewData` |
+| Filter type per column | `ColumnFilterMetadataService.getMetadata` |
+| Picker options | `PickerCandidatesService.getCandidates`, `EnumValuesService.getValues` |
+| GraphQL input → filter tree and sort | {cls}`UserFilterInputs` |
+| Filter merge, sort replacement, tiebreaker | `FilterExecutor.executePagedQuery`, `mergeFilters` |

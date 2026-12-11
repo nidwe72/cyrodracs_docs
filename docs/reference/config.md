@@ -1,12 +1,25 @@
 ---
-covers: {}
-verified: {}
+covers:
+  cyrodracs: [src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTypeSeeder.java]
+verified:
+  cyrodracs: fe6f63b
 ---
 
 # Configuration elements
 
-Every configuration element with its fields, allowed values and an example.
+The configuration of an application is one tree, stored in the database
+(tables `app_config_type` for the allowed structure, `app_config_object` for
+the values). The structure below is read from `AppConfigTypeSeeder` on every
+docs build, so it always matches the code. Each heading is an element that
+has fields; fields that are themselves elements link to their heading.
 
-```{admonition} Planned
-This page is not written yet (phase G3).
+Fields with fixed values ("one of …") are listed in the other reference
+pages: {doc}`element-types`, {doc}`filters`, {doc}`expression-types`.
+`DataFormEntityType` lists the entity classes a configuration can refer to;
+it currently holds the camera application's entities only:
+
+```{enum-table} DataFormEntityType
+```
+
+```{config-tree}
 ```

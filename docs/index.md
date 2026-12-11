@@ -8,6 +8,8 @@ example application.
 | If you want to … | read |
 |---|---|
 | understand what cyrodracs is | {doc}`intro/overview` |
+| understand the ideas: providers, views, forms, … | {doc}`concepts/index` |
+| find which element and field to change for a task | {doc}`concepts/cheat-sheet` |
 | install, run or configure an application | {doc}`admin/index` |
 | change the framework or build on it | {doc}`dev/index` |
 | look up element types, operators, the API | {doc}`reference/index` |
@@ -18,6 +20,13 @@ example application.
 
 intro/overview
 intro/glossary
+```
+
+```{toctree}
+:caption: Concepts
+:maxdepth: 2
+
+concepts/index
 ```
 
 ```{toctree}
@@ -43,20 +52,13 @@ reference/index
 
 ```{toctree}
 :caption: Specifications (internal)
-:maxdepth: 1
+:maxdepth: 2
 
 specs/specifications
-specs/appConfig
-specs/dataForms
-specs/dataBinding
-specs/domainEntities
-specs/viewIntegration
-specs/frontendStyling
-specs/expressions
-specs/gridElement
-specs/filteredEntitySelect
-specs/graphql
-specs/components
-specs/columnFilters
-specs/entityTableUnification
+specs/areas/configuration-model
+specs/areas/forms
+specs/areas/lists
+specs/areas/expressions
+specs/areas/frontend
+specs/areas/infrastructure
 ```

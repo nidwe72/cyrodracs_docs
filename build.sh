@@ -5,6 +5,7 @@
 #   ./build.sh serve   live-reload server on http://127.0.0.1:8000
 #   ./build.sh check   spec references must resolve (tools/check_refs.py) and guide pages
 #                      must match the code (tools/check_drift.py; stale pages are listed)
+#   ./build.sh schema  regenerate the GraphQL schema snapshot (runs a backend test)
 #   ./build.sh verified PAGE   after re-checking PAGE against the code: set its
 #                      'verified' commits to the repos' current HEAD
 #   ./build.sh clean   remove build output
@@ -53,6 +54,14 @@ case "${1:-build}" in
     "$VENV/bin/python" tools/check_drift.py || rc=1
     exit $rc
     ;;
+  schema)
+    # GraphQL schema snapshot for docs/reference/graphql.md, written by a backend test
+    need_setup
+    (cd ../cyrodracs && ./mvnw -q test -Dtest=SchemaSnapshotTest -Dsurefire.failIfNoSpecifiedTests=false \
+       -Dschema.snapshot="$PWD/../cyrodracs_docs/docs/reference/_generated/schema.graphqls") >/dev/null
+    echo "Wrote docs/reference/_generated/schema.graphqls"
+    "$VENV/bin/python" tools/check_drift.py --verified reference/graphql
+    ;;
   verified)
     need_setup
     [[ -n "${2:-}" ]] || { echo "usage: $0 verified <page, e.g. dev/workflows/list-view>" >&2; exit 2; }
@@ -62,5 +71,5 @@ case "${1:-build}" in
     rm -rf "$OUT"
     ;;
   *)
-    echo "usage: $0 {setup|build|serve|check|verified PAGE|clean}" >&2; exit 2 ;;
+    echo "usage: $0 {setup|build|serve|check|schema|verified PAGE|clean}" >&2; exit 2 ;;
 esac

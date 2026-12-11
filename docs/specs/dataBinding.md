@@ -1,4 +1,5 @@
 ---
+area: configuration-model
 status: done
 topic: "Entity binding, EntityProvider, EntityRenderer, filters"
 ---

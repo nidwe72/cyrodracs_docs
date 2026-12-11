@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 470" width="100%" style="max-width:920px;height:auto" font-family="Roboto, 'Segoe UI', Arial, sans-serif" font-size="14">
+  <!-- Schematic of the form "camera" while editing the camera "Nikon D1" from the list "Nikon"
+       (App tab). Layout taken from the widget code (cyrodracs_frontend 47b1f96):
+       AppView._buildStackPathTree (path above the form), FormRendererView.build/_buildRows/_buildField
+       (every element col-12 = one per line, outlined fields, label = element code, Submit below),
+       _EntitySelectField (dropdown with "(none)"), _YearMonthField (clear + calendar icons).
+       Values from the dev configuration DB (camera id 132). Numbered markers are explained in
+       docs/concepts/building-a-form.md; their tooltips are built from those table rows (marker-N)
+       by _static/notation.js, so there is one source. -->
+  <style>
+    .marker circle { fill: #EAEEF2; stroke: #1F2328; stroke-width: 1.5; } a:hover .marker circle { fill: #C9D1D9; }
+    .marker text { text-decoration: none; fill: #1F2328; font-weight: 600; font-size: 13px; text-anchor: middle; dominant-baseline: central; }
+    .muted { fill: #6E7781; }
+    .cell { fill: #1F2328; }
+    .field { fill: #FFFFFF; stroke: #8C959F; }
+    .flabel { fill: #57606A; font-size: 12px; }
+  </style>
+  <rect x="0" y="0" width="920" height="470" fill="#FFFFFF"/>
+
+  <!-- app bar -->
+  <rect x="0" y="0" width="920" height="40" fill="#24292F"/>
+  <text x="16" y="26" fill="#FFFFFF" font-size="17">Cyrodracs</text>
+  <text x="330" y="64" fill="#0969DA">App</text>
+  <text x="520" y="64" class="muted">Admin</text>
+  <text x="700" y="64" class="muted">Playground</text>
+  <line x1="300" y1="75" x2="800" y2="75" stroke="#D0D7DE"/>
+  <line x1="318" y1="75" x2="362" y2="75" stroke="#0969DA" stroke-width="3"/>
+
+  <!-- view tree -->
+  <rect x="0" y="76" width="190" height="394" fill="#FBF8FF"/>
+  <line x1="190" y1="76" x2="190" y2="470" stroke="#D0D7DE"/>
+  <g font-size="13">
+    <text x="20" y="104">CameraProducers</text>
+    <text x="20" y="130">Cameras</text>
+    <rect x="8" y="140" width="174" height="24" rx="4" fill="#DDF4FF"/>
+    <text x="20" y="157" font-weight="bold">Nikon</text>
+    <text x="20" y="182">Minolta</text>
+    <text x="20" y="208">Camera Lens Mounts</text>
+    <text x="20" y="234">Lens Mount Assignm…</text>
+    <text x="20" y="260">Chinon Cameras</text>
+  </g>
+
+  <!-- path of open editor frames -->
+  <rect x="191" y="76" width="729" height="50" fill="#F6F8FA"/>
+  <g font-size="13">
+    <text x="204" y="96" class="muted" font-size="9">▶</text>
+    <text x="218" y="96" fill="#0969DA" text-decoration="underline">Nikon</text>
+    <circle cx="228" cy="112" r="4" fill="#0969DA"/>
+    <text x="238" y="117" fill="#0969DA" font-weight="600">Nikon #132</text>
+  </g>
+  <line x1="191" y1="126" x2="920" y2="126" stroke="#D0D7DE"/>
+
+  <!-- fields, one per line -->
+  <g>
+    <rect x="215" y="150" width="681" height="46" rx="4" class="field"/>
+    <rect x="225" y="143" width="38" height="14" fill="#FFFFFF"/>
+    <text x="229" y="154" class="flabel">name</text>
+    <text x="231" y="179" class="cell">Nikon D1</text>
+
+    <rect x="215" y="214" width="681" height="46" rx="4" class="field"/>
+    <rect x="225" y="207" width="102" height="14" fill="#FFFFFF"/>
+    <text x="229" y="218" class="flabel">cameraProducer</text>
+    <text x="231" y="243" class="cell">Nikon (1917-07-Now)</text>
+    <text x="872" y="243" class="muted">▾</text>
+
+    <rect x="215" y="278" width="681" height="46" rx="4" class="field"/>
+    <rect x="225" y="271" width="206" height="14" fill="#FFFFFF"/>
+    <text x="229" y="282" class="flabel">cameraLensMount2CameraProducer</text>
+    <text x="231" y="307" class="cell">(none)</text>
+    <text x="872" y="307" class="muted">▾</text>
+
+    <rect x="215" y="342" width="681" height="46" rx="4" class="field"/>
+    <rect x="225" y="335" width="78" height="14" fill="#FFFFFF"/>
+    <text x="229" y="346" class="flabel">releaseYear</text>
+    <text x="231" y="371" class="cell">1999-01</text>
+    <text x="836" y="371" class="muted">✕</text>
+    <text x="864" y="371" class="muted">📅</text>
+  </g>
+
+  <!-- submit -->
+  <rect x="215" y="412" width="92" height="38" rx="19" fill="#F6F8FA" stroke="#D0D7DE"/>
+  <text x="235" y="436" fill="#0969DA">Submit</text>
+
+  <!-- markers -->
+  <a href="#marker-1" class="cy-marker-link" aria-label="Marker 1, explained in row 1 of the table below"><g class="marker"><circle cx="340" cy="112" r="12"/><text x="340" y="112">1</text></g></a>
+  <a href="#marker-2" class="cy-marker-link" aria-label="Marker 2, explained in row 2 of the table below"><g class="marker"><circle cx="203" cy="173" r="12"/><text x="203" y="173">2</text></g></a>
+  <a href="#marker-3" class="cy-marker-link" aria-label="Marker 3, explained in row 3 of the table below"><g class="marker"><circle cx="203" cy="237" r="12"/><text x="203" y="237">3</text></g></a>
+  <a href="#marker-4" class="cy-marker-link" aria-label="Marker 4, explained in row 4 of the table below"><g class="marker"><circle cx="203" cy="301" r="12"/><text x="203" y="301">4</text></g></a>
+  <a href="#marker-5" class="cy-marker-link" aria-label="Marker 5, explained in row 5 of the table below"><g class="marker"><circle cx="203" cy="365" r="12"/><text x="203" y="365">5</text></g></a>
+  <a href="#marker-6" class="cy-marker-link" aria-label="Marker 6, explained in row 6 of the table below"><g class="marker"><circle cx="203" cy="431" r="12"/><text x="203" y="431">6</text></g></a>
+  <a href="#marker-7" class="cy-marker-link" aria-label="Marker 7, explained in row 7 of the table below"><g class="marker"><circle cx="342" cy="214" r="12"/><text x="342" y="214">7</text></g></a>
+</svg>

@@ -1,0 +1,107 @@
+@startuml workflow-forms
+' Workflow: opening, editing and saving a DataForm (product UI).
+' Traced from the code; see the covers/verified front matter of dev/workflows/forms.md.
+' Running example: DataForm "cameraProducer" with its GRID "lensMountMappings".
+!include style.iuml
+autonumber "<b>0"
+hide footbox
+
+actor User
+box "Frontend (Flutter)" #FFFFFF
+  participant "AppView" as AV
+  participant "FormRenderer\nView" as FR
+  participant "_GridField" as GF
+end box
+box "Backend (Spring)" #FFFFFF
+  participant "AppConfigQuery\nController" as ACQ
+  participant "DataFormQuery\nController" as DFQ
+  participant "DataForm\nPersistenceService" as PS
+  participant "DataForm\nEvaluationService" as ES
+  participant "ViewQuery\nController" as VQC
+  participant "GridData\nService" as GDS
+  participant "DataMutation\nController" as DMC
+end box
+database "SQLite\nappConfig.db" as DB
+
+== Open the form ==
+User -> AV : click the edit icon of a row
+AV -> AV : _editEntity(entityId)\n_pushEditor(dataFormCode, entityId)
+AV -> ACQ : query appConfig
+ACQ --> AV : configuration tree
+AV -> AV : _buildDataFormByCode(root,\ndataFormCode)
+AV -> DFQ : query dataFormData(dataFormCode,\nentityId)
+DFQ -> PS : load(dataFormCode, entityId)
+PS -> DB : find entity by id
+DB --> PS : entity
+PS --> DFQ : DataFormData (values,\nGRID elements skipped)
+DFQ --> AV : values
+AV -> AV : new EditorFrame\n_editorStack.push(frame)
+AV -> FR : _buildEditorView()\nFormRendererView(form, entityId,\ninitialValues)
+FR -> FR : initState: _values from\ninitialValues / contextBindings
+
+par embedded grid
+  FR -> GF : _GridField (GRID element)
+  GF -> VQC : query gridData(dataFormCode,\nelementCode, entityId, formState)
+  VQC -> GDS : getGridData(...)
+  GDS -> GDS : buildFromFormState(...)\nas editor entity
+  GDS -> DB : query with the provider's\nfilter (expression)
+  DB --> GDS : child entities
+  GDS --> VQC : rows, one value per column
+  VQC --> GF : items, totalCount, baselineTotal
+else initial evaluation
+  FR -> DFQ : query evaluateDataForm\n(dataFormCode, entityId)
+  DFQ -> ES : evaluate(dataFormCode, entityId,\nnull, formState)
+  ES -> ES : visibility rules: resolveBoolean(...)\nselect options: getOptions(...)
+  ES --> DFQ : ElementState per element
+  DFQ --> FR : visible, options
+end
+
+== Edit a field ==
+User -> FR : change a field
+FR -> FR : _updateValue(key, value)
+opt another element lists this key in reloadOnChangeOf
+  FR -> FR : clear dependent values
+  FR -> DFQ : query evaluateDataForm\n(changedElement, formState)
+  DFQ -> ES : evaluate(...)
+  ES -> ES : resolveAffectedElements(form,\nchangedElement)
+  ES --> FR : new visible / options\nfor the affected elements
+end
+
+== Add a grid row ==
+User -> GF : click Add
+GF -> AV : onGridAction(targetDataFormRef,\ncontextBindings)
+AV -> AV : _pushEditor(...) for the child form\n(same as steps above)
+User -> FR : fill in child form, Submit
+alt parent is new (no id yet)
+  FR -> AV : onBeforeSave(values, displayValues)
+  AV -> AV : _popEditor(saved: true)\nnew PendingChild on the parent frame
+  AV -> FR : parent form again, grid shows\nthe pending row (nothing saved yet)
+else parent already saved
+  FR -> DMC : mutation saveDataFormData\n(child values incl. parent id)
+  DMC --> FR : success
+  FR -> AV : onSaved()\n_popEditor(saved: true)
+end
+
+== Save ==
+User -> FR : click Submit
+FR -> FR : _onSubmit()\n_persistEntity()
+FR -> DMC : mutation saveDataFormData(input:\ndataFormCode, entityId, values,\npendingChildren)
+DMC -> PS : saveWithChildren(data)\nor save(data)
+group one transaction
+  PS -> PS : save(data): applyValues,\ncheckMandatoryFields,\ncheckFilteredEntitySelectValues,\ncheckUniqueConstraints
+  PS -> DB : merge parent entity
+  loop each PendingChild
+    PS -> PS : put parent id into\ncontextBindingTarget field;\nsaveWithChildren(childData)
+    PS -> DB : merge child entity
+  end
+end
+alt all checks passed
+  PS --> DMC : DataFormData with entityId
+  DMC --> FR : success: true, entityId
+  FR -> AV : onSaved()
+  AV -> AV : _popEditor(saved: true)\nback to the list: _fetchEntities(...)
+else an exception (rollback)
+  DMC --> FR : success: false, error
+  FR -> User : error text below Submit
+end
+@enduml

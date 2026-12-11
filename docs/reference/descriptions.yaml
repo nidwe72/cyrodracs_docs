@@ -1,0 +1,250 @@
+# Hand-written explanations for generated reference tables.
+# The VALUES come from the code; this file only explains them. The build fails
+# if an entry names a value that no longer exists; values without an entry are
+# listed by `build.sh check` as missing. Source of each explanation: the code
+# that implements the value (named in the comment above each block).
+
+enums:
+  # FilterExecutor.buildPredicate (backend). Values are converted to the
+  # attribute's Java type before comparing.
+  FilterOperator:
+    EQUALS: Attribute equals the value.
+    NOT_EQUALS: Attribute differs from the value.
+    GREATER_THAN: Attribute is greater than the value.
+    GREATER_THAN_OR_EQUAL: Attribute is greater than or equal to the value.
+    LESS_THAN: Attribute is less than the value.
+    LESS_THAN_OR_EQUAL: Attribute is less than or equal to the value.
+    IS_NULL: Attribute has no value. The filter value is ignored.
+    IS_NOT_NULL: Attribute has a value. The filter value is ignored.
+    IN: Attribute equals one of the values in `values`.
+    LIKE: >-
+      Text pattern match, ignoring case. `%` stands for any text; column
+      filters send `%text%` ("contains").
+
+  # FilterExecutor.buildPredicate
+  FilterNodeType:
+    COMPARISON: "One condition: `field`, `operator` and `value` (or `values` for IN)."
+    AND_GROUP: All child nodes must match.
+    OR_GROUP: At least one child node must match.
+
+  # ExpressionResolver.resolve
+  ExpressionType:
+    STATIC: The expression text itself is the value.
+    CONTEXT_PATH: >-
+      A dotted path into the runtime context: `editor.<property>…` (the
+      entity being edited) or `formState.<field>` (current form values).
+      Each step calls the matching getter; a missing step gives no value.
+    SPEL: Reserved. Not implemented yet; evaluating it raises an error.
+    INJECTABLE_SNIPPET: >-
+      Java method body, compiled at runtime (Janino) into a subclass of the
+      chosen base class.
+    INJECTABLE_CLASS: >-
+      Java class body with helper methods and fields, compiled at runtime
+      into a subclass of the chosen base class.
+
+  # sciens.cyrodracs.expression.*Injectable: execute() sets the result
+  InjectableBaseClass:
+    SCALAR_VALUE: Produces one text value (`ScalarValueInjectable`).
+    BOOLEAN_VALUE: Produces true/false, e.g. for visibility rules (`BooleanInjectable`).
+    LIST_VALUE: Produces a list of text values, e.g. for IN conditions (`ListValueInjectable`).
+    FILTER: Produces a whole filter tree for an entity provider (`FilterInjectable`).
+
+  # ViewDataService, AppView (frontend)
+  ViewNodeType:
+    ENTITY_LIST: A table of entities from an entity provider, with column filters, sorting and paging.
+    GROUP: A folder in the view tree; groups other view nodes.
+    STATIC_PAGE: A page showing the node's label as title and its `content` text.
+
+  # ColumnFilterMetadataService (backend) → AppView._composeUserFilter (frontend)
+  ColumnFilterType:
+    STRING: Text input; matches rows containing the text (LIKE, ignoring case).
+    NUMBER: From/to inputs; GREATER_THAN_OR_EQUAL / LESS_THAN_OR_EQUAL.
+    DATE: From/to date inputs.
+    YEAR_MONTH: From/to year-month inputs.
+    DATETIME: From/to date-time inputs.
+    BOOLEAN: Yes/no choice; EQUALS.
+    ENUM: Dropdown of the enum's values; EQUALS.
+    ENTITY_REF: >-
+      Picker for a related entity (searches the renderer's search fields);
+      EQUALS on the related entity's `id`.
+    UNSUPPORTED: The column's type has no filter input; the header shows none.
+
+  # FilterExecutor (sort fields)
+  SortDirection:
+    ASC: Ascending.
+    DESC: Descending.
+
+  # Entity classes the configuration can refer to — camera application only.
+  DataFormEntityType:
+    CAMERA_PRODUCER: "`sciens.cyrodracs.camera.CameraProducer`"
+    CAMERA_LENS_MOUNT: "`sciens.cyrodracs.camera.CameraLensMount`"
+    CAMERA_LENS_MOUNT_2_CAMERA_PRODUCER: "`sciens.cyrodracs.camera.CameraLensMount2CameraProducer`"
+    CAMERA: "`sciens.cyrodracs.camera.Camera`"
+
+  # basic/form_renderer_view.dart (frontend) — the widget column is generated.
+  DataFormElementType:
+    INPUT_STRING: Single-line text input.
+    INPUT_NUMBER: Number input.
+    INPUT_EMAIL: E-mail input.
+    INPUT_PASSWORD: Password input with hidden text.
+    TEXTAREA: Multi-line text input.
+    SELECT: Dropdown with one choice.
+    MULTI_SELECT: Choice of several values.
+    CHECKBOX_GROUP: Several checkboxes.
+    RADIO_GROUP: Radio buttons, one choice.
+    CHECKBOX: A single checkbox.
+    TOGGLE: On/off switch.
+    DATE_PICKER: Date.
+    TIME_PICKER: Time of day.
+    DATE_TIME_PICKER: Date and time.
+    DATE_RANGE_PICKER: From/to dates.
+    SLIDER: Number on a slider.
+    RATING: Star rating.
+    DATE_PICKER__YEAR_MONTH: Year and month only, e.g. a release date like 1985-01.
+    ENTITY_SELECT: >-
+      Choose a related entity from an entity provider, optionally filtered
+      and reloaded when other fields change.
+    GRID: >-
+      Embedded table of related entities (e.g. the lens mounts of a
+      producer), with add/edit through a nested form.
+
+# Config fields (ParentType.field from AppConfigTypeSeeder). Sources: the code
+# that reads each field, named in the comment above each block.
+config:
+  # AppConfigTreeBuilder.buildAppConfig
+  AppConfig.dataForms: The forms for creating and editing entities.
+  AppConfig.entityProviders: The entity providers, i.e. which entities to load, filtered and sorted.
+  AppConfig.entityRenderers: The entity renderers, i.e. templates that turn an entity into display text.
+  AppConfig.viewTree: The entries of the navigation tree on the left of the App tab.
+  AppConfig.expressions: Values and filters computed at runtime, referenced by code from other elements.
+
+  # DataFormPersistenceService, DataFormEvaluationService (backend);
+  # FormRendererView (frontend)
+  DataForm.entity: >-
+    Entity type the form creates and edits. Without it, Submit only shows
+    the entered values and saves nothing.
+  DataForm.elements: >-
+    The fields of the form, shown in this order. The element's code is
+    also the field's label.
+  DataFormElement.type: Which input the field shows; see the form element types reference.
+  DataFormElement.dataBinding: >-
+    Attribute of the edited entity the field reads and writes, e.g. `name`
+    or `producer`. If empty, the element's code is used.
+  DataFormElement.entityProviderRef: >-
+    Code of the entity provider that supplies the choices of an
+    ENTITY_SELECT or the rows of a GRID.
+  DataFormElement.entityRendererRef: >-
+    Code of the entity renderer that turns each ENTITY_SELECT choice into
+    text. Options are only loaded when both provider and renderer are set.
+  DataFormElement.tableColumns: Columns of a GRID element (same fields as a list view column).
+  DataFormElement.addAction: >-
+    For a GRID: which form opens when the user adds or edits a row. Without
+    it the grid has no Add and Edit buttons.
+  DataFormElement.reloadOnChangeOf: >-
+    Codes of sibling elements. When one of them changes, this field is
+    cleared and its choices and visibility are computed again. Must name
+    existing elements of the same form.
+  DataFormElement.mandatory: >-
+    If true, saving fails with "Field … is mandatory" while the bound
+    attribute is empty. Checked by the backend on save.
+  DataFormElement.visibilityRule: Shows the field only while an expression is true.
+
+  # DataFormEvaluationService, ExpressionResolver.resolveBoolean
+  VisibilityRule.expressionRef: >-
+    Code of a BOOLEAN_VALUE expression. The field is hidden while it
+    returns false.
+
+  # EntityProvider: FilterExecutor, ViewDataService, EntitySelectService, GridDataService
+  EntityProvider.entityType: Entity type the provider loads.
+  EntityProvider.filter: >-
+    Fixed filter tree (one root filter node). Users' column filters are
+    combined with it by AND; they can narrow, never widen it.
+  EntityProvider.sortFields: >-
+    Default sort order. A sort chosen by the user in a list view replaces
+    it; the entity `id` is always added last.
+  EntityProvider.filterInjectableRef: >-
+    Code of a FILTER expression whose result is AND-combined with the fixed
+    filter. Applied in selection lists and grids, not in list views.
+
+  # FilterExecutor.buildPredicate, resolveFilterExpressions
+  FilterNode.type: COMPARISON for one condition, AND_GROUP / OR_GROUP to combine child nodes.
+  FilterNode.field: Dot-path attribute to compare, e.g. `producer.name`.
+  FilterNode.operator: How `field` is compared with the value.
+  FilterNode.value: >-
+    Fixed comparison value, converted to the attribute's type, e.g.
+    `Nikon`.
+  FilterNode.values: The list of values for the IN operator.
+  FilterNode.expressionRef: >-
+    Code of an expression whose result replaces `value` at runtime, e.g.
+    a value from the edited entity. Ignored in list views.
+  FilterNode.children: The child nodes of an AND_GROUP or OR_GROUP.
+
+  # FilterExecutor (sort)
+  SortField.field: Dot-path attribute to sort by, e.g. `cameraLensMount.name`.
+  SortField.direction: ASC or DESC.
+
+  # ColumnRenderer, EntitySelectService, PickerCandidatesService,
+  # ColumnFilterMetadataService
+  EntityRenderer.entityType: >-
+    Entity type the template is written for. The config editor uses it to
+    suggest attribute names; it is not checked at runtime.
+  EntityRenderer.template: >-
+    Mustache template producing the display text, e.g. `{{name}}` or
+    `{{cameraLensMount.name}} ({{cameraLensMount.producer.name}})`.
+  EntityRenderer.searchFields: >-
+    Attributes searched when the user types in a related-entity column
+    filter. A column gets such a filter only if its renderer has search
+    fields.
+  EntityRenderer.sortFields: Order of the candidates in a related-entity column filter.
+  EntityRendererSortField.field: Dot-path attribute to sort the candidates by.
+  EntityRendererSortField.direction: ASC or DESC.
+
+  # AppView (frontend), ViewDataService
+  ViewNode.type: ENTITY_LIST (table), GROUP (folder) or STATIC_PAGE (text page).
+  ViewNode.label: Text shown in the navigation tree and as page title. Defaults to the code.
+  ViewNode.entityProviderRef: Code of the entity provider whose entities an ENTITY_LIST shows.
+  ViewNode.dataFormRef: >-
+    Code of the form used to add and edit rows. Without it the list has no
+    Add button and no edit icon.
+  ViewNode.content: Text shown on a STATIC_PAGE.
+  ViewNode.children: Nested view nodes; shown under a GROUP.
+  ViewNode.tableColumns: The columns of an ENTITY_LIST, in this order.
+
+  # ViewDataService, ColumnRenderer, ColumnFilterMetadataService,
+  # PickerCandidatesService, EnumValuesService
+  TableColumn.key: >-
+    Dot-path attribute shown in the column, e.g. `name` or
+    `cameraLensMount.producer`. Also decides the column filter type.
+  TableColumn.header: Column title. Defaults to the column's code.
+  TableColumn.entityRendererRef: >-
+    Renderer for a column whose value is a related entity. Without it the
+    entity's id is shown.
+  TableColumn.restrictByVisibleRows: >-
+    Default true. ENUM and related-entity column filters then offer only
+    values that occur in rows matching the other filters. False offers all
+    values.
+  GridTableColumn.key: Dot-path attribute shown in the grid column.
+  GridTableColumn.header: Grid column title. Defaults to the column's code.
+  GridTableColumn.entityRendererRef: Renderer for a grid column whose value is a related entity.
+  GridTableColumn.restrictByVisibleRows: Same as for list view columns, for the grid's column filters.
+
+  # AppView, FormRendererView (frontend)
+  AddAction.targetDataFormRef: Code of the form opened for adding or editing a grid row.
+  AddAction.childLabel: >-
+    Name of the row in the breadcrumb above the form, e.g. "New
+    LensMount Assignment".
+  AddAction.contextBindings: Values the opened form takes over from the parent form.
+  ContextBinding.target: >-
+    Code of the element in the opened form that receives the value; it is
+    shown read-only.
+  ContextBinding.source: >-
+    Where the value comes from. Only `ENTITY` (the id of the parent
+    form's entity) is supported.
+
+  # ExpressionResolver, InjectableExecutor
+  Expression.type: How the expression is evaluated; see the expression types reference.
+  Expression.expression: "The expression text: a fixed value, a context path or Java source, depending on `type`."
+  Expression.baseClass: >-
+    For injectables, what the code returns. Visibility rules need
+    BOOLEAN_VALUE, `filterInjectableRef` needs FILTER.
+  Expression.description: Free text for administrators; not used at runtime.

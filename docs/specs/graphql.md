@@ -1,4 +1,5 @@
 ---
+area: infrastructure
 status: done
 topic: "GraphQL migration — code-first with JavaSchemaGenerator, partial data loading"
 ---

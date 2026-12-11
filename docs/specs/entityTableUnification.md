@@ -1,4 +1,5 @@
 ---
+area: lists
 status: future
 topic: "Future refactor — unify ENTITY_LIST and GRID under a single GRID abstraction"
 ---

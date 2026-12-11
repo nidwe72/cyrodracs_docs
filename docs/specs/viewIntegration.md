@@ -1,4 +1,5 @@
 ---
+area: lists
 status: done
 topic: "ViewTree navigation, ViewNode types, view data endpoint"
 ---

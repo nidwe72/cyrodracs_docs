@@ -1,0 +1,52 @@
+@startuml architecture-layers
+' Layers of a cyrodracs application, coloured by ownership — hand-written from the code
+' (cyrodracs fe6f63b, cyrodracs_frontend 47b1f96). Leaks: see dev/framework-vs-app.md.
+!include style.iuml
+set separator none
+skinparam RectangleBorderColor #57606A
+skinparam PackageBorderColor #8C959F
+skinparam ArrowColor #57606A
+skinparam DatabaseBackgroundColor #F6F8FA
+skinparam legendBackgroundColor #FFFFFF
+skinparam legendBorderColor #D0D7DE
+
+package "Browser — Flutter web" {
+  rectangle "App tab\nAppView · FormRendererView · filters · TrinaGrid" as fapp #DDF4FF
+  rectangle "Config editor\nAppConfigEditorView · detail panel · expression editor" as fedit #DDF4FF
+}
+
+package "Backend — Spring Boot" {
+  rectangle "GraphQL API\ncontrollers · JavaSchemaGenerator" as gql #DDF4FF
+  rectangle "Services\nViewDataService · DataFormPersistenceService · DataFormEvaluationService · …" as svc #DDF4FF
+  rectangle "Query engine\nFilterExecutor · ColumnRenderer" as qe #DDF4FF
+  rectangle "Expressions\nExpressionResolver · InjectableExecutor (Janino)" as expr #DDF4FF
+  rectangle "Configuration in memory\nAppConfigStore · AppConfigTreeBuilder" as store #DDF4FF
+  rectangle "Entity classes (JPA)\nCamera · CameraProducer · CameraLensMount · …" as ent #FFE8CC
+}
+
+database "appConfig.db" {
+  rectangle "configuration rows\napp_config_type · app_config_object" as cfg #DAFBE1
+  rectangle "record tables\ncamera · camera_producer · …" as tables #FFE8CC
+}
+
+fapp --> gql
+fedit --> gql
+gql --> svc
+gql --> store : config changes
+svc --> store : reads
+svc --> qe
+svc --> expr
+qe --> ent
+ent --> tables
+store --> cfg
+
+store ..> ent : <color:#CF222E>entity types fixed\n<color:#CF222E>to camera classes
+gql ..> ent : <color:#CF222E>camera queries\n<color:#CF222E>registered here
+
+legend right
+  |<#DDF4FF> framework code |
+  |<#FFE8CC> application code and data |
+  |<#DAFBE1> application configuration |
+  | <color:#CF222E>red: framework places that\n<color:#CF222E>still name the camera app |
+endlegend
+@enduml

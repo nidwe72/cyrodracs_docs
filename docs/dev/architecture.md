@@ -1,47 +1,180 @@
 ---
-covers: {}
-verified: {}
+covers:
+  cyrodracs:
+    - src/main/java/sciens/cyrodracs/appconfig/AppConfigStore.java
+    - src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTreeBuilder.java
+    - src/main/java/sciens/cyrodracs/appconfig/service/AppConfigMutationService.java
+    - src/main/java/sciens/cyrodracs/appconfig/service/ViewDataService.java
+    - src/main/java/sciens/cyrodracs/appconfig/service/FilterExecutor.java
+    - src/main/java/sciens/cyrodracs/appconfig/service/ColumnRenderer.java
+    - src/main/java/sciens/cyrodracs/appconfig/service/DataFormPersistenceService.java
+    - src/main/java/sciens/cyrodracs/appconfig/service/DataFormEvaluationService.java
+    - src/main/java/sciens/cyrodracs/expression/ExpressionResolver.java
+    - src/main/java/sciens/cyrodracs/expression/InjectableExecutor.java
+    - src/main/java/sciens/cyrodracs/graphql/GraphQLSchemaConfig.java
+    - src/main/java/sciens/cyrodracs/user/UserSeeder.java
+  cyrodracs_frontend:
+    - lib/app/app_view.dart
+    - lib/basic/form_renderer_view.dart
+    - lib/models/app_config_node.dart
+    - lib/models/editor_stack.dart
+    - lib/app_config_editor/app_config_service.dart
+verified:
+  cyrodracs: fe6f63b
+  cyrodracs_frontend: 47b1f96
 ---
 
-# Architecture overview
+# Architecture: the map
 
-Current state of the main models, as diagrams. Details are in the specs linked
-from each section. The diagrams are hand-written from the code (sources in
-`docs/../diagrams/`): when a model changes, update its diagram in the same piece
-of work.
+This page is the map of cyrodracs: which parts exist, which of them matter
+most, and how they work together. Read the {doc}`/concepts/index` first if
+words like *entity provider* or *view node* are still new; this page assumes
+them.
 
-## Domain model
+## Three kinds of things
 
-The camera domain: producers, lens mounts, which producers build for which
-mount, and cameras. Spec: `domainEntities.md`.
+Everything in a cyrodracs application belongs to one of three kinds, and the
+colours below are used throughout this page:
 
-```{uml} ../diagrams/domain-entities.puml
-:caption: Camera domain entities (package `sciens.cyrodracs.camera`)
-:alt: Class diagram of Camera, CameraProducer, CameraLensMount, CameraLensMount2CameraProducer and PhotoEquipmentMarketSegment
+- **Framework code** (blue): the same for every application. Lists, forms,
+  filters, the configuration editor, the GraphQL API.
+- **Application code and data** (orange): the entity classes and their
+  tables. For the camera catalog: {cls}`Camera`, {cls}`CameraProducer`, … in the
+  package `sciens.cyrodracs.camera`.
+- **Application configuration** (green): rows in the database that describe
+  the screens. Changed in the config editor, no programming.
+
+```{uml} ../diagrams/architecture-layers.puml
+:caption: The layers of a cyrodracs application, coloured by who owns them. Red dashed arrows: places where framework code still names the camera application. Click to enlarge.
+:alt: Layer diagram: the Flutter App tab and Config editor call the GraphQL API; the backend has services, a query engine, expressions and the configuration in memory (framework, blue) and the entity classes (application, orange); appConfig.db holds configuration rows (green) and record tables (orange). Two red dashed arrows mark framework code that names the camera classes.
 ```
 
-## AppConfig meta-model
+The red arrows are honest about the current state: the list of entity types
+and the GraphQL setup still name the camera classes directly, so a new
+application needs code changes there. All such places are listed in
+{doc}`framework-vs-app`.
 
-The whole UI is configuration: one `AppConfig` tree with data forms, view
-nodes, entity providers and renderers, and expressions. Child objects are
-contained in the tree; other objects are referenced by their `code`
-(fields ending in `Ref`). Specs: `appConfig.md`, `dataForms.md`,
-`dataBinding.md`, `viewIntegration.md`, `expressions.md`, `gridElement.md`.
+## The concepts and how they connect
+
+```{uml} ../diagrams/concept-map.puml
+:caption: The building blocks of the configuration and their relations.
+:alt: Concept map: a view node has table columns, shows rows of an entity provider and opens a data form; columns are formatted by an entity renderer; a provider has a filter, which can be computed by an expression, and selects records of an entity type; a data form has form elements, which take choices or rows from providers, are formatted by renderers, can be visible only if an expression says so, and (grid) open another form for adding.
+```
+
+Read it as sentences: *a view node shows rows of an entity provider*; *a
+form element takes its choices from an entity provider*; *a filter can be
+computed by an expression*. The orange box is where configuration meets
+code: every provider, renderer and form works with one entity type, and each
+entity type stands for one Java entity class. For the real camera
+configuration drawn the same way, see {doc}`/concepts/configuration`.
+
+## The story: the life of a configuration
+
+An administrator opens the **config editor** and adds a new list view, say
+*Chinon Cameras*. The editor sends GraphQL mutations; the backend's
+{cls}`AppConfigMutationService` stores each field as a row in the table
+`app_config_object`. Right after saving, the backend rebuilds its in-memory
+configuration: {cls}`AppConfigTreeBuilder` reads all rows and assembles one
+{cls}`AppConfig` tree, which {cls}`AppConfigStore` keeps. From now on every request
+sees the new view.
+
+A user opens the **App tab**. {cls}`AppView` asks for the configuration and draws
+the view tree on the left. The user double-clicks *Chinon Cameras*. Two
+requests go out at once: one asks which filter input fits each column, the
+other asks for the first page of rows. On the backend, {cls}`ViewDataService`
+looks up the view in memory, finds its entity provider, and hands provider
+filter, column filters and sort order to {cls}`FilterExecutor`, which builds a
+database query through JPA. For each row and column, {cls}`ColumnRenderer` turns
+the value into text — a related producer with its entity renderer. Back in
+the browser, the rows become a `TrinaGrid` table.
+
+The user clicks ✎ on a row. {cls}`AppView` opens the view's data form on top of
+the list (forms are stacked, see {cls}`EditorStack`). {cls}`FormRendererView` draws one
+input per form element and asks the backend which elements are visible and
+which choices each selection list offers; expressions are evaluated here, by
+{cls}`ExpressionResolver` and {cls}`InjectableExecutor`. When the user clicks *Submit*,
+all values go to the backend in one request, and {cls}`DataFormPersistenceService`
+checks and saves them in one database transaction.
+
+That is the whole cycle: **configure → store as rows → build the tree in
+memory → show → edit → save**. Each step is explained in detail in one of the
+workflows below.
+
+## The workflows in one line each
+
+| Workflow | Read it when you want to know … |
+|---|---|
+| {doc}`workflows/app-start` | how the backend finds its database and builds the configuration, and how the frontend starts |
+| {doc}`workflows/list-view` | how a click on a tree entry becomes a filled table |
+| {doc}`workflows/column-filters` | how header filters and sorting become part of the query |
+| {doc}`workflows/forms` | how a form is opened, evaluated while editing, and saved |
+| {doc}`workflows/expressions` | how code stored in the configuration is compiled and run |
+| {doc}`workflows/config-editor` | how the editor changes the configuration and the backend picks it up |
+
+## Which classes matter
+
+The backend has about 110 classes, the frontend about 40 files. You do not
+need most of them to understand the system. **Core** classes carry the main
+ideas; **supporting** ones do one specific job for a core class;
+**infrastructure** wires things together.
+
+### Backend (`sciens.cyrodracs`)
+
+| Tier | Classes | Notes |
+|---|---|---|
+| **Core: the configuration** | {cls}`AppConfig`, {cls}`ViewNode`, {cls}`TableColumn`, {cls}`EntityProvider`, {cls}`FilterNode`, {cls}`EntityRenderer`, {cls}`DataForm`, {cls}`DataFormElement`, {cls}`Expression`, {cls}`VisibilityRule`, {cls}`AddAction`, {cls}`ContextBinding` | the building blocks in memory (package `appconfig`) |
+| **Core: configuration lifecycle** | {cls}`AppConfigStore`, {cls}`AppConfigTreeBuilder`, {cls}`DataFormEntityType` | load, hold and rebuild the tree; {cls}`DataFormEntityType` is the seam to the application's entity classes |
+| **Core: runtime** | {cls}`ViewDataService`, {cls}`FilterExecutor`, {cls}`ColumnRenderer`, {cls}`DataFormEvaluationService`, {cls}`DataFormPersistenceService`, {cls}`ExpressionResolver`, {cls}`InjectableExecutor` | lists, queries, display text, form evaluation, saving, expressions |
+| **Supporting** | {cls}`GridDataService`, {cls}`EntitySelectService`, {cls}`PickerCandidatesService`, {cls}`ColumnFilterMetadataService`, {cls}`UserFilterInputs`, {cls}`FilterProjector`, {cls}`EnumValuesService`, {cls}`DataBindingService`, {cls}`PendingDotPathResolverService`, {cls}`EditorEntityBuilder`, {cls}`InjectableSourceBuilder`, {cls}`CompileCheckService`, {cls}`ExpressionTypeResolver`, {cls}`AppConfigMutationService`, {cls}`AppConfigTypeSeeder` | each serves one core class; {cls}`AppConfigTypeSeeder` is where a new configuration field is declared |
+| **Infrastructure** | {cls}`GraphQLSchemaConfig`, {cls}`JavaSchemaGenerator`, {cls}`GraphQlSourceConfig`, the controllers in `graphql/controller`, {cls}`JsonScalar`, {cls}`YearMonthScalar`, {cls}`CorsConfig`, `appconfig/persistence/*`, {cls}`BootstrapDataSourceConfig` | controllers are thin: they only call services |
+| **Application** | package `camera` | the camera catalog's entity classes and repositories |
+| **Not used by the UI** | {cls}`HelloController`, {cls}`TestNode`, the root-package `DataForm` / `DataFormElement` records; package `user` (seeds a user table nothing reads yet) | leftovers from early development |
+
+### Frontend (`lib/`)
+
+| Tier | Files | Notes |
+|---|---|---|
+| **Core** | `app/app_view.dart`, `basic/form_renderer_view.dart`, `models/app_config_node.dart`, `models/editor_stack.dart`, `app_config_editor/app_config_service.dart` | the App tab, the form renderer, the configuration model and its loading |
+| **Supporting** | `widgets/filters/*`, `widgets/grid/*`, the rest of `app_config_editor/*` | filter inputs, the table, the editor's panels |
+| **Infrastructure** | `main.dart`, `home_page.dart`, `graphql_client.dart`, `theme/` | start-up, tabs, connection, look |
+| **Not used by the App tab** | `basic/basic_tab.dart`, `data_form_renderer/`, `admin/config_view.dart` | the *Playground* tab and a test tree view |
+
+### Not to be confused with
+
+| Name | is not … |
+|---|---|
+| {cls}`ColumnRenderer` (backend service that produces cell text) | an {cls}`EntityRenderer` (configuration building block with a template) |
+| `sciens.cyrodracs.appconfig.DataForm` (the configuration building block) | `sciens.cyrodracs.DataForm` (a leftover demo record in the root package) |
+| `basic/form_renderer_view.dart` (renders every form in the App tab) | `data_form_renderer/` (used only by the Playground tab) |
+| "grid" as in `TrinaGrid` (the table widget of every list) | the `GRID` form element (an embedded table inside a form) |
+
+## Details: the models
+
+The diagrams below show the models completely. They are hand-written from the
+code; when a model changes, its diagram is updated in the same piece of work.
+
+### Configuration model
 
 ```{uml} ../diagrams/appconfig-model.puml
-:caption: AppConfig meta-model (package `sciens.cyrodracs.appconfig`) — click to enlarge
+:caption: All configuration classes and fields (package `sciens.cyrodracs.appconfig`). Click to enlarge.
 :alt: Class diagram of the AppConfig tree: data forms, elements, view nodes, entity providers and renderers, expressions
 ```
 
-## Storage model
+### Storage model
 
-The AppConfig tree is stored generically in two tables: `app_config_type`
-describes the classes and fields (the schema side), `app_config_object` holds
-one row per tree node (the instance side). The bootstrap DB tells the backend
-which database to use. Spec: `appConfig.md`, sections *Persistence* and
-*Bootstrap Database*.
+The configuration is stored generically in two tables: `app_config_type`
+describes which building blocks and fields exist, `app_config_object` holds
+one row per node of the tree. The bootstrap database says which database to
+use (see {doc}`/admin/setup`).
 
 ```{uml} ../diagrams/storage-model.puml
-:caption: AppConfig storage and bootstrap database
+:caption: Configuration storage and bootstrap database
 :alt: Table diagram of app_config_type, app_config_object and the bootstrap table APP_CONFIG_DATABASE
+```
+
+### Camera domain (application)
+
+```{uml} ../diagrams/domain-entities.puml
+:caption: The camera catalog's entity classes (package `sciens.cyrodracs.camera`)
+:alt: Class diagram of Camera, CameraProducer, CameraLensMount, CameraLensMount2CameraProducer and PhotoEquipmentMarketSegment
 ```

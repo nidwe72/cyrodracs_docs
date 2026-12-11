@@ -1,4 +1,5 @@
 ---
+area: configuration-model
 status: done
 topic: "Camera domain model (Producer, LensMount, Camera)"
 ---
