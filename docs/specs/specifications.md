@@ -74,13 +74,13 @@ Generated from the `shipped` dates in the specs' front matter.
   the framework and its concepts independent of a domain (the natural
   place for a test-data factory, see `testing.md` T6).
 
-### 🔜 UI tests (Playwright for Java)
+### ✅ UI tests (Playwright for Java)
 
-- Specified in `testing.md` (2026-12-11): one smoke set of 5–15 core
-  flows in a new repo `photracs_tests_ui`, test IDs from configuration
-  codes via Flutter semantics, one command `run.sh` with a short
-  summary, a committed DB snapshot as test data. Trial run done
-  (`testing.md` T9.2); next: infrastructure (T9.4).
+- **Done 2026-12-11** (`testing.md`): repo `photracs_tests_ui` with 17
+  UI tests (smoke set) in about 40 s, test IDs from configuration codes
+  via Flutter semantics, one command `run.sh` with a short summary, a
+  committed DB snapshot as test data; Developer Guide page "Testing".
+  Next: the bug fixes, each with a test on the layer where it shows.
 
 ### Next feature: Lenses (Objektive)
 

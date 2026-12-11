@@ -16,6 +16,7 @@ For people who change the framework or build an application on it.
 | 3 | {doc}`workflows/index` | what happens between a click and the database, one sequence diagram per workflow, in the order of the concept pages |
 | 4 | {doc}`framework-vs-app` | where the framework still knows the camera catalog, and how to separate them |
 | 5 | {doc}`howtos` | recipes for typical changes: a new element type, a new entity, … |
+| 6 | {doc}`testing` | the three test layers, running and writing UI tests |
 
 ```{toctree}
 :maxdepth: 1
@@ -25,4 +26,5 @@ architecture
 workflows/index
 framework-vs-app
 howtos
+testing
 ```

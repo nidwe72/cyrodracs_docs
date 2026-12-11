@@ -1,8 +1,9 @@
 ---
 area: infrastructure
-status: in-progress
+status: done
 topic: "UI tests (Playwright for Java): test layers, test IDs, runner, test data"
-status_note: "T9.1–T9.5 done (infrastructure, one green test); next T9.6 test IDs"
+status_note: "17 UI tests (smoke set T7) green; next: regression tests with the bug fixes"
+shipped: 2026-12-11
 ---
 
 # UI Tests Specification
@@ -100,9 +101,12 @@ test writes `getByTestId("grid.cameras")`.
   `basic/basic_tab.dart`, `home_page.dart`); all of them use the define.
 - The identifiers themselves are **always** set (not only in E2E builds):
   they cost nothing while semantics is off. All of them go through one
-  helper `testId(String id, Widget child)` so they can be changed in one
-  place. `container: true` is required; without it the node can be merged
-  into its parent and the identifier disappears.
+  helper `testId(String id, Widget child)` (`lib/widgets/test_id.dart`)
+  so they can be changed in one place. Both `container: true` and
+  `explicitChildNodes: true` are required: without the first the node can
+  be merged into its parent, without the second a descendant's semantics
+  (e.g. the button of a dropdown) annotates the node and the identifier
+  disappears. Both lost IDs in practice.
 
 ### T4.2 Scheme
 
@@ -110,20 +114,30 @@ IDs are built from **configuration codes**. Config codes are therefore
 part of the tests' API: renaming a code breaks the tests that use it, on
 purpose.
 
+`<grid>` is the scope of a grid: the ViewNode code for an entity list,
+`<form>.<element>` for a GRID element inside a form.
+
 | ID | Element | Code comes from |
 |---|---|---|
 | `menu.<view>` | a node in the navigation tree | ViewNode code |
-| `grid.<view>` | the grid of an entity list | ViewNode code |
-| `grid.<view>.total` | the "(N total)" text of a list | |
-| `grid.<view>.row.<pk>.<column>` | a data cell | entity `id`, column key |
-| `grid.<view>.row.<pk>.edit` / `.delete` | the row's action buttons | |
-| `filter.<view>.<column>` | a column's filter input | column key |
+| `path.<n>` | entry n of the editor path above a form (0 = the list) | |
+| `grid.<grid>` | a grid | ViewNode code / DataForm + element code |
+| `grid.<view>.total` | the "(N total)" text of an entity list | |
+| `grid.<grid>.row.<pk>.<column>` | a data cell | entity `id`, column key |
+| `grid.<grid>.pending.<i>.<column>` | a cell of a not yet saved row in a form GRID | index of the pending row |
+| `grid.<grid>.row.<pk>.edit` / `.delete` | a row's buttons; `grid.<grid>.pending.<i>.remove` for pending rows | |
+| `grid.<grid>.add`, `.clearFilters`, `.reload` | the grid's header buttons | fixed names |
+| `grid.<view>.page.first`, `.page.prev`, `.page.next`, `.page.last` | paging of an entity list | fixed names |
+| `filter.<grid>.<column>` | a column's filter input | column key |
+| `sort.<grid>.<column>` | a column's label, which cycles the sort order | column key |
 | `form.<form>` | an open form | DataForm code |
-| `field.<form>.<element>` | a form field | DataForm code, element code |
-| `grid.<form>.<element>` | a GRID element inside a form | DataForm code, element code |
-| `grid.<form>.<element>.row.<pk>.<column>` | a cell in that grid | |
-| `action.<code>` | an action that has a config code (e.g. an AddAction) | action code |
-| `action.save`, `action.cancel`, `action.add`, `action.reload`, `action.clearFilters`, `action.page.next`, `action.page.prev`, `action.page.first`, `action.page.last` | fixed buttons without a config code | fixed names |
+| `form.<form>.save` | its save button | |
+| `field.<form>.<element>` | a form field (any type, including GRID elements) | DataForm code, element code |
+| `dialog.confirm`, `dialog.cancel` | the buttons of a confirmation dialog | fixed names |
+
+Buttons are scoped to their grid or form (not global `action.*` names,
+as first planned), because a form can contain a GRID element with its
+own "Add" while the entity list's buttons are gone.
 
 Rules:
 
@@ -149,13 +163,17 @@ Rules:
 | Text field | The real `<input>` is a child of the element with the ID. Its value is empty until the field has focus. | `field(...).value()` focuses first; `fill()` targets the child `<input>` |
 | Edit/delete icon | Normal click works. | `row(...).edit()` |
 | Role locators | Work for tabs and paging buttons; tree nodes and cells have no role. | testkit uses IDs, role locators are optional |
+| Typing | `fill()` on the semantics `<input>` is not reliable: after a screen change (e.g. back from a form) Flutter receives keystrokes through another editing element, and the filled value never reaches the widget. | `FlutterUi.replaceText`: click the input, select all, type with the keyboard |
+| Select field | Its text is the label and the selected value on two lines. | `Field.value()` returns the value line; `Field.choose(text)` opens it and clicks the menu item |
+| Merged texts | Texts without an ID can sit in a parent's `aria-label` (e.g. the admin tree header "Config Tree"). | `FlutterUi.textOnPage` also searches aria-labels |
+| Saving / deleting | These are GraphQL mutations (`SaveFormData`, `DeleteViewEntity`), not queries. | `waitForGraphQl` matches `query <Name>` and `mutation <Name>` |
 
 ## T5 Runner `run.sh`
 
 One command for people and assistants.
 
 ```text
-./run.sh [--rebuild] [--refresh-snapshot] [--keep-running] [--help] [-- <JUnit filter>]
+./run.sh [--rebuild] [--refresh-snapshot] [--headed] [--keep-running] [--help] [-- <JUnit filter>]
 ```
 
 Steps:
@@ -197,8 +215,12 @@ FAIL CameraFormTest.opensStoredValues
   Playwright trace (`trace.zip`, open with `show-trace`), screenshot.
   Plus the backend and Maven logs of the run.
 - Flags: `--rebuild` forces both builds; `--refresh-snapshot` see T6;
-  `--keep-running` leaves backend and web server up after the run for
-  manual inspection (prints the URLs); `--help`.
+  `--headed` shows the browser, pauses 500 ms after every testkit step
+  and marks each click with a red dot, to watch a run (not Playwright's
+  `slowMo`: it would also delay the second click of a double tap beyond
+  Flutter's double-tap limit); `--keep-running` leaves backend and web
+  server up after the run for manual inspection (prints the URLs);
+  `--help`.
 
 ## T6 Test data
 
@@ -229,27 +251,30 @@ FAIL CameraFormTest.opensStoredValues
 
 ## T7 Smoke set
 
-Proposal; final list fixed in T9.7. Order: read-only tests first, then
-the tests that change data (`@Order` + JUnit class ordering).
+17 tests in 7 classes (`photracs_tests_ui/suite`), in this order
+(class `@Order`, read-only first):
 
-| # | Flow | Checks |
-|---|---|---|
-| 1 | App loads | menu shows the view nodes; producer list is not empty (canary: right DB) |
-| 2 | Camera list | total equals GraphQL `totalCount`; next/previous page |
-| 3 | Filter + sort | filter name "Nikon F2S" → row 214; sort by name changes the first row |
-| 4 | Filtered view | view `Nikon` shows only Nikon cameras |
-| 5 | Open camera form | stored values shown: name, producer, release year |
-| 6 | Producer form with embedded grid | `lensMountMappings` grid shows the producer's mounts |
-| 7 | Create, edit, delete a camera | `e2e-<ts>`: add → save → find via filter → edit name → save → reload shows it → delete → gone |
-| 8 | Entity select | choose a producer in the camera form, save, reload shows it |
-| 9 | Admin view opens | config tree loads (read-only) |
+| # | Class | Flows | Checks |
+|---|---|---|---|
+| 1 | `AppLoadsTest` | app loads (canary) | every ViewNode of the configuration has its menu node; the first producer from GraphQL is in the producer list (right DB) |
+| – | `TestIdsTest` | test IDs (T9.6) | the expected IDs on the camera list, the camera form and the producer form with its GRID; field IDs for every element of the form, taken from the configuration |
+| 2–4 | `CameraListTest` | list, paging, filter, sort, filtered view | total and first page equal GraphQL `viewData`; next/previous page; filter "Nikon F2S" → rows 214, 215; sort by name ascending/descending equals GraphQL with `userSort`; view `Nikon`: total from GraphQL, every producer cell starts with "Nikon" |
+| 5–6 | `FormsTest` | forms | camera 214 shows "Nikon F2S", producer Nikon, release year "1973-01"; producer 7 (Pentax) shows its lens mounts M42 (row 2) and K-mount (row 5) |
+| 9 | `AdminViewTest` | admin view | the Admin tab loads the config tree (header + root node from GraphQL) |
+| 7–8 | `CameraLifecycleTest` (last) | create, entity select, edit, reload, delete | `e2e-<time>` camera with producer Mamiya: saved, found by filter, total + 1; renamed and producer changed to Nikon; after a page reload both stay; deleted → filter finds nothing |
 
-Runtime budget for the whole run (with builds cached): under 3 minutes.
+Runtime (2026-12-11, builds cached): 34–36 s for the tests, about 40 s for
+the whole `run.sh`; three runs in a row green. First run with both builds
+about 1.5 min.
 
 ## T8 Test rules
 
-- No fixed sleeps. Wait for the GraphQL response that loads the data
-  (`waitForResponse`) or for an element. SQLite runs one write at a time,
+- No fixed sleeps. Wait for the GraphQL operation a click causes
+  (`ViewData` list, `LoadFormData` form opens, `SaveFormData` save,
+  `DeleteViewEntity` delete) or for an element. (Two short pauses remain
+  inside testkit: 100 ms between the clicks of a double tap, and after
+  focusing a field, where Flutter syncs the value without a network
+  event.) SQLite runs one write at a time,
   so a slow save can delay the next read.
 - GraphQL responses are used for waiting and as the expected value, not
   as the assertion itself; the data is already tested in the backend
@@ -315,21 +340,24 @@ gets an entry under "Running" pointing to `photracs_tests_ui/run.sh`,
 and `run.sh --help` explains the flags and the output. Done as part of
 T9.4.
 
-### T9.6 Test IDs in the frontend
+### T9.6 Test IDs in the frontend — done 2026-12-11
 
-`testId()` helper; IDs per T4.2 on list grid and cells (`app/app_view.dart`),
-embedded grid (`basic/form_renderer_view.dart`), filter inputs, form
-fields, menu nodes, action buttons. testkit helpers: `openMenu`,
-`grid(...).filter/row/cell`, `form(...).field(...).fill/value`,
-`action(...).click`. Done when a testkit test confirms the expected IDs
-on the main screens and `flutter analyze` is clean.
+`testId()` helper (`lib/widgets/test_id.dart`) and the IDs of T4.2 in
+`app/app_view.dart` (menu, path, list grid, total, cells, row and header
+buttons, paging, filters, dialogs), `basic/form_renderer_view.dart`
+(form, fields, save, GRID elements with cells, buttons, filters,
+dialogs) and the grid header (`widgets/grid/trina_grid_adapter.dart`,
+`trina_grid_header.dart`: sort). testkit: `TestIds`, `EntityList`,
+`EntityForm`, `Field`, `FormGrid`. `TestIdsTest` checks the main
+screens. Found on the way: `explicitChildNodes` (T4.1), the typing and
+select-field rules (T4.3).
 
-### T9.7 Smoke set
+### T9.7 Smoke set — done 2026-12-11
 
-The flows of T7. Done when the whole set passed three runs in a row
-(flakiness check) within the runtime budget; runtime recorded here.
+The tests of T7; three runs in a row green, runtime in T7.
 
-### T9.8 Docs
+### T9.8 Docs — done 2026-12-11
 
-Developer Guide page "Testing" (layers, running, adding a UI test, test
-IDs); this spec's status → done; roadmap in `specifications.md`.
+Developer Guide page `dev/testing.md` (layers, running, how widgets are
+found, test data, writing a test); this spec's status → done; roadmap in
+`specifications.md`.

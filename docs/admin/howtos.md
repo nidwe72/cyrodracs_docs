@@ -21,7 +21,7 @@ covers:
     - lib/app/app_view.dart
 verified:
   cyrodracs: adca997
-  cyrodracs_frontend: b7676af
+  cyrodracs_frontend: 106b159
 ---
 
 # How-to guides
