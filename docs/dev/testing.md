@@ -58,8 +58,8 @@ photracs_tests_ui/run.sh --help              # all options
 The output is a few lines:
 
 ```text
-UI tests  snapshot 2026-12-11 (6fe13b37e699)  backend adca997  frontend b7676af
-PASS 17  FAIL 0  SKIP 0   36 s
+UI tests  snapshot 2026-12-11 (96b75abfabd5)  backend 587e720  frontend 57941b5
+PASS 22  FAIL 0  SKIP 0   44 s
 ```
 
 A failed test adds its name, the first line of the error with the element

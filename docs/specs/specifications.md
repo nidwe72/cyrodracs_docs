@@ -25,11 +25,13 @@ Generated from the `shipped` dates in the specs' front matter.
 
 1. Human-facing documentation (done 2026-12-10/11, below)
 2. UI tests with Playwright for Java (`testing.md`): before the bug fixes,
-   so every fix can bring a regression test (decided 2026-12-11)
+   so every fix can bring a regression test (decided 2026-12-11; done
+   2026-12-11)
 3. Fix the bugs found while writing the guides: plan agreed 2026-12-12
    ("Bug fixes: plan" below, phases B0–B6, then the editability feature
    F1); each fix comes with a test on the layer where the bug shows and
-   deletes its `{known-issue}` boxes
+   deletes its `{known-issue}` boxes (done 2026-12-12, including the
+   findings from re-checking the guides)
 4. Framework / application separation (below)
 5. The Lenses feature (below)
 
