@@ -15,8 +15,8 @@ covers:
     - lib/data_form_renderer/data_form_renderer_view.dart
     - lib/models/app_config_node.dart
 verified:
-  cyrodracs: adca997
-  cyrodracs_frontend: 106b159
+  cyrodracs: 587e720
+  cyrodracs_frontend: 57941b5
 ---
 
 # Glossary
@@ -58,6 +58,11 @@ written: {doc}`/concepts/notation`.
 : The part of the frontend for creating and changing the configuration; see
   {doc}`/admin/tutorial`.
 
+**Config issue** ({cls}`ConfigIssue`)
+: A problem or warning found in the stored configuration, for example a
+  dangling reference or a piece the backend skipped while loading; listed in
+  {ui}`Admin` → {ui}`Config issues`; see {doc}`/admin/setup`.
+
 **Configuration**
 : The tree of named building blocks, stored in the tables `app_config_type`
   and `app_config_object`, that describes the screens of an application
@@ -78,6 +83,16 @@ written: {doc}`/concepts/notation`.
 **Data form** ({cls}`DataForm`)
 : The form for creating and editing one kind of record, e.g.
   {cfg}`camera <DataForm>`; see {doc}`/concepts/building-a-form`.
+
+**Editable** ({attribute}`editable <DataFormElement>`)
+: Whether users may change a form element's value; a field that is not
+  editable shows a lock and its value is never saved. New elements start as
+  not editable; see {doc}`/admin/howtos`.
+
+**Editability rule** ({cls}`EditabilityRule`)
+: A `BOOLEAN_VALUE` expression that decides per record whether a form
+  element is editable, instead of its editable checkbox; see
+  {doc}`/admin/howtos`.
 
 **Editor entity** (built by {cls}`EditorEntityBuilder`)
 : An unsaved copy of the record being edited, filled from the current form
@@ -106,7 +121,7 @@ written: {doc}`/concepts/notation`.
 
 **Expression** ({cls}`Expression`)
 : A value or filter computed while the application runs, referred to by code;
-  see {doc}`/concepts/dynamic-forms` and {doc}`/reference/expression-types`.
+  it only reads data, never changes it, and runs only in forms; see {doc}`/concepts/dynamic-forms` and {doc}`/reference/expression-types`.
 
 **Filter node** ({cls}`FilterNode`)
 : One part of a provider's fixed filter: a comparison (`COMPARISON`) or a
@@ -138,7 +153,8 @@ written: {doc}`/concepts/notation`.
 
 **Mandatory** ({attribute}`mandatory <DataFormElement>`)
 : Marks a form element whose value must be filled in before the form can be
-  saved.
+  saved; the form shows {ui}`*` after its label, and empty text counts as
+  missing.
 
 **Pending child** ({cls}`PendingChild`)
 : A grid row added while the parent record is still new, kept in the browser
@@ -178,7 +194,7 @@ written: {doc}`/concepts/notation`.
 |---|---|
 | {cls}`ColumnRenderer`: backend service that produces the text of every list cell | an {cls}`EntityRenderer`: configuration element with a template |
 | {cls}`DataForm` and {cls}`DataFormElement` in the package `sciens.cyrodracs.appconfig`: the configuration elements | the records of the same names in the root package `sciens.cyrodracs`: demo leftovers (that `DataFormElement` even has a `label`; the real one has none) |
-| the tab {ui}`Admin` → {ui}`Config editor`: edits the configuration | the tab {ui}`Admin` → {ui}`Config`: shows a generated test tree, unrelated to the configuration |
+| the tab {ui}`Admin` → {ui}`Config editor`: edits the configuration, and {ui}`Admin` → {ui}`Config issues`: lists its problems | the tab {ui}`Admin` → {ui}`Config`: shows a generated test tree, unrelated to the configuration |
 | the tab {ui}`App`: renders every configured form with {cls}`FormRendererView` | the tab {ui}`Playground`: test pages from development, with their own {cls}`DataFormRendererView` |
 | {attribute}`label <ViewNode>`: text of a tree entry | {attribute}`header <TableColumn>`: title of a column; and a form field, which has no label and shows its element's **code** |
 | an element's **code**, e.g. the form element {cfg}`cameraProducer <DataFormElement>` in {cfg}`camera <DataForm>` | its **data binding**, the attribute {attribute}`producer <Camera>`; {attribute}`reloadOnChangeOf <DataFormElement>` and {attribute}`target <ContextBinding>` name element codes, not attributes |

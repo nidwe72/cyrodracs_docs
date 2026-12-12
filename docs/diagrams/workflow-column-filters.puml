@@ -38,7 +38,7 @@ SFI -> AV : _onColumnFilterChanged(key, value)
 User -> ERI : focus "Producer" filter
 ERI -> CFC : query entityRefPickerCandidates\n(scope, columnKey, term, userFilter)
 CFC -> PCS : getCandidates(…)
-PCS -> PCS : stripPickerOwnFilter;\nmaterialiseFilter
+PCS -> PCS : stripPickerOwnFilter;\nlistViewFilter (fixed conditions)
 PCS -> DB : candidates restricted to\nvalues in the visible rows
 DB --> PCS : entities
 PCS --> ERI : items (id, label)
@@ -53,10 +53,11 @@ AV -> AV : _onSortToggle(key)\ncycleSortDirection
 AV -> AV : _composeUserFilter()\nuserSort = [field, direction]
 AV -> VQC : query viewData(viewNodeCode, page 0,\nsize, userFilter, userSort)
 VQC -> VQC : UserFilterInputs\n.toFilterNode / .toSortFields
-VQC -> FE : via ViewDataService.getDataPaged:\nexecutePagedQuery(…, userFilter, userSort)
+VQC -> FE : via ViewDataService.getDataPaged:\nlistViewFilter(provider),\nsortByShownText(userSort, …)
+VQC -> FE : executePagedQuery(…, userFilter, sort)
 FE -> FE : mergeFilters(provider filter,\nuserFilter) → AND_GROUP
 FE -> FE : sort = userSort if set,\nelse provider sortFields; then id
-FE -> DB : count + data query\n(buildPredicate, walkPath)
+FE -> DB : count + data query\n(buildPredicate, walkPath,\nLIKE … ESCAPE)
 DB --> FE : totalCount, entities
 FE --> AV : rendered rows (see list view)
 AV --> User : filtered, sorted table

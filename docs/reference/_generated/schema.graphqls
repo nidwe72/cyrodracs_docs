@@ -102,7 +102,15 @@ type AppConfig {
   entityRenderers: [EntityRenderer]
   expressions: [Expression]
   id: Int
+  version: String
   viewTree: [ViewNode]
+}
+
+type ConfigIssue {
+  code: String
+  message: String
+  nodeId: Int
+  severity: String
 }
 
 type DataForm {
@@ -114,8 +122,10 @@ type DataForm {
 
 type DataFormElement {
   addAction: AddAction
+  bindingProblem: String
   code: String
   dataBinding: String
+  editabilityRule: EditabilityRule
   entityProviderRef: String
   entityRendererRef: String
   id: Int
@@ -123,6 +133,7 @@ type DataFormElement {
   tableColumns: [TableColumn]
   type: DataFormElementType
   visibilityRule: VisibilityRule
+  editable: Boolean
   mandatory: Boolean
 }
 
@@ -216,7 +227,6 @@ type SortField {
 
 type ColumnFilterMeta {
   columnKey: String
-  entityProviderRef: String
   entityRendererRef: String
   enumValues: [String]
   filterType: ColumnFilterType
@@ -253,7 +263,10 @@ type EntityOption {
 }
 
 type ElementState {
+  editable: Boolean
   options: [EntityOption]
+  value: JSON
+  hasValue: Boolean
   visible: Boolean
 }
 
@@ -345,6 +358,12 @@ type CompileWarning {
   message: String
 }
 
+type EditabilityRule {
+  code: String
+  expressionRef: String
+  id: Int
+}
+
 type TypeContext {
   methods: [[MethodInfo]]
   variables: [String]
@@ -352,6 +371,7 @@ type TypeContext {
 
 type Query {
     appConfig: AppConfig
+    configIssues: [ConfigIssue]
     appConfigTypes: [AppConfigTypeEntity]
     appConfigTypeEnumValues(typeCode: String!): [String]
     dataFormData(dataFormCode: String!, entityId: Int!): DataFormData
@@ -376,6 +396,7 @@ type Mutation {
     updateAppConfigNode(id: Int!, input: UpdateNodeInput!): AppConfig
     copyAppConfigNode(id: Int!, newCode: String!): AppConfig
     deleteAppConfigNode(id: Int!): AppConfig
+    setAppConfigChildValues(input: SetChildValuesInput!): AppConfig
     addDataFormElement(input: AddDataFormElementInput!): AppConfig
     updateDataFormElementFull(input: UpdateDataFormElementFullInput!): AppConfig
     updateDataForm(input: UpdateDataFormInput!): AppConfig
@@ -498,6 +519,16 @@ input PendingChildInput {
     values: JSON
     pendingChildren: [PendingChildInput]
 }
+input ChildValueInput {
+    typeCode: String!
+    code: String
+    enumValue: String
+}
+input SetChildValuesInput {
+    id: Int!
+    code: String
+    values: [ChildValueInput!]!
+}
 input AddNodeInput {
     parentObjectId: Int
     typeCode: String!
@@ -512,6 +543,7 @@ input AddDataFormElementInput {
     parentFormId: Int!
     code: String!
     type: DataFormElementType
+    editable: Boolean
 }
 input UpdateDataFormElementFullInput {
     elementId: Int!

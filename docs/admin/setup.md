@@ -14,8 +14,8 @@ covers:
     - lib/graphql_client.dart
     - lib/home_page.dart
 verified:
-  cyrodracs: adca997
-  cyrodracs_frontend: b7676af
+  cyrodracs: 587e720
+  cyrodracs_frontend: 57941b5
 ---
 
 # Setup and operation
@@ -99,7 +99,15 @@ list is not empty).
 When the backend starts, it also adds any **missing configuration types** to
 `app_config_type` (it never removes or changes existing ones), and Hibernate
 adds missing tables and columns for the entities (`ddl-auto=update`). Existing
-data is kept.
+data is kept. When the type `Editable` is added (once per database), every
+existing form element gets an explicit editable value: not editable for a
+binding with a dot (such as `producer.foundationYear`), editable for all
+others.
+
+A **broken configuration does not stop the backend.** A piece that cannot be
+loaded (for example an unknown enum value, a duplicate code or a
+{attribute}`reloadOnChangeOf <DataFormElement>` naming a missing element) is
+skipped and logged as a warning; the {ui}`Config issues` tab lists it.
 
 Only SQLite is used. A PostgreSQL driver is included, but the database
 dialect is set to SQLite in `application.properties`.
@@ -107,9 +115,12 @@ dialect is set to SQLite in `application.properties`.
 ### Development and test databases
 
 `cyrodracs_db/test/` holds a second pair of files with the same structure.
-The backend's automated tests (`./mvnw test`) use them, through
+The backend's automated tests (`./mvnw test`) start from them, through
 `cyrodracs/src/test/resources/application.properties`, so tests never touch
-the real data. The two pairs are **not synchronized automatically**: after
+the real data: each test run works on a fresh temporary copy of
+`cyrodracs_db/test/appConfig.db` with the test configuration
+(`photracs_tests_ui/snapshot/test-config.sql`) applied, and the file itself is
+never written. The two pairs are **not synchronized automatically**: after
 changing the configuration or the database structure in the development
 database, make the same change in the test database if the tests rely on it.
 
@@ -128,18 +139,14 @@ The frontend has three tabs:
 | Tab | What it shows |
 |---|---|
 | {ui}`App` | the application itself: the view tree on the left, lists and forms on the right |
-| {ui}`Admin` | sub-tab {ui}`Config editor`: edit the configuration. (The second sub-tab, {ui}`Config`, only shows a generated test tree and is not related to the configuration.) |
+| {ui}`Admin` | sub-tab {ui}`Config editor`: edit the configuration; sub-tab {ui}`Config issues`: problems and warnings found in the stored configuration. (The sub-tab {ui}`Config` only shows a generated test tree and is not related to the configuration.) |
 | {ui}`Playground` | test pages used during development |
 
 Changes saved in the config editor take effect at once, in the backend and
-in the {ui}`App` tab.
-
-```{known-issue}
-The {ui}`App` tab reads the view tree only when it is built, so new or
-renamed views appear only after switching to another tab and back, or after
-reloading the page (`F5`). Changed code of an expression takes effect only
-after a backend restart, because compiled expressions are cached.
-```
+in the {ui}`App` tab: it reads the view tree again each time it is selected.
+A list or form open there stays open while another tab is selected; a form
+opened before a configuration change shows the notice
+{ui}`The configuration has changed.` with a {ui}`Reload form` button.
 
 ## Stopping
 

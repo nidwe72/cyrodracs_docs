@@ -20,6 +20,7 @@ box "Backend (Spring)" #FFFFFF
   participant "ViewQuery\nController" as VQC
   participant "GridData\nService" as GDS
   participant "DataMutation\nController" as DMC
+  participant "DataForm\nSaveService" as DSS
 end box
 database "SQLite\nappConfig.db" as DB
 
@@ -44,6 +45,7 @@ par embedded grid
   GF -> VQC : query gridData(dataFormCode,\nelementCode, entityId, formState)
   VQC -> GDS : getGridData(...)
   GDS -> GDS : buildFromFormState(...)\nas editor entity
+  GDS -> GDS : sortByShownText(userSort, …)
   GDS -> DB : query with the provider's\nfilter (expression)
   DB --> GDS : child entities
   GDS --> VQC : rows, one value per column
@@ -51,9 +53,9 @@ par embedded grid
 else initial evaluation
   FR -> DFQ : query evaluateDataForm\n(dataFormCode, entityId)
   DFQ -> ES : evaluate(dataFormCode, entityId,\nnull, formState)
-  ES -> ES : visibility rules: resolveBoolean(...)\nselect options: getOptions(...)
+  ES -> ES : visibility + editability rules:\nresolveBoolean(...)\nselect options: getOptions(...)\ndotted values: resolveValue(...)
   ES --> DFQ : ElementState per element
-  DFQ --> FR : visible, options
+  DFQ --> FR : visible, editable,\noptions, value
 end
 
 == Edit a field ==
@@ -64,7 +66,7 @@ opt another element lists this key in reloadOnChangeOf
   FR -> DFQ : query evaluateDataForm\n(changedElement, formState)
   DFQ -> ES : evaluate(...)
   ES -> ES : resolveAffectedElements(form,\nchangedElement)
-  ES --> FR : new visible / options\nfor the affected elements
+  ES --> FR : new visible / editable /\noptions / value\nfor the affected elements
 end
 
 == Add a grid row ==
@@ -78,6 +80,7 @@ alt parent is new (no id yet)
   AV -> FR : parent form again, grid shows\nthe pending row (nothing saved yet)
 else parent already saved
   FR -> DMC : mutation saveDataFormData\n(child values incl. parent id)
+  DMC -> DSS : save(data)\n(check, then save; as below)
   DMC --> FR : success
   FR -> AV : onSaved()\n_popEditor(saved: true)
 end
@@ -86,9 +89,17 @@ end
 User -> FR : click Submit
 FR -> FR : _onSubmit()\n_persistEntity()
 FR -> DMC : mutation saveDataFormData(input:\ndataFormCode, entityId, values,\npendingChildren)
-DMC -> PS : saveWithChildren(data)\nor save(data)
-group one transaction
-  PS -> PS : save(data): applyValues,\ncheckMandatoryFields,\ncheckFilteredEntitySelectValues,\ncheckUniqueConstraints
+DMC -> DSS : save(data)
+group read-only transaction
+  DSS -> PS : checkBeforeSave(data)
+  PS -> DB : find stored record
+  PS -> PS : dropValuesOfLockedElements\n(editability rules);\napplyValues on the record;\ncheckFilteredEntitySelectValues\n(same for each PendingChild)
+  PS -> DB : provider query with\nid = selected (limit 1)
+  PS -> PS : entityManager.clear()
+end
+DSS -> PS : saveWithChildren(data)\nor save(data)
+group one write transaction
+  PS -> PS : save(data): applyValues,\ncheckMandatoryFields,\ncheckUniqueConstraints
   PS -> DB : merge parent entity
   loop each PendingChild
     PS -> PS : put parent id into\ncontextBindingTarget field;\nsaveWithChildren(childData)
@@ -96,7 +107,7 @@ group one transaction
   end
 end
 alt all checks passed
-  PS --> DMC : DataFormData with entityId
+  PS --> DMC : DataFormData with entityId\n(via DataFormSaveService)
   DMC --> FR : success: true, entityId
   FR -> AV : onSaved()
   AV -> AV : _popEditor(saved: true)\nback to the list: _fetchEntities(...)

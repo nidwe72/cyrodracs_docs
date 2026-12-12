@@ -21,6 +21,7 @@ class DataFormElement {
   dataBinding : String
   reloadOnChangeOf : List<String>
   mandatory : boolean
+  editable : boolean
 }
 
 class ViewNode {
@@ -71,6 +72,9 @@ class ContextBinding {
 class VisibilityRule {
   code
 }
+class EditabilityRule {
+  code
+}
 
 class FilterNode {
   code
@@ -97,6 +101,7 @@ DataForm *-- "*" DataFormElement : elements
 DataFormElement *-- "*" TableColumn : tableColumns
 DataFormElement *-- "0..1" AddAction : addAction
 DataFormElement *-- "0..1" VisibilityRule : visibilityRule
+DataFormElement *-- "0..1" EditabilityRule : editabilityRule
 AddAction *-- "*" ContextBinding : contextBindings
 ViewNode *-- "*" ViewNode : children
 ViewNode *-- "*" TableColumn : tableColumns
@@ -113,6 +118,7 @@ ViewNode ..> DataForm : dataFormRef
 TableColumn ..> EntityRenderer : entityRendererRef
 AddAction ..> DataForm : targetDataFormRef
 VisibilityRule ..> Expression : expressionRef
+EditabilityRule ..> Expression : expressionRef
 EntityProvider ..> Expression : filterInjectableRef
 FilterNode ..> Expression : expressionRef
 

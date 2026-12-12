@@ -1,17 +1,26 @@
 ---
 covers:
+  cyrodracs:
+    - src/test/java/sciens/cyrodracs/testsupport/TestDatabaseSession.java
+    - src/test/java/sciens/cyrodracs/expression/ReadOnlyTx.java
+    - src/main/java/sciens/cyrodracs/expression/InjectableExecutor.java
   cyrodracs_frontend:
     - lib/widgets/test_id.dart
     - lib/backend_url.dart
     - lib/main.dart
     - test/models/app_config_node_test.dart
+    - lib/graphql_client.dart
+    - test/support
+    - test/widgets/form_field_types_test.dart
   photracs_tests_ui:
     - run.sh
+    - snapshot/test-config.sql
     - testkit/src/main/java/cyrodracs/testkit
     - suite/src/test/java/photracs/tests/ui
 verified:
-  cyrodracs_frontend: 106b159
-  photracs_tests_ui: 2be6b69
+  cyrodracs: 587e720
+  cyrodracs_frontend: 57941b5
+  photracs_tests_ui: 67b3d07
 ---
 
 # Testing
@@ -23,7 +32,7 @@ tested through the browser.
 | Layer | Where | Run | Tests |
 |---|---|---|---|
 | Backend | `cyrodracs/src/test` | `cd cyrodracs && ./mvnw test` | configuration, schema, queries and mutations, expressions, against the test database |
-| Frontend | `cyrodracs_frontend/test` | `cd cyrodracs_frontend && flutter test` | Dart logic without a backend, e.g. how the configuration response is parsed |
+| Frontend | `cyrodracs_frontend/test` | `cd cyrodracs_frontend && flutter test` | Dart logic and widgets without a backend, e.g. how the configuration response is parsed, how each form field type behaves |
 | UI | `photracs_tests_ui` | `photracs_tests_ui/run.sh` | the core functions of the photo app, clicked through in a real browser |
 
 The design and its decisions are in the spec `testing.md`.
@@ -33,7 +42,8 @@ The design and its decisions are in the spec `testing.md`.
 The UI tests are a small **smoke set**: what a person would click through
 after a change to see that the app still works. Opening lists, filtering,
 sorting, paging, opening forms, creating, editing and deleting a camera,
-the admin view. They run against the real backend and the real Flutter
+the admin view with its {ui}`Config issues` list, and keeping open forms
+across a tab switch or a configuration change. They run against the real backend and the real Flutter
 web app, with Playwright for Java and JUnit 5.
 
 ### Running them
@@ -67,7 +77,10 @@ failed (build, start, database check).
    `--dart-define=E2E=true` and
    `--dart-define=BACKEND_URL=http://localhost:8181`.
 2. Copies the test database `snapshot/photracs.db` into a new temporary
-   folder.
+   folder and applies `snapshot/test-config.sql` to the copy (see "The
+   test data" below). If the SQL fails, or inserts fewer rows than it
+   expects (for example because a type code is unknown), the run stops
+   with exit code 2.
 3. Starts the backend on port 8181 against that copy, and a static web
    server for the web app on port 8282. The bootstrap database is created
    by the backend in the temporary folder, pointing at the copy;
@@ -100,9 +113,16 @@ by it. The IDs are built from **configuration codes**:
 | `grid.cameras.add`, `.reload`, `.clearFilters`, `.page.next`, … | the buttons of the list |
 | `form.camera`, `form.camera.save` | the open form `camera` and its save button |
 | `field.camera.releaseYear` | a field of that form |
+| `field.<form>.<element>.locked`, `.value` | the lock of a field that is not editable, and its value shown as text |
+| `field.<form>.<element>.error`, `.unknownType` | the "is mandatory" message of a field; the placeholder for an unknown element type |
 | `grid.cameraProducer.lensMountMappings…` | a GRID element inside the form `cameraProducer`, with the same row, filter and button IDs |
 | `path.0`, `path.1` | the entries of the editor path above the form |
 | `dialog.confirm`, `dialog.cancel` | the buttons of a confirmation dialog |
+| `configIssues.item.<i>`, `.none`, `.reload` | the {ui}`Config issues` list of the Admin tab |
+| `notice.configChanged`, `.reload` | the notice above open forms after a configuration change, and its {ui}`Reload form` button |
+| `grid.deleteError` | the message when deleting a grid row failed |
+| `field.<form>.<element>.brokenBinding` | a field whose data binding names no attribute |
+| `configEditor.editable`, `.editableDottedWarning`, `.add.editable`, `.addAction.target`, `.addAction.label`, `.contextBinding.target`, `.contextBinding.source` | inputs of the config editor for editability, add actions and context bindings |
 
 Because the IDs come from configuration codes, renaming a code breaks the
 tests that use it. That is intended: the codes are part of the app's
@@ -127,7 +147,9 @@ helper.
   all and types. Setting the value of the hidden input directly does not
   always reach Flutter.
 - **A text field's value is only in the page while it has focus.**
-  `Field.value()` focuses it first.
+  `Field.value()` focuses it first. A field that is not editable has no
+  input; `Field.value()` recognises it by its `.locked` ID and reads the
+  text under `.value`.
 - **A cell's text appears twice** (the cell and its tooltip); the helpers
   return it once.
 - **Plain texts are merged into their parent's label.** The list header,
@@ -148,6 +170,23 @@ copies `cyrodracs_db/appConfig.db` and records date, checksum and commits
 in `snapshot/snapshot.txt`. Commit both with a message saying why. Refresh
 when the configuration changed on purpose; a test that then fails is
 either a regression or needs adjusting to the new screens.
+
+On top of the snapshot, `snapshot/test-config.sql` adds test forms and
+views for what the photo app itself does not use (more field types, a
+dotted binding, a 5-level menu under the group "E2E Tests"). `run.sh`
+applies it to the temporary copy before the backend starts; your
+development database never contains it. The file uses ids from 100000
+up, deletes that range first, and looks types up by name.
+
+The backend tests (`./mvnw test`) work the same way: before any test
+runs, `TestDatabaseSession` copies the test database named in
+`src/test/resources/application.properties` into a temporary folder,
+applies the same `test-config.sql`, and points the tests at the copy.
+The committed test database is never written. `TestDatabaseSession` is a
+JUnit `LauncherSessionListener`, registered in
+`src/test/resources/META-INF/services/`, so it runs once per test run,
+before any Spring context starts. The system properties `test.db.source`
+and `test.config.sql` replace the two input files.
 
 Tests check facts that do not change with ordinary data entry ("camera
 214 is the Nikon F2S from 1973-01"), or they ask the backend for the
@@ -204,3 +243,52 @@ the GraphQL response a click causes (`ViewData` for a list,
 A new widget the tests need: wrap it with `testId(...)` in the frontend,
 add the ID to `TestIds` and, if it belongs on a main screen, to
 `TestIdsTest`, which checks that the expected IDs are present.
+
+## Backend tests and expressions
+
+Expressions may only run inside a read-only transaction; otherwise
+{cls}`InjectableExecutor` refuses with "may only run in a read-only
+transaction". Backend tests that run expressions therefore do the same as
+the framework code:
+
+- Spring tests that call the expression code directly mark the test
+  method `@Transactional(readOnly = true)` (for example
+  `VisibilityEvaluationEndToEndTest`).
+- Unit tests of the expression runner without Spring call
+  `ReadOnlyTx.begin()` / `ReadOnlyTx.end()`
+  (`src/test/java/sciens/cyrodracs/expression/ReadOnlyTx.java`), which
+  marks the test thread as being inside a read-only transaction.
+
+## Testing forms without a backend
+
+Form behaviour (which value a field shows, what it sends, when it
+re-evaluates) is tested with Flutter widget tests, which run in seconds
+and need no backend. Two helpers in `cyrodracs_frontend/test/support`:
+
+- `fake_graphql.dart`: `installFakeGraphQl(handler)` points both GraphQL
+  clients of the app (`graphqlClient` and the one in `AppConfigService`)
+  at a fake link. The handler gets the operation name and variables
+  (`Evaluate`, `SaveFormData`, …) and returns the `data` map; the link
+  records every call for assertions.
+- `form_harness.dart`: `pumpForm(tester, [element(...), ...])` renders a
+  `FormRendererView` for the given elements (JSON as the app receives
+  it), with optional initial values and entity id. `element(...)` makes
+  a field editable unless its binding is dotted, as the configuration
+  does for existing elements.
+- `finders.dart`: `byTestId(id)` finds a widget wrapped with `testId`.
+
+`test/widgets/form_field_types_test.dart` renders every element type once;
+a new element type is added to its list `simpleTypes`.
+
+```dart
+testWidgets('number field shows its stored value', (tester) async {
+  await pumpForm(tester, [element('weight', 'inputNumber')],
+      initialValues: {'weight': 12});
+  expect(find.text('12'), findsOneWidget);
+});
+```
+
+Use the UI tests for what needs the whole system (backend queries,
+navigation, saving for real), widget tests for everything a single form
+decides on its own.
+

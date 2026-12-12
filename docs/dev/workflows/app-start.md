@@ -6,6 +6,9 @@ covers:
     - src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTypeSeeder.java
     - src/main/java/sciens/cyrodracs/appconfig/AppConfigStore.java
     - src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTreeBuilder.java
+    - src/main/java/sciens/cyrodracs/appconfig/service/ConfigIntegrityChecker.java
+    - src/main/java/sciens/cyrodracs/appconfig/service/AppConfigChangeService.java
+    - src/main/java/sciens/cyrodracs/appconfig/ConfigIssue.java
     - src/main/java/sciens/cyrodracs/graphql/GraphQLSchemaConfig.java
     - src/main/java/sciens/cyrodracs/graphql/GraphQlSourceConfig.java
     - src/main/java/sciens/cyrodracs/graphql/JavaSchemaGenerator.java
@@ -19,8 +22,8 @@ covers:
     - lib/app_config_editor/app_config_service.dart
     - lib/models/app_config_node.dart
 verified:
-  cyrodracs: adca997
-  cyrodracs_frontend: 106b159
+  cyrodracs: 587e720
+  cyrodracs_frontend: 57941b5
 ---
 
 # App start and configuration loading
@@ -108,6 +111,11 @@ enum, and the Java type behind it.
 
 - `seedTypes()` calls `ensureType(...)` for every type the framework knows.
   `ensureType` creates a type only if no type with that code exists yet.
+- When `seedTypes()` creates the type `Editable` (once per database), it
+  also gives every existing form element an explicit
+  {attribute}`editable <DataFormElement>` row (`migrateEditable`):
+  `false` for elements with a dotted binding such as
+  `producer.foundationYear`, `true` for all others.
 - `seedDefaultRootIfAbsent()` creates a root node of type {cls}`AppConfig` with
   code `default` if `app_config_object` is completely empty.
 
@@ -119,12 +127,13 @@ The full list of types is generated from `seedTypes()` on
 {cls}`AppConfigStore` holds the live configuration. Its constructor takes the
 seeder as a parameter only to make Spring run the seeder first. Its
 `@PostConstruct` method `load()` calls `reload()`, which calls
-`AppConfigTreeBuilder.buildTree()` and keeps the result.
+`AppConfigTreeBuilder.build()` and swaps the result in.
 
-`buildTree()` works in one pass over the data:
+`build()` works in one pass over the data:
 
-- It loads **all** rows of `app_config_object` with `findAll()` and groups
-  them by `parent_object_id`.
+- It loads **all** rows of `app_config_object` in id order (the order they
+  were created in, which is also the order of form elements, columns and
+  views) and groups them by `parent_object_id`.
 - The first row without a parent is the root. If there is no row at all,
   the result is `null`.
 - `buildAppConfig(root)` walks the children and builds Java objects by type
@@ -137,6 +146,20 @@ seeder as a parameter only to make Spring run the seeder first. Its
   are built recursively.
 - Finally it checks that every {attribute}`reloadOnChangeOf <DataFormElement>`
   entry of a form element names an existing element of the same form.
+- Bad data never stops the start. An unknown enum value, a row without
+  type, a second root or a broken `reloadOnChangeOf` entry is skipped; of
+  two entries of one kind with the same code (view codes count across
+  the whole tree), the later row wins. Each case is reported as a
+  {cls}`ConfigIssue`.
+
+`reload()` then runs {cls}`ConfigIntegrityChecker` on the built tree, which
+adds warnings that never block anything (for example references to codes
+that do not exist, bindings to unknown attributes, views without a type).
+`swap()` makes the result the live configuration, gives it a new
+{attribute}`version <AppConfig>` (a start id plus a counter, so it differs
+after every change and after a restart), logs every issue as a warning and
+keeps the list (`getIssues()`, GraphQL query `configIssues`, shown in the
+Admin tab under {ui}`Config issues`).
 
 The result is an {cls}`AppConfig` object with five maps keyed by code:
 {attribute}`dataForms <AppConfig>`, {attribute}`entityProviders <AppConfig>`,
@@ -150,9 +173,10 @@ The result is an {cls}`AppConfig` object with five maps keyed by code:
 From now on, requests read the configuration only through
 `AppConfigStore.getAppConfig()`, never from the configuration tables. Every
 mutation in {cls}`AppConfigMutationController` (adding, changing, copying or
-deleting nodes in the configuration editor) writes to the database and then
-calls `reload()`, which builds the whole tree again and replaces the old
-one.
+deleting nodes in the configuration editor) runs through
+{cls}`AppConfigChangeService`: it writes, builds the whole tree again in the
+same transaction, rejects the change if it adds a new problem, and swaps the
+new tree in after the commit (see {doc}`config-editor`).
 
 ### 4. Generating the GraphQL schema
 
@@ -169,7 +193,8 @@ schema as a string:
   INPUT_AND_HELPER_TYPES_SDL)`. The generator reads the getters of each
   registered class by reflection and turns them into GraphQL fields. Classes
   it meets along the way are added automatically, Java enums become GraphQL
-  enums, and a `Map<String, X>` becomes a list `[X]`. Fields named
+  enums, a `Map<String, X>` becomes a list `[X]`, and a plain `Object`
+  becomes the scalar `JSON`. Fields named
   `parentObjectId` or `parentTypeId`, fields ending in `NodeId` and fields
   marked `@GraphQLInternal` are left out. The `Query`, `Mutation` and input
   types are hand-written strings in {cls}`GraphQLSchemaConfig` and are appended
@@ -226,8 +251,9 @@ works on the same kind of tree (see {doc}`config-editor`).
 
 {cls}`AppView` uses only the `viewTree` collection. `_buildViewDefs(root)`
 turns each view node into a {cls}`_ViewDef` with code, label (the configured label, or
-the code if there is none), type (`GROUP` if none is set), form reference,
-static content, columns and child views.
+the code if there is none), type, form reference, static content, columns
+and child views. A view without a type is left out together with its
+children (the type is mandatory; the Admin tab lists such views).
 
 `build` then shows a 240-pixel-wide panel on the left. `_buildTreeNodes`
 creates one {cls}`_TreeNode` per view, indented by depth; children are shown
@@ -250,20 +276,28 @@ From here, a double-click on an entry opens the view, see
   types. If the parent, field name or Java type of an existing type is
   changed in `seedTypes()`, the database keeps the old values until the row
   is fixed by hand.
-- **An invalid {attribute}`reloadOnChangeOf <DataFormElement>` stops the backend.** `buildTree()` throws
-  an exception if an element names a sibling that does not exist. At start
-  this fails the whole application; after an editor change the mutation
-  returns an error.
-- **The view tree has at most three levels.** The fragment `ViewNodeFields`
-  in `app_config_service.dart` asks for view nodes, their children and
-  grandchildren, but no deeper. Deeper views exist in the backend but never
-  reach the frontend. The current camera configuration has only top-level
-  views, so this does not show today.
-- **The view tree is loaded once.** {cls}`AppView` loads it in `initState` and
-  does not listen for changes made in the configuration editor; a new view
-  appears only when {cls}`AppView` is created again, for example after reloading
-  the page. Opening a form, in contrast, fetches the whole configuration
-  again each time (`_pushEditor` calls `fetchTree()`).
+- **Broken configuration does not stop the backend.** An entry of
+  {attribute}`reloadOnChangeOf <DataFormElement>` that names no sibling
+  element, an unknown enum value or a duplicate code is skipped at start
+  and listed in the Admin tab's {ui}`Config issues`; an editor change that
+  would add such a problem is rejected.
+- **The view tree has at most five levels.** The fragment `ViewNodeFields`
+  in `app_config_service.dart` spells out five levels (GraphQL has no
+  recursive fragments). Deeper views exist in the backend but never reach
+  the frontend.
+- **The view tree is loaded again on every return to the tab.**
+  {cls}`AppView` is kept alive while another tab is shown
+  (`AutomaticKeepAliveClientMixin`), so open forms and their values stay;
+  its semantics are left out meanwhile, so no test IDs of the hidden tab
+  remain on the page. When the {ui}`App` tab is selected again
+  (`_onTabChanged`), `_loadViewTree` reads the configuration again: views
+  added in the config editor appear, and a shown list follows a changed
+  configuration. If forms are open and the configuration's
+  {attribute}`version <AppConfig>` differs from the one they were built
+  from, a notice {ui}`The configuration has changed.` with
+  {ui}`Reload form` appears above them; reloading rebuilds the forms and
+  keeps the typed values. Opening a form fetches the whole configuration
+  each time (`_pushEditor` calls `fetchTree()`).
 - **`*NodeId` fields never reach the frontend.** The configuration classes
   have fields like {attribute}`labelNodeId <ViewNode>` (the id of the row holding a value), and
   `AppConfigNode.fromJson` reads them, but the schema generator leaves out
@@ -286,9 +320,10 @@ From here, a double-click on an entry opens the view, see
 | Path of the bootstrap database | `cyrodracs/src/main/resources/application.properties` (`app.bootstrap.path`, `app.default-db.url`) |
 | Bootstrap database, data source | `BootstrapDataSourceConfig.dataSource`, `ensureBootstrapDbExists` |
 | Configuration types, empty root | `AppConfigTypeSeeder.seedTypes`, `seedDefaultRootIfAbsent` |
-| Configuration in memory, reload | `AppConfigStore.load`, `reload`, `getAppConfig` |
-| Rows → {cls}`AppConfig` objects | `AppConfigTreeBuilder.buildTree` |
-| Reload after editor changes | {cls}`AppConfigMutationController` |
+| Configuration in memory, reload | `AppConfigStore.load`, `reload`, `swap`, `getAppConfig`, `getIssues`, `getVersion` |
+| Rows → {cls}`AppConfig` objects, load problems | `AppConfigTreeBuilder.build` (`BuildContext`), {cls}`ConfigIssue` |
+| Integrity warnings | `ConfigIntegrityChecker.check` |
+| Rebuild after editor changes | `AppConfigChangeService.apply`, called by {cls}`AppConfigMutationController` |
 | GraphQL schema | `GraphQLSchemaConfig`, `JavaSchemaGenerator.generateSDL`, `GraphQlSourceConfig.graphQlSource` |
 | `appConfig` query, maps as lists | `AppConfigQueryController.appConfig`, {cls}`AppConfigSchemaController` |
 | Frontend start, tabs | `cyrodracs_frontend/lib/main.dart`, `lib/home_page.dart` |

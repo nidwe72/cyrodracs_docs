@@ -8,7 +8,7 @@ covers:
     - src/main/java/sciens/cyrodracs/appconfig/service/AppConfigMutationService.java
     - src/main/java/sciens/cyrodracs/appconfig/service/ViewDataService.java
 verified:
-  cyrodracs: fe6f63b
+  cyrodracs: 587e720
 ---
 
 # 0. The configuration
@@ -43,7 +43,8 @@ the rest of these concept pages are about the configuration.
 ## One tree, connected by names
 
 All building blocks hang in one tree under a root called `default`. Each has
-a **code**, a name that is unique within its kind. Building blocks never
+a **code**, a name that is unique within its kind; view node codes are
+unique in the whole view tree, at every level. Building blocks never
 contain each other across kinds; they **refer to each other by code**, in
 fields whose names end in `Ref`:
 
@@ -65,6 +66,18 @@ AppConfig "default"
 So the view {cfg}`Nikon <ViewNode>` does not contain its provider
 {cfg}`nikonCameras <EntityProvider>`; it names it. The same
 provider or renderer can therefore be used by many views and forms.
+
+## Changes are checked
+
+Every change in the config editor is checked before it takes effect. A
+change that would break the configuration, such as a second element with
+the same code, is rejected as a whole: nothing is saved, and the editor
+shows the reason. Smaller problems do not stop a change but are listed in
+the {ui}`Config issues` tab of the {ui}`Admin` tab, for example a reference
+to a code that does not exist, or a data binding naming an attribute the
+entity class does not have. When the backend loads a configuration with a
+broken piece, it skips that piece, starts anyway and lists the problem
+there too.
 
 ## The whole example configuration
 
@@ -109,8 +122,9 @@ for one entity class. The list of entity types is fixed in the code today
 - **"Renaming is safe."** Renaming a provider, renderer, form or expression
   does not update the building blocks that refer to it. They keep the old
   code; a list view whose provider is gone shows the error
-  {ui}`EntityProvider '…' not found`. (Only renaming a form element updates the
-  `reloadOnChangeOf` entries that name it.)
+  {ui}`EntityProvider '…' not found`, and the {ui}`Config issues` tab lists
+  every such reference. (Only renaming a form element updates the
+  `reloadOnChangeOf` entries that name it; deleting it removes them.)
 
 ## Check yourself
 
@@ -132,7 +146,9 @@ field is listed in {doc}`/reference/config`.
 | Class | Role |
 |---|---|
 | {cls}`AppConfigTypeSeeder` | defines which building blocks and fields exist |
-| {cls}`AppConfigTreeBuilder` | reads the rows and builds the tree in memory |
+| {cls}`AppConfigTreeBuilder` | reads the rows and builds the tree in memory; skips and reports broken pieces |
+| {cls}`AppConfigChangeService` | applies one change, rejects it if it adds a problem, then swaps in the new tree |
+| {cls}`ConfigIntegrityChecker` | finds the smaller problems listed in {ui}`Config issues` |
 | {cls}`AppConfig` | the root of the tree in memory |
 | {cls}`DataFormEntityType` | the fixed list of entity types |
 

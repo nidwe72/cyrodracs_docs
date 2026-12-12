@@ -17,8 +17,8 @@ covers:
     - lib/app/app_view.dart
     - lib/basic/form_renderer_view.dart
 verified:
-  cyrodracs: adca997
-  cyrodracs_frontend: 106b159
+  cyrodracs: 587e720
+  cyrodracs_frontend: 57941b5
 ---
 
 # Tutorial: build an application
@@ -88,13 +88,7 @@ After {ui}`Add`, the new element appears in the tree, but the panel closes.
 Double-click the new element to set the fields that the *Add* form does
 not offer.
 
-```{known-issue}
-Some fields cannot be cleared: emptying a field (for example a view node's
-{ui}`Label`, a column's {ui}`Renderer (for relationship columns)`, or choosing
-{ui}`(none — always visible)` for a visibility expression) and saving keeps
-the stored value. Deleting the whole element and adding it again does remove
-it.
-```
+To clear a field, empty it (or choose {ui}`(none)`) and click {ui}`Save`.
 
 ## Step 1: an entity renderer
 
@@ -160,6 +154,8 @@ kind of entity. What a form is made of: {doc}`/concepts/building-a-form`.
    ({attribute}`dataBinding <DataFormElement>`) is the attribute of the camera
    that the field shows and changes. While typing a binding the editor
    proposes attributes; the {ui}`Browse attributes` button opens a picker.
+   Tick {ui}`Editable` for all three fields: a new field starts as not
+   editable and would be shown with a lock.
 
    | Code | Type | Data Binding | Entity Provider | Entity Renderer |
    |---|---|---|---|---|
@@ -172,13 +168,6 @@ kind of entity. What a form is made of: {doc}`/concepts/building-a-form`.
    {attribute}`entityRendererRef <DataFormElement>`) appear only when the type
    is `ENTITY_SELECT`. The provider supplies the choices, the renderer their
    text; the dropdown stays empty unless both are set.
-
-   ```{known-issue}
-   Some input types, among them `INPUT_NUMBER`, `INPUT_EMAIL` and `TEXTAREA`,
-   do not show the stored value when an existing record is edited, and
-   {ui}`Submit` then saves an empty value over it. The types used here are
-   not affected.
-   ```
 
    ```{known-issue}
    A form element has no label field yet: the form shows the element's code
@@ -207,11 +196,15 @@ how view nodes make up the navigation: {doc}`/concepts/screens-and-navigation`.
    | {ui}`Entity Provider` | {cfg}`cameras <EntityProvider>` |
    | {ui}`Data Form` | {cfg}`camera <DataForm>` |
 
-   Click {ui}`Add`. The {ui}`Label` ({attribute}`label <ViewNode>`) is the
+   Click {ui}`Add`. A view node needs a {ui}`View Node Type`: one without
+   it is not shown in the {ui}`App` tab, and {ui}`Config issues` warns about
+   it. The {ui}`Label` ({attribute}`label <ViewNode>`) is the
    text in the navigation tree. The {ui}`Data Form`
    ({attribute}`dataFormRef <ViewNode>`) is used for the table's {ui}`Add`
    button and the {ui}`Edit` icon in each row; without it the list is
-   read-only (rows can still be deleted).
+   read-only (rows can still be deleted). {ui}`Entity Provider` offers only
+   providers without an expression filter: a list view does not run
+   expressions.
 2. Below the new view node, double-click {ui}`tableColumns`
    ({ui}`Add TableColumn`) and add one **table column** ({cls}`TableColumn`)
    per row of the table below. {ui}`Key (entity attribute, dot-path)`
@@ -240,11 +233,6 @@ renderer work together: {doc}`/concepts/showing-data`.
 
 Switch to the {ui}`App` tab. The navigation tree on the left now has the
 entry {ui}`Cameras`; double-click it.
-
-```{known-issue}
-The {ui}`App` tab loads the navigation tree only when it is built. If the new
-entry is missing, switch to another tab and back, or reload the page (`F5`).
-```
 
 - The table shows {codeval}`10 <cyrodracs_frontend/lib/app/app_view.dart _pageSize>`
   cameras per page, with page buttons below.
@@ -331,13 +319,6 @@ The pieces:
 - **Columns.** Double-click the element's {ui}`tableColumns` collection
   ({ui}`Add GridTableColumn`). The fields are the same as for list columns.
 
-  ```{known-issue}
-  New grid columns are stored correctly, but saving changes to an existing
-  grid column (key, header, renderer, checkbox) stores them under the wrong
-  field, and the backend ignores them. Delete the column and add it again
-  instead.
-  ```
-
 - **Add and edit.** The **add action** ({cls}`AddAction`,
   {attribute}`addAction <DataFormElement>`) names the form that opens for a
   new or an existing row ({cfg}`lensMountMappingForm <DataForm>`) and which of
@@ -356,13 +337,17 @@ To build such a grid:
    columns there.
 3. Set the element's entity provider and the add action.
 
-   ```{known-issue}
-   The config editor does not offer the entity provider and the add action
-   of a grid yet. Set them with GraphiQL as described in {doc}`howtos` under
-   *Set a field the editor does not show*. Do not use {ui}`Add` under
-   {ui}`contextBindings`: that collection has no link to its parent, so a
-   binding added there ends up outside the tree.
-   ```
+   Double-click the element: with {ui}`Type` `GRID` it offers the
+   {ui}`Entity Provider`.
+
+   A `GRID` element without add action shows {ui}`addAction` in the tree.
+   Double-click it, enter a {ui}`Code` and {ui}`Add`; then double-click the
+   new add action and choose the {ui}`Target Data Form` (the form a new row
+   is filled in) and, if you like, a {ui}`Child Label`. Under
+   {ui}`contextBindings`, {ui}`Add ContextBinding` adds a binding; double-click
+   it to choose the {ui}`Target element` (a field of the target form) and the
+   {ui}`Source` `ENTITY`. Until target form, target and source are set, the
+   {ui}`Config issues` tab shows a hint.
 
 While the parent entity is still new (not saved yet), rows added in the
 grid are kept as *pending* and saved together with the parent.
@@ -386,9 +371,9 @@ fields and visibility rules. All elements and fields are listed in
 - **The order cannot be changed in the editor.** Columns, form fields and
   view nodes appear in the order they were created. To move one, delete and
   add it again.
-- **The Add form under {ui}`expressions` is titled {ui}`Add DataForm`.** It
-  still creates an expression with the given code; open it afterwards to set
-  type, base class and source.
+- **A new expression has only a code.** The {ui}`Add Expression` form under
+  {ui}`expressions` asks only for the code; open the expression afterwards to
+  set type, base class and source.
 - **Where this is in the code.** How the editor reads and writes the
   configuration is described for developers in
   {doc}`../dev/workflows/config-editor`.

@@ -15,8 +15,8 @@ covers:
     - lib/models/editor_stack.dart
     - lib/models/data_form_element.dart
 verified:
-  cyrodracs: adca997
-  cyrodracs_frontend: 106b159
+  cyrodracs: 587e720
+  cyrodracs_frontend: 57941b5
 ---
 
 # 4. Related data
@@ -51,7 +51,7 @@ to its row below.*
 | <span id="marker-3">3</span> | the columns {ui}`Lens Mount`, {ui}`Inventor`, {ui}`Comment` | the **grid columns** of the element | {cfg}`col_mount <GridTableColumn>` (key {attribute}`cameraLensMount <CameraLensMount2CameraProducer>`, renderer {cfg}`lensMountCaption <EntityRenderer>`), {cfg}`col_inventor <GridTableColumn>` (key {attribute}`cameraLensMount.producer <CameraLensMount2CameraProducer>`, renderer {cfg}`producerCaption <EntityRenderer>`), {cfg}`col_comment <GridTableColumn>` (key {attribute}`comment <CameraLensMount2CameraProducer>`) |
 | <span id="marker-4">4</span> | add {ui}`+` | the element's **add action** | {cfg}`addLensMountMapping <AddAction>` opens the form {cfg}`lensMountMappingForm <DataForm>` for a new row, titled {ui}`New LensMount Assignment` |
 | <span id="marker-5">5</span> | edit {ui}`✎` in each row | the same add action | opens {cfg}`lensMountMappingForm <DataForm>` with the record of that row |
-| <span id="marker-6">6</span> | delete {ui}`🗑` in each row | automatic | deletes the row's record, here an assignment {cls}`CameraLensMount2CameraProducer`; the lens mount {rec}`K-mount <CameraLensMount>` itself stays |
+| <span id="marker-6">6</span> | delete {ui}`🗑` in each row | automatic | after the question {ui}`Delete row`, deletes the row's record from the database at once, not on {ui}`Submit`; here an assignment {cls}`CameraLensMount2CameraProducer`, the lens mount {rec}`K-mount <CameraLensMount>` itself stays |
 | <span id="marker-7">7</span> | the path above the form | automatic: the **editor stack** | {ui}`CameraProducers` › {ui}`CameraProducers #7`; a form opened from the table adds a third line, a click on a line goes back to it |
 | <span id="marker-8">8</span> | {ui}`Submit` | automatic | saves the producer, together with table rows added while the producer was still new (see *Pending rows* below) |
 
@@ -97,6 +97,12 @@ stored.
 Provider and renderer are both required: without one of them the field shows
 an error instead of choices.
 
+**Showing more of the chosen record.** Another element can show an
+attribute of the chosen record through a dotted data binding, such as
+`producer.foundationYear`. Not editable, it follows the selection list at
+once; editable, it changes the related record itself. See
+{doc}`building-a-form`.
+
 ## Showing many records: the embedded table
 
 The opposite direction: a producer has *many* lens mount assignments. The
@@ -123,7 +129,12 @@ a renderer. {ui}`Inventor` shows
 {attribute}`cameraLensMount.producer <CameraLensMount2CameraProducer>`, the
 producer that invented the mount, through {cfg}`producerCaption <EntityRenderer>`
 (`{{name}}`). Unlike a list view, a grid loads all its rows at once, without
-paging.
+paging. Clicking the header of such a column (such as {ui}`Lens Mount`)
+sorts by the text shown: by the sort fields of the column's entity renderer
+({cfg}`lensMountCaption <EntityRenderer>` sorts by `name`); a renderer
+without sort fields sorts by the attributes its template shows, in their
+order ({cfg}`lensMountWithProducerCaption <EntityRenderer>`,
+`{{name}} ({{producer.name}})`: by `name`, then `producer.name`).
 
 **Writing: the add action and its context binding.** The **add action**
 ({cls}`AddAction`) names the form for one row,
@@ -148,6 +159,12 @@ table shows the new row. `ENTITY` is currently the only source.
 Without an add action the table has no {ui}`+` and no {ui}`✎`; it only shows
 rows and lets the user delete them.
 
+Deleting a row asks first, with
+{ui}`This row is deleted from the database now, even if you leave the form without saving.`
+After {ui}`Delete`, the row's record is gone at once; leaving the producer
+without {ui}`Submit` does not bring it back. If the database refuses, a
+message {ui}`Could not delete the row: …` appears and the row stays.
+
 ### Pending rows: adding to a record that is not saved yet
 
 A new producer has no id, so there is nothing to put into the context
@@ -160,10 +177,16 @@ binding yet. The framework handles this case without extra configuration:
    {ui}`pending`, with a remove button {ui}`×` instead of edit and delete.
    An empty table of a new record says {ui}`No entries yet. Use + to add.`
 4. {ui}`Submit` on the producer sends the producer and all pending rows in
-   one request. The backend saves the producer, writes its new id into each
-   row's bound field ({val}`cameraProducer`) and saves the rows, all in one
-   transaction: if one row fails (for example the same lens mount twice),
-   nothing is saved, and the pending rows stay for a second try.
+   one request. The backend first checks the selected values of the
+   producer and of every pending row against their filter expressions, then
+   saves the producer, writes its new id into each row's bound field
+   ({val}`cameraProducer`) and saves the rows, all in one transaction: if one
+   row fails (for example the same lens mount twice), nothing is saved, and
+   the pending rows stay for a second try.
+
+A pending row can have pending rows of its own, when its form has an
+embedded table too: they are kept with it and saved after it, with its new
+id.
 
 ## Selection lists that depend on other fields
 
@@ -175,11 +198,6 @@ has the filter expression {cfg}`cameraMountFilter <Expression>`, and the list
 is reloaded when {cfg}`cameraProducer <DataFormElement>` changes. How this
 works is explained in {doc}`dynamic-forms`.
 
-```{known-issue}
-When such a form opens, a filtered selection list briefly shows all records
-of its provider before the filtered choices arrive. Wait until the list has
-reloaded before picking.
-```
 
 ## An analogy, and where it breaks
 
@@ -213,11 +231,9 @@ both name the same attribute, and nothing checks that they agree.
 - **"Rows I add to a new record are saved at once."** They are pending until
   the parent is saved. Leaving the new producer without {ui}`Submit` drops
   them.
-
-```{known-issue}
-Clicking the header of a column that shows a related record (such as
-{ui}`Lens Mount`) sorts by the record's database id, not by the text shown.
-```
+- **"Deleting a row waits for Submit, like adding one."** Deleting a saved
+  row is immediate; the dialog says so. Only pending rows (with {ui}`×`) are
+  removed without touching the database.
 
 ## Check yourself
 
@@ -254,13 +270,6 @@ Filtered selection lists:
 fields of renderers:
 [how-to](../admin/howtos.md#filters-on-related-entity-columns).
 
-```{known-issue}
-The config editor has no inputs for a grid's entity provider, its add action
-and the action's context bindings; set them as described in
-[Set a field the editor does not show](../admin/howtos.md#set-a-field-the-editor-does-not-show).
-Changes to an existing grid column are ignored; delete the column and add it
-again.
-```
 
 ## Under the hood
 
@@ -269,7 +278,7 @@ again.
 | {cls}`DataFormElement`, {cls}`TableColumn`, {cls}`AddAction`, {cls}`ContextBinding` | the element, its columns, its add action, in memory |
 | {cls}`EntitySelectService` | builds the choices of a selection list: provider query, renderer text |
 | {cls}`GridDataService` | loads and renders a grid's rows; deletes a row |
-| {cls}`DataFormPersistenceService` | saves a form: references by id, then pending rows with the parent's id |
+| {cls}`DataFormPersistenceService` | checks a form and its pending rows, then saves it: references by id, then pending rows (and theirs) with the parent's id |
 | {cls}`FormRendererView` (Flutter) | draws the dropdown and the table, resolves the context binding |
 | {cls}`EditorStack`, {cls}`PendingChild` (Flutter) | the path of open forms, rows waiting for their parent |
 

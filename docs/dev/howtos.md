@@ -13,6 +13,10 @@ covers:
     - src/main/java/sciens/cyrodracs/appconfig/service/FilterExecutor.java
     - src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTypeSeeder.java
     - src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTreeBuilder.java
+    - src/main/java/sciens/cyrodracs/appconfig/service/AppConfigMutationService.java
+    - src/main/java/sciens/cyrodracs/appconfig/service/ConfigIntegrityChecker.java
+    - src/main/java/sciens/cyrodracs/appconfig/value/ValueConverter.java
+    - src/main/java/sciens/cyrodracs/appconfig/DataFormElement.java
     - src/main/java/sciens/cyrodracs/graphql/GraphQLSchemaConfig.java
     - src/main/java/sciens/cyrodracs/graphql/JavaSchemaGenerator.java
     - src/main/java/sciens/cyrodracs/graphql/controller/EntityQueryController.java
@@ -27,20 +31,23 @@ covers:
     - src/test/java/sciens/cyrodracs/graphql/SchemaSnapshotTest.java
   cyrodracs_frontend:
     - lib/models/data_form_element.dart
+    - lib/models/app_config_node.dart
+    - test/widgets/form_field_types_test.dart
     - lib/basic/form_renderer_view.dart
     - lib/app/app_view.dart
     - lib/app_config_editor/app_config_detail_panel.dart
     - lib/app_config_editor/app_config_service.dart
     - lib/app_config_editor/expression_editor_dialog.dart
 verified:
-  cyrodracs: adca997
-  cyrodracs_frontend: 106b159
+  cyrodracs: 587e720
+  cyrodracs_frontend: 57941b5
 ---
 
 # How-to guides
 
 Recipes for extending the framework: a new domain entity, a new form element
-type, a new GraphQL query and a new expression base class. Each recipe lists
+type, a new configuration field, a new GraphQL query and a new expression
+base class. Each recipe lists
 the files to change, in order. Paths are relative to the backend repository
 `cyrodracs/` (Java code under `src/main/java/sciens/cyrodracs/`) or the
 frontend repository `cyrodracs_frontend/`.
@@ -115,9 +122,11 @@ What the framework relies on:
   (the converter currently lives in the `camera` package).
 
 The table is created on the next backend start: Hibernate runs with
-`spring.jpa.hibernate.ddl-auto=update` against the active database. Tests
-use `cyrodracs_db/test/appConfig.db`, which gets its table on the first test
-run.
+`spring.jpa.hibernate.ddl-auto=update` against the active database. The
+backend tests run on a fresh temporary copy of
+`cyrodracs_db/test/appConfig.db` (see {doc}`testing`), so the table is
+created in that copy on every test run; the committed test database stays
+unchanged.
 
 A Spring Data repository (like {cls}`CameraLensMountRepository`) is optional. The
 framework does not use repositories; only the camera-specific query and
@@ -205,38 +214,56 @@ the field {attribute}`type <DataFormElement>` of a form element (see
 configuration; no database change is needed.
 
 1. **Backend enum.** Add the constant to `appconfig/DataFormElementType.java`.
-   {cls}`AppConfigTreeBuilder` reads it with `DataFormElementType.valueOf`, so the
-   configuration can use it immediately.
+   {cls}`AppConfigTreeBuilder` reads it with `ctx.enumOf(DataFormElementType.class, …)`,
+   so the configuration can use it immediately. (A stored value that is no
+   constant is skipped and listed under {ui}`Config issues` in the Admin tab.)
 2. **Frontend enum.** Add the camelCase name to `enum DataFormElementType` in
    `lib/models/data_form_element.dart`. The frontend converts the backend
-   name: lower case, then every `_` starts a new capitalised word, empty
-   parts are dropped (`DATE_PICKER__YEAR_MONTH` → `datePickerYearMonth`).
-   The conversion is `_toCamelCase`, which exists twice: in
-   `lib/app/app_view.dart` and in
-   `lib/data_form_renderer/data_form_renderer_view.dart`. An unknown name
-   silently falls back to `inputString`.
-3. **Widget.** In `lib/basic/form_renderer_view.dart`, `_buildField` has a
-   `switch (e.type)` that returns one widget per type. The switch has no
-   default branch, so Dart refuses to compile until the new type has a case.
-   Write the widget as a private class in the same file, like
-   `_RatingField` or `_YearMonthField`, and pass `onSaved` / `onChanged`
-   that call `_updateValue(e.key, v)`.
+   name with `screamingToCamelCase` in the same file: lower case, then every
+   `_` starts a new capitalised word, empty parts are dropped
+   (`DATE_PICKER__YEAR_MONTH` → `datePickerYearMonth`).
+   `DataFormElement.resolveType` uses it for every form; a name the
+   frontend does not know is shown as a placeholder with the error text
+   {ui}`Unknown element type '…': check the configuration` instead of a field.
+3. **Widget.** In `lib/basic/form_renderer_view.dart`, `_buildFieldWidget`
+   has a `switch (e.type)` that returns one widget per type. The switch has
+   no default branch, so Dart refuses to compile until the new type has a
+   case. Write the widget as a private class in the same file, like
+   `_RatingField` or `_YearMonthField`. It must show the stored value it
+   gets as `initialValue` and report every change through `onChanged`,
+   which calls `_updateValue(e.key, v)` (this also triggers
+   {attribute}`reloadOnChangeOf <DataFormElement>` and the "unsaved
+   changes" check). Dates and times are sent as ISO text. Fields that are
+   not editable are drawn by the shared read-only branch above the switch
+   (value as text with a lock), not by the widget.
 4. **Initial value (optional).** If an empty field needs a value other than
    `null`, add it to the `switch (e.type)` in `initState` of the same file
    (for example `rating` starts at `0`, `checkbox` at `false`).
-5. **Configuration editor.** Add the backend name to `_kTypeValues` in
+5. **A type without its own value (optional).** Like `GRID`, such a type must
+   never be written: exclude it in `DataFormElement.canWrite()`
+   (`appconfig/DataFormElement.java`) and in `isWritable`
+   (`lib/models/data_form_element.dart`), the same rule on both sides.
+6. **Configuration editor.** Add the backend name to `_kTypeValues` in
    `lib/app_config_editor/app_config_detail_panel.dart`; it feeds the
    dropdown {ui}`Type` of form elements.
-6. **Binding suggestion (optional).** `TYPE_TO_ELEMENT` in
+7. **Binding suggestion (optional).** `TYPE_TO_ELEMENT` in
    `appconfig/service/DataBindingService.java` decides which element type
    the editor suggests for a Java field type when you pick a binding
    ({attribute}`dataBinding <DataFormElement>`).
-7. **Saving (only for a new value type).** Form values arrive as JSON and are
-   converted to the field's Java type in
-   `DataFormPersistenceService.convertValue`. It handles `String`, `Long`,
-   `Integer`, `Double`, `Boolean` and `YearMonth` (and related entities by
-   id). A widget that saves another type needs a conversion there.
-8. **Docs.** Add the value with a one-line explanation to the
+8. **Saving (only for a new value type).** Form values arrive as JSON and are
+   converted to the attribute's Java type by `ValueConverter.convert`
+   (`appconfig/value/ValueConverter.java`), the one converter used for
+   saving forms, for the record an expression sees and for filter values.
+   It handles text, whole and decimal numbers (`Long`, `Integer`, `Short`,
+   `BigInteger`, `Double`, `Float`, `BigDecimal`), `Boolean`, enums,
+   `YearMonth`, `LocalDate`, `java.sql.Date`, `LocalTime`, `LocalDateTime`,
+   `OffsetDateTime` and `Instant`; related entities are set by id. A widget
+   that sends another type needs a branch there (and a case in
+   `ValueConverterTest`).
+9. **Widget test.** Add the camelCase name to `simpleTypes` in
+   `test/widgets/form_field_types_test.dart`, which renders every type in a
+   form without a backend (see {doc}`testing`).
+10. **Docs.** Add the value with a one-line explanation to the
    `DataFormElementType` block in `cyrodracs_docs/docs/reference/descriptions.yaml`,
    and run `cyrodracs_docs/build.sh schema`. The table on
    {doc}`/reference/element-types` shows the new value and its widget
@@ -245,10 +272,62 @@ configuration; no database change is needed.
 If the element needs its own settings (like
 {attribute}`entityProviderRef <DataFormElement>` and
 {attribute}`entityRendererRef <DataFormElement>` of `ENTITY_SELECT`, see
-{doc}`/concepts/related-data`), that is a new configuration field: a type in
-`AppConfigTypeSeeder.seedTypes()`, a field on `appconfig/DataFormElement.java`,
-reading it in `AppConfigTreeBuilder.buildDataFormElement`, and parsing it in
-`_buildDataFormByCode` (`lib/app/app_view.dart`).
+{doc}`/concepts/related-data`), that is a new configuration field, see the
+next recipe.
+
+## Add a configuration field
+
+A **configuration field** is a value of a building block, such as
+{attribute}`mandatory <DataFormElement>` or
+{attribute}`editable <DataFormElement>`. It is stored as a child row of the
+building block's row, with its own configuration type (see the storage
+model on {doc}`architecture`). The real example below is
+{attribute}`editable <DataFormElement>`, configuration type `Editable`.
+
+1. **Configuration type.** Declare it in `AppConfigTypeSeeder.seedTypes()`
+   with `ensureType(code, parentType, fieldName, collection, enumType,
+   javaType)`:
+
+   ```java
+   AppConfigTypeEntity editableType = ensureType("Editable", dataFormElementType, "editable", false, false,
+           "java.lang.Boolean");
+   ```
+
+   `ensureType` only creates missing types; it never changes an existing
+   one. The list on {doc}`/reference/config` is generated from this method.
+2. **Existing rows (optional).** If every existing building block needs an
+   explicit value, write a one-time migration in the seeder that runs only
+   when the type is new, as `migrateEditable` does: it checks
+   `typeRepo.findByCode("Editable").isEmpty()` before `ensureType` and then
+   adds an `Editable` row to every form element.
+3. **Model field.** Add the field, with getter and setter, to the class in
+   `appconfig/` (here `editable` and `editableNodeId` on
+   {cls}`DataFormElement`). The GraphQL type is generated from the getters;
+   fields ending in `NodeId` are left out.
+4. **Reading.** Add a branch for the type code to the matching
+   `build…` method of {cls}`AppConfigTreeBuilder` (here
+   `buildDataFormElement`). Read enum values with `ctx.enumOf(...)`, so a
+   wrong value is skipped and reported instead of stopping the backend.
+5. **Checks (optional).** If the field names another building block, add a
+   check to `ConfigIntegrityChecker.checkReferences` (as for the
+   editability expression), so a dangling reference shows up under
+   {ui}`Config issues`. A single-value field stored twice is found
+   generically.
+6. **Frontend model.** Add the field to the fragment `AppConfigFields` in
+   `lib/app_config_editor/app_config_service.dart`, read it in
+   `AppConfigNode.fromJson` (`lib/models/app_config_node.dart`) and, if
+   forms need it, pass it on in `_buildDataFormByCode`
+   (`lib/app/app_view.dart`) to the Flutter {cls}`DataFormElement`.
+7. **Configuration editor.** In `lib/app_config_editor/app_config_detail_panel.dart`,
+   add an input to the node's edit view and, in `_onSave`, one entry for
+   the `setChildValues` call, for example
+   `ChildValueInput.text('Editable', _editable ? 'true' : 'false')`. The
+   backend (`AppConfigMutationService.setChildValues`) updates the child
+   row of that type, creates it, or deletes it when the value is empty; a
+   type path such as `EditabilityRule/EditabilityExpressionRef` reaches a
+   child's child.
+8. **Docs.** Run `cyrodracs_docs/build.sh schema` (the field is part of the
+   schema).
 
 ## Add a GraphQL query
 
@@ -278,7 +357,7 @@ is a compact real example.
    discovers referenced classes and enums by itself, so only the root type
    needs `addType`. `String`, `Integer`/`Long` (→ `Int`), `Boolean`,
    `Double`/`Float` (→ `Float`) and `YearMonth` are scalars; `List<X>`
-   becomes `[X]`, `Map<String, Object>` becomes `JSON`. Fields whose name
+   becomes `[X]`, `Map<String, Object>` and a plain `Object` become `JSON`. Fields whose name
    ends in `NodeId` are left out. Java records are supported (their
    components become fields).
 
@@ -375,9 +454,12 @@ compiled and run: {doc}`workflows/expressions`.
    {cfg}`isCameraProducerSelected <Expression>`;
    {attribute}`filterInjectableRef <EntityProvider>` (type
    `FilterInjectableRef`) → {cls}`FilterExecutor` → `resolveFilter`, used by
-   {cfg}`producerMountFilter <Expression>`. A new field is a type in
-   `AppConfigTypeSeeder.seedTypes()`, a field on the model class and a
-   branch in `AppConfigTreeBuilder`.
+   {cfg}`producerMountFilter <Expression>`. A new field is added as in
+   [Add a configuration field](#add-a-configuration-field).
+   Expressions only answer questions and never change data: the calling
+   code must run in a read-only transaction
+   (`@Transactional(readOnly = true)`), otherwise {cls}`InjectableExecutor`
+   refuses to run the expression.
 
 6. **Configuration editor.** In the frontend add the enum name to
    `_kInjectableBaseClasses` in
@@ -399,11 +481,6 @@ compiled and run: {doc}`workflows/expressions`.
   `app_config_detail_panel.dart`. Nothing checks that they match the
   backend. The backend could deliver them (query `appConfigTypeEnumValues`),
   but the editor does not use it.
-- **Form saving does not convert enums or dates.** `convertValue` passes
-  values of other types (for example an enum or `LocalDate`) to the setter
-  unchanged, so saving such a field from a form fails, although
-  `DataBindingService` suggests `DATE_PICKER` for `LocalDate` fields. The
-  camera forms bind only text, number, `YearMonth` and relation fields.
 - **Slider and rating limits are not configurable.** The Flutter
   `DataFormElement` has `min`, `max` and `options`, but the configuration has
   no fields for them, and `_buildDataFormByCode` does not set them; the

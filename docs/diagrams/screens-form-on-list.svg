@@ -53,11 +53,11 @@
   <!-- the form "camera": one full-width field per element, labels are element codes -->
   <g font-size="13">
     <rect x="300" y="156" width="560" height="36" rx="4" class="field"/>
-    <rect x="310" y="150" width="40" height="12" fill="#FFFFFF"/><text x="314" y="160" class="flabel">name</text>
+    <rect x="310" y="150" width="50" height="12" fill="#FFFFFF"/><text x="314" y="160" class="flabel">name *</text>
     <text x="314" y="179" class="cell">Nikon D1</text>
 
     <rect x="300" y="206" width="560" height="36" rx="4" class="field"/>
-    <rect x="310" y="200" width="92" height="12" fill="#FFFFFF"/><text x="314" y="210" class="flabel">cameraProducer</text>
+    <rect x="310" y="200" width="104" height="12" fill="#FFFFFF"/><text x="314" y="210" class="flabel">cameraProducer *</text>
     <text x="314" y="229" class="cell">Nikon (1917-07-Now)</text><text x="840" y="229" class="muted">▾</text>
 
     <rect x="300" y="256" width="560" height="36" rx="4" class="field"/>

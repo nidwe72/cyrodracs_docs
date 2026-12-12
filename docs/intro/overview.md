@@ -9,8 +9,8 @@ covers:
     - lib/home_page.dart
     - lib/admin/admin_tab.dart
 verified:
-  cyrodracs: adca997
-  cyrodracs_frontend: b7676af
+  cyrodracs: 587e720
+  cyrodracs_frontend: 57941b5
 ---
 
 # What is cyrodracs?
@@ -63,12 +63,15 @@ list of entity types ({cls}`DataFormEntityType`).
 
 - **Frontend** (Flutter, runs in the browser). The tab {ui}`App` shows the
   application: a tree of views on the left, lists and forms on the right. The
-  {ui}`Config editor` (in the tab {ui}`Admin`) changes the configuration.
+  {ui}`Config editor` (in the tab {ui}`Admin`) changes the configuration;
+  {ui}`Config issues` next to it lists problems found in it.
 - **Backend** (Java, Spring Boot). It offers one **GraphQL API**. It keeps the
-  whole configuration in memory ({cls}`AppConfigStore`), reads and writes the
-  records through the application's entity classes, and evaluates
-  **expressions**: small pieces of logic stored in the configuration,
-  compiled while the application runs.
+  whole configuration in memory ({cls}`AppConfigStore`), checks every
+  configuration change before it takes effect, reads and writes the records
+  through the application's entity classes, and evaluates **expressions**:
+  small pieces of logic stored in the configuration, compiled while the
+  application runs; they only read data, never change it. A broken piece of
+  configuration is skipped and reported; the backend still starts.
 - **Database** (SQLite). One file, `appConfig.db`, holds both the
   configuration and the records. A second, tiny file (the *bootstrap*
   database, `appConfigBootstrap.db`) says which database file to use.

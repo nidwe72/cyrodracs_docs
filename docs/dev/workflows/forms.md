@@ -10,14 +10,20 @@ covers:
     - src/main/java/sciens/cyrodracs/appconfig/service/EntitySelectService.java
     - src/main/java/sciens/cyrodracs/appconfig/service/GridDataService.java
     - src/main/java/sciens/cyrodracs/expression/EditorEntityBuilder.java
+    - src/main/java/sciens/cyrodracs/appconfig/value/ValueConverter.java
+    - src/main/java/sciens/cyrodracs/appconfig/DataFormElement.java
+    - src/main/java/sciens/cyrodracs/appconfig/service/DataFormSaveService.java
+    - src/main/java/sciens/cyrodracs/appconfig/EditabilityRule.java
   cyrodracs_frontend:
     - lib/app/app_view.dart
     - lib/basic/form_renderer_view.dart
     - lib/models/editor_stack.dart
+    - lib/models/data_form_element.dart
+    - lib/models/form_values.dart
     - lib/app_config_editor/app_config_service.dart
 verified:
-  cyrodracs: adca997
-  cyrodracs_frontend: 106b159
+  cyrodracs: 587e720
+  cyrodracs_frontend: 57941b5
 ---
 
 # Opening, editing and saving a form
@@ -65,15 +71,17 @@ that is {cfg}`cameraProducer <DataForm>`.
    (query `dataFormData`).
 3. The form is shown. At the same time, each grid loads its rows (query
    `gridData`) and the backend evaluates the form once (query
-   `evaluateDataForm`): which elements are visible and which options each
-   entity select offers.
+   `evaluateDataForm`): which elements are visible, which options each
+   entity select offers, which elements a rule makes editable, and the
+   current values of read-only dotted fields.
 4. While the user edits, a change to a field that other elements depend on
    triggers a new evaluation for just those elements.
 5. Rows added to a grid while the parent entity is still new are kept in
    the browser as **pending children** ({cls}`PendingChild`).
 6. {ui}`Submit` sends one mutation `saveDataFormData` with the field values
-   and all pending children. The backend saves parent and children in one
-   database transaction and checks mandatory fields, filtered selects and
+   and all pending children. The backend first checks filtered selects and
+   editability rules in a read-only transaction, then saves parent and
+   children in one database transaction, checking mandatory fields and
    unique constraints. If anything fails, nothing is saved.
 
 ## Sequence diagram
@@ -107,21 +115,59 @@ In the list view, each row has an edit icon if the {cls}`ViewNode` has a form
   it to `DataFormPersistenceService.load`, which finds the entity by id
   and reads, for each element, the property its data binding
   ({attribute}`dataBinding <DataFormElement>`) names (or the element code if
-  there is no binding). A related entity is returned as its
-  id. Grid elements are skipped; they load their own rows.
+  there is no binding). The binding may be a **dotted path** through a
+  relation, such as `producer.foundationYear`; it is followed with
+  `ColumnRenderer.resolveValue`, and an empty step gives an empty value. A
+  related entity is returned as its id. Grid elements are skipped; they
+  load their own rows.
 
 The result becomes an {cls}`EditorFrame` (`lib/models/editor_stack.dart`) that
 is pushed onto the {cls}`EditorStack`. The stack is what allows nested editing:
 opening a grid row's form pushes a second frame on top, and the path above
 the form shows every open frame, so the user can jump back to any of them.
-Leaving with unsaved changes asks for confirmation first.
+Leaving with unsaved changes asks for confirmation first: the form reports
+the values it starts with (`onBaselineReady`, stored as the frame's
+`baseline`), and `EditorFrame.hasUnsavedChanges` compares them with the
+current values (`formValuesEqual` in `lib/models/form_values.dart`: empty
+text equals no value, `12.0` equals `12`), or finds pending children.
 
 ### 2. Rendering the elements
 
 `_buildEditorView` shows the top frame as a {cls}`FormRendererView`
 (`lib/basic/form_renderer_view.dart`). On start it fills its value map:
 a value from a context binding wins (see step 5), then the loaded value,
-otherwise a type default (for example `false` for a checkbox).
+otherwise a type default (for example `false` for a checkbox). Every field
+widget starts with its value and reports each change through
+`_updateValue`; empty text is stored as no value (`null`). Date and time
+pickers use ISO text: `2026-12-12`, `10:30`, `2026-12-12T10:30`, and
+`2026-12-12/2026-12-19` for a range. A `SELECT` whose stored value is not
+among its options shows it as an extra, disabled entry.
+
+**Editable or locked.** One rule decides whether the form may write an
+element: `DataFormElement.isWritable` in the frontend, `canWrite` in the
+backend. Grids have no value of their own; otherwise the element's stored
+{attribute}`editable <DataFormElement>` decides. With an
+{attribute}`editabilityRule <DataFormElement>` the element counts as
+writable and the rule decides per record: the evaluation returns
+`editable` for it, and the form (`_canEdit`) keeps the field locked until
+that is true. A locked field shows a lock icon
+(`field.<form>.<element>.locked`) and is not checked as mandatory. An
+editable dotted binding (`producer.foundationYear`) writes through to the
+related record: `DataFormPersistenceService.setProperty` follows the path
+and sets the last step on the related entity. Every new element gets
+{attribute}`editable <DataFormElement>` `false` (`AppConfigMutationService.addNode`);
+`AppConfigTypeSeeder` gave the existing elements explicit values once,
+when it created the type `Editable`.
+
+**Mandatory** elements get a {ui}`*` after the label and a check in the
+form: {ui}`Submit` with an empty mandatory field shows
+{ui}`<label> is mandatory` below it and sends nothing. The backend checks
+again (step 6).
+
+An element whose type the frontend does not know (or that has no type)
+shows a placeholder with the error {ui}`Unknown element type '…'` instead of
+a guessed field. The type value is converted once, in
+`DataFormElement.resolveType` (`lib/models/data_form_element.dart`).
 
 Elements are laid out in rows of a Bootstrap-style 12-column grid. Each
 element type maps to a Flutter widget in `_buildField`; for example
@@ -165,9 +211,11 @@ After the first frame is drawn, {cls}`FormRendererView` calls `_evaluateForm`,
 which sends the query `evaluateDataForm` (`AppConfigService.fetchFormEvaluation`).
 `DataFormEvaluationService.evaluate` builds the editor entity from the form
 values (or loads the saved entity if there are none) and puts it into the
-expression context as `editor`. Then, for every element that has a
-**visibility rule** ({cls}`VisibilityRule`) or an entity provider, it
-computes an {cls}`ElementState`:
+expression context as `editor`; the method runs in a read-only
+transaction. Then, for every element that has a **visibility rule**
+({cls}`VisibilityRule`), an **editability rule** ({cls}`EditabilityRule`), an
+entity provider, or a dotted binding while not editable, it computes an
+{cls}`ElementState`:
 
 - **visible:** the result of the visibility rule's expression
   (`ExpressionResolver.resolveBoolean`). Elements without a rule stay
@@ -177,8 +225,18 @@ computes an {cls}`ElementState`:
   provider has an expression filter
   ({attribute}`filterInjectableRef <EntityProvider>`), that filter
   sees the editor entity.
+- **editable:** for an element with an editability rule, the rule's
+  result for the editor entity.
+- **value:** for a not editable element with a dotted binding, the value
+  read from the editor entity (`value`, with `hasValue` true). So
+  `producer.foundationYear` follows a newly picked producer at once, before
+  anything is saved.
 
-The frontend hides invisible elements and gives the selects their options.
+The frontend hides invisible elements, gives the selects their options and
+shows the evaluated values. Entity selects wait for this first evaluation
+and do not load their (unfiltered) options themselves; only if the
+evaluation fails or brings no options for them do they load them with
+`entitySelectOptions`.
 How expressions are compiled and run is described in {doc}`expressions`.
 
 **While editing**, every change goes through `_updateValue`. If another
@@ -243,7 +301,34 @@ mutation SaveFormData($input: DataFormDataInput!) {
 }
 ```
 
-`DataMutationController.saveDataFormData` calls
+`DataMutationController.saveDataFormData` hands it to
+`DataFormSaveService.save`, which runs two transactions one after the
+other; expressions never run inside the write transaction.
+
+**Check (read-only).** `DataFormPersistenceService.checkBeforeSave`
+(`@Transactional(readOnly = true)`) works on the record as stored (loaded
+by id) or on a new instance, for the parent and, recursively, for every
+pending child (with the unsaved parent as the value of its bound field):
+
+- *Editability rules:* for each element with an editability rule that has
+  a value in the request, the rule's expression is run against the stored
+  record (`editor`; for a new record, including a pending child, a
+  temporary record filled with the form values) and the form values
+  (`formState`). If it does not
+  return true, the value is removed from the request (debug log only), so
+  the save does not write it.
+- *Filtered selects* (`checkFilteredEntitySelectValues`): the form values
+  are applied to the record, and for every writable `ENTITY_SELECT` whose
+  provider uses an expression, the provider's query is run once with
+  `id = <selected id>` added (limit 1). No row means the value is not
+  allowed for this record, for example a lens mount that does not belong
+  to the camera's producer: the save fails with
+  {ui}`Selected value for '…' is not valid for the current context`.
+
+Afterwards the persistence context is cleared, so nothing of the temporary
+records is written. More on the read-only contract in {doc}`expressions`.
+
+**Write.** `DataFormSaveService` then calls
 `DataFormPersistenceService.saveWithChildren` if there are pending
 children, otherwise `save`. Both are transactional; `saveWithChildren`
 calls `save` and itself inside the same transaction.
@@ -254,22 +339,23 @@ calls `save` and itself inside the same transaction.
    class.
 2. `applyValues`: set every value through the setter named by the data
    binding. Values for related entities arrive as ids and are loaded
-   first. Text is converted to the property type (numbers, booleans,
-   `YearMonth`, …). Grid elements are skipped.
-3. `checkMandatoryFields`: every element marked
-   {attribute}`mandatory <DataFormElement>` must have a value. In the form
+   first. Empty text becomes `null`. Other values are converted to the
+   property type by {cls}`ValueConverter`, the same converter the editor
+   entity and the filters use: numbers (a whole number also from `12.0`),
+   `BigDecimal`, booleans, enums, `YearMonth`, `LocalDate`, `LocalTime`,
+   `LocalDateTime`, `OffsetDateTime`, `Instant` (without offset: in the
+   server's time zone). Grid elements and elements that may not be written
+   are skipped.
+3. `checkMandatoryFields`: every writable element marked
+   {attribute}`mandatory <DataFormElement>` must have a value; blank text
+   counts as missing. In the form
    {cfg}`camera <DataForm>`, {cfg}`name <DataFormElement>` and
    {cfg}`cameraProducer <DataFormElement>` are mandatory.
-4. `checkFilteredEntitySelectValues`: for an `ENTITY_SELECT` whose
-   provider has an expression filter, run the filter again with the entity
-   being saved as `editor` and check that the chosen value is in the
-   result. This catches values that became invalid, for example a lens
-   mount that does not belong to the camera's producer.
-5. `checkUniqueConstraints`: for each `@UniqueConstraint` on the entity
+4. `checkUniqueConstraints`: for each `@UniqueConstraint` on the entity
    class, count existing rows with the same values. For example
    {cls}`CameraLensMount2CameraProducer` may hold each pair of lens mount and
    producer only once.
-6. `merge` the entity and return its id.
+5. `merge` the entity and return its id.
 
 `saveWithChildren` then saves each pending child the same way, after
 putting the new parent id into the child's
@@ -286,33 +372,32 @@ and the list reloads.
 
 ## Good to know
 
-- **Mandatory is only checked on the server.** The frontend reads
-  {attribute}`mandatory <DataFormElement>` but has no validators. An empty
-  mandatory field is reported after {ui}`Submit` as
-  {ui}`Field 'name' is mandatory and must not be empty`.
-- **Visibility is only re-evaluated through {attribute}`reloadOnChangeOf <DataFormElement>`.** A
+- **Visibility is re-evaluated through {attribute}`reloadOnChangeOf <DataFormElement>`, by design.** A
   change to a field that no element lists in
   {attribute}`reloadOnChangeOf <DataFormElement>` triggers no
-  evaluation, even if a visibility rule reads that field.
-- **Several field widgets ignore loaded values.** Only text fields
-  (`INPUT_STRING`), the date pickers (`DATE_PICKER`,
-  `DATE_PICKER__YEAR_MONTH`) and entity selects show the value loaded for an
-  existing entity. Others, such as `INPUT_NUMBER` or `TEXTAREA`, start
-  empty and save an empty value when the user does not touch them. The
-  forms of the camera catalog use only the types that work.
+  evaluation, even if a visibility rule reads that field. The
+  administrator declares which fields an element depends on.
 - **Deleting a grid row is not part of the save.** The delete icon in a
-  grid deletes the row immediately (mutation `deleteGridEntity`), even if
-  the parent form is not submitted afterwards.
-- **Pending children are one level deep.** The backend accepts nested
-  pending children, but the frontend always sends an empty list for them:
-  a grid inside a pending child's form cannot collect rows of its own.
-- **Entity selects load twice on open.** Each {cls}`_EntitySelectField` first
-  loads all options of its provider without form context
-  (`entitySelectOptions`); when the evaluation answers, it is rebuilt with
-  the evaluated options.
-- **On the server, filtered selects are rechecked without form values.**
-  `checkFilteredEntitySelectValues` passes an empty `formState` to the
-  filter; filters must read the `editor` entity, as the camera filters do.
+  grid deletes the row at once (mutation `deleteGridEntity`), even if the
+  parent form is not submitted afterwards; the confirmation says so. If the
+  delete fails, a message with the backend's reason appears
+  (`grid.deleteError`).
+- **Pending children can be nested.** A grid inside a pending row's form
+  collects rows of its own; they travel with that row
+  (`PendingChild.children`) and are saved after it, recursively
+  (`saveWithChildren`).
+- **Open forms survive a tab switch and notice configuration changes.**
+  The App tab is kept alive, so open forms and their unsaved values stay
+  when the user looks at another tab. Each form is built from the
+  configuration version it was opened with (`AppConfig.version`); when the
+  App tab is shown again and the version has changed, a notice
+  {ui}`The configuration has changed.` with the button {ui}`Reload form`
+  appears above the form (`_reloadForms` rebuilds the forms of all frames
+  and keeps the values typed so far).
+- **Grids sort related columns by the text they show.** Like list views,
+  `GridDataService.getGridData` passes the user sort through
+  `FilterExecutor.sortByShownText`; pending rows are compared by their
+  display text as well.
 - **Entity types are currently camera-specific.** The entity class of a
   form comes from the enum {cls}`DataFormEntityType`, which lists the camera
   entities; see {doc}`../framework-vs-app`.
@@ -326,7 +411,8 @@ and the list reloads.
 | Field widgets, evaluation, save request, grid | `cyrodracs_frontend/lib/basic/form_renderer_view.dart` (`_updateValue`, `_evaluateForm`, `_persistEntity`, `_buildField`, `_GridField`) |
 | `appConfig`, `evaluateDataForm`, `entitySelectOptions` requests | `cyrodracs_frontend/lib/app_config_editor/app_config_service.dart` |
 | GraphQL entry points | {cls}`DataFormQueryController` (`dataFormData`, `evaluateDataForm`), `ViewQueryController.gridData`, {cls}`DataMutationController` (`saveDataFormData`, `deleteGridEntity`) |
-| Loading and saving, all checks | {cls}`DataFormPersistenceService` (`load`, `save`, `saveWithChildren`) |
-| Visibility and options | `DataFormEvaluationService.evaluate`, `EntitySelectService.getOptions` |
+| Check, then save | {cls}`DataFormSaveService` |
+| Loading and saving, all checks | {cls}`DataFormPersistenceService` (`load`, `checkBeforeSave`, `save`, `saveWithChildren`) |
+| Visibility, editability, options, dotted values | `DataFormEvaluationService.evaluate`, `EntitySelectService.getOptions` |
 | Grid rows | `GridDataService.getGridData` |
 | Editor entity from form values | `EditorEntityBuilder.buildFromFormState` |

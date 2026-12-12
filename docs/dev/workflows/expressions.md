@@ -20,6 +20,7 @@ covers:
     - src/main/java/sciens/cyrodracs/appconfig/service/EntitySelectService.java
     - src/main/java/sciens/cyrodracs/appconfig/service/GridDataService.java
     - src/main/java/sciens/cyrodracs/appconfig/service/DataFormPersistenceService.java
+    - src/main/java/sciens/cyrodracs/appconfig/service/DataFormSaveService.java
     - src/main/java/sciens/cyrodracs/appconfig/service/ViewDataService.java
     - src/main/java/sciens/cyrodracs/graphql/controller/DataFormQueryController.java
     - src/main/java/sciens/cyrodracs/graphql/controller/ExpressionQueryController.java
@@ -28,8 +29,8 @@ covers:
     - lib/app_config_editor/app_config_service.dart
     - lib/app_config_editor/expression_editor_dialog.dart
 verified:
-  cyrodracs: adca997
-  cyrodracs_frontend: 106b159
+  cyrodracs: 587e720
+  cyrodracs_frontend: 57941b5
 ---
 
 # Expressions: compile and run
@@ -63,17 +64,19 @@ Expressions are edited in the configuration editor (see
    `SCALAR_VALUE` or `LIST_VALUE`. The body is wrapped into a class that
    extends it ({cls}`FilterInjectable`, {cls}`BooleanInjectable`, …). The base class
    decides what result the code produces.
-3. They are used in two places: an **entity provider** can restrict its rows
-   with a `FILTER` expression
+3. They are used in three places: an **entity provider** can restrict its
+   rows with a `FILTER` expression
    ({attribute}`filterInjectableRef <EntityProvider>`), and a form element
-   can have a **visibility rule** ({cls}`VisibilityRule`) with a
+   can have a **visibility rule** ({cls}`VisibilityRule`) and an
+   **editability rule** ({cls}`EditabilityRule`), each with a
    `BOOLEAN_VALUE` expression. A filter node can also take its value from an
    expression ({attribute}`expressionRef <FilterNode>`).
 4. At runtime, a service builds an {cls}`ExpressionContext` with the entity
    being edited (`editor`) and the current form values (`formState`).
    {cls}`ExpressionResolver` looks up the expression, {cls}`InjectableExecutor`
    compiles it once (cached), runs it with a 100 ms time limit and returns
-   the result.
+   the result. Expressions only answer questions: they run only inside a
+   read-only transaction and never change data.
 5. While you edit the code, the editor sends it to
    `compileCheckExpression`; {cls}`CompileCheckService` compiles it without
    running it and returns errors and autocomplete information.
@@ -165,12 +168,15 @@ field changes that another element lists in
 `changedElement`). It sends the GraphQL query `evaluateDataForm`
 with the form code, the entity id and the current form values
 (`_buildFormState`, keyed by data binding path, for example
-{attribute}`producer <Camera>`).
+{attribute}`producer <Camera>`; fields that may not be written are left
+out).
 
 `DataFormQueryController.evaluateDataForm` hands this to
-`DataFormEvaluationService.evaluate`. On the first call it evaluates every
-element with a visibility rule or an entity provider; after a change, only
-the elements that depend on the changed one, directly or indirectly.
+`DataFormEvaluationService.evaluate` (a read-only transaction). On the
+first call it evaluates every element with a visibility rule, an
+editability rule or an entity provider (and read-only dotted fields, whose
+value it reads from the editor entity, see {doc}`forms`); after a change,
+only the elements that depend on the changed one, directly or indirectly.
 
 ### 2. The context: `editor` and `formState`
 
@@ -187,10 +193,12 @@ Both go into an {cls}`ExpressionContext` under the names `editor` and
 `getInjectionContext()`, which returns an {cls}`InjectionContext` with
 `getEditorEntity()`, `getFormState()` and `getFormValue(path)`.
 
-### 3. Visibility: `resolveBoolean`
+### 3. Visibility and editability: `resolveBoolean`
 
 For an element with a visibility rule, the service calls
-`ExpressionResolver.resolveBoolean` with the rule's expression code. The
+`ExpressionResolver.resolveBoolean` with the rule's expression code; for an
+element with an editability rule, it does the same with that rule's
+expression, and the answer becomes the element's `editable` flag. The
 resolver finds the expression in the in-memory configuration
 ({cls}`AppConfigStore`) and checks that its base class is `BOOLEAN_VALUE`, then
 calls `InjectableExecutor.executeBoolean`.
@@ -198,7 +206,8 @@ calls `InjectableExecutor.executeBoolean`.
 ### 4. Compile once, run every time
 
 {cls}`InjectableExecutor` keeps compiled classes in a cache keyed by the
-expression's code. On the first use, `getOrCompile` builds the full Java
+expression's code plus a fingerprint of its type, base class and body
+(`cacheKey`). On the first use, `getOrCompile` builds the full Java
 source with {cls}`InjectableSourceBuilder`: a fixed package, fixed imports
 (`sciens.cyrodracs.expression.*`, `sciens.cyrodracs.appconfig.*`,
 `sciens.cyrodracs.camera.*`, `java.util.*`, `java.time.*`) and a class
@@ -209,8 +218,15 @@ memory.
 
 To run it, the executor creates a new instance, hands it the
 {cls}`InjectionContext` (built from the {cls}`ExpressionContext`) and calls
-`execute()` on a separate thread. If it takes longer than 100 ms, it is
-stopped and the request fails. The code reports its answer with
+`execute()` on a thread of its own small pool (four daemon threads). If it
+takes longer than 100 ms, the request fails with a message naming the
+expression.
+
+Before that, the executor checks that the calling thread is in a
+**read-only transaction**. Every service that runs expressions is
+`@Transactional(readOnly = true)`; a call from code that can write data is
+refused with an error. So an expression that calls a setter on the record
+it is given can never cause that change to be saved. The code reports its answer with
 `setResult(...)`; the executor reads it with `getResult()`. For
 {cfg}`isCameraProducerSelected <Expression>` the answer becomes the element's `visible`
 flag.
@@ -242,24 +258,39 @@ with the element's entity renderer into an option.
 
 ### 6. Back in the browser
 
-The answer contains, per element, `visible` and the `options`.
-{cls}`FormRendererView` skips hidden elements when it builds the rows, and
-rebuilds drop-downs whose options changed with the new list.
+The answer contains, per element, `visible`, the `options`, `editable` and,
+for read-only dotted fields, the `value`. {cls}`FormRendererView` skips
+hidden elements when it builds the rows, rebuilds drop-downs whose options
+changed with the new list, and keeps a field with an editability rule
+locked until the answer says `editable`.
 
 ### Who passes a context
 
 | Where | Context |
 |---|---|
 | `DataFormEvaluationService.evaluate` (visibility, drop-down options) | `editor` from form values, `formState` |
+| `DataFormEvaluationService.evaluate` (editability) | `editor` = the record as stored; for a new record, from the form values; `formState` |
 | `EntitySelectService.getOptions` with a data form code | `editor` from form values, `formState` |
 | `GridDataService.getGridData` (grids inside a form, query `gridData`) | `editor` from form values or the saved entity, `formState` |
-| `DataFormPersistenceService` on save | `editor` = the entity being saved, empty `formState` |
-| `ViewDataService.getDataPaged` (list views) | **none**: expressions are not used |
+| `DataFormPersistenceService.checkBeforeSave`, editability rules | `editor` = the record as stored (for a new record: a temporary record with the form values), `formState` = the form values |
+| `DataFormPersistenceService.checkBeforeSave`, filtered drop-downs | `editor` = a temporary record with the form values, `formState` = the form values |
+| `ViewDataService.getDataPaged` (list views) and its column filters | **none**: expressions are not used |
 
-When the form is saved, {cls}`DataFormPersistenceService` runs the filter
-expression of every drop-down again, with the entity being saved as
-`editor`, and rejects the save if the selected value is not in the result.
-So a filter is enforced on the server, not only in the drop-down.
+When the form is saved, {cls}`DataFormSaveService` works in two
+transactions, one after the other. First
+`DataFormPersistenceService.checkBeforeSave`, read-only: it runs the
+editability rules of the elements that have a value in the request and
+removes the values of elements that are not editable for this record. Then
+it applies the form
+values to a temporary record (the loaded record for an edit, a new one
+otherwise; it is never written and is dropped afterwards) and, for every
+drop-down whose provider filters by an expression, asks whether the
+selected record is among the provider's rows. It runs one query, with the
+selected id added to the filter. Unsaved rows of a grid
+(pending children) are checked the same way, with the unsaved parent as
+the value of their bound field. Then the save itself runs, in a write
+transaction without any expression. So a filter is enforced on the server,
+not only in the drop-down.
 
 The column filter value lists of a grid ({cls}`PickerCandidatesService`,
 {cls}`EnumValuesService`) also run the provider's filter expression, with only
@@ -301,31 +332,43 @@ saves it like any other field (see {doc}`config-editor`).
 
 ## Good to know
 
-- **Changed expression code is not picked up until the backend restarts.**
-  Compiled classes are cached by expression code in {cls}`InjectableExecutor`,
-  and nothing clears that cache: `invalidateCache` exists but is never
-  called. Saving a new body in the configuration editor updates the
-  configuration in memory, but an expression that already ran keeps its
-  old compiled class.
-- **List views ignore expressions.** {cls}`ViewDataService` calls the query
-  without a context, so neither
-  {attribute}`filterInjectableRef <EntityProvider>` nor a filter node's
-  {attribute}`expressionRef <FilterNode>` is applied. The same happens for a
-  drop-down's first options request: {cls}`_EntitySelectField` first loads its options with the
-  query `entitySelectOptions`, which has no form context and so no filter
-  expression; the filtered list arrives with the `evaluateDataForm` answer
-  and replaces it.
-- **`routeParams` and `sessionData` are always empty.** The
+- **A changed expression is compiled again on its next use.** Compiled
+  classes are cached in {cls}`InjectableExecutor` under the expression code
+  plus a fingerprint of its type, base class and body, so a saved new body
+  gets a new cache entry; no restart is needed. Every configuration change
+  also clears the cache (`invalidateCache`) once it is committed.
+- **List views ignore expressions.** A list view has no form, so
+  {cls}`ViewDataService` and the value lists of its column filters use only
+  the provider's fixed conditions (`FilterExecutor.listViewFilter`): the
+  {attribute}`filterInjectableRef <EntityProvider>` is not run, and a
+  filter node with an {attribute}`expressionRef <FilterNode>` is left out
+  (a group left empty disappears). The config editor offers only providers
+  without expression filters for list views, and the Admin tab warns about
+  a list view that uses one.
+- **Drop-downs wait for the evaluation.** In a form, an
+  {cls}`_EntitySelectField` takes its options from the `evaluateDataForm`
+  answer, where the filter expression has run. Only if that answer fails or
+  brings no options for it does it load them with the query
+  `entitySelectOptions`, which has no form context and so no filter
+  expression.
+- **`routeParams` and `sessionData` are always empty for now.** The
   {cls}`InjectionContext` offers `getRouteParam` and `getSessionValue`, but no
-  service puts these into the context.
+  service puts these into the context yet.
 - **Type-mismatch warnings never appear in the editor.**
   {cls}`CompileCheckService` can warn when the code calls
   `getEditorEntity(SomeClass.class)` with a class that does not match the
   expected entity type, but the frontend never sends `expectedEntityType`.
-- **Expressions are trusted code.** The only object handed to them is the
-  {cls}`InjectionContext`, but they are compiled with the application's class
-  loader and are not sandboxed. Only the 100 ms time limit protects the
-  backend.
+- **Expressions are trusted code.** They are written by the administrator
+  and compiled with the application's class loader; there is no sandbox,
+  so an expression can call any class on the class path. The rules are a
+  contract: answer a question, never change data. What the backend
+  enforces is the read-only transaction and the time limit.
+- **An endless loop cannot be stopped.** Java has no safe way to end a
+  thread. A looping expression fails its request after 100 ms but keeps
+  its pool thread busy until the backend restarts. When all four threads
+  are busy, every further expression fails at once with "All expression
+  threads are busy", naming the expression, instead of starting more
+  threads.
 - **`SPEL` is not implemented**; `ExpressionResolver.resolve` throws for it.
   `STATIC` and `CONTEXT_PATH` work only for filter node values, which use
   `resolve`.
@@ -341,7 +384,8 @@ saves it like any other field (see {doc}`config-editor`).
 |---|---|
 | Expression model, types, base classes | {cls}`Expression`, {cls}`ExpressionType`, {cls}`InjectableBaseClass` (`appconfig/`) |
 | Look up and dispatch by type / base class | {cls}`ExpressionResolver` (`resolve`, `resolveFilter`, `resolveBoolean`) |
-| Compile, cache, run with time limit | {cls}`InjectableExecutor` |
+| Compile, cache, run with time limit, read-only check, thread pool | {cls}`InjectableExecutor` |
+| Check before a save, then save | {cls}`DataFormSaveService`, `DataFormPersistenceService.checkBeforeSave` |
 | Generated source (package, imports, class) | {cls}`InjectableSourceBuilder` |
 | What the code can see | {cls}`InjectionContext`, {cls}`FilterInjectable`, {cls}`BooleanInjectable` |
 | Editor entity from form values | `EditorEntityBuilder.buildFromFormState` |

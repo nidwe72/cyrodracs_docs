@@ -46,7 +46,7 @@ are cited in code comments and **must never change**.
   `### CF3.4.3 Picker …`, `## Task G5 — EditorStack`. The page anchor is the ID itself:
   `specs/columnFilters.html#CF3.4.3`.
 - Each prefix belongs to one spec: C components, CF columnFilters, D domainEntities,
-  E expressions, F filteredEntitySelect, G gridElement, S frontendStyling,
+  E expressions, ED editability, F filteredEntitySelect, G gridElement, S frontendStyling,
   T testing, U entityTableUnification, V viewIntegration. A new spec picks a free prefix (L is
   reserved for lenses).
 - Not definitions: ranges (`Task G5–G8 Dependency Order`) and headings that repeat the

@@ -26,8 +26,8 @@ covers:
   cyrodracs_frontend:
     - lib/basic/form_renderer_view.dart
 verified:
-  cyrodracs: adca997
-  cyrodracs_frontend: 106b159
+  cyrodracs: 587e720
+  cyrodracs_frontend: 57941b5
 ---
 
 # 5. Dynamic forms
@@ -36,7 +36,8 @@ verified:
 form: it names them in {attribute}`reloadOnChangeOf <DataFormElement>`, and
 whenever one of them changes, the backend runs small pieces of Java code
 stored in the configuration, **expressions** ({cls}`Expression`), to decide
-again whether the element is shown and which choices it offers.
+again whether the element is shown and which choices it offers (and, if it
+has an editability rule, whether it may be changed).
 
 ## What happens when the user picks a producer
 
@@ -88,6 +89,21 @@ just emptied.
 in {attribute}`expressionRef <VisibilityRule>`; the expression answers true
 (show) or false (hide). Without a rule, an element is always shown.
 
+**Changeable or locked? — the editability rule.** Instead of its fixed
+{attribute}`editable <DataFormElement>` value, an element can have an
+{attribute}`editabilityRule <DataFormElement>`: an expression with base
+class `BOOLEAN_VALUE`, like a visibility rule, that answers true (the user
+may change the field) or false (the field shows a lock). It decides per
+record; until its answer arrives, the field is locked. The camera catalog
+uses no editability rule yet.
+
+**A value that follows a selection.** An element that is not editable and
+whose data binding leads through a relation, such as
+`producer.foundationYear`, is evaluated like the others: when it lists the
+producer field in {attribute}`reloadOnChangeOf <DataFormElement>`, the
+backend reads the value from the newly chosen producer and the field shows
+it at once.
+
 **Which choices? — a filter expression on the provider.** A selection list
 gets its choices from an entity provider (see {doc}`showing-data`). Besides
 its fixed filter, a provider can name an expression in
@@ -105,7 +121,7 @@ the code itself in {attribute}`expression <Expression>`.
 The code of an expression is Java. The backend compiles it while the
 application runs, with the in-memory compiler
 [Janino](https://janino-compiler.github.io/janino/), and keeps the compiled
-class for the next call.
+class for the next call; changed code is compiled again on its next use.
 
 The **type** says how much code you write:
 
@@ -119,7 +135,7 @@ extends one of four framework classes, all with the method `execute()` of
 
 | Base class | Extends | The result, set with `setResult(…)` | Used for |
 |---|---|---|---|
-| `BOOLEAN_VALUE` | {cls}`BooleanInjectable` | true or false | visibility rules |
+| `BOOLEAN_VALUE` | {cls}`BooleanInjectable` | true or false | visibility rules, editability rules |
 | `FILTER` | {cls}`FilterInjectable` | a filter; helpers `comparison`, `and`, `or`, `in`, `isNull`, `isNotNull` | a provider's {attribute}`filterInjectableRef <EntityProvider>` |
 | `SCALAR_VALUE` | {cls}`ScalarValueInjectable` | one value | a filter condition's value from an expression; not used in the configuration yet |
 | `LIST_VALUE` | {cls}`ListValueInjectable` | a list of values | not used in the configuration yet |
@@ -135,18 +151,21 @@ The only thing the code receives is the **injection context**
 - `getFormState()` and `getFormValue("producer")`: the current form values
   as text, by data binding.
 
-The code runs on its own thread and must finish within 100 ms, or the
-request fails.
+The code runs on one of
+{codeval}`4 <cyrodracs/src/main/java/sciens/cyrodracs/expression/InjectableExecutor.java POOL_SIZE>`
+threads kept for expressions and must finish within
+{codeval}`100 <cyrodracs/src/main/java/sciens/cyrodracs/expression/InjectableExecutor.java TIMEOUT_MS>`
+ms, or the request fails with a message naming the expression. An
+expression only answers a question: it must not change data, and the
+backend runs it only in a read-only transaction, so a change it makes is
+never saved. Expressions are trusted code written by the administrator;
+they are not sandboxed. An endless loop keeps its thread busy until the
+next restart; once all threads are busy, every expression fails at once
+with {ui}`All expression threads are busy …`.
 It can use the camera entities by their simple names ({cls}`Camera`,
 {cls}`CameraProducer`, …) because the camera package is imported
 automatically. That import is camera-specific today; see
 {doc}`/dev/framework-vs-app`.
-
-```{known-issue}
-A changed expression code is not picked up until the backend restarts: the
-compiled class of an expression that has already run stays in use. Restart
-the backend after saving new code.
-```
 
 ## The three expressions of the camera catalog
 
@@ -214,34 +233,32 @@ All three are written for the camera entities; the mechanism is not.
 
 ## When is what evaluated?
 
-- **When the form opens**, every element with a visibility rule or an entity
-  provider is evaluated once, with the values the form starts with.
+- **When the form opens**, every element with a visibility rule, an
+  editability rule or an entity provider, and every read-only field that
+  shows a value of a related record, is evaluated once, with the values the
+  form starts with. A selection list waits for this answer before it shows
+  its choices.
 - **When a field changes** that another element lists in
   {attribute}`reloadOnChangeOf <DataFormElement>`, only the elements that
   depend on it (directly or through a chain) are emptied and evaluated again.
-  Both their visibility and their choices are computed, also for elements
+  Their visibility, editability and choices are computed, also for elements
   that end up hidden.
-- **When the form is saved**, the backend runs the filter expression of every
-  selection list again and rejects a selected value that no longer matches.
-  The filter is enforced on the server, not only on the screen.
+- **When the form is saved**, the backend first checks, in a separate
+  read-only step, every selection list whose provider uses a filter
+  expression: the expression runs again with the values being saved, and a
+  selected record it no longer allows rejects the whole save. Rows added in
+  an embedded table and not saved yet are checked the same way. Editability
+  rules run again too, against the stored record (for a new record: against
+  the record as the typed values make it, as the form did); a value for a
+  field the rule locks is dropped. Only then is the record written, without running
+  any expression. The filter is enforced on the server, not only on the
+  screen.
 
-```{known-issue}
+```{note}
 A visibility rule is evaluated again only when its element lists the changed
 field in `reloadOnChangeOf`; the form does not find out on its own which
-fields a rule reads. Always list those fields in `reloadOnChangeOf`.
-```
-
-```{known-issue}
-A selection list with a filter expression first shows all records of its
-provider, unfiltered, until the form's first evaluation arrives a moment
-later and replaces them with the filtered choices.
-```
-
-```{known-issue}
-The check on save gives the expression the record being saved, but empty
-form values: an expression that reads `getFormState()` or `getFormValue(…)`
-sees nothing there. Expressions that use `getEditorEntity()`, like the three
-above, are checked correctly.
+fields a rule reads. This is by design: list those fields in
+`reloadOnChangeOf`.
 ```
 
 ## Common misunderstandings
@@ -264,9 +281,12 @@ above, are checked correctly.
   record is being edited: in forms, their selection lists and embedded
   tables.
 
-```{known-issue}
+```{note}
 A list view whose provider has a filter expression ignores that expression
-and shows the rows of the fixed filter only.
+and shows the rows of the fixed conditions only. The config editor offers
+only providers without filter expressions for list views, and the
+{ui}`Config issues` tab of the {ui}`Admin` tab lists a list view that uses
+one.
 ```
 
 ## Check yourself
@@ -291,8 +311,9 @@ the rule is only evaluated when the form opens. Add the element's code
 <details>
 <summary>Could you write the visibility rule of the lens mount field with base class FILTER?</summary>
 
-No. A visibility rule needs an expression with base class `BOOLEAN_VALUE`,
-and a provider's `filterInjectableRef` needs `FILTER`. The backend refuses any
+No. A visibility rule (like an editability rule) needs an expression with
+base class `BOOLEAN_VALUE`, and a provider's `filterInjectableRef` needs
+`FILTER`. The backend refuses any
 other combination.
 </details>
 
@@ -305,7 +326,9 @@ examples above: a filter expression on a provider in
 [Filtered selection lists](../admin/howtos.md#filtered-selection-lists),
 `reloadOnChangeOf` in [Dependent fields](../admin/howtos.md#dependent-fields),
 a visibility rule ({ui}`Visibility Expression (Boolean)`) in
-[Show a field only under a condition](../admin/howtos.md#show-a-field-only-under-a-condition).
+[Show a field only under a condition](../admin/howtos.md#show-a-field-only-under-a-condition),
+an editability rule ({ui}`Editability Expression (Boolean)`) in
+[Editable and locked fields](../admin/howtos.md#editable-and-locked-fields).
 `reloadOnChangeOf` cannot be entered in the editor yet; the how-to
 [Set a field the editor does not show](../admin/howtos.md#set-a-field-the-editor-does-not-show)
 explains the workaround. The embedded table with
@@ -318,15 +341,15 @@ Forms in general: {doc}`building-a-form`.
 
 | Class | Role |
 |---|---|
-| {cls}`Expression`, {cls}`VisibilityRule`, {cls}`DataFormElement` | the building blocks, in memory |
-| {cls}`FormRendererView` (Flutter) | empties dependent fields, asks for evaluation, hides elements |
-| {cls}`DataFormEvaluationService` | finds the dependent elements, computes visibility and choices |
+| {cls}`Expression`, {cls}`VisibilityRule`, {cls}`EditabilityRule`, {cls}`DataFormElement` | the building blocks, in memory |
+| {cls}`FormRendererView` (Flutter) | empties dependent fields, asks for evaluation, hides and locks elements |
+| {cls}`DataFormEvaluationService` | finds the dependent elements, computes visibility, editability, choices and values of related records |
 | {cls}`EditorEntityBuilder` | builds the editor entity from the form values |
 | {cls}`ExpressionResolver` | looks up an expression and checks its base class |
-| {cls}`InjectableExecutor`, {cls}`InjectableSourceBuilder` | compiles with Janino, caches, runs with the time limit |
+| {cls}`InjectableExecutor`, {cls}`InjectableSourceBuilder` | compiles with Janino, caches, runs read-only on its threads with the time limit |
 | {cls}`InjectionContext` | what the expression code can see |
 | {cls}`EntitySelectService`, {cls}`FilterExecutor` | the choices of a selection list: fixed filter AND filter expression |
-| {cls}`DataFormPersistenceService` | checks selected values against the filter on save |
+| {cls}`DataFormSaveService`, {cls}`DataFormPersistenceService` | before a save: checks selected values against the filter and applies editability rules, read-only; then saves |
 
 Step by step, from the form to Janino and back, and the compile check in the
 editor: {doc}`/dev/workflows/expressions`. The whole form round trip:

@@ -12,8 +12,8 @@ covers:
     - lib/app/app_view.dart
     - lib/widgets/grid/trina_grid_adapter.dart
 verified:
-  cyrodracs: adca997
-  cyrodracs_frontend: 106b159
+  cyrodracs: 587e720
+  cyrodracs_frontend: 57941b5
 ---
 
 # 1. Showing data
@@ -43,7 +43,15 @@ for a short explanation, click it to jump to its row below.*
 | <span id="marker-7">7</span> | count and paging | automatic | the number of matching records, {codeval}`10 <cyrodracs_frontend/lib/app/app_view.dart _pageSize>` per page |
 
 Only 1–4 and 6 are configured. Filtering, sorting by a click on a header,
-counting and paging come for free with every list.
+counting and paging come for free with every list. A text filter matches
+the typed text anywhere in the value, character for character: `%` and `_`
+are ordinary characters, not wildcards. A click on the header of a column
+that shows a related record, such as {ui}`Producer`, sorts by the text
+shown: by the sort fields of the column's renderer
+({cfg}`cameraProducerName <EntityRenderer>` sorts by `name`); a renderer
+without sort fields sorts by the attributes its template shows, in their
+order ({cfg}`lensMountWithProducerCaption <EntityRenderer>`,
+`{{name}} ({{producer.name}})`: by `name`, then `producer.name`).
 
 ## Three questions, three building blocks
 
@@ -57,7 +65,10 @@ counting and paging come for free with every list.
 **Which records? — the entity provider.** A provider names an entity type
 and, optionally, a filter and a sort order. {cfg}`nikonCameras <EntityProvider>`
 selects all records of type `CAMERA` (class {cls}`Camera`) whose producer is
-called "Nikon". A provider knows nothing about columns or screens.
+called "Nikon". A provider knows nothing about columns or screens. A list
+view uses only the provider's fixed conditions; a filter that depends on an
+expression is ignored there, because it needs a record being edited (see
+{doc}`dynamic-forms`).
 
 **Which columns? — the view node.** The view node {cfg}`Nikon <ViewNode>`
 names its provider and lists its columns ({cls}`TableColumn`). Each column has

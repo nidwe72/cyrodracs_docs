@@ -4,6 +4,10 @@ covers:
     - src/main/java/sciens/cyrodracs/appconfig/AppConfigStore.java
     - src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTreeBuilder.java
     - src/main/java/sciens/cyrodracs/appconfig/service/AppConfigMutationService.java
+    - src/main/java/sciens/cyrodracs/appconfig/service/AppConfigChangeService.java
+    - src/main/java/sciens/cyrodracs/appconfig/service/ConfigIntegrityChecker.java
+    - src/main/java/sciens/cyrodracs/appconfig/service/DataFormSaveService.java
+    - src/main/java/sciens/cyrodracs/appconfig/value/ValueConverter.java
     - src/main/java/sciens/cyrodracs/appconfig/service/ViewDataService.java
     - src/main/java/sciens/cyrodracs/appconfig/service/FilterExecutor.java
     - src/main/java/sciens/cyrodracs/appconfig/service/ColumnRenderer.java
@@ -19,9 +23,10 @@ covers:
     - lib/models/app_config_node.dart
     - lib/models/editor_stack.dart
     - lib/app_config_editor/app_config_service.dart
+    - lib/admin/config_issues_view.dart
 verified:
-  cyrodracs: adca997
-  cyrodracs_frontend: 106b159
+  cyrodracs: 587e720
+  cyrodracs_frontend: 57941b5
 ---
 
 # Architecture: the map
@@ -58,7 +63,7 @@ application needs code changes there. All such places are listed in
 
 ```{uml} ../diagrams/concept-map.puml
 :caption: The building blocks of the configuration and their relations.
-:alt: Concept map: a view node has table columns, shows rows of an entity provider and opens a data form; columns are formatted by an entity renderer; a provider has a filter, which can be computed by an expression, and selects records of an entity type; a data form has form elements, which take choices or rows from providers, are formatted by renderers, can be visible only if an expression says so, and (grid) open another form for adding.
+:alt: Concept map: a view node has table columns, shows rows of an entity provider and opens a data form; columns are formatted by an entity renderer; a provider has a filter, which can be computed by an expression, and selects records of an entity type; a data form has form elements, which take choices or rows from providers, are formatted by renderers, can be visible or editable only if an expression says so, and (grid) open another form for adding.
 ```
 
 Read it as sentences: *a view node shows rows of an entity provider*; *a
@@ -73,10 +78,15 @@ configuration drawn the same way, see {doc}`/concepts/configuration`.
 An administrator opens the **config editor** and adds a new list view, say
 *Chinon Cameras*. The editor sends GraphQL mutations; the backend's
 {cls}`AppConfigMutationService` stores each field as a row in the table
-`app_config_object`. Right after saving, the backend rebuilds its in-memory
-configuration: {cls}`AppConfigTreeBuilder` reads all rows and assembles one
-{cls}`AppConfig` tree, which {cls}`AppConfigStore` keeps. From now on every request
-sees the new view.
+`app_config_object`. Each change runs through {cls}`AppConfigChangeService`:
+in the same transaction, {cls}`AppConfigTreeBuilder` reads all rows and
+assembles a new {cls}`AppConfig` tree. If the change would add a problem
+(say, a code that is already taken), it is rolled back and the editor
+shows the reason. Otherwise, after the commit, {cls}`AppConfigStore` swaps
+the new tree in. From now on every request sees the new view. Problems in
+the stored configuration never stop the backend: broken pieces are skipped
+and listed, together with the warnings of {cls}`ConfigIntegrityChecker`,
+under {ui}`Config issues` in the Admin tab.
 
 A user opens the **App tab**. {cls}`AppView` asks for the configuration and draws
 the view tree on the left. The user double-clicks *Chinon Cameras*. Two
@@ -91,10 +101,18 @@ the browser, the rows become a `TrinaGrid` table.
 The user clicks ✎ on a row. {cls}`AppView` opens the view's data form on top of
 the list (forms are stacked, see {cls}`EditorStack`). {cls}`FormRendererView` draws one
 input per form element and asks the backend which elements are visible and
-which choices each selection list offers; expressions are evaluated here, by
-{cls}`ExpressionResolver` and {cls}`InjectableExecutor`. When the user clicks *Submit*,
-all values go to the backend in one request, and {cls}`DataFormPersistenceService`
-checks and saves them in one database transaction.
+editable and which choices each selection list offers; expressions are
+evaluated here, by {cls}`ExpressionResolver` and {cls}`InjectableExecutor`,
+always in a read-only transaction: expressions answer questions and never
+change data. When the user clicks *Submit*, all values go to the backend in
+one request. {cls}`DataFormSaveService` first lets
+{cls}`DataFormPersistenceService` run the expressions a save needs, in a
+read-only transaction: editability rules (values of fields that are not
+editable for this record are dropped) and the filters of selects (every
+selected choice must be allowed). Then it saves the values in one write
+transaction, which runs no expressions: it skips fields that are not
+editable, converts each value to its attribute's Java type with
+{cls}`ValueConverter` and checks mandatory fields.
 
 That is the whole cycle: **configure → store as rows → build the tree in
 memory → show → edit → save**. Each step is explained in detail in one of the
@@ -113,7 +131,7 @@ workflows below.
 
 ## Which classes matter
 
-The backend has about 110 classes, the frontend about 40 files. You do not
+The backend has about 120 classes, the frontend about 45 files. You do not
 need most of them to understand the system. **Core** classes carry the main
 ideas; **supporting** ones do one specific job for a core class;
 **infrastructure** wires things together.
@@ -122,11 +140,11 @@ ideas; **supporting** ones do one specific job for a core class;
 
 | Tier | Classes | Notes |
 |---|---|---|
-| **Core: the configuration** | {cls}`AppConfig`, {cls}`ViewNode`, {cls}`TableColumn`, {cls}`EntityProvider`, {cls}`FilterNode`, {cls}`EntityRenderer`, {cls}`DataForm`, {cls}`DataFormElement`, {cls}`Expression`, {cls}`VisibilityRule`, {cls}`AddAction`, {cls}`ContextBinding` | the building blocks in memory (package `appconfig`) |
-| **Core: configuration lifecycle** | {cls}`AppConfigStore`, {cls}`AppConfigTreeBuilder`, {cls}`DataFormEntityType` | load, hold and rebuild the tree; {cls}`DataFormEntityType` is the seam to the application's entity classes |
-| **Core: runtime** | {cls}`ViewDataService`, {cls}`FilterExecutor`, {cls}`ColumnRenderer`, {cls}`DataFormEvaluationService`, {cls}`DataFormPersistenceService`, {cls}`ExpressionResolver`, {cls}`InjectableExecutor` | lists, queries, display text, form evaluation, saving, expressions |
-| **Supporting** | {cls}`GridDataService`, {cls}`EntitySelectService`, {cls}`PickerCandidatesService`, {cls}`ColumnFilterMetadataService`, {cls}`UserFilterInputs`, {cls}`FilterProjector`, {cls}`EnumValuesService`, {cls}`DataBindingService`, {cls}`PendingDotPathResolverService`, {cls}`EditorEntityBuilder`, {cls}`InjectableSourceBuilder`, {cls}`CompileCheckService`, {cls}`ExpressionTypeResolver`, {cls}`AppConfigMutationService`, {cls}`AppConfigTypeSeeder` | each serves one core class; {cls}`AppConfigTypeSeeder` is where a new configuration field is declared |
-| **Infrastructure** | {cls}`GraphQLSchemaConfig`, {cls}`JavaSchemaGenerator`, {cls}`GraphQlSourceConfig`, the controllers in `graphql/controller`, {cls}`JsonScalar`, {cls}`YearMonthScalar`, {cls}`CorsConfig`, `appconfig/persistence/*`, {cls}`BootstrapDataSourceConfig` | controllers are thin: they only call services |
+| **Core: the configuration** | {cls}`AppConfig`, {cls}`ViewNode`, {cls}`TableColumn`, {cls}`EntityProvider`, {cls}`FilterNode`, {cls}`EntityRenderer`, {cls}`DataForm`, {cls}`DataFormElement`, {cls}`Expression`, {cls}`VisibilityRule`, {cls}`EditabilityRule`, {cls}`AddAction`, {cls}`ContextBinding` | the building blocks in memory (package `appconfig`) |
+| **Core: configuration lifecycle** | {cls}`AppConfigStore`, {cls}`AppConfigTreeBuilder`, {cls}`AppConfigChangeService`, {cls}`DataFormEntityType` | load, hold, change and rebuild the tree; {cls}`DataFormEntityType` is the seam to the application's entity classes |
+| **Core: runtime** | {cls}`ViewDataService`, {cls}`FilterExecutor`, {cls}`ColumnRenderer`, {cls}`DataFormEvaluationService`, {cls}`DataFormSaveService`, {cls}`DataFormPersistenceService`, {cls}`ExpressionResolver`, {cls}`InjectableExecutor` | lists, queries, display text, form evaluation, saving, expressions |
+| **Supporting** | {cls}`GridDataService`, {cls}`EntitySelectService`, {cls}`PickerCandidatesService`, {cls}`ColumnFilterMetadataService`, {cls}`UserFilterInputs`, {cls}`FilterProjector`, {cls}`EnumValuesService`, {cls}`DataBindingService`, {cls}`PendingDotPathResolverService`, {cls}`EditorEntityBuilder`, {cls}`ValueConverter`, {cls}`FormValues`, {cls}`InjectableSourceBuilder`, {cls}`CompileCheckService`, {cls}`ExpressionTypeResolver`, {cls}`AppConfigMutationService`, {cls}`ConfigIntegrityChecker`, {cls}`ConfigIssue`, {cls}`AppConfigTypeSeeder` | each serves one core class; {cls}`AppConfigTypeSeeder` is where a new configuration field is declared |
+| **Infrastructure** | {cls}`GraphQLSchemaConfig`, {cls}`JavaSchemaGenerator`, {cls}`GraphQlSourceConfig`, the controllers in `graphql/controller`, {cls}`ConfigChangeExceptionResolver`, {cls}`JsonScalar`, {cls}`YearMonthScalar`, {cls}`CorsConfig`, `appconfig/persistence/*`, `appconfig/web/*`, {cls}`BootstrapDataSourceConfig` | controllers are thin: they only call services |
 | **Application** | package `camera` | the camera catalog's entity classes and repositories |
 | **Not used by the UI** | {cls}`HelloController`, {cls}`TestNode`, the root-package `DataForm` / `DataFormElement` records; package `user` (seeds a user table nothing reads yet) | leftovers from early development |
 
@@ -134,8 +152,8 @@ ideas; **supporting** ones do one specific job for a core class;
 
 | Tier | Files | Notes |
 |---|---|---|
-| **Core** | `app/app_view.dart`, `basic/form_renderer_view.dart`, `models/app_config_node.dart`, `models/editor_stack.dart`, `app_config_editor/app_config_service.dart` | the App tab, the form renderer, the configuration model and its loading |
-| **Supporting** | `widgets/filters/*`, `widgets/grid/*`, the rest of `app_config_editor/*` | filter inputs, the table, the editor's panels |
+| **Core** | `app/app_view.dart`, `basic/form_renderer_view.dart`, `models/app_config_node.dart`, `models/data_form_element.dart`, `models/editor_stack.dart`, `app_config_editor/app_config_service.dart` | the App tab, the form renderer, the configuration model and its loading |
+| **Supporting** | `widgets/filters/*`, `widgets/grid/*`, `models/form_values.dart`, the rest of `app_config_editor/*`, `admin/config_issues_view.dart` | filter inputs, the table, comparing form values, the editor's panels, the {ui}`Config issues` list |
 | **Infrastructure** | `main.dart`, `home_page.dart`, `graphql_client.dart`, `theme/` | start-up, tabs, connection, look |
 | **Not used by the App tab** | `basic/basic_tab.dart`, `data_form_renderer/`, `admin/config_view.dart` | the *Playground* tab and a test tree view |
 

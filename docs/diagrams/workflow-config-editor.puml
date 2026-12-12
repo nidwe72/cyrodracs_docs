@@ -15,9 +15,11 @@ box "Backend (Spring)" #FFFFFF
   participant "EntityQuery\nController" as EQC
   participant "DataBinding\nService" as DBS
   participant "AppConfigMutation\nController" as AMC
+  participant "AppConfigChange\nService" as CHG
   participant "AppConfigMutation\nService" as AMS
   participant "AppConfig\nStore" as ACS
   participant "AppConfig\nTreeBuilder" as ATB
+  participant "ConfigIntegrity\nChecker" as CIC
 end box
 database "SQLite\nappConfig.db" as DB
 
@@ -39,24 +41,33 @@ DP -> DP : _acceptCompletion(c)\nrelation → type ENTITY_SELECT
 == Save ==
 User -> DP : click Save
 DP -> DP : _onSave(n)\ncompare fields with node
-DP -> SVC : updateDataFormElementFull(\nelementId, changed fields)
-SVC -> AMC : mutation\nupdateDataFormElementFull(input)
-loop each changed field
-  AMC -> AMC : upsertChild(elementId,\nchild type, value)
-  alt child row exists
-    AMC -> AMS : updateNode(id, …)
-    AMS -> DB : UPDATE app_config_object
+DP -> SVC : setChildValues(elementId,\nchanged fields)
+SVC -> AMC : mutation\nsetAppConfigChildValues(input)
+AMC -> CHG : apply(change)\nopens one transaction
+CHG -> AMS : change.run():\nsetChildValues(id, code, values)
+loop each ChildValue
+  alt empty value
+    AMS -> DB : DELETE child rows of that type
+  else child row exists
+    AMS -> DB : UPDATE newest row,\nDELETE older duplicates
   else no child row yet
-    AMC -> AMS : addNode(…)
     AMS -> DB : INSERT app_config_object
   end
 end
-AMC -> AMC : reloadAndReturn()
-AMC -> ACS : reload()
-ACS -> ATB : buildTree()
-ATB -> DB : findAll()
-DB --> ATB : all config rows
-ATB --> ACS : new AppConfig\n(replaces the old one)
+CHG -> DB : flush
+CHG -> ATB : build()
+ATB -> DB : findAll(Sort.by("id"))
+DB --> ATB : all config rows\n(incl. this change)
+ATB --> CHG : BuildResult\n(AppConfig, issues)
+alt new issue compared with before
+  CHG --> AMC : ConfigChangeRejectedException\n(rollback)
+  AMC --> SVC : BAD_REQUEST error\n(ConfigChangeExceptionResolver)
+else no new issue
+  CHG -> CIC : check(config)\nwarnings only
+  CHG -> DB : commit
+  CHG -> ACS : afterCommit: swap(result)\n(new version)
+  CHG -> CHG : afterCommit:\nInjectableExecutor.invalidateCache()
+end
 AMC -> ACS : getAppConfig()
 AMC --> SVC : AppConfig\n(AppConfigFields fragment)
 SVC -> SVC : AppConfigNode.fromJson(…)

@@ -1,18 +1,24 @@
 ---
 covers:
   cyrodracs:
+    - src/main/java/sciens/cyrodracs/graphql/GraphQlSourceConfig.java
     - src/main/java/sciens/cyrodracs/graphql/controller/AppConfigMutationController.java
+    - src/main/java/sciens/cyrodracs/appconfig/service/AppConfigChangeService.java
     - src/main/java/sciens/cyrodracs/graphql/controller/AppConfigQueryController.java
     - src/main/java/sciens/cyrodracs/graphql/controller/EntityQueryController.java
     - src/main/java/sciens/cyrodracs/graphql/GraphQLSchemaConfig.java
     - src/main/java/sciens/cyrodracs/graphql/JavaSchemaGenerator.java
+    - src/main/java/sciens/cyrodracs/graphql/ConfigChangeExceptionResolver.java
     - src/main/java/sciens/cyrodracs/appconfig/service/AppConfigMutationService.java
     - src/main/java/sciens/cyrodracs/appconfig/service/DataBindingService.java
     - src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTreeBuilder.java
     - src/main/java/sciens/cyrodracs/appconfig/AppConfigStore.java
+    - src/main/java/sciens/cyrodracs/appconfig/service/ConfigIntegrityChecker.java
+    - src/main/java/sciens/cyrodracs/appconfig/web/ChildValue.java
   cyrodracs_frontend:
     - lib/home_page.dart
     - lib/admin/admin_tab.dart
+    - lib/admin/config_issues_view.dart
     - lib/app_config_editor/app_config_editor_view.dart
     - lib/app_config_editor/app_config_tree_row.dart
     - lib/app_config_editor/app_config_detail_panel.dart
@@ -20,8 +26,8 @@ covers:
     - lib/models/app_config_node.dart
     - lib/app/app_view.dart
 verified:
-  cyrodracs: adca997
-  cyrodracs_frontend: 106b159
+  cyrodracs: 587e720
+  cyrodracs_frontend: 57941b5
 ---
 
 # The AppConfig editor
@@ -37,8 +43,10 @@ rest of the application.
 
 **Where to find it.** The frontend has three top-level tabs ({cls}`HomePage`
 in `lib/home_page.dart`): {ui}`App`, {ui}`Admin` and {ui}`Playground`. The
-{ui}`Admin` tab ({cls}`AdminTab`) has two sub-tabs; the first one,
-{ui}`Config editor`, is {cls}`AppConfigEditorView`.
+{ui}`Admin` tab ({cls}`AdminTab`) has three sub-tabs; the first one,
+{ui}`Config editor`, is {cls}`AppConfigEditorView`. The third,
+{ui}`Config issues` ({cls}`ConfigIssuesView`), lists the problems the
+backend found in the stored configuration (step 6).
 
 **How the configuration is stored.** The backend keeps the configuration as
 rows in the table `app_config_object` (`id`, `code`, `enum_value`,
@@ -55,7 +63,8 @@ element {cfg}`cameraProducer <DataFormElement>` of the form
 | 46 | {cfg}`cameraProducers <EntityProvider>` | | `EntityProviderRef` |
 | 47 | {cfg}`cameraProducerName <EntityRenderer>` | | `EntityRendererRef` |
 
-Editing a field therefore means updating (or inserting) one child row.
+Editing a field therefore means updating, inserting or deleting one child
+row.
 
 ## In short
 
@@ -65,11 +74,12 @@ Editing a field therefore means updating (or inserting) one child row.
    fields. For fields that hold an attribute path (data binding, column key,
    filter field, sort field), the panel asks the backend which attributes the
    entity has and offers them as completions.
-3. On {ui}`Save`, the panel finds out which fields changed and sends one or more
-   GraphQL mutations.
-4. The backend writes the change to `app_config_object`, then rebuilds the
-   in-memory configuration from all rows (`AppConfigStore.reload`) and
-   returns the new configuration.
+3. On {ui}`Save`, the panel finds out which fields changed and sends them in
+   one GraphQL mutation, `setAppConfigChildValues`.
+4. The backend writes the change to `app_config_object` and rebuilds the
+   configuration from all rows in the same transaction. A change that
+   would add a configuration problem is rolled back and reported; otherwise
+   the new configuration goes live after the commit and is returned.
 5. The editor redraws the tree from that answer. All later requests from the
    product UI are served from the rebuilt configuration.
 
@@ -77,10 +87,11 @@ Editing a field therefore means updating (or inserting) one child row.
 
 The diagram follows a typical edit: the user changes the {ui}`Data Binding` of
 a {cls}`DataFormElement`, picks a relation from the completion list and saves.
+Every kind of node is saved the same way.
 
 ```{uml} ../../diagrams/workflow-config-editor.puml
 :caption: Editing a DataForm element in the AppConfig editor — click to enlarge
-:alt: Sequence diagram from the double-click on a tree node through the binding completion query and the updateDataFormElementFull mutation to the stored rows, the rebuild of the in-memory configuration and the redrawn tree
+:alt: Sequence diagram from the double-click on a tree node through the binding completion query and the setAppConfigChildValues mutation to the stored rows, the rebuild and check of the in-memory configuration and the redrawn tree
 ```
 
 ## Step by step
@@ -116,13 +127,19 @@ not read from the backend:
 - The tree shape is fixed in `AppConfigNode.fromJson`: it decides which
   collections a node shows (for example `tableColumns` only for an
   `ENTITY_LIST` {cls}`ViewNode` or a `GRID` element, `children` only for a
-  `GROUP` {cls}`ViewNode` or an `AND_GROUP`/`OR_GROUP` filter).
+  `GROUP` {cls}`ViewNode` or an `AND_GROUP`/`OR_GROUP` filter). Views and
+  filter groups are read five levels deep: GraphQL has no recursive
+  fragments, so `ViewNodeFields` and `FilterFields` in
+  `app_config_service.dart` spell the levels out.
 - The values of the enum dropdowns are constant lists at the top of
   `app_config_detail_panel.dart` (`_kTypeValues`, `_kEntityValues`,
   `_kViewNodeTypes`, `_kFilterOperators`, …). They mirror the Java enums
   such as {cls}`DataFormElementType`.
 - Reference dropdowns (entity provider, entity renderer, data form,
-  expression) list the codes found in the loaded tree.
+  expression) list the codes found in the loaded tree. The provider dropdown
+  of an `ENTITY_LIST` view leaves out providers that filter by an expression
+  (`AppConfigNode.usesExpressionFilter`), because list views ignore
+  expression filters.
 
 The backend also offers the queries `appConfigTypes` (all rows of
 `app_config_type`) and `appConfigTypeEnumValues(typeCode)` (the constants of
@@ -135,10 +152,33 @@ the node's tree key), so `initState` sets up all fields from the node.
 What it shows depends on the node:
 
 - **Collection node:** an add form (`_buildAddForm`, button {ui}`Add`) for a
-  new child of `childTypeCode`, with the fields that type needs.
+  new child of `childTypeCode`, with the fields that type needs. The title
+  names that type ({ui}`Add Expression`, {ui}`Add ContextBinding`, …).
+- **Value node without id:** some values are shown as tree entries of
+  their own although they have no row id in the answer (the target form
+  and label of an add action). The panel shows them read-only.
 - **Instance node:** an edit form (`_buildEditForm`) with {ui}`Code`, the
   type-specific fields, and the buttons {ui}`Save`, {ui}`Copy` and
   {ui}`Delete` (the root node has only {ui}`Save`).
+
+A {cls}`DataFormElement` has, among its fields, the checkbox {ui}`Editable`
+and the dropdown {ui}`Editability Expression (Boolean)`
+(`_editabilityFields`). While an expression is chosen, it decides per
+record and the checkbox is disabled. If the data binding is a dotted path
+and the element is editable (by checkbox or expression), an orange warning
+says that an edit changes the related record. The add form for a new
+element shows the same {ui}`Editable` checkbox, unchecked by default.
+The visibility and editability dropdowns offer only expressions of base
+class `BOOLEAN_VALUE` (`_expressionCodes(baseClass: …)`).
+
+A `GRID` element without add action gets a slot {ui}`addAction` in the
+tree (a collection node built in `AppConfigNode.fromJson`), so one can be
+created with {ui}`Add`. An {cls}`AddAction` node has the fields
+{ui}`Target Data Form` and {ui}`Child Label`; a {cls}`ContextBinding` node
+has {ui}`Target element` (the elements of the add action's target form)
+and {ui}`Source` (`ENTITY`). Both save through `setAppConfigChildValues`
+like every other node (`AddActionTarget`, `AddActionLabel`,
+`ContextBindingTarget`, `ContextBindingSource`).
 
 If the user selects another tree row without opening it, the panel is shown
 greyed out (`stale`) until the new node is opened.
@@ -178,53 +218,93 @@ dotted path such as {attribute}`producer.name <Camera>`.
 
 ### 4. Saving
 
-{ui}`Save` calls `_onSave`. It compares every field with the value the node was
-loaded with; if nothing changed, nothing is sent. Otherwise the request
-depends on the node type:
+{ui}`Save` calls `_onSave`. It compares every field with the value the node
+was loaded with; if nothing changed, nothing is sent. Otherwise it sends one
+mutation for the node, `setAppConfigChildValues` (`AppConfigService.setChildValues`),
+with the new code if it changed and one entry per changed field: the field's
+child type and its new value. An emptied field is sent with no value, which
+deletes the child row. The visibility rule of an element is a child of a
+child; its entry names the path `VisibilityRule/VisibilityExpressionRef`
+(the editability rule likewise `EditabilityRule/EditabilityExpressionRef`).
+{ui}`Editable` is always stored, as `true` or `false`.
+For an `ENTITY_LIST` or `STATIC_PAGE` view, the type is required.
 
-- {cls}`DataFormElement`: one mutation `updateDataFormElementFull` with the
-  changed values (code, type, data binding, entity provider and renderer
-  references). A changed visibility expression is sent afterwards with
-  separate node mutations.
-- {cls}`DataForm`, {cls}`EntityProvider`, {cls}`EntityRenderer`: the mutations
-  `updateDataForm`, `updateEntityProvider`, `updateEntityRenderer`.
-- {cls}`ViewNode`, {cls}`TableColumn`, {cls}`FilterNode`, {cls}`SortField`,
-  {cls}`Expression`: one
-  fine-grained mutation per changed field: `updateAppConfigNode` if the
-  field's child row is known, otherwise `addAppConfigNode` (see
-  "Good to know").
-- Other nodes: `updateAppConfigNode` with the new code.
-
-{ui}`Add` sends `addAppConfigNode` (or `addDataFormElement` for a new element),
+{ui}`Add` sends `addAppConfigNode` (or `addDataFormElement` for a new element,
+with its type and the {ui}`Editable` checkbox),
 often followed by more `addAppConfigNode` calls for the new node's fields.
 {ui}`Copy` asks for a new code and sends `copyAppConfigNode`; {ui}`Delete` asks for
 confirmation and sends `deleteAppConfigNode`.
 
 ### 5. On the backend: store the rows
 
-All these mutations are in {cls}`AppConfigMutationController`. The coarse ones
-(`updateDataFormElementFull`, `updateDataForm`, …) handle each changed field
-with `upsertChild`: look for a child row of the field's type under the node;
-if there is one, update it, otherwise add one. The actual writes are done by
-{cls}`AppConfigMutationService`, each method in its own transaction:
+All mutations are in {cls}`AppConfigMutationController`. The writes are done
+by {cls}`AppConfigMutationService`:
 
 | Method | What it does in `app_config_object` |
 |---|---|
-| `addNode` | inserts a row with the given type, code, enum value and parent |
-| `updateNode` | changes `code` and/or `enum_value`; renaming a {cls}`DataFormElement` also renames `ReloadOnChangeOf` entries that point to it in sibling elements |
+| `addNode` | inserts a row with the given type, code, enum value and parent; refuses a type that does not belong under the parent's type; a new {cls}`DataFormElement` gets a child `Editable` = `false` |
+| `updateNode` | changes `code` and/or `enum_value`; refuses an empty code for an element; renaming a {cls}`DataFormElement` also renames `ReloadOnChangeOf` entries that point to it in sibling elements |
+| `setChildValues` | for each {cls}`ChildValue`: updates the node's child row of that type, inserts one if there is none, or deletes it for an empty value; if there are several rows of that type, keeps the newest and deletes the others. A path `A/B` creates the step `A` when needed and deletes it when it becomes empty |
 | `copyNode` | copies the row and all rows below it under the same parent; the copy gets the new code |
 | `deleteNode` | deletes the row and all rows below it |
 
-### 6. On the backend: rebuild the configuration
+`setChildValues` refuses list-valued types (such as `ReloadOnChangeOf`):
+they have no single row to update. The coarse mutations
+(`updateDataFormElementFull`, `updateDataForm`, …) still exist for other
+clients; their `upsertChild` goes through `setChildValues` as well.
 
-After writing, every mutation calls `AppConfigStore.reload()` (in most cases
-through `reloadAndReturn`). `reload` asks `AppConfigTreeBuilder.buildTree`
-to read **all** rows of `app_config_object` and build the Java model
-({cls}`AppConfig` with its {cls}`DataForm`, {cls}`EntityProvider`,
-{cls}`EntityRenderer`, {cls}`ViewNode` and {cls}`Expression` objects). While building, it also checks that every
-`ReloadOnChangeOf` entry names an existing sibling element. The new
-{cls}`AppConfig` replaces the old one in the store's single field; requests that
-are already running keep the object they started with.
+### 6. On the backend: check and rebuild the configuration
+
+Every mutation runs as one change through `AppConfigChangeService.apply`,
+in a single transaction:
+
+1. The rows are written (step 5).
+2. `AppConfigTreeBuilder.build` reads **all** rows of `app_config_object`,
+   in id order, and builds the Java model ({cls}`AppConfig` with its
+   {cls}`DataForm`, {cls}`EntityProvider`, {cls}`EntityRenderer`,
+   {cls}`ViewNode` and {cls}`Expression` objects). It never fails on bad
+   data: an unknown enum value, a row without type, two elements with the
+   same code (view codes: in the whole tree) or a `ReloadOnChangeOf` entry
+   naming no sibling element is skipped and reported as a
+   {cls}`ConfigIssue`.
+3. If the build reports a problem that was not there before the change,
+   the change is rejected: the transaction is rolled back and the client
+   gets a `BAD_REQUEST` error listing the problems
+   ({cls}`ConfigChangeExceptionResolver`). Problems that already existed
+   never block a change. If the node mutations (`addAppConfigNode`,
+   `setAppConfigChildValues`, …) refuse a request themselves, for example
+   a wrong parent type, that is reported as `BAD_REQUEST` too; this holds
+   for every mutation that refuses its input with an
+   `IllegalArgumentException`. {cls}`GraphQlSourceConfig` wires the
+   exception resolvers into GraphQL; any other error reaches the client as
+   `INTERNAL_ERROR` with the exception's message.
+4. {cls}`ConfigIntegrityChecker` then looks for problems that do not stop
+   the build, and only warns about them: a single-value field stored more
+   than once, rows whose parent is missing or of the wrong type,
+   references to elements that do not exist, data bindings, column keys,
+   filter and sort fields that name no attribute of the entity, views
+   without a type, and list views on providers with expression filters.
+   A form in which no element is editable gets a hint, and so do an add
+   action without target form and a context binding without target or
+   source. A visibility or editability rule naming an expression that is
+   not `BOOLEAN_VALUE` is a warning (`WRONG_EXPRESSION_KIND`). A data
+   binding that names no attribute is also marked on the element
+   (`bindingProblem`): the form shows it as broken and never writes it.
+   These warnings never block a change.
+5. Only after the commit, `AppConfigStore.swap` makes the new
+   {cls}`AppConfig` the live one and gives it a new
+   {attribute}`version <AppConfig>` (`<start id>:<counter>`), and the
+   expression cache is cleared (`InjectableExecutor.invalidateCache`).
+   Requests that are already running keep the
+   object they started with.
+
+So the database and the live configuration never diverge, and the editor
+cannot save a configuration the backend cannot load. The query
+`configIssues` returns the build problems and the checker's warnings of the
+live configuration; the {ui}`Config issues` tab shows them, and the backend
+logs them at startup. Deleting a form
+element also deletes the `ReloadOnChangeOf` entries of its siblings that
+name it, just as renaming renames them.
 
 The mutation returns the new {cls}`AppConfig`, selected with the same
 `AppConfigFields` fragment as the initial query.
@@ -242,10 +322,10 @@ The backend services that serve the product UI (for example
 {cls}`ViewDataService` for list views, see {doc}`list-view`) read the
 configuration from {cls}`AppConfigStore` on every request, so the next request
 already uses the change; no restart is needed. In the frontend, {cls}`AppView`
-(the {ui}`App` tab) loads the view tree when it is created and loads the
-configuration again whenever it opens a form editor; a change to the view
-tree shows up once the {ui}`App` tab is built again, for example after
-switching tabs.
+(the {ui}`App` tab) loads the view tree again each time the tab is
+selected and whenever it opens a form editor, so a change to the view tree
+shows up when the user returns to the {ui}`App` tab. Open forms then show
+a notice that the configuration changed, with {ui}`Reload form`.
 
 ## Good to know
 
@@ -255,45 +335,10 @@ switching tabs.
   type, field or enum value in the backend needs a matching change in the
   editor. The backend queries `appConfigTypes` and
   `appConfigTypeEnumValues` exist but are not used by the frontend.
-- **The backend does not check the structure.** `addNode` accepts any type
-  code under any parent. The tree builder simply ignores children it does
-  not expect for a parent type.
-- **Fine-grained saves can create duplicate rows.** The GraphQL schema hides
-  all fields ending in `NodeId` ({cls}`JavaSchemaGenerator`), and the
-  `AppConfigFields` fragment does not ask for them either. So the editor
-  never knows the id of a field's child row, and for {cls}`ViewNode`,
-  {cls}`TableColumn`, {cls}`FilterNode`, {cls}`SortField` and
-  {cls}`Expression` fields it always takes the
-  `addAppConfigNode` path: each save of a changed field inserts another
-  child row. The tree builder reads the rows in turn, so in practice the
-  newest row wins. The real configuration already contains such a case: the
-  table column {cfg}`col_segment <TableColumn>` of the view
-  {cfg}`cameras <ViewNode>` has two `TableColumnRestrictByVisibleRows` rows
-  (`false` and `true`). The coarse mutations
-  (`updateDataFormElementFull`, …) do not have this problem, because
-  `upsertChild` looks up the existing row on the backend.
-- **Grid table columns are saved with the wrong child types.**
-  `AppConfigNode.fromJson` gives the columns of a `GRID` element the
-  `typeCode` `TableColumn` instead of `GridTableColumn`
-  (`lib/models/app_config_node.dart`, line 187). Saving such a column
-  therefore adds `TableColumnKey`/`TableColumnHeader`/… rows, which the tree
-  builder does not read for grid columns (it expects `GridTableColumnKey`
-  and so on). The edit is stored but has no effect.
-- **Fields cannot be cleared for DataFormElements.** If the data binding or
-  an entity reference is emptied, the editor sends nothing for that field,
-  so the old value stays.
-- **Some element fields are not editable.**
-  {attribute}`mandatory <DataFormElement>` and
-  {attribute}`reloadOnChangeOf <DataFormElement>` are loaded and used by the product forms, but the detail
-  panel has no input for them.
-- **A failed rebuild leaves the database and memory out of step.** The
-  database write is committed before `reload` runs. If `buildTree` then
-  fails, for example because an element was deleted that a sibling's
-  `ReloadOnChangeOf` still names, the mutation returns an error, the store
-  keeps the old configuration, and the database already holds the new
-  state. The same check would then also fail when the backend starts.
-  A coarse mutation with several changed fields uses one transaction per
-  field, so an error in the middle leaves the earlier fields saved.
+- **Some fields are still missing in the editor.** It has no input for
+  {attribute}`reloadOnChangeOf <DataFormElement>`, cannot create a grid's
+  add action, and has none for a renderer's search and sort fields or a
+  filter's expression and value list.
 - **Entity types are camera-specific.** The editor's entity dropdown
   (`_kEntityValues`) lists the camera entities, and binding proposals work
   only for entities in the enum {cls}`DataFormEntityType`. See
@@ -311,8 +356,10 @@ switching tabs.
 | Tree model, tree shape | `lib/models/app_config_node.dart` (`AppConfigNode.fromJson`) |
 | Add / edit forms, enum lists, completion, save logic | `lib/app_config_editor/app_config_detail_panel.dart` (`_buildEditForm`, `_onSave`, `_onAdd`, `_fetchCompletions`) |
 | GraphQL calls | `lib/app_config_editor/app_config_service.dart` |
-| Mutations, `upsertChild`, reload | {cls}`AppConfigMutationController` |
-| Row inserts, updates, copies, deletes | {cls}`AppConfigMutationService` |
+| Mutations | {cls}`AppConfigMutationController` |
+| Row inserts, updates, `setChildValues`, copies, deletes, parent check | {cls}`AppConfigMutationService` |
+| Integrity warnings, the Config issues tab | {cls}`ConfigIntegrityChecker`, `lib/admin/config_issues_view.dart` |
 | Binding proposals | `EntityQueryController.bindingProposals`, `DataBindingService.getProposals` |
-| Rows → in-memory configuration | `AppConfigTreeBuilder.buildTree`, {cls}`AppConfigStore` |
+| One change: write, build, check, swap | `AppConfigChangeService.apply`, {cls}`ConfigChangeExceptionResolver` |
+| Rows → in-memory configuration | `AppConfigTreeBuilder.build`, {cls}`AppConfigStore` (`swap`, `getIssues`, `getVersion`) |
 | Type queries (unused by the editor) | `AppConfigQueryController.appConfigTypes`, `appConfigTypeEnumValues` |

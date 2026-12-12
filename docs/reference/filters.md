@@ -9,8 +9,8 @@ covers:
     - src/main/java/sciens/cyrodracs/appconfig/service/ColumnFilterMetadataService.java
   cyrodracs_frontend: [lib/app/app_view.dart, lib/widgets/filters/column_filter_input.dart]
 verified:
-  cyrodracs: adca997
-  cyrodracs_frontend: 106b159
+  cyrodracs: 587e720
+  cyrodracs_frontend: 57941b5
 ---
 
 # Filters
@@ -20,6 +20,9 @@ comparison nodes compare one attribute of the entity with a value. The same
 tree format is used for the filter of an entity provider (configured) and for
 the column filters a user types into a table header (built by the frontend).
 Both are combined with AND, so a user can only narrow a configured list.
+A list view uses only the provider's fixed conditions: a condition whose
+value comes from an expression is left out there, because a list view has
+no form to compute it from.
 
 ## Node types
 

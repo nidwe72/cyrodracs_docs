@@ -2283,7 +2283,7 @@ class SandboxedClassLoader extends ClassLoader {
 | Call entity getters | `producer.getName()`, `producer.getShutdownYear()` — real methods, IDE autocomplete |
 | @ManyToOne navigation | `camera.getProducer().getName()` — related entities loaded from DB |
 | Read form field values | `getInjectionContext().getFormValue("name")` |
-| Read route/session params | `getInjectionContext().getRouteParam(...)` |
+| Read route/session params | `getInjectionContext().getRouteParam(...)` (empty for now, see below) |
 | if/else, switch, loops | Standard Java control flow |
 | Local variables, fields (CLASS) | Standard Java |
 | Helper methods (CLASS only) | Private methods in the class body |
@@ -2293,18 +2293,22 @@ class SandboxedClassLoader extends ClassLoader {
 | Access FilterOperator enum | Imported in generated source |
 | java.util collections | `List.of(...)`, `Map.of(...)`, etc. |
 
-| **Blocked** | **How** |
+**Corrected 2026-12-12 (bug-fix plan B4).** The table of blocked
+operations that stood here described a `SandboxedClassLoader` that was
+never built: expressions are compiled with the application's class loader
+and can call any class on the class path. Expressions are **trusted code**
+written by the administrator, with a **read-only contract**: they answer a
+question and never change data. What the runtime actually enforces:
+
+| Rule | How |
 |---|---|
-| Entity mutation (persisted) | Editor entity is transient — setters change nothing in DB |
-| Database access | `SandboxedClassLoader` blocks `jakarta.persistence.*` |
-| Spring bean access | `SandboxedClassLoader` blocks `org.springframework.*` |
-| File I/O | `SandboxedClassLoader` blocks `java.io.*` |
-| Network access | `SandboxedClassLoader` blocks `java.net.*` |
-| Reflection | `SandboxedClassLoader` blocks `java.lang.reflect.*` |
-| Process execution | `SandboxedClassLoader` blocks `Runtime`, `ProcessBuilder` |
-| Hibernate internals | `SandboxedClassLoader` blocks `org.hibernate.*` |
-| @OneToMany / @ManyToMany | Root entity is transient — collections not initialized. Related entities may have them but bounded by timeout. |
-| Infinite loops | 100ms timeout kills the thread |
+| No data change | `InjectableExecutor` runs an expression only when the calling thread is in a read-only transaction (Hibernate: read-only session, no flush); otherwise it throws. The save check of filtered selects runs before the save in its own read-only transaction, on a temporary record built from the form values (`DataFormSaveService`, `DataFormPersistenceService.checkBeforeSave`). |
+| Time limit | 100 ms per run; the request fails with a message naming the expression. |
+| Bounded threads | A pool of 4 daemon threads. A run that does not end (endless loop) cannot be stopped and keeps its thread; when all are busy, further expressions fail at once ("All expression threads are busy"). A loop guard is a to-do. |
+| No sandbox | Database, Spring, file, network and reflection access are **not** blocked. A real sandbox is a to-do, needed only if expressions ever come from untrusted users. |
+
+`getRouteParam` / `getSessionValue` exist but return nothing for now: no
+service fills `routeParams` or `sessionData`.
 
 ### E7.14 Admin Editor: Source Code Editing
 

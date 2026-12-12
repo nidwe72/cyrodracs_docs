@@ -3,8 +3,8 @@ covers:
   cyrodracs: [src/main/java/sciens/cyrodracs/appconfig/DataFormElementType.java]
   cyrodracs_frontend: [lib/basic/form_renderer_view.dart, lib/models/data_form_element.dart]
 verified:
-  cyrodracs: adca997
-  cyrodracs_frontend: 106b159
+  cyrodracs: 587e720
+  cyrodracs_frontend: 57941b5
 ---
 
 # Form element types
@@ -18,5 +18,13 @@ would show up as **not rendered**.
 ```{enum-table} DataFormElementType
 ```
 
-How an element gets its value, choices and visibility is configured with the
-element's other fields; see {doc}`config`, type `DataFormElement`.
+In a form, an element whose type the frontend does not know, or that has no
+type, shows a placeholder with the error {ui}`Unknown element type '…'`
+instead of a guessed input (`DataFormElement.resolveType`). An element that
+may not be edited is shown read-only instead of with the widget above: as
+text with a lock icon, an `ENTITY_SELECT` as the label of the selected
+record.
+
+How an element gets its value, choices, visibility and editability is
+configured with the element's other fields; see {doc}`config`, type
+`DataFormElement`.

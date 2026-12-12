@@ -21,15 +21,15 @@ Generated from the `shipped` dates in the specs' front matter.
 :limit: 5
 ```
 
-### Order of the next tracks (agreed 2026-12-10, updated 2026-12-11)
+### Order of the next tracks (agreed 2026-12-10, updated 2026-12-12)
 
 1. Human-facing documentation (done 2026-12-10/11, below)
 2. UI tests with Playwright for Java (`testing.md`): before the bug fixes,
    so every fix can bring a regression test (decided 2026-12-11)
-3. Fix the bugs found while writing the guides ("Bugs found while writing
-   the guides" below): understand each one first, then fix it, delete
-   its `{known-issue}` boxes, and add a test on the layer where the bug
-   shows, in the same piece of work
+3. Fix the bugs found while writing the guides: plan agreed 2026-12-12
+   ("Bug fixes: plan" below, phases B0–B6, then the editability feature
+   F1); each fix comes with a test on the layer where the bug shows and
+   deletes its `{known-issue}` boxes
 4. Framework / application separation (below)
 5. The Lenses feature (below)
 
@@ -80,7 +80,7 @@ Generated from the `shipped` dates in the specs' front matter.
   UI tests (smoke set) in about 40 s, test IDs from configuration codes
   via Flutter semantics, one command `run.sh` with a short summary, a
   committed DB snapshot as test data; Developer Guide page "Testing".
-  Next: the bug fixes, each with a test on the layer where it shows.
+  Next: the bug fixes ("Bug fixes: plan" below).
 
 ### Next feature: Lenses (Objektive)
 
@@ -106,13 +106,6 @@ Generated from the `shipped` dates in the specs' front matter.
     possibly a lenses GRID on the producer and mount editors.
 
 ### Small open items (no new spec needed)
-
-- **`*NodeId` SDL exclusion → duplicate AppConfig child rows**
-  (`appConfig.md`, *Maintenance* section). Every save in the admin
-  detail panel adds a new single-cardinality child instead of updating
-  the existing one. Preferred fix: option 1 (per-class whitelist in
-  `JavaSchemaGenerator` exposing the `*NodeId` fields), followed by a
-  one-off cleanup of the accumulated duplicate child rows.
 
 - **`filteredEntitySelect.md` F7.1 example out of date.** The camera-form
   tree example still shows the producer element as `producer` with
@@ -146,135 +139,401 @@ Generated from the `shipped` dates in the specs' front matter.
   *compares* (like `SchemaSnapshotTest`); when a bug is fixed, delete its
   known-issue boxes (`./build.sh check` lists them).
 
-### Bugs found while writing the guides (2026-12-10)
+### Bug fixes: plan (agreed 2026-12-12)
 
-Found by tracing the code for the Developer/Administrator Guide; each is
-also described under "Good to know" on the guide page named in brackets.
-✔ = confirmed by a second look at the code; the others are from one
-reading and need a check before fixing. Not yet prioritised.
+The bugs found while writing the guides (2026-12-10/11) were checked
+against the code by three reviewers (2026-12-11): 40 entries, 36
+confirmed, 3 different from the first description, 1 not a bug, 9 new
+ones found. The plan below was reviewed twice and agreed with the
+product owner; every decision is final unless reopened explicitly.
 
-Data loss / wrong data:
+Per bug: a failing test on the layer where the bug shows → cause
+explained with the code places → go from the product owner → fix → the
+page's `{known-issue}` boxes removed, this list, specs and guides
+updated → `./build.sh check` → commit on the product owner's word.
+Phase names (B0 … B6, F1) are plan labels, not spec IDs; steps are
+written "B2 step 6".
 
-- ✔ **Form fields lose stored values** (guide page dev/workflows/forms).
-  `form_renderer_view.dart` (~336ff): `INPUT_NUMBER`, `INPUT_EMAIL`,
-  `TEXTAREA` and others have no `initialValue`, so editing an existing
-  record shows them empty and Submit saves null/empty over the stored
-  value. Camera forms don't use these types yet.
-- ✔ **Grid column edits are ignored** (`dev/workflows/config-editor.md`).
-  `app_config_node.dart:187` gives grid columns type `TableColumn`
-  instead of `GridTableColumn`; saved rows are never read by
-  `AppConfigTreeBuilder`.
-- **Config editor creates duplicate child rows** — the `*NodeId` item in
-  "Small open items" above; real case in the dev DB: column `col_segment`
-  has two `TableColumnRestrictByVisibleRows` rows (ids 319 `false`, 320
-  `true`). Which one wins depends on row order.
-- **DB and in-memory config can diverge** (`config-editor.md`). The DB
-  write commits before `AppConfigStore.reload`; if `buildTree` fails (e.g.
-  `validateReloadOnChangeOfReferences`), memory keeps the old config and
-  the next backend start fails on the same check.
+#### Phases
 
-- **Saving enum or `LocalDate` fields probably fails**
-  (`dev/framework-vs-app` / howtos page): `DataFormPersistenceService.convertValue`
-  (~391) converts neither, although `DataBindingService` proposes
-  `DATE_PICKER` for `LocalDate` fields. Not run.
+| Phase | Name | Goal | Size |
+|---|---|---|---|
+| B0 (done) | Test basis | every test layer starts from a fresh DB copy; test forms for what the camera app does not use; forms testable without a backend | M |
+| B1 (done) | Config safety net | a broken configuration never stops the backend; broken changes are rejected and undone | M |
+| B2 (done) | Form values | no data loss in forms; dotted bindings readable | L |
+| B3 (done) | Config editor pass | the editor changes values instead of adding rows; integrity checker in the Admin tab | L |
+| B4 (done) | Expressions | expressions cannot change data; documented as trusted, read-only code | M |
+| B5 (done) | Lists and filters | filters and sorting behave as expected | M |
+| B6 (done) | Navigation and state | no edits lost when switching tab or view | M |
+| F1 (done) | Editability (feature) | "editable" per form element, by checkbox or expression | L |
 
-Behaviour:
+Estimate: about 3–4 weeks of focused work.
 
-- ✔ **Changed expression code needs a backend restart**
-  (`dev/workflows/expressions.md`). `InjectableExecutor.invalidateCache`
-  has no callers; the compile cache is keyed by expression code.
-- ✔ **Column filters: one shared debouncer** (`column-filters.md`).
-  `app_view.dart:215`: typing in two columns within 300 ms drops the
-  first column's update.
-- **Visibility only re-evaluates via `reloadOnChangeOf`** (guide page dev/workflows/forms,
-  `form_renderer_view.dart:85-97`).
-- **Expression filters ignored in list views** (`list-view.md`):
-  `ViewDataService:72` passes no `ExpressionContext`.
-- **Entity selects first show unfiltered options**, then the filtered
-  ones (`expressions.md`, `EntityQueryController.java:28`).
-- **Save-time check of filtered selects uses an empty `formState`**
-  (guide page dev/workflows/forms, `DataFormPersistenceService` ~187).
-- **App tab loads the view tree only in `AppView.initState`**
-  (`app-start.md`); new views appear after switching tabs (no keep-alive,
-  so `AppView` is rebuilt — not run) or reloading the page.
-- **View tree limited to three levels** by the `ViewNodeFields` fragment
-  (`app-start.md`, `app_config_service.dart` ~122-133).
-- **Sorting a related-entity column sorts by the reference id**, not the
-  shown text (`column-filters.md`, `FilterExecutor.java:103-105`; not run).
-- **Filter types without value conversion**: `BigDecimal`, `BigInteger`,
-  `Short`, `Instant`, `OffsetDateTime` get a filter input but
-  `FilterExecutor.convertValue` can't convert them (`column-filters.md`).
-- `%` and `_` typed into a text filter act as wildcards (`column-filters.md`).
+#### Phase B0: Test basis
 
-Config editor gaps:
+**Done 2026-12-12.** Step 3 was not needed: `test-config.sql` uses only
+types that exist in the snapshot, so it never creates types; types added
+later reach test rows through startup migrations. Tests:
+`TestDatabaseSessionTest` (backend), `test/widgets/form_field_types_test.dart`
+(one widget test per field type), UI suite green with the test
+configuration applied.
 
-- **Fields of a form element can't be cleared** (empty is sent as null,
-  old value stays; `app_config_detail_panel.dart` ~1299).
-- **Several fields can't be edited** in the editor: `mandatory`,
-  `reloadOnChangeOf`, a GRID's `entityProviderRef`, `addAction` and its
-  context bindings, renderer `searchFields`/`sortFields`, filter
-  `expressionRef`/`values` (workaround documented: GraphiQL
-  `addAppConfigNode`, guide page admin/howtos).
-- **Add under `contextBindings` creates an orphan row** (collection node
-  has no `parentId`, `app_config_node.dart` ~246).
-- Add form under `expressions` is titled "Add DataForm"
-  (`app_config_detail_panel.dart` ~593).
-- **Backend accepts any node type under any parent**
-  (`AppConfigMutationService.addNode`).
-- Editor uses hard-coded value lists (`app_config_detail_panel.dart:8-82`)
-  instead of the existing `appConfigTypes` / `appConfigTypeEnumValues`
-  queries.
+1. `photracs_tests_ui/snapshot/test-config.sql`: deletes all
+   `app_config_object` rows with id ≥ 100000, then inserts the test
+   configuration (type ids looked up by code, never hard-coded);
+   `run.sh` applies it to the temporary DB copy before the backend
+   starts and stops with exit code 2 if it fails. The dev DB never
+   sees the test configuration.
+2. Backend tests run on a fresh temporary copy of
+   `cyrodracs_db/test/appConfig.db` on every run, with the same
+   `test-config.sql` applied; the committed file is never written.
+3. `AppConfigTypeSeeder` reconciles the attributes of existing types
+   (parent, collection, enum), so the SQL file cannot leave a type in a
+   wrong state.
+4. Test content, in own forms and views (never in form `camera`):
+   text area, a select with an options expression (market segments), a
+   dotted binding (`producer.foundationYear`), a 5-level menu, a list
+   view on a provider with an expression filter.
+5. Flutter: an injection point for the GraphQL client/services in the
+   form renderer, so forms can be widget-tested without a backend; one
+   widget test per field type.
 
-Smaller:
+Limit: the camera entities have no whole-number, boolean or date
+attribute, so number, checkbox and date fields are covered by widget
+tests and backend unit tests, not end to end.
 
-- Slider/rating `min`/`max` and select `options` can't be configured
-  (no config fields; `_buildDataFormByCode` never sets them).
-- Unknown element type silently falls back to `inputString`;
-  `_toCamelCase` duplicated in `app_view.dart` and `data_form_renderer_view.dart`.
-- Camera queries/mutations (`cameras`, `deleteCamera*` …) are unused by the
-  frontend; `DataMutationController` needs the camera repositories to start
-  (see the framework/application separation track).
+#### Phase B1: Config safety net
 
-- Mandatory is checked only on the server and only rejects null: a
-  cleared text field sends "" and passes; the form shows no marker. Also an
-  untouched empty text field sends "" on Submit (`onSaved`,
-  `form_renderer_view.dart:331-334`; `_updateValue` :84 keeps it), so a new
-  camera without a name is saved.
-- Form field labels show the element code.
-- Grid row delete is immediate (not part of the form's save).
-- Pending children only one level deep (`PendingChild.toJson` sends `[]`).
-- Type-mismatch warning in the expression editor never fires
-  (`expectedEntityType` not sent, `expression_editor_dialog.dart:152`).
-- `ColumnFilterMeta.entityProviderRef` requested but never set.
-- Entity-ref filter picker shows only the first 25 candidates.
-- Expressions are not sandboxed (app class loader; only the 100 ms
-  timeout limits them); `routeParams`/`sessionData` are always empty.
+1. A problem collector (code, severity, config row). Loading becomes
+   lenient: unknown enum values, a missing type, several roots,
+   duplicate codes and broken `reloadOnChangeOf` references become
+   warnings and the broken piece is skipped; the backend always starts.
+2. Every editor change: validate, build the tree and save in one
+   transaction; the new tree is switched in only after the commit.
+   The three `store.reload()` calls in `AppConfigMutationController` go.
+3. The check at save time is strict but counts only problems that are
+   new compared with the state before the change (old ones, such as the
+   duplicate row 319, must not block edits).
+4. Deleting a form element also deletes the `reloadOnChangeOf`
+   references to it (repro: deleting `cameraProducer` from form
+   `camera` made the next backend start fail).
+5. Expression compile cache keyed by code plus a fingerprint of type,
+   base class and body.
+6. Configuration rows are read sorted by id (the order of creation is
+   the official order).
+7. A config version "start id + counter", increased after each
+   committed change (used by B6).
 
-Found while writing the concept pages (2026-12-11, not yet verified by running):
+**Done 2026-12-12.** `ConfigIssue` + lenient `AppConfigTreeBuilder.build()`
+(`BuildContext`: `enumOf`, `typeOf`, `putUnique`); `AppConfigChangeService`
+(write, flush, build, reject new issues with `ConfigChangeRejectedException`
+→ GraphQL `BAD_REQUEST` via `ConfigChangeExceptionResolver`, swap and cache
+clear in `afterCommit`); `AppConfigStore.swap`/`getIssues`/`getVersion`,
+`AppConfig.version`; delete cascade in `AppConfigMutationService.deleteNode`;
+`InjectableExecutor.cacheKey`. Tests: `ConfigSafetyNetTest`,
+`InjectableCacheKeyTest`.
 
-- **Unsaved form edits are lost without asking** when the user double-clicks
-  another tree entry (`_fetchEntities` → `_editorStack.clear()`,
-  `app_view.dart` ~389/~750) or switches to the Admin tab and back (no
-  keep-alive, `home_page.dart:53-55`). The path above the form does ask.
-- **Dotted data bindings can't be loaded or saved**: the binding picker
-  proposes paths (`DataBindingService.walkPrefix`), but
-  `DataFormPersistenceService` `getProperty`/`setProperty` (~316-358) handle
-  only a single attribute name. A wrong binding also makes *opening* an
-  existing record fail (:356), not only saving.
-- **Duplicate top-level view-node codes**: `AppConfigTreeBuilder` keeps them
-  in a map by code (:71, :85-87); the later one silently wins (same in the
-  `findViewNodeRecursive` copies, e.g. `ViewDataService:170`).
-- A visibility rule can't be removed in the editor (save path
-  `app_config_detail_panel.dart` ~1308-1314 needs
-  `visibilityExpressionRefNodeId`, never sent) — same root cause as the
-  `*NodeId` item and "fields can't be cleared".
-- Hidden form elements still send their value on save
-  (`form_renderer_view.dart:195-200`). Intended?
-- A `GROUP` view node does nothing on double-click (`_onNodeActivated`,
-  `app_view.dart:749-765`); a node without type counts as `GROUP` (:173).
-  Probably intended (folder), but nothing in the config shows one yet.
-- Tree order is `findAll()` order (no ORDER BY); "the record added last
-  wins" for duplicate child rows holds only by SQLite rowid order.
+#### Phase B2: Form values
+
+1. Every field type shows its stored value and reports changes
+   (`INPUT_NUMBER`, `INPUT_EMAIL`, `INPUT_PASSWORD`, `TEXTAREA`,
+   `SELECT`, time and date-time pickers lose the value today; checkbox,
+   toggle, slider, rating, radio and multi-selects show a wrong state);
+   this also makes `reloadOnChangeOf` fire for all of them.
+2. Empty text is stored as null; mandatory is checked in the form (with
+   a marker) and on the server (blank counts as missing).
+3. One value converter used by `DataFormPersistenceService`,
+   `EditorEntityBuilder` and `FilterExecutor`: enum, `LocalDate`/time,
+   whole numbers from "12.0", `BigDecimal`, `BigInteger`, `Short`,
+   `Instant`, `OffsetDateTime`, `java.sql.Date`.
+4. Date/time pickers send ISO values.
+5. A reliable "unsaved changes" check.
+6. Dotted bindings (`producer.foundationYear`) are read via the
+   existing path resolver (`ColumnRenderer`); one central rule
+   "is this field writable?" in frontend and backend says "not if
+   dotted"; such fields show a lock, are never sent, and the backend
+   drops them in `applyValues` and the save checks. An empty step shows
+   an empty value.
+7. Dotted fields update right away when the related select changes:
+   the form evaluation also returns values (GraphQL schema change).
+8. Entity selects no longer show the unfiltered list first.
+9. Form grids: one filter debouncer per column.
+10. Unknown element type: visible placeholder instead of a silent text
+    field; one shared type-name conversion.
+
+**Done 2026-12-12.** Backend: `ValueConverter` (shared by
+`DataFormPersistenceService`, `EditorEntityBuilder`, `FilterExecutor`),
+`FormValues`, `DataFormElement.bindingPath()`/`canWrite()`, dotted `load`
+via `ColumnRenderer.resolveValue`, `applyValues` drops non-writable keys
+(debug log), blank → null, mandatory blank = missing,
+`ElementState.value`/`hasValue` (JSON via `JavaSchemaGenerator` Object
+mapping). Frontend: every field widget takes an initial value and reports
+changes (ISO date/time), `_SelectField` with disabled extra entry,
+mandatory marker + `FormField` check, `DataFormElement.isWritable`
+(read-only fields as text with lock, test IDs `….locked`/`….value`),
+entity selects wait for the first evaluation, `resolveType` /
+`screamingToCamelCase` shared, `EditorFrame.baseline` +
+`formValuesEqual`, per-column grid debouncers. Tests:
+`ValueConverterTest`, `FormValuesEndToEndTest`,
+`test/widgets/form_values_test.dart`, UI test
+`FormsTest.dottedFieldIsReadOnlyAndFollowsTheSelect`.
+
+#### Phase B3: Config editor pass
+
+1. Backend command "set these child values" for a config node, in one
+   transaction (an empty value deletes the row); `upsertChild` goes
+   through it. Replaces the planned fixes in `appConfig.md`
+   (*Maintenance*): exposing the `*NodeId` fields would need schema,
+   query and model changes, and deduplicating in `addNode` would delete
+   the conditions of nested filter groups.
+2. The config editor switched to it, kind by kind: columns, filters,
+   views, form elements, expression bodies, visibility rules, clearing
+   fields.
+3. Full integrity checker (load time, warnings only) with a list in the
+   Admin tab: duplicate single-value rows, duplicate codes, rows without
+   parent, dangling references, bindings to unknown attributes or paths,
+   list views on providers with expression filters.
+4. Checks on save: codes unique per kind across the whole configuration
+   (elements: per form), parent type, enum values.
+5. Grid columns get the type `GridTableColumn` (`app_config_node.dart`).
+6. Remove the duplicate row 319 (`col_segment` restrict) in the dev DB
+   and the snapshot by SQL.
+7. List views offer only providers without an expression filter.
+8. Context bindings are added with their parent; "Add …" titles from
+   the child type.
+9. Menus and filters up to 5 levels (measure the load time).
+10. The view type is mandatory; views without a type are hidden in the
+    app and get a warning.
+11. Add-action entries no longer crash the editor (leaf nodes without
+    id).
+12. Fix the visibility how-to in the Administrator Guide.
+
+**Done 2026-12-12.** Backend: `ChildValue` + `AppConfigMutationService.setChildValues`
+(update / insert / delete per child type, newest row kept and older
+duplicates deleted, paths like `VisibilityRule/VisibilityExpressionRef`
+create and remove the step), mutation `setAppConfigChildValues`,
+`upsertChild` through it; `addNode` checks the parent type
+(`fitsParent`, alias rule for nested views and filter groups),
+`updateNode` refuses an empty element code; view codes unique in the whole
+tree (blocking, in the builder); `ConfigIntegrityChecker` (warnings, run
+by `AppConfigStore.reload` and `AppConfigChangeService`; `BuildResult.checks`,
+only build issues block); query `configIssues`; IllegalArgumentException of
+config mutations → `BAD_REQUEST`. Frontend: `_onSave` sends one
+`setChildValues` per node (clearing works, null/empty refs no longer
+count as changed), mandatory checkbox and grid provider in the element
+editor, Config issues tab (`config_issues_view.dart`), grid columns
+typed `GridTableColumn`, list views offer only providers without
+expression filter, context bindings added with their parent, "Add …"
+titles from the child type, views and filters read 5 levels deep,
+untyped views hidden in the App, id-less leaf nodes shown read-only.
+Row 319 deleted in the dev DB and the snapshot (backup first; the test
+DB had no duplicate). Tests: `ConfigEditorBackendTest`,
+`AppConfigMutationServiceTest.refusesWrongParentType`,
+`test/widgets/config_editor_save_test.dart`, UI test
+`AdminViewTest.configIssuesAreListed`. Load time with 5 levels: no
+measurable change in the UI suite (36 → 38 s with one more test).
+
+#### Phase B4: Expressions
+
+Expressions are trusted admin code with a read-only contract: they
+answer a question and never change data.
+
+1. The save check of filtered selects runs before the save, in its own
+   read-only transaction, on a temporary record built from the form
+   values (also for unsaved grid rows); a second transaction inside the
+   save is impossible with the single SQLite connection.
+2. The expression runner reports an error when it is called outside a
+   read-only transaction (checked on the calling thread).
+3. A bounded thread pool; "all expression threads busy" names the
+   expression.
+4. List views and their filter pickers ignore expression filters,
+   consistently ("forms only"); a static `expressionRef` filter no
+   longer becomes `= null`.
+5. The save check looks up the selected id instead of loading the whole
+   provider.
+6. Docs: read-only contract, trusted code, `expressions.md` E7.13
+   corrected (the sandbox class loader does not exist), `routeParams` /
+   `sessionData` documented as empty for now, endless-loop risk.
+
+**Done 2026-12-12.** `DataFormSaveService` (controller entry):
+`DataFormPersistenceService.checkBeforeSave` (`@Transactional(readOnly)`,
+form values applied to the loaded or a new record, pending children
+checked recursively with the unsaved parent as bound value,
+`entityManager.clear()` afterwards), then `save`/`saveWithChildren` without
+any expression. The check covers every provider that uses an expression
+(`ConfigIntegrityChecker.usesExpression`) and queries with `id = selected`
+(limit 1); `formState` = the form values. `InjectableExecutor`:
+`assertReadOnlyTransaction` on the calling thread, pool of 4 daemon
+threads (`SynchronousQueue`, rejection → "All expression threads are
+busy", naming the expression), timeout message names the expression.
+`FilterExecutor.listViewFilter` (fixed conditions only, expression nodes
+dropped, empty groups removed) used by `ViewDataService` and the
+view-scoped `PickerCandidatesService` / `EnumValuesService`. Detaching the
+record was rejected: lazy relations would fail inside expressions; the
+read-only transaction already prevents a write. Tests:
+`ExpressionContractTest`, `ListViewExpressionFilterTest`,
+`FilteredEntitySelectEndToEndTest` (check outside a write transaction);
+tests that ran expressions inside write transactions now use read-only
+ones. E7.13 corrected.
+
+#### Phase B5: Lists and filters
+
+1. Entity lists: one filter debouncer per column.
+2. `%` and `_` in text filters are plain text.
+3. Related columns sort by the text they show (the renderer's sort
+   fields); `columnFilters.md` CF2.4 corrected.
+4. Delete `ColumnFilterMeta.entityProviderRef` (schema, queries, model,
+   `columnFilters.md` CF3.1).
+
+**Done 2026-12-12.** `AppView` keeps a `Debouncer` per column key.
+`FilterExecutor.LIKE_ESCAPE` (`\`) + `containsPattern`, used by the picker
+search; the frontend sends `likeContains(text)` (`like_pattern.dart`).
+`FilterExecutor.sortByShownText` in `ViewDataService` and `GridDataService`;
+pending grid rows compare related columns by display text. CF2.4 corrected,
+`entityProviderRef` removed from `ColumnFilterMeta` (Java, SDL generated,
+Dart model, both queries) and CF3.1. Tests: `ListFilterAndSortTest`,
+`test/models/like_pattern_test.dart`.
+
+#### Phase B6: Navigation and state
+
+1. The App tab is kept alive; the menu reloads on return; open forms
+   show a notice "The configuration has changed. Reload form" when the
+   config version differs.
+2. Ask before discarding unsaved edits on a menu double-click.
+3. Nested unsaved grid rows are sent with the save.
+4. Grid row delete stays immediate: clearer text ("deleted now") and
+   errors shown.
+5. No duplicate test IDs from the hidden tab.
+
+**Done 2026-12-12.** `AppView` with `AutomaticKeepAliveClientMixin`;
+`_onTabChanged` on the enclosing `DefaultTabController` notes "away" even
+during the tab animation (a quick switch back never settled on the other
+index, found by the UI test) and reloads the menu on return;
+`ExcludeSemantics` while hidden. `AppConfig.version` in the fragment
+(`AppConfigNode.configVersion`); `_formsVersion` vs `_configVersion` →
+notice `notice.configChanged` with `Reload form` (`_reloadForms` rebuilds
+the frames' forms, keeps `formState`). `_onNodeActivated` asks via
+`_showUnsavedChangesDialog`. `PendingChild.children` (recursive
+`toJson`), filled from the popped frame. Grid delete: dialog "Delete row …
+deleted from the database now", callbacks return the error text, snack bar
+`grid.deleteError`. Tests: UI `NavigationTest` (keep-alive, no hidden IDs,
+notice, discard question), `test/models/pending_child_test.dart`.
+
+#### Phase F1: Editability (feature, own spec section) (done)
+
+Agreed 2026-12-12: every form element has an explicit "editable" value,
+never empty, set by a checkbox or by an expression rule (like visibility
+rules). New elements start as not editable; existing elements are set
+to editable once by a migration at backend start. Changing a binding
+path does not change it. The backend drops values of non-editable
+fields (debug log only). A lock marks non-editable fields; the editor
+warns when a dotted field is made editable (it then writes through to
+the related record); the "Add element" dialog shows the checkbox; the
+integrity checker hints at forms without an editable field. Builds on
+the "writable?" rule of B2 step 6.
+
+**Done 2026-12-12**, spec `editability.md` (ED1–ED4). One deviation from
+the plan text: the migration sets dotted bindings to not editable (they
+were read-only), all other elements to editable, so nothing changes
+behaviour.
+
+#### Findings while updating the guides (done 2026-12-12)
+
+Found by re-checking the guide pages after B0–B6/F1, all fixed:
+context bindings (target, source) and add actions (target form, child
+label, creating one under a `GRID` element) are edited in the config
+editor, with hints for incomplete ones; rule dropdowns offer only
+`BOOLEAN_VALUE` expressions (`WRONG_EXPRESSION_KIND` warning); editability
+rules see the same record in the evaluation and the check (stored, or for
+new records and pending rows the typed values); the exception resolvers
+were never wired into the custom `GraphQlSource` (`GraphQlSourceConfig`
+now does, refused mutations are `BAD_REQUEST`, other errors keep their
+message); the timeout message no longer claims the expression was
+stopped; a data binding naming no attribute marks the element
+(`bindingProblem`): the form shows it as broken and never writes it;
+columns whose renderer has no sort fields sort by the attributes its
+template shows. Tests: backend `GuideFindingsTest`, frontend
+`config_editor_add_action_test.dart`, `form_values_test.dart` (broken
+binding). Test IDs now also in the testkit's `TestIds`.
+
+#### Not in the plan (to-do / improvements)
+
+- Field labels for form elements (they show the element code today).
+- Options for select, radio, multi-select and checkbox group (from the
+  bound enum first); half implemented and unused today.
+- Filter picker hint "N more, type to narrow" (only 25 candidates).
+- Date-time filter conversion and its time zone.
+- Hidden form elements on save (part of a topic "what happens to hidden
+  or deleted data").
+- Reordering elements, columns and views by drag and drop with a drop
+  line (needs a position field).
+- Type-driven config editor and its value lists from the backend
+  (`appConfigTypes` / `appConfigTypeEnumValues`), with the
+  framework/application separation.
+- Expression editor: type-mismatch warning (`expectedEntityType` never
+  sent); compile check warns on setter calls.
+- Loop guard for expressions (instrument loops in the compiled code so
+  a timed-out expression really stops).
+- Camera queries/mutations and the `deleteCameraProducer` cascade: with
+  the framework/application separation.
+- A real sandbox for expressions (only if expressions ever become
+  untrusted).
+
+#### Bug list and where each bug goes
+
+Status: ✔ confirmed in the code (2026-12-11), ≠ different from the first
+description, ✗ not a bug, + new (found by the review).
+
+| Bug | Status | Where |
+|---|---|---|
+| Form fields lose stored values | ✔ (wider: 8 types lose the value, 7 show a wrong state) | **fixed (B2)** B2 step 1 |
+| Number field sends "12.0"; whole-number fields fail | + | **fixed (B2)** B2 step 3 |
+| Time / date-time pickers send local text | + | **fixed (B2)** B2 step 4 |
+| "Unsaved changes" check unreliable | + | **fixed (B2)** B2 step 5 |
+| Mandatory only on server, only null; "" passes (a camera without name is saved) | ✔ | **fixed (B2)** B2 step 2 |
+| Saving enum or `LocalDate` fields fails | ✔ | **fixed (B2)** B2 step 3 |
+| Dotted data bindings can't be loaded (the whole form fails to open) | ✔ | **fixed (B2)** B2 steps 6–7 |
+| Visibility only re-evaluates via `reloadOnChangeOf` | ✔ (intended; some field types never report changes) | **fixed (B2)** step 1 (all types report changes; the rule itself is by design) |
+| Entity selects first show unfiltered options | ✔ | **fixed (B2)** B2 step 8 |
+| Unknown element type falls back to `inputString`; `_toCamelCase` duplicated | ✔ | **fixed (B2)** B2 step 10 |
+| Config editor creates duplicate child rows (`col_segment`: rows 319/320) | ✔ | **fixed (B3)** B3 steps 1–2, 6 |
+| Fields of a form element can't be cleared | ✔ (all node kinds) | **fixed (B3)** B3 steps 1–2 |
+| A visibility rule can't be removed | ≠ (it can't be set or changed either; an empty rule wins) | **fixed (B3)** B3 steps 1–2, 12 |
+| Expression body edits add a new row each time | + | **fixed (B3)** B3 step 2 |
+| DB and in-memory config can diverge | ✔ | **fixed (B1)** step 2 |
+| Backend accepts any node type under any parent | ✔ | **fixed (B3)** B3 step 4 |
+| Duplicate codes: the later one silently wins | ✔ (all kinds) | B1 step 1 (reported, new ones rejected), B3 step 4: **fixed** |
+| Tree order is `findAll()` order | ✔ | **fixed (B1)** step 6 |
+| Grid column edits are ignored | ✔ | **fixed (B3)** B3 step 5 |
+| Several fields can't be edited in the editor | ✔ | **fixed (B3)** B3 step 2: mandatory, grid provider, clearing (rest: type-driven editor, to-do) |
+| Add under `contextBindings` creates an orphan row | ✔ | **fixed (B3)** B3 step 8 |
+| Add form under expressions is titled "Add DataForm" | ✔ | **fixed (B3)** B3 step 8 |
+| Editor uses hard-coded value lists | ✔ (no wrong behaviour today) | to-do |
+| Add-action entries crash on save/delete | + | **fixed (B3)** B3 step 11 |
+| View tree limited to three levels (editor saves invisible rows) | ✔ | **fixed (B3)** B3 step 9 (5 levels) |
+| `GROUP` node does nothing; a node without type counts as `GROUP` | ✔ | **fixed (B3)** B3 step 10 |
+| Changed expression code needs a backend restart | ✔ | **fixed (B1)** step 5 |
+| Save-time check of filtered selects uses an empty `formState` | ✔ (latent) | **fixed (B4)** B4 step 1 |
+| Expression gets the managed entity on save (setters would be saved) | + | **fixed (B4)** B4 steps 1–2 (read-only transaction; the record is applied but never written) |
+| Timeout doesn't stop an endless loop | + | **fixed (B4)** B4 step 3: bounded pool (loop guard: to-do) |
+| Expressions are not sandboxed; `routeParams`/`sessionData` empty | ✔ | **fixed (B4)** B4 step 6: documented as trusted code (sandbox: to-do) |
+| Expression filters ignored in list views | ✔ (static `expressionRef` becomes `= null`) | **fixed (B4)** B4 step 4 (by design, consistent; no more `= null`) |
+| Column filters: one shared debouncer | ✔ (lists and form grids) | **fixed (B5)** B5 step 1, B2 step 9 |
+| `%` and `_` act as wildcards | ✔ | **fixed (B5)** B5 step 2 |
+| Sorting a related-entity column sorts by the reference id | ≠ (as specified in CF2.4; spec gap) | **fixed (B5)** B5 step 3 |
+| `ColumnFilterMeta.entityProviderRef` never set | ✔ (unused) | **fixed (B5)** B5 step 4 |
+| Filter types without value conversion | ✔ (none used today) | B2 step 3; time zone: to-do |
+| Unsaved form edits lost on tree double-click / tab switch | ✔ | **fixed (B6)** B6 steps 1–2 |
+| App tab loads the view tree only in `initState` | ≠ (harmless today; matters with keep-alive) | **fixed (B6)** B6 step 1 |
+| Pending children only one level deep | ✔ | **fixed (B6)** B6 step 3 |
+| Grid row delete is immediate | ✔ (stays immediate by decision) | **fixed (B6)** B6 step 4 (stays immediate, said clearly, errors shown) |
+| Hidden form elements still send their value | ✔ (design question) | to-do |
+| Form field labels show the element code | ✔ (improvement) | to-do |
+| Slider/rating/select options can't be configured | ✔ (improvement) | to-do |
+| Entity-ref filter picker shows only 25 candidates | ✔ (improvement) | to-do |
+| Type-mismatch warning in the expression editor never fires | ✔ | to-do |
+| Camera queries/mutations unused; `DataMutationController` needs camera repositories | ✗ (separation track) | to-do |
+| `deleteCameraProducer` skips the dependent-row cascade | + | to-do (separation track) |
 
 ### Other open tracks
 

@@ -18,8 +18,10 @@ enums:
     IS_NOT_NULL: Attribute has a value. The filter value is ignored.
     IN: Attribute equals one of the values in `values`.
     LIKE: >-
-      Text pattern match, ignoring case. `%` stands for any text; column
-      filters send `%text%` ("contains").
+      Text pattern match, ignoring case. `%` stands for any text, `_` for
+      one character, `\` escapes them. Column filters and picker searches
+      send `%text%` ("contains") with `%`, `_` and `\` in the typed text
+      escaped, so they match literally.
 
   # FilterExecutor.buildPredicate
   FilterNodeType:
@@ -57,7 +59,7 @@ enums:
 
   # ColumnFilterMetadataService (backend) → AppView._composeUserFilter (frontend)
   ColumnFilterType:
-    STRING: Text input; matches rows containing the text (LIKE, ignoring case).
+    STRING: Text input; matches rows containing the text literally (LIKE, ignoring case).
     NUMBER: From/to inputs; GREATER_THAN_OR_EQUAL / LESS_THAN_OR_EQUAL.
     DATE: From/to date inputs.
     YEAR_MONTH: From/to year-month inputs.
@@ -129,7 +131,9 @@ config:
   DataFormElement.type: Which input the field shows; see the form element types reference.
   DataFormElement.dataBinding: >-
     Attribute of the edited entity the field reads and writes, e.g. `name`
-    or `producer`. If empty, the element's code is used.
+    or `producer`. If empty, the element's code is used. A dotted path such
+    as `producer.foundationYear` reads through the relation; if the field
+    is editable, a save writes to the related record.
   DataFormElement.entityProviderRef: >-
     Code of the entity provider that supplies the choices of an
     ENTITY_SELECT or the rows of a GRID.
@@ -145,9 +149,24 @@ config:
     cleared and its choices and visibility are computed again. Must name
     existing elements of the same form.
   DataFormElement.mandatory: >-
-    If true, saving fails with "Field … is mandatory" while the bound
-    attribute is empty. Checked by the backend on save.
+    If true, the field is marked with `*` and must have a value: the form
+    refuses Submit, and the backend fails the save with "Field … is
+    mandatory" while the bound attribute is empty (blank text counts as
+    empty). Not checked for fields that may not be written.
   DataFormElement.visibilityRule: Shows the field only while an expression is true.
+  DataFormElement.editable: >-
+    May a form write the field? Always stored; new elements start as false.
+    A field that is not editable shows its value with a lock, and the
+    backend drops a value sent for it.
+  DataFormElement.editabilityRule: >-
+    Decides per record whether the field is editable, instead of
+    `editable`.
+
+  # DataFormEvaluationService, DataFormPersistenceService.checkBeforeSave
+  EditabilityRule.expressionRef: >-
+    Code of a BOOLEAN_VALUE expression. The field is editable while it
+    returns true; the backend checks it against the stored record before
+    a save and drops the value otherwise.
 
   # DataFormEvaluationService, ExpressionResolver.resolveBoolean
   VisibilityRule.expressionRef: >-
@@ -164,7 +183,8 @@ config:
     it; the entity `id` is always added last.
   EntityProvider.filterInjectableRef: >-
     Code of a FILTER expression whose result is AND-combined with the fixed
-    filter. Applied in selection lists and grids, not in list views.
+    filter. Applied in selection lists and grids, not in list views (no
+    form there): a list view uses only the fixed filter.
 
   # FilterExecutor.buildPredicate, resolveFilterExpressions
   FilterNode.type: COMPARISON for one condition, AND_GROUP / OR_GROUP to combine child nodes.
@@ -176,7 +196,8 @@ config:
   FilterNode.values: The list of values for the IN operator.
   FilterNode.expressionRef: >-
     Code of an expression whose result replaces `value` at runtime, e.g.
-    a value from the edited entity. Ignored in list views.
+    a value from the edited entity. In list views the condition is left
+    out.
   FilterNode.children: The child nodes of an AND_GROUP or OR_GROUP.
 
   # FilterExecutor (sort)
@@ -195,7 +216,10 @@ config:
     Attributes searched when the user types in a related-entity column
     filter. A column gets such a filter only if its renderer has search
     fields.
-  EntityRenderer.sortFields: Order of the candidates in a related-entity column filter.
+  EntityRenderer.sortFields: >-
+    Order of the candidates in a related-entity column filter. Sorting a
+    list or grid column that shows a related record with this renderer
+    also sorts by these fields.
   EntityRendererSortField.field: Dot-path attribute to sort the candidates by.
   EntityRendererSortField.direction: ASC or DESC.
 

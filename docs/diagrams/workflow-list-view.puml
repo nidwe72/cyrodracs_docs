@@ -22,7 +22,7 @@ end box
 database "SQLite\nappConfig.db" as DB
 
 User -> AV : double-click view node
-AV -> AV : _onNodeActivated(def)\nreset sort + column filters
+AV -> AV : _onNodeActivated(def)\n(ask first if a form has unsaved edits)\nreset sort + column filters
 
 par column metadata
   AV -> CFC : query\ncolumnFilterMetadata(scope)
@@ -37,7 +37,11 @@ else page of data
   VDS -> ACS : getAppConfig()
   ACS --> VDS : AppConfig (in memory)
   VDS -> VDS : resolveViewNode\n→ EntityProvider\n→ entity class
-  VDS -> FE : executePagedQuery(provider,\nentityClass, offset, limit,\nuserFilter, userSort)
+  VDS -> FE : listViewFilter(provider)
+  FE --> VDS : fixed conditions only\n(no expressions)
+  VDS -> FE : sortByShownText(userSort,\ntableColumns, entityRenderers)
+  FE --> VDS : related columns sorted\nby renderer sort fields
+  VDS -> FE : executePagedQuery(listProvider,\nentityClass, offset, limit,\nuserFilter, sort)
   FE -> FE : mergeFilters(provider\nfilter, userFilter);\nsort: user or provider\nsort, then id
   FE -> DB : count query
   DB --> FE : totalCount

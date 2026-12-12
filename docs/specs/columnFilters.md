@@ -501,6 +501,15 @@ grouped by year").
 The sort field is the column's `key` (dot-path supported — the backend walks
 joins the same way `FilterExecutor.walkPath` does).
 
+**Corrected 2026-12-12 (bug-fix plan B5).** For a column that shows a
+related record, the key alone ordered by the reference (the foreign key),
+not by the text shown. Now `FilterExecutor.sortByShownText` replaces such a
+sort field by the sort fields of the column's entity renderer under the
+column key (`producer` → `producer.name`); DESC reverses the renderer's
+directions. A column without renderer sort fields still sorts by the
+reference. Pending rows compare related columns by their display text
+(CF2.5).
+
 ### CF2.5 Pending Rows on Embedded GRIDs
 
 Sort changes are evaluated **server-side** in edit mode — the userSort
@@ -579,7 +588,6 @@ render the correct inline input widget.
 type ColumnFilterMeta {
     columnKey: String!
     filterType: ColumnFilterType!      # enum below
-    entityProviderRef: String          # populated when filterType = ENTITY_REF
     entityRendererRef: String          # populated when filterType = ENTITY_REF
     enumValues: [String!]              # populated when filterType = ENUM
 }
@@ -640,7 +648,7 @@ Backend logic in a new `ColumnFilterMetadataService`:
 | `LocalDateTime` / `Instant` / `OffsetDateTime` | `DATETIME` | |
 | `Boolean` / `boolean` | `BOOLEAN` | |
 | `enum` | `ENUM` | `enumValues` populated. |
-| `@Entity` class | `ENTITY_REF` | `entityProviderRef` / `entityRendererRef` resolved per CF3.4. |
+| `@Entity` class | `ENTITY_REF` | `entityRendererRef` resolved per CF3.4 (`entityProviderRef` was never set and was removed in bug-fix plan B5). |
 | Anything else | `UNSUPPORTED` | Filter input hidden; sort still works. |
 
 ### CF3.3 `entityRendererRef` Population

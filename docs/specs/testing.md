@@ -134,6 +134,11 @@ purpose.
 | `form.<form>.save` | its save button | |
 | `field.<form>.<element>` | a form field (any type, including GRID elements) | DataForm code, element code |
 | `dialog.confirm`, `dialog.cancel` | the buttons of a confirmation dialog | fixed names |
+| `configIssues.item.<i>`, `.none`, `.reload` | the Admin tab's list of config issues | position in the list |
+| `notice.configChanged`, `.reload` | the notice above open forms after a configuration change, its button | fixed names |
+| `grid.deleteError` | the message when deleting a grid row failed | fixed name |
+| `field.<form>.<element>.brokenBinding` | a field whose data binding names no attribute | fixed suffix |
+| `configEditor.editable`, `.editableDottedWarning`, `.add.editable`, `.addAction.target`, `.addAction.label`, `.contextBinding.target`, `.contextBinding.source` | config editor inputs | fixed names |
 
 Buttons are scoped to their grid or form (not global `action.*` names,
 as first planned), because a form can contain a GRID element with its
@@ -230,12 +235,30 @@ FAIL CameraFormTest.opensStoredValues
   built by hand in the admin UI and cannot be generated. A factory
   becomes an option with the framework demo application.
 - **Refresh only on purpose:** `./run.sh --refresh-snapshot` copies the
-  **dev DB** (`cyrodracs_db/appConfig.db`), not the test DB (the backend
-  tests write to the test DB). It writes `snapshot.txt`: date, source,
+  **dev DB** (`cyrodracs_db/appConfig.db`), not the backend test DB. It writes `snapshot.txt`: date, source,
   sha256, backend and frontend commit. `run.sh` prints that line. Refresh
   when the configuration changed on purpose (e.g. after the bug-fix
   batch, the framework split, the lens import), and commit the snapshot
   with a message saying why.
+- **Test configuration on top (added 2026-12-12):**
+  `snapshot/test-config.sql` adds forms and views for cases the photo
+  app's own configuration does not cover: field types (form
+  `e2eFields`), a dotted binding, a 5-level menu (group `e2e`), a list
+  view on a provider with an expression filter. `run.sh` applies it to
+  the temporary DB copy before the backend starts (exit 2 if a row
+  cannot be inserted); the dev DB never sees it. Rules: ids ≥ 100000
+  (deleted first, so it can be reapplied), types looked up by code,
+  references by code, own forms only (never form `camera`, which
+  `TestIdsTest` checks element by element). It uses only types that
+  exist in the snapshot; a type introduced later reaches test rows
+  through the backend's startup migration, not through this file.
+- **Backend tests use a fresh copy too (2026-12-12):**
+  `TestDatabaseSession` (a JUnit launcher-session listener in the
+  backend's test sources) copies the DB named in the test
+  `application.properties` into a temporary folder once per test run,
+  applies the same `test-config.sql` and points the tests at the copy
+  via `app.default-db.url` / `app.bootstrap.path`. The committed test DB
+  is never written.
 - **Read-only tests assert stable facts, not counts:** "Nikon is in the
   producer list", "camera 214 shows release year 1973-01". When a count
   is needed, the test asks GraphQL for it and compares it with the screen
@@ -260,7 +283,8 @@ FAIL CameraFormTest.opensStoredValues
 | – | `TestIdsTest` | test IDs (T9.6) | the expected IDs on the camera list, the camera form and the producer form with its GRID; field IDs for every element of the form, taken from the configuration |
 | 2–4 | `CameraListTest` | list, paging, filter, sort, filtered view | total and first page equal GraphQL `viewData`; next/previous page; filter "Nikon F2S" → rows 214, 215; sort by name ascending/descending equals GraphQL with `userSort`; view `Nikon`: total from GraphQL, every producer cell starts with "Nikon" |
 | 5–6 | `FormsTest` | forms | camera 214 shows "Nikon F2S", producer Nikon, release year "1973-01"; producer 7 (Pentax) shows its lens mounts M42 (row 2) and K-mount (row 5) |
-| 9 | `AdminViewTest` | admin view | the Admin tab loads the config tree (header + root node from GraphQL) |
+| 9 | `AdminViewTest` | admin view | the Admin tab loads the config tree (header + root node from GraphQL); the Config issues tab lists `configIssues` (bug-fix plan B3) |
+| – | `NavigationTest` | navigation and state (bug-fix plan B6) | an open form with an unsaved value survives a switch to Admin and back; no `menu.*`/`field.*` IDs while the App tab is hidden; a configuration change shows `notice.configChanged`, reloading keeps the value; a menu double-click asks before discarding |
 | 7–8 | `CameraLifecycleTest` (last) | create, entity select, edit, reload, delete | `e2e-<time>` camera with producer Mamiya: saved, found by filter, total + 1; renamed and producer changed to Nikon; after a page reload both stay; deleted → filter finds nothing |
 
 Runtime (2026-12-11, builds cached): 34–36 s for the tests, about 40 s for

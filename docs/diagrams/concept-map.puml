@@ -33,6 +33,6 @@ Form --> Type : edits a
 El --> Prov : choices / rows from\n(select, grid)
 El --> Rend : formatted by
 El --> Form : grid "add" opens
-El --> Expr : visible if
+El --> Expr : visible if,\neditable if
 Rend --> Type : for a
 @enduml

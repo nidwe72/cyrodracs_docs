@@ -10,8 +10,8 @@ covers:
     - lib/app_config_editor/app_config_service.dart
     - lib/basic/form_renderer_view.dart
 verified:
-  cyrodracs: adca997
-  cyrodracs_frontend: 106b159
+  cyrodracs: 587e720
+  cyrodracs_frontend: 57941b5
 ---
 
 # 2. Screens and navigation
@@ -55,9 +55,12 @@ Each entry in the tree is one view node. Its {attribute}`type <ViewNode>`
 | `GROUP` | folder | nothing; it only holds other entries | {attribute}`children <ViewNode>` |
 | `STATIC_PAGE` | list | shows the label as a heading and {attribute}`content <ViewNode>` as plain text | {attribute}`content <ViewNode>` |
 
-Every type has a {attribute}`code <ViewNode>` and a
-{attribute}`label <ViewNode>`. The **code** identifies the view node; the list
-asks the backend for its rows by this code. The **label** is only the text
+The type is mandatory: a view node without one is not shown in the App tab
+(nor are its children), and the {ui}`Config issues` tab of the Admin tab
+lists it. Every type has a {attribute}`code <ViewNode>` and a
+{attribute}`label <ViewNode>`. The **code** identifies the view node and is
+unique in the whole tree, at every level; the list asks the backend for its
+rows by this code. The **label** is only the text
 in the tree, in the path above a form and in the list's header.
 
 The entries of a `GROUP` are shown indented below it. Groups are always
@@ -65,8 +68,8 @@ expanded; there is no collapsing. Children of a view node of another type are
 not shown.
 
 ```{known-issue}
-The App tab receives only three levels of the view tree: entries, their
-children and their grandchildren. Entries nested deeper are not shown.
+The App tab receives five levels of the view tree. Entries nested deeper
+are not shown.
 ```
 
 The camera catalog uses only `ENTITY_LIST`. Its view tree is flat:
@@ -86,12 +89,14 @@ The code and the label can differ: {cfg}`cameras <ViewNode>` reads
 different selections of cameras, and all four open the same form
 {cfg}`camera <DataForm>`.
 
-The {ui}`App` tab loads the view tree when it is built.
-
-```{known-issue}
-A view node added or changed in the config editor may not show up in the
-{ui}`App` tab at once. Reload the page in the browser.
-```
+The {ui}`App` tab loads the view tree each time it is selected, so a view
+node added or changed in the config editor shows up when you return to it;
+if the configuration changed, a list shown without an open form is loaded
+again with it. Open forms stay open, with the values typed so far, while
+another tab is shown. If the configuration changed meanwhile, a notice
+{ui}`The configuration has changed.` appears above them and offers
+{ui}`Reload form`, which rebuilds the forms from the new configuration and
+keeps the values typed so far.
 
 ## List view and form
 
@@ -154,7 +159,8 @@ no grid, so its path has two levels; the producer form
   form holds unsaved changes, you are asked {ui}`You have unsaved changes. Discard and go back?`
   first. There is no separate Cancel button.
 - **Another tree entry**: a double-click on another list closes all open
-  forms and opens that list.
+  forms and opens that list. If a form holds unsaved changes, you are asked
+  first, as above.
 
 ## Common misunderstandings
 
@@ -195,7 +201,7 @@ record's id. The form is the same {cfg}`camera <DataForm>` as in the
 A view node of type `GROUP` with the label {val}`Cameras by producer`, and
 the three list view nodes as its {attribute}`children <ViewNode>` instead of
 directly under the root. Group plus children are two levels, well within the
-three levels the App tab shows.
+five levels the App tab shows.
 </details>
 
 ## As an administrator
@@ -218,7 +224,7 @@ the order they were created ([good to know](../admin/tutorial.md#good-to-know)).
 | {cls}`ViewNode`, {cls}`ViewNodeType` | a tree entry and its kind, in memory |
 | {cls}`AppConfigTreeBuilder` | builds the view tree from the stored rows |
 | {cls}`AppConfigService` (Flutter) | fetches the configuration, including the view tree |
-| {cls}`AppView` (Flutter) | the tree, the list, opening and closing forms, the path |
+| {cls}`AppView` (Flutter) | the tree, the list, opening and closing forms, the path; keeps them while another tab is shown and reloads the tree on return |
 | {cls}`EditorStack`, {cls}`EditorFrame` (Flutter) | the open forms on top of the list |
 | {cls}`FormRendererView` (Flutter) | draws a form and saves it |
 

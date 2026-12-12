@@ -20,7 +20,7 @@ package "Backend — Spring Boot" {
   rectangle "Services\nViewDataService · DataFormPersistenceService · DataFormEvaluationService · …" as svc #DDF4FF
   rectangle "Query engine\nFilterExecutor · ColumnRenderer" as qe #DDF4FF
   rectangle "Expressions\nExpressionResolver · InjectableExecutor (Janino)" as expr #DDF4FF
-  rectangle "Configuration in memory\nAppConfigStore · AppConfigTreeBuilder" as store #DDF4FF
+  rectangle "Configuration in memory\nAppConfigStore · AppConfigTreeBuilder · AppConfigChangeService" as store #DDF4FF
   rectangle "Entity classes (JPA)\nCamera · CameraProducer · CameraLensMount · …" as ent #FFE8CC
 }
 

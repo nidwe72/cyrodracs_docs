@@ -53,13 +53,13 @@
   <!-- fields, one per line -->
   <g>
     <rect x="215" y="150" width="681" height="46" rx="4" class="field"/>
-    <rect x="225" y="143" width="38" height="14" fill="#FFFFFF"/>
-    <text x="229" y="154" class="flabel">name</text>
+    <rect x="225" y="143" width="50" height="14" fill="#FFFFFF"/>
+    <text x="229" y="154" class="flabel">name *</text>
     <text x="231" y="179" class="cell">Nikon D1</text>
 
     <rect x="215" y="214" width="681" height="46" rx="4" class="field"/>
-    <rect x="225" y="207" width="102" height="14" fill="#FFFFFF"/>
-    <text x="229" y="218" class="flabel">cameraProducer</text>
+    <rect x="225" y="207" width="114" height="14" fill="#FFFFFF"/>
+    <text x="229" y="218" class="flabel">cameraProducer *</text>
     <text x="231" y="243" class="cell">Nikon (1917-07-Now)</text>
     <text x="872" y="243" class="muted">▾</text>
 

@@ -29,22 +29,23 @@ database "SQLite\nappConfig.db" as DB
 User -> FRV : open form / change\na reloadOnChangeOf field
 FRV -> FRV : _evaluateForm(changedElement)\n_buildFormState()
 FRV -> DQC : query evaluateDataForm(\ndataFormCode, entityId,\nchangedElement, formState)
-DQC -> DES : evaluate(dataFormCode, entityId,\nchangedElement, formState)
+DQC -> DES : evaluate(dataFormCode, entityId,\nchangedElement, formState)\n@Transactional(readOnly = true)
 DES -> EEB : buildFromFormState(class,\nentityId, formState)
 EEB -> DB : find related entities\n(ManyToOne ids)
 EEB --> DES : transient editor entity
 DES -> DES : ExpressionContext:\n"editor", "formState"
-group visibility rule (BOOLEAN_VALUE)
+group visibility or editability rule (BOOLEAN_VALUE)
   DES -> ER : resolveBoolean(expressionRef, ctx)
   ER -> IE : executeBoolean(expr, ctx)
-  IE -> IE : getOrCompile(expr, …)\ncache by expression code
+  IE -> IE : getOrCompile(expr, …)\ncacheKey: code + fingerprint\nof type, base class, body
   opt not compiled yet
     IE -> SC : cook(source)\nInjectableSourceBuilder scaffold
     SC --> IE : compiled class
   end
-  IE -> IE : newInstance, setInjectionContext,\nexecute() within 100 ms
+  IE -> IE : assertReadOnlyTransaction(expr)\n(error outside a read-only transaction)
+  IE -> IE : newInstance, setInjectionContext,\nexecute() on the pool (4 threads),\nwithin 100 ms
   IE --> ER : getResult()
-  ER --> DES : Boolean → visible
+  ER --> DES : Boolean → visible / editable
 end
 group options of an entity select (FILTER)
   DES -> ESS : getOptions(provider, renderer,\ndataFormCode, entityId, formState)
@@ -61,7 +62,7 @@ group options of an entity select (FILTER)
   ESS --> DES : options (id, label)
 end
 DES --> DQC : ElementState per element
-DQC --> FRV : elements { visible options }
+DQC --> FRV : elements { visible editable\noptions value }
 FRV --> User : hide / show fields,\nnew option lists
 
 == Edit: compile check in the configuration editor ==

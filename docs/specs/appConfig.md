@@ -526,6 +526,17 @@ Option 1 is mechanical and changes no semantics. Option 2 is more
 defensive but requires the type registry to carry a cardinality flag
 (it currently does not).
 
+Decided 2026-12-12 (bug-fix plan in `specifications.md`, phase B3):
+neither option. Option 1 is not enough on its own (the frontend query
+does not request the `*NodeId` fields and the model does not parse all
+of them), and option 2 would delete data: conditions inside a filter
+group are `FilterNode` rows of the same type under the same parent. The
+backend gets a command that sets the single-value children of a node
+(update, or delete when the value is empty) in one transaction, and the
+editor uses it. It also fixes clearing fields and setting visibility
+rules. The behaviour is a functional bug, not only table growth: the
+newest row wins only because rows are read in id order.
+
 A view that renders any `DataForm` stored in the `AppConfig` tree using the
 application's form-renderer components.
 

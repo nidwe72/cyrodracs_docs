@@ -14,8 +14,8 @@ covers:
     - lib/models/data_form_element.dart
     - lib/app_config_editor/app_config_detail_panel.dart
 verified:
-  cyrodracs: adca997
-  cyrodracs_frontend: 106b159
+  cyrodracs: 587e720
+  cyrodracs_frontend: 57941b5
 ---
 
 # 3. Building a form
@@ -43,7 +43,7 @@ short explanation, click it to jump to its row below.*
 | <span id="marker-4">4</span> | a second selection list, here {ui}`(none)` | element {cfg}`cameraLensMount2CameraProducer <DataFormElement>` | type `ENTITY_SELECT`, binding {attribute}`cameraLensMount2CameraProducer <Camera>`; shown only once a producer is chosen, and offers only that producer's lens mounts (Nikon has none assigned yet) |
 | <span id="marker-5">5</span> | a month field with {ui}`1999-01` | element {cfg}`releaseYear <DataFormElement>` | type `DATE_PICKER__YEAR_MONTH`, binding {attribute}`releaseYear <Camera>`; the calendar icon opens a month picker |
 | <span id="marker-6">6</span> | the button {ui}`Submit` | automatic, in every form | sends all values in one request; the backend saves the record and the list comes back |
-| <span id="marker-7">7</span> | the label above each field | the element's **code** | {ui}`cameraProducer` |
+| <span id="marker-7">7</span> | the label above each field | the element's **code**, followed by {ui}`*` if the element is mandatory | {ui}`cameraProducer *` |
 
 Only the elements 2–5 and their order are configured. The path, the layout
 (one field per line, in the order of the elements) and {ui}`Submit` come with
@@ -87,23 +87,36 @@ element cameraProducer  ──dataBinding──▶  Camera.producer
         ENTITY_SELECT                        (a CameraProducer record)
 ```
 
-The binding is stored as text, the attribute name; it is not checked when you
-save the configuration. It is checked when a form is opened or saved: the
-record must have a getter and a setter for it.
+The binding is stored as text, the attribute name. Saving the configuration
+does not stop you from naming a missing attribute, but the
+{ui}`Config issues` tab of the {ui}`Admin` tab then lists it. In the form,
+such a field opens empty, and saving it fails: the record must have a
+setter for the attribute.
 
 **Mandatory: must it be filled?** With {attribute}`mandatory <DataFormElement>`
 set to `true`, the form cannot be saved while the field is empty. In
 {cfg}`camera <DataForm>`, {cfg}`name <DataFormElement>` and
-{cfg}`cameraProducer <DataFormElement>` are mandatory. The check runs when
-{ui}`Submit` reaches the backend; the message reads
-{ui}`Error: Field 'cameraProducer' is mandatory and must not be empty`, and
-nothing is saved.
+{cfg}`cameraProducer <DataFormElement>` are mandatory. The form shows
+{ui}`*` after their label and, on {ui}`Submit`, the message
+{ui}`cameraProducer is mandatory` below an empty one; nothing is sent. The
+backend checks again when saving. A text that is empty or only spaces
+counts as empty.
 
-```{known-issue}
-The check only rejects a missing value, not an empty text: a text field left
-empty sends an empty text and passes. The form also does not mark mandatory
-fields in advance.
-```
+**Editable: may the user change it?** Every element says so with
+{attribute}`editable <DataFormElement>`, a checkbox in the editor. A field
+that is not editable shows a lock and is never saved. A new element starts
+as not editable, so nothing becomes changeable by accident. Instead of the
+checkbox, an expression ({attribute}`editabilityRule <DataFormElement>`)
+can decide per record, like a visibility rule.
+
+**A value of a related record.** A binding can lead through a relation:
+`producer.foundationYear` shows the founding month of the camera's
+producer. Usually such a field is not editable: it then follows the
+selection at once when the user picks another producer (if the element
+lists the producer field in {attribute}`reloadOnChangeOf <DataFormElement>`).
+Made editable, it **writes through**: a change is saved to the producer,
+and every form showing that producer shows the new value. The editor warns
+when you tick {ui}`Editable` for such a field.
 
 ```{known-issue}
 The label of a field is the element code ({ui}`cameraProducer`); there is no
@@ -114,16 +127,20 @@ separate label text yet. Choose codes users can read.
 
 1. **Open.** A click on the edit icon of a row, or on {ui}`+` above the list,
    opens the view's data form. For an existing record the backend reads, for
-   every element, the bound attribute: a text, a month, or, for a related
-   record, its id. Each field starts with that value. A new record starts with
-   empty fields.
-2. **Edit.** The user changes fields. A selection list shows the related
-   record as text (the renderer), but its value is the record's id.
-3. **Submit.** The form sends one request with a value per element, keyed by
-   element code. The backend ({cls}`DataFormPersistenceService`) loads the
+   every element, the bound attribute: a text, a number, a month, or, for a
+   related record, its id; a binding through a relation
+   (`producer.foundationYear`) is followed. Each field starts with that value.
+   A new record starts with empty fields.
+2. **Edit.** The user changes the editable fields; the others show a lock. A
+   selection list shows the related record as text (the renderer), but its
+   value is the record's id.
+3. **Submit.** The form first checks its mandatory fields; if one is empty,
+   it says so below the field and sends nothing. Then it sends one request
+   with a value per editable element, keyed by element code. The backend ({cls}`DataFormPersistenceService`) loads the
    record (or creates a new one), sets each value through the bound
    attribute, converts it to the attribute's type (text, numbers, true/false,
-   month; an id becomes the related record), checks mandatory fields and the
+   enum values, month, date, time; an id becomes the related record),
+   leaves out read-only fields, checks mandatory fields and the
    other rules, and saves. If one check fails, nothing is saved and the
    message appears below {ui}`Submit`. On success the form closes and the list
    reloads.
@@ -133,20 +150,12 @@ attribute {attribute}`photoEquipmentMarketSegment <Camera>`; the form
 {cfg}`camera <DataForm>` does not show it, and saving the form leaves its
 value as it is.
 
-```{known-issue}
-Some field types do not show the stored value when an existing record is
-opened: among them `INPUT_NUMBER`, `INPUT_EMAIL` and `TEXTAREA`. They start
-empty, and Submit overwrites the stored value with an empty one. Until this is
-fixed, use only `INPUT_STRING`, the date pickers and `ENTITY_SELECT` for
-existing data, as the camera catalog does.
-```
-
-```{known-issue}
-Saving an attribute that holds a fixed list of values (an enum, such as
-{attribute}`photoEquipmentMarketSegment <Camera>`) or a full date
-(`LocalDate`, element type `DATE_PICKER`) may fail: the backend does not yet
-convert these values. Test such a field before relying on it.
-```
+Every field type shows the stored value when an existing record is opened.
+An emptied text field saves no value (not an empty text). The backend
+converts each value to the attribute's type: text, whole and decimal
+numbers, true/false, fixed lists of values (enums, such as
+{attribute}`photoEquipmentMarketSegment <Camera>`), months, dates, times
+and date-times.
 
 ## What comes next
 
@@ -168,22 +177,25 @@ convert these values. Test such a field before relying on it.
   chosen record. {ui}`Nikon (1917-07-Now)` is only how the renderer
   {cfg}`cameraProducerName <EntityRenderer>` shows the record
   {rec}`Nikon <CameraProducer>`; changing the renderer changes no data.
-- **"Mandatory is checked while typing."** It is checked once, in the
-  backend, after {ui}`Submit`.
+- **"Mandatory is checked while typing."** It is checked on {ui}`Submit`:
+  first by the form, then again by the backend.
+- **"A field without a lock can always be saved."** Only editable elements
+  are sent and saved. A new element starts as not editable; tick
+  {ui}`Editable` in the editor before you expect its values to be stored.
 - **"A form shows all attributes of the record."** It shows only its
   elements. Attributes without an element are neither shown nor changed.
 
 ## Check yourself
 
 <details>
-<summary>You add an element <code>segment</code> of type <code>INPUT_STRING</code> to the form <code>camera</code>, without a data binding. What happens on Submit?</summary>
+<summary>You add an element <code>segment</code> of type <code>INPUT_STRING</code> to the form <code>camera</code>, without a data binding, and tick Editable. What happens on Submit?</summary>
 
 Without a binding the code is used as the attribute name, and {cls}`Camera`
-has no attribute `segment`. Submit fails with
-{ui}`Error: No setter found for field 'segment' on Camera`; opening an
-existing camera fails too. Set the binding to the real attribute, here
-{attribute}`photoEquipmentMarketSegment <Camera>` (and see the known issue on
-enum values above).
+has no attribute `segment`; the {ui}`Config issues` tab lists the binding.
+The form shows the field as broken, with the message
+{ui}`Data binding broken: …` instead of an input, and Submit saves the
+other fields without it. Set the binding to the real attribute, here
+{attribute}`photoEquipmentMarketSegment <Camera>`.
 </details>
 
 <details>
@@ -201,9 +213,11 @@ then add the elements; while you type a data binding, the editor proposes the
 attributes of the entity class, and choosing a related record sets the type to
 `ENTITY_SELECT`. A list view uses the form in
 [step 4](../admin/tutorial.md#step-4-a-list-view). Mandatory fields:
-[how-to](../admin/howtos.md#required-fields) (the editor has no input for
-`mandatory` yet; see
-[Set a field the editor does not show](../admin/howtos.md#set-a-field-the-editor-does-not-show)).
+[how-to](../admin/howtos.md#required-fields). The element's detail panel has
+the checkboxes {ui}`Mandatory` and {ui}`Editable` and the dropdown
+{ui}`Editability Expression (Boolean)`; the {ui}`Add` dialog of an element
+has {ui}`Editable` too. Editable and locked fields:
+[how-to](../admin/howtos.md#editable-and-locked-fields).
 
 ## Under the hood
 
@@ -214,6 +228,7 @@ attributes of the entity class, and choosing a related record sets the type to
 | {cls}`DataBindingService` | proposes attributes and a fitting element type in the config editor |
 | {cls}`AppView` (Flutter) | opens the form from a list, keeps the path of open forms |
 | {cls}`FormRendererView` (Flutter) | draws the elements, sends the values on {ui}`Submit` |
+| {cls}`DataFormSaveService` | saves a form in two steps: first the checks that run expressions (read-only), then the write |
 | {cls}`DataFormPersistenceService` | loads the values, applies them to the record, checks and saves |
 
 Step by step, from the edit click to the database:

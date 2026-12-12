@@ -13,8 +13,8 @@ covers:
     - lib/app/app_view.dart
     - lib/widgets/grid/trina_grid_adapter.dart
 verified:
-  cyrodracs: adca997
-  cyrodracs_frontend: 106b159
+  cyrodracs: 587e720
+  cyrodracs_frontend: 57941b5
 ---
 
 # Rendering a list view
@@ -28,7 +28,8 @@ table.
 
 **Before this starts**, the frontend has already loaded the configuration and
 shows the view tree on the left (see {doc}`app-start`). Every entry in that
-tree is a {cls}`ViewNode`.
+tree is a {cls}`ViewNode`; a view without a type is left out of the tree,
+together with its children.
 
 ## In short
 
@@ -57,8 +58,10 @@ tree is a {cls}`ViewNode`.
 ### 1. The click
 
 Each tree entry is a {cls}`_TreeNode` widget in {cls}`AppView`
-(`lib/app/app_view.dart`). A double-click calls `_onNodeActivated`. For a
-list view it first resets the sort order and all column filters, because
+(`lib/app/app_view.dart`). A double-click calls `_onNodeActivated`. If a
+form with unsaved changes is open, it first asks whether to discard them
+(`_showUnsavedChangesDialog`); opening another entry closes the open forms.
+For a list view it then resets the sort order and all column filters, because
 they belong to the previous table, and then starts both requests without
 waiting for either.
 
@@ -94,12 +97,26 @@ the {cls}`EntityProvider` the view refers to
 ({attribute}`entityProviderRef <ViewNode>`), and from the provider's
 {attribute}`entityType <EntityProvider>` the Java entity class.
 
-**Query.** `FilterExecutor.executePagedQuery` builds the database query
-with the JPA Criteria API:
+**Query.** Before querying, the service prepares two things:
 
-- *Filter:* the provider's configured {attribute}`filter <EntityProvider>`
-  and the user's column filters are combined with AND. The user can narrow
-  the configured result, never widen it.
+- `FilterExecutor.listViewFilter` keeps only the fixed conditions of the
+  provider's {attribute}`filter <EntityProvider>` (see *Good to know*).
+- `FilterExecutor.sortByShownText` rewrites a user sort on a column that
+  shows a related record, so it sorts by the text the column shows: the
+  sort fields of the column's entity renderer are put under the column key.
+  In the list {cfg}`cameras <ViewNode>`, sorting by {ui}`Producer` (key
+  {attribute}`producer <Camera>`, renderer
+  {cfg}`cameraProducerName <EntityRenderer>`) sorts by
+  {attribute}`producer.name <Camera>`. A descending sort reverses the
+  renderer's directions. Without renderer sort fields, the column sorts by
+  the related record's id.
+
+`FilterExecutor.executePagedQuery` then builds the database query with the
+JPA Criteria API:
+
+- *Filter:* the provider's fixed conditions and the user's column filters
+  are combined with AND. The user can narrow the configured result, never
+  widen it.
 - *Sort:* if the user sorted a column, that sort order **replaces** the
   provider's {attribute}`sortFields <EntityProvider>`. The entity `id` is
   always added last, so rows keep a stable order across pages.
@@ -138,12 +155,19 @@ previous or next page number; the whole sequence from step 3 repeats.
   provider can have a filter computed by an expression
   ({attribute}`filterInjectableRef <EntityProvider>`) or filter nodes whose
   value comes from an expression ({attribute}`expressionRef <FilterNode>`).
-  List views call the query without an expression context, so only the
-  provider's fixed filter and the user's column filters are used. Form fields
-  and embedded grids do use expression-based filters.
+  A list view has no form, so it uses only the provider's fixed conditions
+  (`FilterExecutor.listViewFilter`) and the user's column filters: the
+  filter expression is not run, and a condition whose value comes from an
+  expression is left out. Form fields and embedded grids do use
+  expression-based filters.
 - **Configuration changes are visible immediately.** Saving in the
-  configuration editor rebuilds the in-memory configuration; the next
-  request already uses it.
+  configuration editor rebuilds the in-memory configuration; once the
+  change is committed, the next request already uses it. When the user
+  returns to the App tab, {cls}`AppView` reloads the view tree; if the
+  configuration version changed and a list is shown, it fetches the column
+  metadata and the current page again. The App tab is kept alive while
+  another tab is shown, so the selected view, its page and its filters
+  stay as they were.
 - **Entity types are currently camera-specific.** The entity class comes
   from the enum {cls}`DataFormEntityType`, which lists the camera entities. A
   new application currently has to extend this enum; see
@@ -157,6 +181,7 @@ previous or next page number; the whole sequence from step 3 repeats.
 | Rows and columns for the table widget | `cyrodracs_frontend/lib/widgets/grid/trina_grid_adapter.dart` |
 | GraphQL entry points | `ViewQueryController.viewData`, `ColumnFilterController.columnFilterMetadata` |
 | View → provider → page of rows | `ViewDataService.getDataPaged` |
+| Fixed conditions only, sort by shown text | `FilterExecutor.listViewFilter`, `FilterExecutor.sortByShownText` |
 | Filter merge, sort, count and data query | `FilterExecutor.executePagedQuery` |
 | Display values, renderer templates | `ColumnRenderer.resolveAndRender` |
 | Configuration in memory | {cls}`AppConfigStore` |

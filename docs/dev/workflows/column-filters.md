@@ -12,11 +12,13 @@ covers:
     - src/main/java/sciens/cyrodracs/appconfig/service/UserFilterInputs.java
     - src/main/java/sciens/cyrodracs/appconfig/service/ViewDataService.java
     - src/main/java/sciens/cyrodracs/appconfig/service/FilterExecutor.java
+    - src/main/java/sciens/cyrodracs/appconfig/value/ValueConverter.java
   cyrodracs_frontend:
     - lib/app/app_view.dart
     - lib/models/column_filter_meta.dart
     - lib/widgets/filters/column_filter_input.dart
     - lib/widgets/filters/debouncer.dart
+    - lib/widgets/filters/like_pattern.dart
     - lib/widgets/filters/string_filter_input.dart
     - lib/widgets/filters/number_range_filter_input.dart
     - lib/widgets/filters/boolean_filter_input.dart
@@ -29,8 +31,8 @@ covers:
     - lib/widgets/grid/trina_grid_adapter.dart
     - lib/widgets/grid/trina_grid_header.dart
 verified:
-  cyrodracs: adca997
-  cyrodracs_frontend: 106b159
+  cyrodracs: 587e720
+  cyrodracs_frontend: 57941b5
 ---
 
 # Column filters and sorting
@@ -60,10 +62,11 @@ renderer** ({cls}`EntityRenderer`) are explained in the
 3. When a filter value changes or a header is clicked, the frontend builds
    **one user filter** (all active column filters combined with AND) and at
    most **one sort field**, and requests page 0 again.
-4. The backend combines the user filter with the entity provider's own filter
-   using AND, so the user can only narrow the configured result. A user sort
-   **replaces** the provider's sort; the entity `id` is always the last sort
-   key.
+4. The backend combines the user filter with the entity provider's own
+   fixed filter conditions using AND, so the user can only narrow the
+   configured result. A user sort **replaces** the provider's sort; a column
+   showing a related record sorts by the text it shows; the entity `id` is
+   always the last sort key.
 
 ## Sequence diagram
 
@@ -148,7 +151,8 @@ which picks the widget:
 **Debouncing.** The text and number fields do not react to every keystroke.
 They call `Debouncer.run` (`debouncer.dart`), which restarts a 300 ms timer
 on each call; only when the user stops typing for 300 ms is the value passed
-on. Date, year-month, boolean, enum and entity choices are deliberate clicks
+on. Every column has its own debouncer, so typing in a second column does
+not cancel the first. Date, year-month, boolean, enum and entity choices are deliberate clicks
 and are passed on immediately.
 
 Every widget ends in the same callback, `AppView._onColumnFilterChanged`. It
@@ -175,13 +179,17 @@ current user filter. `PickerCandidatesService.getCandidates`:
 - if the column's {attribute}`restrictByVisibleRows <TableColumn>` is true
   (the default), restricts
   the candidates to entities that actually occur in the rows the list would
-  show with the provider's filter (`materialiseFilter`) and the *other*
-  column filters. For simple cases it rewrites the row filter into a filter
+  show with the provider's filter and the *other* column filters. In a
+  list view that is the provider's fixed conditions
+  (`FilterExecutor.listViewFilter`, no expressions); in a grid inside a
+  form, the filter with its expressions run for the edited record
+  (`materialiseFilter`). For simple cases it rewrites the row filter into a filter
   on the candidate entity; otherwise it uses a `SELECT DISTINCT` subquery
   over the rows. If the flag is false, all entities of the target type are
   candidates;
-- matches the typed term case-insensitively (`LIKE %term%`) against the
-  renderer's {attribute}`searchFields <EntityRenderer>` (for
+- matches the typed term case-insensitively and literally
+  (`FilterExecutor.containsPattern`: `LIKE %term%` with `%`, `_` and `\`
+  escaped) against the renderer's {attribute}`searchFields <EntityRenderer>` (for
   {cfg}`cameraProducerName <EntityRenderer>`: {attribute}`name <CameraProducer>`), combined
   with OR;
 - sorts by the renderer's {attribute}`sortFields <EntityRenderer>`, then
@@ -196,8 +204,9 @@ candidates may no longer fit.
 GraphQL query `enumValuesForColumn` (scope, column key, user filter).
 `EnumValuesService.getValues` returns all enum constants if the column's
 {attribute}`restrictByVisibleRows <TableColumn>` is false. Otherwise it runs a `SELECT DISTINCT` on
-the column over the rows matching the provider's filter and the other
-column filters, and returns only those values, in the enum's declaration
+the column over the rows matching the provider's filter (in a list view its
+fixed conditions only, as for the entity picker) and the other column
+filters, and returns only those values, in the enum's declaration
 order. The column must be stored as `@Enumerated(EnumType.STRING)`. If the
 request fails, the dropdown silently falls back to the constants from
 `ColumnFilterMeta.enumValues`. The first entry, {ui}`any`, clears the filter.
@@ -221,7 +230,7 @@ arrow for the active column. Then `_fetchEntities` loads page 0.
 
 | Filter type | Comparison sent |
 |---|---|
-| `STRING` | `field LIKE %text%` |
+| `STRING` | `field LIKE %text%`, with `%`, `_` and `\` in the text escaped (`likeContains`) |
 | `NUMBER`, `DATE`, `YEAR_MONTH`, `DATETIME` | `field GREATER_THAN_OR_EQUAL from` and/or `field LESS_THAN_OR_EQUAL to` |
 | `BOOLEAN` | `field EQUALS true/false` |
 | `ENUM` | `field EQUALS <constant>` |
@@ -250,7 +259,9 @@ type `FilterNodeInput` has no expression reference, so users cannot run
 expressions through a filter. A `COMPARISON` without field or operator, or a
 sort entry without field or direction, is rejected.
 
-`ViewDataService.getDataPaged` passes both to
+`ViewDataService.getDataPaged` reduces the provider's filter to its fixed
+conditions (`FilterExecutor.listViewFilter`, see {doc}`list-view`), rewrites
+the user sort with `FilterExecutor.sortByShownText` and passes both to
 `FilterExecutor.executePagedQuery`:
 
 - **Filter merge.** `mergeFilters(provider filter, user filter)` returns
@@ -264,9 +275,24 @@ sort entry without field or direction, is rejected.
 - **Building the predicate.** `buildPredicate` turns the tree into a JPA
   Criteria predicate. `walkPath` follows dotted fields such as `producer.id`
   with left joins. `LIKE` compares in lower case, so text filters ignore
-  case. Values arrive as text and are converted to the attribute's Java type
-  (`convertValue`): numbers, booleans, enums, `YearMonth`, `LocalDate`,
-  `LocalDateTime`.
+  case, and uses `\` as escape character (`LIKE_ESCAPE`). Values arrive as
+  text and are converted to the attribute's Java type by
+  {cls}`ValueConverter` (`convertValue`): numbers (including `Short`,
+  `BigInteger`, `BigDecimal`; whole numbers also from `12.0`), booleans,
+  enums, `YearMonth`, `LocalDate`, `java.sql.Date`, `LocalTime`,
+  `LocalDateTime`, `Instant`, `OffsetDateTime`. A value that cannot be
+  converted fails the request with a message naming the type.
+- **Sorting by the shown text.** A sort on a column that shows a related
+  record was rewritten by `sortByShownText`: the
+  column's entity renderer's {attribute}`sortFields <EntityRenderer>` are
+  put under the column key, so {ui}`Producer`
+  ({attribute}`producer <Camera>`, renderer
+  {cfg}`cameraProducerName <EntityRenderer>`) sorts by
+  {attribute}`producer.name <Camera>`. Descending reverses them. Without
+  renderer sort fields the column sorts by the reference.
+- **Text filters are plain text.** The text is sent as `LIKE %…%` with
+  `%`, `_` and `\` escaped (`like_pattern.dart`); the backend uses `\` as
+  the escape character, so a typed `%` matches a percent sign.
 - **Sort replacement.** If `userSort` is not empty it is used *instead of*
   the provider's sort fields; otherwise the provider's sort fields apply.
   Example: the provider {cfg}`allLensMountMappings <EntityProvider>` sorts
@@ -282,22 +308,6 @@ The same merged filter is used for the count query, so the page count
 
 ## Good to know
 
-- **One debouncer for all columns.** {cls}`AppView` passes a single {cls}`Debouncer`
-  to every text and number filter. Typing in one column and then in another
-  within 300 ms cancels the first column's pending update; its text stays in
-  the field, but it is not applied until it is edited again.
-- **Sorting a related-entity column does not sort by the displayed text.**
-  Every column header is sortable, and the column key is sent as the sort
-  field. For a column like {ui}`Producer` ({attribute}`producer <Camera>`)
-  the database orders by
-  the reference itself (in practice the foreign key), not by the rendered
-  label.
-- **`%` and `_` in a text filter act as wildcards**, because the text is
-  sent unchanged inside `LIKE %…%`.
-- **Some types get a filter widget but cannot be converted.** `BigDecimal`,
-  `BigInteger`, `Short`, `Instant` and `OffsetDateTime` are mapped to
-  `NUMBER` or `DATETIME`, but `FilterExecutor.convertValue` has no
-  conversion for them. None of the current camera entities uses these types.
 - **Only the first 25 picker candidates are shown.** The entity picker always
   asks for page 0 with size 25; type to narrow the list.
 - **One value per picker.** Entity and enum filters select exactly one
@@ -326,4 +336,6 @@ The same merged filter is used for the count query, so the page count
 | Filter type per column | `ColumnFilterMetadataService.getMetadata` |
 | Picker options | `PickerCandidatesService.getCandidates`, `EnumValuesService.getValues` |
 | GraphQL input → filter tree and sort | {cls}`UserFilterInputs` |
+| Fixed conditions, sort by shown text, LIKE escaping | `FilterExecutor.listViewFilter`, `sortByShownText`, `containsPattern`; `cyrodracs_frontend/lib/widgets/filters/like_pattern.dart` |
 | Filter merge, sort replacement, tiebreaker | `FilterExecutor.executePagedQuery`, `mergeFilters` |
+| Text → Java type | {cls}`ValueConverter` |

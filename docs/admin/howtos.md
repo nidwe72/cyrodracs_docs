@@ -20,8 +20,8 @@ covers:
     - lib/basic/form_renderer_view.dart
     - lib/app/app_view.dart
 verified:
-  cyrodracs: adca997
-  cyrodracs_frontend: 106b159
+  cyrodracs: 587e720
+  cyrodracs_frontend: 57941b5
 ---
 
 # How-to guides
@@ -41,11 +41,7 @@ input.
 
 ```{known-issue}
 The config editor has no input yet for these fields:
-{attribute}`mandatory <DataFormElement>` and
 {attribute}`reloadOnChangeOf <DataFormElement>` of a form element, the
-{attribute}`entityProviderRef <DataFormElement>` and the
-{attribute}`addAction <DataFormElement>` of a `GRID` element (with its
-{attribute}`contextBindings <AddAction>`), the
 {attribute}`searchFields <EntityRenderer>` and
 {attribute}`sortFields <EntityRenderer>` of an entity renderer, and a filter
 node's {attribute}`expressionRef <FilterNode>` and
@@ -69,13 +65,15 @@ backend ships with GraphiQL, a query page in the browser.
    Other ids are available the same way, e.g.
    `entityRenderers { id code }` or
    `dataForms { elements { code addAction { id contextBindings { id code } } } }`.
-3. Add the field record with `addAppConfigNode`. Example: make the element
-   {cfg}`name <DataFormElement>` (id 32) of the form {cfg}`camera <DataForm>`
-   mandatory:
+3. Add the field record with `addAppConfigNode`. Example: the element
+   {cfg}`cameraLensMount2CameraProducer <DataFormElement>` (id 265) of the
+   form {cfg}`camera <DataForm>` is reloaded when
+   {cfg}`cameraProducer <DataFormElement>` changes (the configuration already
+   holds this record; don't add it twice):
 
    ```graphql
    mutation {
-     addAppConfigNode(input: {parentObjectId: 32, typeCode: "Mandatory", code: "true"}) { code }
+     addAppConfigNode(input: {parentObjectId: 265, typeCode: "ReloadOnChangeOf", code: "cameraProducer"}) { code }
    }
    ```
 
@@ -87,9 +85,7 @@ guide:
 
 | Field | Parent | Type code | `code` | `enumValue` |
 |---|---|---|---|---|
-| {attribute}`mandatory <DataFormElement>` | form element | `Mandatory` | `true` or `false` | |
 | {attribute}`reloadOnChangeOf <DataFormElement>` | form element | `ReloadOnChangeOf` | code of a sibling element | |
-| {attribute}`entityProviderRef <DataFormElement>` of a grid | form element | `EntityProviderRef` | provider code | |
 | {attribute}`addAction <DataFormElement>` | form element | `AddAction` | any name | |
 | {attribute}`targetDataFormRef <AddAction>` | add action | `AddActionTarget` | form code | |
 | {attribute}`childLabel <AddAction>` | add action | `AddActionLabel` | label text | |
@@ -104,18 +100,27 @@ guide:
 ```{admonition} Careful
 :class: warning
 
-`addAppConfigNode` does not check that the type fits the parent, and these
-records cannot be removed from the editor. A wrong record usually does no
-harm (it is ignored), with one exception: a `ReloadOnChangeOf` that names an
-element that does not exist in the same form makes the whole configuration
-invalid. The mutation then reports an error, the record stays in the
-database, and the backend **does not start** any more until the record is
-removed from the database. Make a backup first ({doc}`setup`).
+The backend checks every change before it saves it. A record whose type
+does not fit the parent (for example a `ReloadOnChangeOf` under an entity
+renderer) is rejected, and so is a record that would make the
+configuration invalid, for example a `ReloadOnChangeOf` naming an element
+that does not exist in the same form or an unknown enum value: the mutation
+reports an error and nothing is saved. Records of list fields (such as
+`ReloadOnChangeOf` or `EntityRendererSearchField`) cannot be removed from
+the editor. Make a backup first ({doc}`setup`).
 ```
 
-To undo a single-value field such as {attribute}`mandatory <DataFormElement>`,
-add the record again with the other value (`false`): when a field is stored
-twice, the record added last wins.
+To change or remove a single-value field such as
+{attribute}`childLabel <AddAction>`, use `setAppConfigChildValues` on its
+parent: it changes the stored record in place, and an empty `code` removes
+it. Example for the add action {cfg}`addLensMountMapping <AddAction>`
+(id 224):
+
+```graphql
+mutation {
+  setAppConfigChildValues(input: {id: 224, values: [{typeCode: "AddActionLabel", code: "LensMount Assignment"}]}) { code }
+}
+```
 
 ## Required fields
 
@@ -123,23 +128,45 @@ twice, the record added last wins.
 **mandatory** ({attribute}`mandatory <DataFormElement>`); how forms check
 their input: {doc}`/concepts/building-a-form`.
 
-**Steps:** add a `Mandatory` record with code `true` to the form element (see
-*Set a field the editor does not show*).
+**Steps:** double-click the form element in the config editor, tick
+{ui}`Mandatory`, {ui}`Save`.
 
 **Example:** in the form {cfg}`camera <DataForm>`, the elements
 {cfg}`name <DataFormElement>` and {cfg}`cameraProducer <DataFormElement>` are
 mandatory. A user who clicks {ui}`Submit` without choosing a producer gets
-the message {ui}`Error: Field 'cameraProducer' is mandatory and must not be empty`,
-and nothing is saved.
+the message {ui}`cameraProducer is mandatory` below the field, and nothing
+is sent.
 
-The check runs in the backend when the form is saved. An element of type
-`GRID` is never checked.
+The form marks mandatory fields with {ui}`*` after the label and checks them
+before sending; the backend checks again when the form is saved (message
+{ui}`Error: Field 'cameraProducer' is mandatory and must not be empty`). A
+text that is empty or only spaces counts as missing. An element of type
+`GRID` and an element that is not editable are never checked.
 
-```{known-issue}
-The form does not mark required fields in advance, and the check only
-rejects fields without a value: a text field that the user typed into and
-cleared again holds an empty text and passes.
-```
+## Editable and locked fields
+
+**Goal:** decide which fields a user may change. Every form element has
+the value **editable** ({attribute}`editable <DataFormElement>`); a field
+that is not editable shows a lock and its value is never saved.
+
+**Steps:** double-click the form element in the config editor, tick or
+clear {ui}`Editable`, {ui}`Save`. The {ui}`Add DataFormElement` form has the
+same checkbox; a new element starts as not editable.
+
+**Per record:** choose an expression of base class `BOOLEAN_VALUE` in
+{ui}`Editability Expression (Boolean)`
+({attribute}`editabilityRule <DataFormElement>`). While it is set, it
+decides for each record instead of the checkbox: the form shows the field
+locked until the expression says yes, and the backend checks it again
+before saving and drops the value if it says no.
+
+**A field of a related record** (a dotted binding such as
+`producer.foundationYear`) that is editable changes the related record
+when the form is saved, the producer here, for every form that shows it.
+The editor warns about this. If the relation is empty, nothing is written.
+
+The Admin tab's {ui}`Config issues` gives a hint for a form without any
+editable field.
 
 ## Filtered selection lists
 
@@ -165,10 +192,12 @@ flexible (background: {doc}`/concepts/dynamic-forms`):
    base class `FILTER` that builds the whole filter, usually from the entity
    being edited. The result is combined with the fixed filter by AND.
 
-```{known-issue}
-List views use only the provider's fixed filter: a provider's filter
-expression (way 3) and filter values from expressions (way 2) are ignored
-there. Selection lists and grids use them.
+```{note}
+Expressions work only in forms. List views use only the provider's fixed
+conditions: a filter expression (way 3) is not run, and a condition whose
+value comes from an expression (way 2) is left out. Selection lists and
+grids in forms use both. For a list view, choose a provider without
+expressions.
 ```
 
 **Example (way 3):** in the form {cfg}`camera <DataForm>`, the field
@@ -206,12 +235,13 @@ values not saved yet. To write such an expression: add it under
 it, click {ui}`Save` in the dialog and then {ui}`Save` in the panel. See
 {doc}`/reference/expression-types`.
 
-```{known-issue}
-The {ui}`Add` form under {ui}`expressions` is titled {ui}`Add DataForm`; it
-still creates an expression. After changing the code of an existing
-expression, restart the backend: compiled expressions are cached, so the old
-code keeps running until then.
-```
+An expression only reads: it gets the record to look at, never changes
+data, and runs in a read-only transaction. A run that takes longer than
+{codeval}`100 <cyrodracs/src/main/java/sciens/cyrodracs/expression/InjectableExecutor.java TIMEOUT_MS>`
+ms fails with an error naming the expression; its result is not used
+(Java cannot stop a running loop safely, so an endless loop keeps one of
+the expression threads busy). A changed expression
+is used at once after {ui}`Save`.
 
 When the form is saved, the backend runs the filter again and rejects a
 selected value that no longer matches it.
@@ -239,7 +269,7 @@ as well. More on forms that react to input: {doc}`/concepts/dynamic-forms`.
 
 The value is a **code of an element of the same form** — not a data binding.
 Renaming an element in the config editor updates these references
-automatically. See the warning above for what happens with a code that does
+automatically, and deleting an element removes the references to it. See the warning above for what happens with a code that does
 not exist.
 
 ## Show a field only under a condition
@@ -260,11 +290,8 @@ not exist.
    previous recipe). Otherwise the condition is only evaluated when the form
    opens.
 
-```{known-issue}
-The editor cannot remove a visibility rule: choosing
-{ui}`(none — always visible)` and saving keeps the old rule. A rule can be
-replaced by another expression, or the element deleted and added again.
-```
+To remove the condition again, choose {ui}`(none — always visible)` and
+click {ui}`Save`.
 
 **Example:** {cfg}`cameraLensMount2CameraProducer <DataFormElement>` in the
 form {cfg}`camera <DataForm>` is visible only once a producer is chosen. Its
@@ -310,17 +337,7 @@ element's {ui}`tableColumns`). The fields of the **table column**
   in the rows matching the other column filters. Off offers all values.
   Example: the column {cfg}`col_segment <TableColumn>` (key
   {attribute}`photoEquipmentMarketSegment <Camera>`, an enum) of the list
-  {cfg}`cameras <ViewNode>`; the setting was switched off and on again there
-  and is currently on.
-
-```{known-issue}
-The editor cannot update most stored field values in place: saving a changed
-value (for example a column's checkbox or header, a view node's label) adds a
-new record, and the newest one wins. The column
-{cfg}`col_segment <TableColumn>` holds its checkbox value twice for this
-reason. This is harmless but makes the database grow. For grid columns, see
-the known issue in {doc}`tutorial`, Step 7.
-```
+  {cfg}`cameras <ViewNode>`; the setting is on there.
 
 ### Renderer templates
 
