@@ -2,7 +2,7 @@
 area: configuration-model
 status: partial
 topic: "Lenses: companies with roles and name history, lens models, one lens per mount, one-time migration"
-status_note: "spec draft 2026-12-13; reviews 1 and 2 folded in (L11, L12), D1–D8 decided; the framework step F8/F9/G9/V5 is done (2026-12-14); lens run started 2026-12-14: L0, L1 (entities, schema V0007) and L2 (data V0008/V0009) built (data in dev and snapshot)"
+status_note: "spec draft 2026-12-13; reviews 1 and 2 folded in (L11, L12), D1–D8 decided; the framework step F8/F9/G9/V5 is done (2026-12-14); lens run started 2026-12-14: L0, L1 (entities, schema V0007), L2 (data V0008/V0009) and L3a (lookups by id) built"
 ---
 
 # Lenses Specification
@@ -928,3 +928,19 @@ null-safe in L2, before the data). Decided by the user:
 Lens family (series), OEM maker, version notes and free notes (German),
 maker tier and the optical designs with patents stay for later features,
 where they get a real model and an English translation.
+
+## L17 Implementation notes, phases L3–L4
+
+### L17.1 Phase L3a (2026-12-14): lookups by id
+
+- `V0010__camera_views_by_producer_id.sql`: the providers `nikonCameras`,
+  `minoltaCameras`, `chinonCameras` (views Nikon, Minolta, Chinon
+  Cameras) filter on `producer.id` instead of `producer.name`; the ids are
+  looked up by the old names while they still exist. `ProducerViewsTest`
+  checks that the views show the same cameras as before (351 / 1 / 2).
+- Tests find producers by their company's source key
+  (`CameraProducerRepository.findByCompanySourceKey("maker:fujifilm")`) and
+  mounts by source key (`CameraLensMountRepository.findBySourceKey`);
+  X-Mount, which has no source key (L5.6), by its id
+  (`KnownRows.X_MOUNT_ID`). The insert tests (Nikon, Mamiya, Ernemann,
+  Fuji) no longer create producers or mounts; they look them up.
