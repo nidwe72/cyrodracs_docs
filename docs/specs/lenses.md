@@ -2,7 +2,7 @@
 area: configuration-model
 status: partial
 topic: "Lenses: companies with roles and name history, lens models, one lens per mount, one-time migration"
-status_note: "spec draft 2026-12-13; reviews 1 and 2 folded in (L11, L12), D1–D8 decided; the framework step F8/F9/G9/V5 is done (2026-12-14); lens run started 2026-12-14: L0, L1 (entities, schema V0007), L2 (data V0008/V0009), L3a (lookups by id), L3b (company paths) and L3c (old producer fields dropped) built"
+status_note: "spec draft 2026-12-13; reviews 1 and 2 folded in (L11, L12), D1–D8 decided; the framework step F8/F9/G9/V5 is done (2026-12-14); lens run started 2026-12-14: L0, L1 (entities, schema V0007), L2 (data V0008/V0009), L3a (lookups by id), L3b (company paths), L3c (old producer fields dropped) and L4a (companies and lens models) built"
 ---
 
 # Lenses Specification
@@ -990,3 +990,36 @@ where they get a real model and an English translation.
   years (`Nikon (1917-Now)`). Corrected with it: since V0008 the
   Lens Mount column of `lensMountMappings` has a filter (search field
   `name`), since V0010 `nikonCameras` filters on `producer.id`.
+
+### L17.4 Phase L4a (2026-12-14): companies and lens models
+
+- `V0013__lens_configuration.py` (303 rows, by parent/type/code; the view
+  nodes `lensModels` and `companies` with the fixed ids 22 and 35, so the
+  tree shows them before `cameraProducers`): providers `companiesByName`,
+  `namesOfCompany`, `cameraRolesOfCompany`, `lensRolesOfCompany`,
+  `allLensProducers`, `lensModelsByProducer` (sort
+  `producer.company.name`, `name`), `allLensModels`, `lensesOfModel`
+  (sort `mount.name`; a left join keeps lenses without mount); renderers
+  `lensProducerName` (`{{#company}}{{company.name}}{{/company}}`),
+  `lensModelCaption` (`{{name}}{{#year}} ({{year}}){{/year}}`, search
+  `name` and `producer.company.name`, because many model names lack the
+  maker), `lensCaption` (model and mount, both guarded).
+- Forms with labels: `companyForm` (name, fullName, years; GRIDs `names`,
+  `cameraRoles` with row form `cameraProducer`, `lensRoles`, all
+  `parentReference: company`), `companyNameForm`, `lensProducerForm`,
+  `lensForm` (model, mount, years, mountCertainty), `lensModelForm`
+  (producer, name, focal, aperture, kind, years, elementsGroups,
+  milestone and doubtful as CHECKBOX, GRID `lenses` with
+  `parentReference: model` and row form `lensForm`). Every element has an
+  `Editable` row; the script refuses to finish otherwise.
+- Tests: `LensConfigurationTest` (list paging, filter and sort on a
+  three-step path, searchable selects, null-safe lens rows, the server
+  sets the model and ignores a forged one, a new model saved with two
+  pending lenses, no configuration issues), UI `LensFormsTest`.
+- **Open, reported (L6.3, no framework change made):**
+  1. A `SELECT` gets its options only at runtime from a provider; nothing
+     fills them from an enum binding. The enum fields `kind` and
+     `mountCertainty` are therefore shown read-only (review 4 assumed a
+     SELECT over the enum).
+  2. A list cell shows a Boolean as its raw value (`true`/`false`), not
+     ✓ or empty as L6.1 asks for the column Doubtful.
