@@ -2,7 +2,7 @@
 area: configuration-model
 status: partial
 topic: "Lenses: companies with roles and name history, lens models, one lens per mount, one-time migration"
-status_note: "spec draft 2026-12-13; reviews 1 and 2 folded in (L11, L12), D1–D8 decided; the framework step F8/F9/G9/V5 is done (2026-12-14); lens run started 2026-12-14: L0 and L1 (entities, schema V0007) built"
+status_note: "spec draft 2026-12-13; reviews 1 and 2 folded in (L11, L12), D1–D8 decided; the framework step F8/F9/G9/V5 is done (2026-12-14); lens run started 2026-12-14: L0, L1 (entities, schema V0007) and L2 (data V0008/V0009) built (data in dev and snapshot)"
 ---
 
 # Lenses Specification
@@ -350,6 +350,37 @@ the lens/mount pairs on Fuji mounts (`fujica-x`, `fujifilm-x`,
 Fuji mounts is skipped. This drops 221 third-party lenses on `fujifilm-x`
 for now. `hasselblad-xpan` (XPan / Fujifilm TX, lenses by Hasselblad) is
 migrated. The Fuji mounts themselves are not migrated yet.
+
+### L5.7 Implementation notes (phase L2, 2026-12-14)
+
+- `V0008__lens_mount_renderers.sql` (before the data): the mount
+  templates `lensMountWithProducerCaption` and `mountMappingCaption` show
+  the producer only when there is one (`{{#producer}} …{{/producer}}`;
+  the old template throws in JMustache for a mount without producer), and
+  `lensMountWithProducerCaption` gets the search field `name`.
+- `V0009__lenses_data.py`: the data migration (Python, sources read-only
+  from `tools/migrations/lenses/`), one transaction with its ledger row.
+  The checksum of `sources.sha256` is pinned in the script, so the ledger
+  checksum of the script covers the sources too, and the script refuses to
+  run when a source file differs. Rows are matched by source key; a real
+  run is refused when the ledger holds V0009, `--dry-run` computes, rolls
+  back and lists shortened names, repaired split names, translated mounts
+  and the producer matches.
+- Rules found in the data: a (lens, mount) pair listed twice takes the
+  more certain status; a lens without mapped mount is `UNCLEAR` when it
+  has only `unklar` rows (72), empty when it has no mount row (450);
+  `testCP001` becomes a company without source key, its years from the
+  old `YearMonth` fields.
+- Counts (dev and snapshot): 325 companies, 581 names, 321 lens roles, 129
+  mounts (4 existing, 3 of them matched, 125 new), 7,789 models, 11,311
+  lenses (522 without mount); 32 Fuji-only lenses skipped.
+- With 129 mounts the mount select is searchable (F9). The test form's
+  small select is now over the camera producers (`e2eAnyProducer`), and
+  the testkit's `Field.choose` types a search term in a searchable select
+  (moved here from L4b). `run.sh` takes `PHOTRACS_SNAPSHOT=<db>` for a
+  trial run on another database.
+- `LensDataTest`: counts, sample lenses, a lens without mount, no Fuji
+  lens, the camera producers' companies.
 
 ## L6 Application configuration
 

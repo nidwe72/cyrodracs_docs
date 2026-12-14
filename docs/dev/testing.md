@@ -55,7 +55,11 @@ photracs_tests_ui/run.sh                     # all tests
 photracs_tests_ui/run.sh -- CameraListTest   # only matching tests
 photracs_tests_ui/run.sh --headed            # watch it: visible browser, pauses, clicks marked red
 photracs_tests_ui/run.sh --help              # all options
+PHOTRACS_SNAPSHOT=/tmp/trial.db photracs_tests_ui/run.sh   # against a copy of another database
 ```
+
+The last form tries a new migration before it reaches the snapshot:
+apply it to a copy of the snapshot, then run the tests against that copy.
 
 The output is a few lines:
 
@@ -234,7 +238,7 @@ the photo app; they work for any application built on cyrodracs:
 | `UiTest` | marks a test class: one browser per class, trace and screenshot kept only for failed tests |
 | `FlutterUi` | open the app, double tap, wait for a GraphQL operation, type, read text |
 | `EntityList` | an entity list: open, total, filter, sort, pages, row IDs, cells, add, edit, delete, a refused delete (`deleteRefused`) |
-| `EntityForm`, `Field`, `FormGrid` | an open form: field values (also of locked fields, `Field.isLocked`), typing, choosing in a select, saving; GRID elements: rows, pending rows, "+" (`FormGrid.add`), deleting a row, and keeping a child row as pending (`EntityForm.keepAsPending`) |
+| `EntityForm`, `Field`, `FormGrid` | an open form: field values (also of locked fields, `Field.isLocked`), typing, choosing in a select (in a searchable select `Field.choose` types the option text up to its first " (" as search term, or the term given), saving; GRID elements: rows, pending rows, "+" (`FormGrid.add`), deleting a row, and keeping a child row as pending (`EntityForm.keepAsPending`) |
 | `GraphQl` | expected values from the backend |
 | `TestIds` | builds the test IDs; it must match `testId()` calls in the frontend |
 

@@ -493,7 +493,7 @@ Decided with the user on 2026-12-14 in a three-round discussion (interactive pag
 - Evaluation (`DataFormEvaluationService`): a select with provider and renderer asks for the first 50; with more matches it gets `searchable = true`, `totalCount` and the current value's text in `label` (`renderOne`, as F8), no `options`.
 - Query `entitySelectCandidates(input: {dataFormCode, elementCode, entityId, formState, term, size})`: provider and renderer come from the element, not the browser; `size` at most 50; the form values give a filter expression its context (F3).
 - Checker hint `SEARCH_WITHOUT_SEARCH_FIELDS`: a select whose provider's table has more than 50 rows (upper bound) and whose renderer has no search fields.
-- Test form `e2eSearch` (no entity) in `test-config.sql`: `e2eAnyCamera` over all cameras with renderer `e2eCameraCaption` (search field `name`), `e2eAnyMount` over the 4 lens mounts. `SearchableSelectTest` (6): searchable vs. plain list, narrowing and count, size cap, form context on the camera form's mount select, GraphQL, the hint.
+- Test form `e2eSearch` (no entity) in `test-config.sql`: `e2eAnyCamera` over all cameras with renderer `e2eCameraCaption` (search field `name`), `e2eAnyProducer` over the 13 camera producers (was `e2eAnyMount` over the lens mounts until the lens data made them 129, lens phase L2). `SearchableSelectTest` (6): searchable vs. plain list, narrowing and count, size cap, form context on the camera form's mount select, GraphQL, the hint.
 - The real configuration has no select above 50 candidates yet (13 producers, 4 mounts): nothing changes on screen until the lenses.
 
 ### F9.3 Implementation, frontend (F9b, 2026-12-14)
@@ -502,6 +502,19 @@ Decided with the user on 2026-12-14 in a three-round discussion (interactive pag
 - `ElementState.searchable`/`totalCount`; `AppConfigService.fetchEntitySelectCandidates` (sends the form values). `_EntitySelectField` shows the search field when the evaluation says `searchable`, with `label` as the current text; small selects keep their dropdown.
 - Test: `test/widgets/searchable_select_test.dart` (2).
 - **UI test moved to the lenses** (user, framework round 21, f9ui = A): the entity-less test form `e2eSearch` cannot be opened in the app (views list records; a form opens for a record of a list), and no entity refers to a camera, so no test form with an entity can hold the camera select. The first real searchable field gets the UI test in `lenses.md` L14 P4, together with a searching `Field.choose` in the testkit.
+
+
+**Open point (found in lens phase L2, 2026-12-14):** in the web build, a
+click on a candidate of the searchable field selects it, but the field
+gets the focus back right away and opens its list again; a following
+click (e.g. on Submit) can then land on another candidate. Choosing with
+the keyboard (arrow keys, Enter) does not do this, and the widget test
+(no browser) stays closed (`searchable_select_test.dart` checks it). The
+cause lies in the web layer, seen through Flutter's semantics nodes as
+Playwright clicks them; whether a mouse user without the semantics layer
+sees it is not yet checked. The testkit chooses with the keyboard
+meanwhile (`Field.choose`). To be settled with the field's own UI test in
+lens phase L4b.
 
 ## Future Improvements
 
