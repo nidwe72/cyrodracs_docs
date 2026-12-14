@@ -156,7 +156,8 @@ helper.
 - **A text field's value is only in the page while it has focus.**
   `Field.value()` focuses it first. A field that is not editable has no
   input; `Field.value()` recognises it by its `.locked` ID and reads the
-  text under `.value`.
+  text under `.value`. A searchable select opens its list on focus, so
+  `Field.value()` closes it again with Escape.
 - **A cell's text appears twice** (the cell and its tooltip); the helpers
   return it once.
 - **Plain texts are merged into their parent's label.** The list header,
