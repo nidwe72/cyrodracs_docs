@@ -193,7 +193,7 @@ current user filter. `PickerCandidatesService.getCandidates`:
 - matches the typed term case-insensitively and literally
   (`FilterExecutor.containsPattern`: `LIKE %term%` with `%`, `_` and `\`
   escaped) against the renderer's {attribute}`searchFields <EntityRenderer>` (for
-  {cfg}`cameraProducerName <EntityRenderer>`: {attribute}`name <CameraProducer>`), combined
+  {cfg}`cameraProducerName <EntityRenderer>`: `company.name`), combined
   with OR;
 - sorts by the renderer's {attribute}`sortFields <EntityRenderer>`, then
   `id`, and renders each
