@@ -13,6 +13,7 @@ class AppConfig {
 class DataForm {
   code
   entity : DataFormEntityType
+  label : String
 }
 
 class DataFormElement {
@@ -22,6 +23,8 @@ class DataFormElement {
   reloadOnChangeOf : List<String>
   mandatory : boolean
   editable : boolean
+  parentReference : String
+  allowAdd : boolean
 }
 
 class ViewNode {
@@ -56,11 +59,6 @@ class TableColumn {
   key : String
   header : String
   restrictByVisibleRows : boolean
-}
-
-class AddAction {
-  code
-  childLabel : String
 }
 
 class ContextBinding {
@@ -99,10 +97,9 @@ AppConfig *-- "*" ViewNode : viewTree
 AppConfig *-- "*" Expression : expressions
 DataForm *-- "*" DataFormElement : elements
 DataFormElement *-- "*" TableColumn : tableColumns
-DataFormElement *-- "0..1" AddAction : addAction
+DataFormElement *-- "*" ContextBinding : contextBindings
 DataFormElement *-- "0..1" VisibilityRule : visibilityRule
 DataFormElement *-- "0..1" EditabilityRule : editabilityRule
-AddAction *-- "*" ContextBinding : contextBindings
 ViewNode *-- "*" ViewNode : children
 ViewNode *-- "*" TableColumn : tableColumns
 EntityProvider *-- "0..1" FilterNode : filter
@@ -116,7 +113,7 @@ DataFormElement ..> EntityRenderer : entityRendererRef
 ViewNode ..> EntityProvider : entityProviderRef
 ViewNode ..> DataForm : dataFormRef
 TableColumn ..> EntityRenderer : entityRendererRef
-AddAction ..> DataForm : targetDataFormRef
+DataFormElement ..> DataForm : dataFormRef
 VisibilityRule ..> Expression : expressionRef
 EditabilityRule ..> Expression : expressionRef
 EntityProvider ..> Expression : filterInjectableRef

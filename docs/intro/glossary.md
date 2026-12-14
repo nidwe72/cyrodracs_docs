@@ -29,10 +29,6 @@ written: {doc}`/concepts/notation`.
 
 ## Terms
 
-**Add action** ({cls}`AddAction`)
-: Says which form opens when the user adds or edits a row of a grid, and
-  which values it takes over from the parent; see {doc}`/concepts/related-data`.
-
 **AppConfig** ({cls}`AppConfig`)
 : The root of the configuration tree, code `default`, holding all forms,
   providers, renderers, expressions and the view tree; see
@@ -73,8 +69,9 @@ written: {doc}`/concepts/notation`.
   elements as *code : type* and their references as arrows.
 
 **Context binding** ({cls}`ContextBinding`)
-: Part of an add action: fills an element of the opened form from the parent
-  form's record (source `ENTITY`) and shows it read-only.
+: Part of a grid, meant to pre-fill an element of its row form from the
+  parent. Not used at present: the source `ENTITY` no longer sets
+  anything, the grid's parent reference links new rows to the parent.
 
 **Data binding** ({attribute}`dataBinding <DataFormElement>`)
 : The attribute of the edited record that a form element reads and writes,
@@ -156,6 +153,12 @@ written: {doc}`/concepts/notation`.
   saved; the form shows {ui}`*` after its label, and empty text counts as
   missing.
 
+**Parent reference** ({attribute}`parentReference <DataFormElement>`)
+: The attribute of a grid's rows that points to the record being edited,
+  e.g. {attribute}`cameraProducer <CameraLensMount2CameraProducer>`. The
+  grid shows only that record's rows, and the server sets it on new rows;
+  see {doc}`/concepts/related-data`.
+
 **Pending child** ({cls}`PendingChild`)
 : A grid row added while the parent record is still new, kept in the browser
   and saved together with the parent.
@@ -163,6 +166,11 @@ written: {doc}`/concepts/notation`.
 **Reload on change** ({attribute}`reloadOnChangeOf <DataFormElement>`)
 : The codes of sibling elements whose change clears this element and
   recomputes its choices and visibility; see {doc}`/concepts/dynamic-forms`.
+
+**Row form** ({attribute}`dataFormRef <DataFormElement>` of a grid)
+: The form that opens when the user adds or edits a row of a grid, like
+  the form of a list view; {attribute}`allowAdd <DataFormElement>` `false`
+  hides only the add button. See {doc}`/concepts/related-data`.
 
 **Selection list** (form element type `ENTITY_SELECT`)
 : A form element that lets the user pick a related record from a provider's

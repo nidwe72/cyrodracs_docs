@@ -91,9 +91,9 @@ the database directly. It holds two settings:
   allows only one writer at a time.
 
 In the development setup the bootstrap row points to
-`cyrodracs_db/appConfig.db`. The tests use their own
-`application.properties` (in `src/test/resources/`), which points to
-`cyrodracs_db/test/`.
+`cyrodracs_db/appConfig.db`. The tests do not use it: `TestDatabaseSession`
+points them at a temporary copy of the UI-test snapshot
+`photracs_tests_ui/snapshot/photracs.db` (see {doc}`../testing`).
 
 Once the data source exists, Hibernate creates or updates the tables to
 match the JPA entities (`spring.jpa.hibernate.ddl-auto=update`).
@@ -111,11 +111,11 @@ enum, and the Java type behind it.
 
 - `seedTypes()` calls `ensureType(...)` for every type the framework knows.
   `ensureType` creates a type only if no type with that code exists yet.
-- When `seedTypes()` creates the type `Editable` (once per database), it
-  also gives every existing form element an explicit
-  {attribute}`editable <DataFormElement>` row (`migrateEditable`):
-  `false` for elements with a dotted binding such as
-  `producer.foundationYear`, `true` for all others.
+- It writes no data: rows such as {attribute}`editable <DataFormElement>`
+  come from migration scripts (`V0001__editable_alignment.sql`; see
+  {doc}`../howtos`, "Write and apply a database migration"). At the end of
+  the start `MigrationStartupCheck` logs whether the database has every
+  script applied.
 - `seedDefaultRootIfAbsent()` creates a root node of type {cls}`AppConfig` with
   code `default` if `app_config_object` is completely empty.
 
@@ -309,8 +309,8 @@ From here, a double-click on an entry opens the view, see
   {cls}`AppConfigService` still has its own GraphQL client next to the one
   in `lib/graphql_client.dart`.
 - **The schema is partly camera-specific.** {cls}`GraphQLSchemaConfig` registers
-  the camera entities and contains queries and mutations like `cameras` and
-  `deleteCamera`. A new application currently has to change this class; see
+  the camera entities and contains camera queries like `cameras`. A new
+  application currently has to change this class; see
   {doc}`../framework-vs-app`.
 
 ## Where to look in the code

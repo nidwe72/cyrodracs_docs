@@ -35,7 +35,7 @@ that split from the start (T3).
 
 | Layer | Where | Tests | Speed |
 |---|---|---|---|
-| Backend unit + integration | `cyrodracs/src/test` (JUnit 5, Spring context, test DB) | config → schema → query/mutation → data; expressions; caches | fast |
+| Backend unit + integration | `cyrodracs/src/test` (JUnit 5, Spring context, copy of the snapshot) | config → schema → query/mutation → data; expressions; caches | fast |
 | Frontend unit + widget | `cyrodracs_frontend/test` (`flutter test`, no backend) | pure Dart logic: config parsing, value mapping, visibility | fast |
 | UI tests | `photracs_tests_ui` (Playwright for Java) | core functions end to end: browser → Flutter → GraphQL → backend → DB | slow |
 
@@ -137,6 +137,7 @@ purpose.
 | `configIssues.item.<i>`, `.none`, `.reload` | the Admin tab's list of config issues | position in the list |
 | `notice.configChanged`, `.reload` | the notice above open forms after a configuration change, its button | fixed names |
 | `grid.deleteError` | the message when deleting a grid row failed | fixed name |
+| `list.deleteError`, `dialog.close` | the dialog when a list refused a delete, its OK button (framework phase B) | fixed names |
 | `field.<form>.<element>.brokenBinding` | a field whose data binding names no attribute | fixed suffix |
 | `configEditor.editable`, `.editableDottedWarning`, `.add.editable`, `.addAction.target`, `.addAction.label`, `.contextBinding.target`, `.contextBinding.source` | config editor inputs | fixed names |
 
@@ -169,7 +170,7 @@ Rules:
 | Edit/delete icon | Normal click works. | `row(...).edit()` |
 | Role locators | Work for tabs and paging buttons; tree nodes and cells have no role. | testkit uses IDs, role locators are optional |
 | Typing | `fill()` on the semantics `<input>` is not reliable: after a screen change (e.g. back from a form) Flutter receives keystrokes through another editing element, and the filled value never reaches the widget. | `FlutterUi.replaceText`: click the input, select all, type with the keyboard |
-| Select field | Its text is the label and the selected value on two lines. | `Field.value()` returns the value line; `Field.choose(text)` opens it and clicks the menu item |
+| Select field | Its text is the label and the selected value on two lines. While it loads its options it shows only the label and ignores clicks (found in framework phase T: a select opened right after its form failed). | `Field.value()` returns the value line; `Field.choose(text)` waits for the value line, opens it and clicks the menu item |
 | Merged texts | Texts without an ID can sit in a parent's `aria-label` (e.g. the admin tree header "Config Tree"). | `FlutterUi.textOnPage` also searches aria-labels |
 | Saving / deleting | These are GraphQL mutations (`SaveFormData`, `DeleteViewEntity`), not queries. | `waitForGraphQl` matches `query <Name>` and `mutation <Name>` |
 
@@ -178,7 +179,7 @@ Rules:
 One command for people and assistants.
 
 ```text
-./run.sh [--rebuild] [--refresh-snapshot] [--headed] [--keep-running] [--help] [-- <JUnit filter>]
+./run.sh [--rebuild] [--headed] [--keep-running] [--help] [-- <JUnit filter>]
 ```
 
 Steps:
@@ -219,7 +220,7 @@ FAIL CameraFormTest.opensStoredValues
 - Artifacts only for failed tests, under `artifacts/<run>/<test>/`:
   Playwright trace (`trace.zip`, open with `show-trace`), screenshot.
   Plus the backend and Maven logs of the run.
-- Flags: `--rebuild` forces both builds; `--refresh-snapshot` see T6;
+- Flags: `--rebuild` forces both builds; (`--refresh-snapshot` was removed in framework phase A0b, see T6);
   `--headed` shows the browser, pauses 500 ms after every testkit step
   and marks each click with a red dot, to watch a run (not Playwright's
   `slowMo`: it would also delay the second click of a double tap beyond
@@ -234,12 +235,15 @@ FAIL CameraFormTest.opensStoredValues
   test-data factory is not used for now: most of the configuration was
   built by hand in the admin UI and cannot be generated. A factory
   becomes an option with the framework demo application.
-- **Refresh only on purpose:** `./run.sh --refresh-snapshot` copies the
-  **dev DB** (`cyrodracs_db/appConfig.db`), not the backend test DB. It writes `snapshot.txt`: date, source,
-  sha256, backend and frontend commit. `run.sh` prints that line. Refresh
-  when the configuration changed on purpose (e.g. after the bug-fix
-  batch, the framework split, the lens import), and commit the snapshot
-  with a message saying why.
+- **No refresh from the dev DB (2026-12-14, framework phase A0b):** the
+  snapshot was first a copy of the dev DB (`snapshot.txt` records that
+  origin). Since A0b both databases change only through the numbered
+  migration scripts (`cyrodracs/src/main/resources/db/migrations/`,
+  applied with `cyrodracs/tools/apply-migrations.sh` to dev and the
+  snapshot); the ledger table `db_migration` records them, and
+  `MigrationsAppliedTest` fails when the snapshot lags. `run.sh` prints
+  the snapshot's migration head; `cyrodracs/tools/config-diff.sh`
+  reports configuration drift between dev and the snapshot.
 - **Test configuration on top (added 2026-12-12):**
   `snapshot/test-config.sql` adds forms and views for cases the photo
   app's own configuration does not cover: field types (form
@@ -254,11 +258,16 @@ FAIL CameraFormTest.opensStoredValues
   through the backend's startup migration, not through this file.
 - **Backend tests use a fresh copy too (2026-12-12):**
   `TestDatabaseSession` (a JUnit launcher-session listener in the
-  backend's test sources) copies the DB named in the test
-  `application.properties` into a temporary folder once per test run,
-  applies the same `test-config.sql` and points the tests at the copy
-  via `app.default-db.url` / `app.bootstrap.path`. The committed test DB
-  is never written.
+  backend's test sources) copies the snapshot `snapshot/photracs.db`
+  into a temporary folder once per test run, applies the same
+  `test-config.sql` and points the tests at the copy via
+  `app.default-db.url` / `app.bootstrap.path`. The snapshot is never
+  written. **One test database (2026-12-14, framework phase A0a, X6/X7):**
+  the snapshot is the only test database; it is found relative to the
+  backend repository (`../photracs_tests_ui/snapshot/`), the test
+  `application.properties` has no database lines, and the former
+  `cyrodracs_db/test/` was backed up (`backups/test_appConfig_*_retired.db`)
+  and deleted.
 - **Read-only tests assert stable facts, not counts:** "Nikon is in the
   producer list", "camera 214 shows release year 1973-01". When a count
   is needed, the test asks GraphQL for it and compares it with the screen
@@ -267,14 +276,14 @@ FAIL CameraFormTest.opensStoredValues
   with a unique name (`e2e-<timestamp>`), and only edit or delete those.
   Cleanup is best effort: every run starts from a fresh copy.
 - **When a configuration change breaks a test:** either it is a regression
-  (fix the code) or the screens changed on purpose (refresh the snapshot,
+  (fix the code) or the screens changed on purpose (a migration script,
   adjust the test).
 - Later: lenses only as a small subset in the snapshot; after the split,
   one snapshot per application.
 
 ## T7 Smoke set
 
-17 tests in 7 classes (`photracs_tests_ui/suite`), in this order
+17 tests in 7 classes at first (2026-12-11), 24 in 8 classes since framework phase T, 26 in 9 since phase B (2026-12-14) (`photracs_tests_ui/suite`), in this order
 (class `@Order`, read-only first):
 
 | # | Class | Flows | Checks |
@@ -283,9 +292,11 @@ FAIL CameraFormTest.opensStoredValues
 | – | `TestIdsTest` | test IDs (T9.6) | the expected IDs on the camera list, the camera form and the producer form with its GRID; field IDs for every element of the form, taken from the configuration |
 | 2–4 | `CameraListTest` | list, paging, filter, sort, filtered view | total and first page equal GraphQL `viewData`; next/previous page; filter "Nikon F2S" → rows 214, 215; sort by name ascending/descending equals GraphQL with `userSort`; view `Nikon`: total from GraphQL, every producer cell starts with "Nikon" |
 | 5–6 | `FormsTest` | forms | camera 214 shows "Nikon F2S", producer Nikon, release year "1973-01"; producer 7 (Pentax) shows its lens mounts M42 (row 2) and K-mount (row 5) |
+| – | `DeleteRefusedTest` (framework phase B) | delete refused | GRID: deleting mapping 7 (M42/Chinon, used by 2 cameras) shows `grid.deleteError` naming 2 Camera, the row stays; list: deleting producer 7 (Pentax) shows `list.deleteError` with the exact message, total unchanged |
 | 9 | `AdminViewTest` | admin view | the Admin tab loads the config tree (header + root node from GraphQL); the Config issues tab lists `configIssues` (bug-fix plan B3) |
 | – | `NavigationTest` | navigation and state (bug-fix plan B6) | an open form with an unsaved value survives a switch to Admin and back; no `menu.*`/`field.*` IDs while the App tab is hidden; a configuration change shows `notice.configChanged`, reloading keeps the value; a menu double-click asks before discarding |
-| 7–8 | `CameraLifecycleTest` (last) | create, entity select, edit, reload, delete | `e2e-<time>` camera with producer Mamiya: saved, found by filter, total + 1; renamed and producer changed to Nikon; after a page reload both stay; deleted → filter finds nothing |
+| 7–8 | `CameraLifecycleTest` | create, entity select, edit, reload, delete | `e2e-<time>` camera with producer Mamiya: saved, found by filter, total + 1; renamed and producer changed to Nikon; after a page reload both stay; deleted → filter finds nothing |
+| – | `ParentChildTest` (last; framework phase T) | child rows of a form GRID, today's behaviour | producer 4 (Minolta): "+" in `lensMountMappings`, choose F-Mount, save → a stored row F-Mount, no pending row; a new producer: the GRID shows no rows, two rows added with "+" stay pending (nothing stored), saving the producer stores both (M42, X-Mount) |
 
 Runtime (2026-12-11, builds cached): 34–36 s for the tests, about 40 s for
 the whole `run.sh`; three runs in a row green. First run with both builds

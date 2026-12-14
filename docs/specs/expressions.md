@@ -427,6 +427,40 @@ Body: { "entityId": 4, "formState": { "name": "Fuji", "foundationYear": "1934-01
 
 ### E2.8 Full Example: mountsForCurrentProducer (via FilterInjectable)
 
+> **Former example (since 2026-12-14).** The producer's mount table no
+> longer uses an expression: its GRID names `parentReference:
+> cameraProducer` (`gridElement.md` G9, G9.7), migration
+> `V0004__producer_mounts_parent_reference.sql` deleted
+> `producerMountFilter`, and `mountsForCurrentProducer` is a plain
+> provider kept for its sort. The walk-through below stays as design
+> history. A FILTER expression that is still configured is
+> `cameraMountFilter` (provider `mountsForCamera`): on the camera form it
+> limits the mount choice to mappings of the camera's producer.
+>
+> ```
+> expressions:
+>   └── "cameraMountFilter" (Expression)
+>       ├── type: INJECTABLE_CLASS
+>       ├── baseClass: FILTER
+>       ├── expression: |
+>       │       @Override
+>       │       public void execute() {
+>       │           Camera c = (Camera) getInjectionContext().getEditorEntity();
+>       │           if (c == null || c.getProducer() == null) {
+>       │               setResult(null);
+>       │               return;
+>       │           }
+>       │           setResult(
+>       │               comparison("cameraProducer.id", FilterOperator.EQUALS, c.getProducer().getId())
+>       │           );
+>       │       }
+>       └── description: "Restricts CameraLensMount2CameraProducer to the Camera's selected producer"
+> ```
+>
+> Here `setResult(null)` (no filter) is intended: a camera without a
+> producer may choose from all mappings. For a table of children, use
+> `parentReference` instead of an expression.
+
 This is the primary use case — no static filter, fully dynamic via injectable:
 
 ```

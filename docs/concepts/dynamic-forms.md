@@ -167,7 +167,7 @@ It can use the camera entities by their simple names ({cls}`Camera`,
 automatically. That import is camera-specific today; see
 {doc}`/dev/framework-vs-app`.
 
-## The three expressions of the camera catalog
+## The two expressions of the camera catalog
 
 **{cfg}`isCameraProducerSelected <Expression>`** — type `INJECTABLE_SNIPPET`,
 base class `BOOLEAN_VALUE`, description {val}`True when a CameraProducer has
@@ -204,32 +204,11 @@ public void execute() {
 In the form this case does not show, because the field is hidden while no
 producer is chosen.
 
-**{cfg}`producerMountFilter <Expression>`** — type `INJECTABLE_CLASS`, base
-class `FILTER`, description {val}`Restricts CameraLensMount2CameraProducer to
-the currently edited producer`. The provider
-{cfg}`mountsForCurrentProducer <EntityProvider>` uses it; that provider fills
-the embedded table {cfg}`lensMountMappings <DataFormElement>` in the form
-{cfg}`cameraProducer <DataForm>` (see {doc}`related-data`):
+The embedded table of lens mounts in the form {cfg}`cameraProducer <DataForm>`
+needs no expression: its rows are the producer's own, which its parent
+reference says (see {doc}`related-data`).
 
-```java
-@Override
-public void execute() {
-    CameraProducer p = (CameraProducer) getInjectionContext().getEditorEntity();
-    if (p == null || p.getId() == null) {
-        // Brand-new (transient) producer or no editor entity at all:
-        // no mappings can possibly reference this producer yet, so the
-        // GRID must show zero rows. Use a match-nothing predicate
-        // (cameraProducer is a non-null FK so id IS NULL never holds).
-        setResult(isNull("cameraProducer.id"));
-        return;
-    }
-    setResult(
-        comparison("cameraProducer.id", FilterOperator.EQUALS, p.getId())
-    );
-}
-```
-
-All three are written for the camera entities; the mechanism is not.
+Both are written for the camera entities; the mechanism is not.
 
 ## When is what evaluated?
 
@@ -331,8 +310,8 @@ an editability rule ({ui}`Editability Expression (Boolean)`) in
 [Editable and locked fields](../admin/howtos.md#editable-and-locked-fields).
 `reloadOnChangeOf` cannot be entered in the editor yet; the how-to
 [Set a field the editor does not show](../admin/howtos.md#set-a-field-the-editor-does-not-show)
-explains the workaround. The embedded table with
-{cfg}`producerMountFilter <Expression>` is built in
+explains the workaround. The embedded table, which needs no expression,
+is built in
 [step 7 of the tutorial](../admin/tutorial.md#step-7-an-embedded-table-grid).
 All expression types and base classes: {doc}`/reference/expression-types`.
 Forms in general: {doc}`building-a-form`.

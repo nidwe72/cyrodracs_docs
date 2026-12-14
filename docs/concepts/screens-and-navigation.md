@@ -38,7 +38,7 @@ number for a short explanation, click it to jump to its row below.*
 | <span id="marker-2">2</span> | the text of an entry | the view node's {attribute}`label <ViewNode>`; without a label, its code | the view node {cfg}`lensMountMappings <ViewNode>` reads {ui}`Lens Mount Assignments` |
 | <span id="marker-3">3</span> | the highlighted entry | the view node that was double-clicked last | {cfg}`Nikon <ViewNode>`: a double-click opened its list |
 | <span id="marker-4">4</span> | {ui}`Nikon` at the top of the path | the list, still open below the form | a click on it closes the form and shows the list again |
-| <span id="marker-5">5</span> | {ui}`Nikon #132` | the open form: the view's label and the id of the record | the record {rec}`Nikon D1 <Camera>` has the id 132; the {ui}`+` button opens {ui}`New Nikon` instead |
+| <span id="marker-5">5</span> | {ui}`Nikon #132` | the open form: the view's label and the id of the record | the record {rec}`Nikon D1 <Camera>` has the id 132; the {ui}`+` button of a list opens an empty form instead (the list {cfg}`Nikon <ViewNode>` has none, see below) |
 | <span id="marker-6">6</span> | the fields | the **data form** named in the view node's {attribute}`dataFormRef <ViewNode>` | {cfg}`camera <DataForm>` with the elements `name`, `cameraProducer`, `cameraLensMount2CameraProducer`, `releaseYear` |
 | <span id="marker-7">7</span> | {ui}`Submit` | the form | saves the record, closes the form and loads the list again |
 
@@ -124,6 +124,9 @@ So a form is opened from a list:
 - the **{ui}`+` button** above the list opens it empty, for a new record.
 
 Both use the form named in the view node's {attribute}`dataFormRef <ViewNode>`.
+{attribute}`allowAdd <ViewNode>` `false` hides only the {ui}`+` button
+(checkbox {ui}`Allow add`): on a filtered list such as {cfg}`Nikon <ViewNode>`
+a new record would not match the filter, so the list offers editing only.
 A list without a form has neither: it can be viewed and rows can be
 deleted, but not edited or added. Because the list names the form, and not
 the other way round, one form can serve many lists.
@@ -131,9 +134,9 @@ the other way round, one form can serve many lists.
 A form can also be opened from inside another form: a table of related
 records in a form (a grid) opens its own form for a row. In the camera
 catalog, the grid in the form {cfg}`cameraProducer <DataForm>` opens
-{cfg}`lensMountMappingForm <DataForm>` through its add action
-{cfg}`addLensMountMapping <AddAction>`. Grids are explained on the form
-pages.
+{cfg}`lensMountMappingForm <DataForm>`, named in the grid's
+{attribute}`dataFormRef <DataFormElement>` just as a list names its form.
+Grids are explained on the form pages.
 
 ## Forms open on top of the list
 

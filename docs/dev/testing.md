@@ -31,7 +31,7 @@ tested through the browser.
 
 | Layer | Where | Run | Tests |
 |---|---|---|---|
-| Backend | `cyrodracs/src/test` | `cd cyrodracs && ./mvnw test` | configuration, schema, queries and mutations, expressions, against the test database |
+| Backend | `cyrodracs/src/test` | `cd cyrodracs && ./mvnw test` | configuration, schema, queries and mutations, expressions, against a copy of the UI-test snapshot |
 | Frontend | `cyrodracs_frontend/test` | `cd cyrodracs_frontend && flutter test` | Dart logic and widgets without a backend, e.g. how the configuration response is parsed, how each form field type behaves |
 | UI | `photracs_tests_ui` | `photracs_tests_ui/run.sh` | the core functions of the photo app, clicked through in a real browser |
 
@@ -121,8 +121,9 @@ by it. The IDs are built from **configuration codes**:
 | `configIssues.item.<i>`, `.none`, `.reload` | the {ui}`Config issues` list of the Admin tab |
 | `notice.configChanged`, `.reload` | the notice above open forms after a configuration change, and its {ui}`Reload form` button |
 | `grid.deleteError` | the message when deleting a grid row failed |
+| `list.deleteError`, `dialog.close` | the dialog when a list refused a delete (row still referenced), and its {ui}`OK` button |
 | `field.<form>.<element>.brokenBinding` | a field whose data binding names no attribute |
-| `configEditor.editable`, `.editableDottedWarning`, `.add.editable`, `.addAction.target`, `.addAction.label`, `.contextBinding.target`, `.contextBinding.source` | inputs of the config editor for editability, add actions and context bindings |
+| `configEditor.editable`, `.editableDottedWarning`, `.add.editable`, `.allowAdd`, `.gridDataForm`, `.gridAllowAdd`, `.contextBinding.target`, `.contextBinding.source`, `.parentReference` | inputs of the config editor for editability, a list view's {ui}`Allow add`, a grid's {ui}`Data Form` and {ui}`Allow add`, context bindings and a grid's parent reference |
 
 Because the IDs come from configuration codes, renaming a code breaks the
 tests that use it. That is intended: the codes are part of the app's
@@ -158,31 +159,30 @@ helper.
 
 ### The test data
 
-`snapshot/photracs.db` is a committed copy of the development database:
-the configuration (which defines the screens) and the camera data. It is
-refreshed only on purpose:
-
-```bash
-photracs_tests_ui/run.sh --refresh-snapshot
-```
-
-copies `cyrodracs_db/appConfig.db` and records date, checksum and commits
-in `snapshot/snapshot.txt`. Commit both with a message saying why. Refresh
-when the configuration changed on purpose; a test that then fails is
-either a regression or needs adjusting to the new screens.
+`snapshot/photracs.db` is the one test database, committed in git: the
+configuration (which defines the screens) and the camera data. It started
+as a copy of the development database and is no longer copied from it:
+every change of the database goes into the development database and the
+snapshot alike, as a numbered migration script (see {doc}`howtos`, "Write
+and apply a database migration"). `run.sh` prints the snapshot's
+migration head. A test that fails after such a change is either a
+regression or needs adjusting to the new screens.
 
 On top of the snapshot, `snapshot/test-config.sql` adds test forms and
 views for what the photo app itself does not use (more field types, a
-dotted binding, a 5-level menu under the group "E2E Tests"). `run.sh`
+dotted binding, a 5-level menu under the group "E2E Tests", tables of
+children by parent reference in `e2eParentForm`, `e2eMappingForm` and
+`e2eMountForm`). `run.sh`
 applies it to the temporary copy before the backend starts; your
 development database never contains it. The file uses ids from 100000
 up, deletes that range first, and looks types up by name.
 
 The backend tests (`./mvnw test`) work the same way: before any test
-runs, `TestDatabaseSession` copies the test database named in
-`src/test/resources/application.properties` into a temporary folder,
-applies the same `test-config.sql`, and points the tests at the copy.
-The committed test database is never written. `TestDatabaseSession` is a
+runs, `TestDatabaseSession` copies the one test database, the UI-test
+snapshot `photracs_tests_ui/snapshot/photracs.db` (found next to the
+backend repository), into a temporary folder, applies the same
+`test-config.sql`, and points the tests at the copy. The snapshot is never
+written. `TestDatabaseSession` is a
 JUnit `LauncherSessionListener`, registered in
 `src/test/resources/META-INF/services/`, so it runs once per test run,
 before any Spring context starts. The system properties `test.db.source`
@@ -232,7 +232,7 @@ the photo app; they work for any application built on cyrodracs:
 | `UiTest` | marks a test class: one browser per class, trace and screenshot kept only for failed tests |
 | `FlutterUi` | open the app, double tap, wait for a GraphQL operation, type, read text |
 | `EntityList` | an entity list: open, total, filter, sort, pages, row IDs, cells, add, edit, delete |
-| `EntityForm`, `Field`, `FormGrid` | an open form: field values, typing, choosing in a select, saving, GRID elements |
+| `EntityForm`, `Field`, `FormGrid` | an open form: field values (also of locked fields), typing, choosing in a select, saving; GRID elements: rows, pending rows, "+" (`FormGrid.add`) and keeping a child row as pending (`EntityForm.keepAsPending`) |
 | `GraphQl` | expected values from the backend |
 | `TestIds` | builds the test IDs; it must match `testId()` calls in the frontend |
 

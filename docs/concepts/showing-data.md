@@ -39,7 +39,7 @@ for a short explanation, click it to jump to its row below.*
 | <span id="marker-3">3</span> | the columns {ui}`Name` and {ui}`Producer` | the **table columns** of the view node | attribute {attribute}`name <Camera>` → header {ui}`Name`, attribute {attribute}`producer <Camera>` → header {ui}`Producer` |
 | <span id="marker-4">4</span> | the text in the {ui}`Producer` column | the **entity renderer** of that column | {cfg}`cameraProducerName <EntityRenderer>` turns the record {rec}`Nikon <CameraProducer>` into the text {ui}`Nikon (1917-07-Now)` |
 | <span id="marker-5">5</span> | the filter inputs under the headers | automatic, from the type of the column's attribute | under {ui}`Name` a text box ({attribute}`name <Camera>` is text); under {ui}`Producer` a search picker that offers matching producers ({attribute}`producer <Camera>` holds a {cls}`CameraProducer` record) |
-| <span id="marker-6">6</span> | edit {ui}`✎` and add {ui}`+` | the view's **data form** | {cfg}`camera <DataForm>`, named in the field {attribute}`dataFormRef <ViewNode>` of the view node |
+| <span id="marker-6">6</span> | edit {ui}`✎` (and add {ui}`+` above lists that allow it) | the view's **data form** | {cfg}`camera <DataForm>`, named in the field {attribute}`dataFormRef <ViewNode>` of the view node; this view has no {ui}`+`: its {attribute}`allowAdd <ViewNode>` is `false`, because a new camera would not be a Nikon |
 | <span id="marker-7">7</span> | count and paging | automatic | the number of matching records, {codeval}`10 <cyrodracs_frontend/lib/app/app_view.dart _pageSize>` per page |
 
 Only 1–4 and 6 are configured. Filtering, sorting by a click on a header,

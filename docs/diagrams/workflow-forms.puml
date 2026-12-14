@@ -44,9 +44,10 @@ par embedded grid
   FR -> GF : _GridField (GRID element)
   GF -> VQC : query gridData(dataFormCode,\nelementCode, entityId, formState)
   VQC -> GDS : getGridData(...)
+  GDS -> GDS : resolveRows(...): provider +\nparentReference.id = entityId\n(no id: no rows, no query)
   GDS -> GDS : buildFromFormState(...)\nas editor entity
   GDS -> GDS : sortByShownText(userSort, …)
-  GDS -> DB : query with the provider's\nfilter (expression)
+  GDS -> DB : query with the combined\nfilter (AND)
   DB --> GDS : child entities
   GDS --> VQC : rows, one value per column
   VQC --> GF : items, totalCount, baselineTotal
@@ -71,15 +72,16 @@ end
 
 == Add a grid row ==
 User -> GF : click Add
-GF -> AV : onGridAction(targetDataFormRef,\ncontextBindings)
-AV -> AV : _pushEditor(...) for the child form\n(same as steps above)
+GF -> FR : onAddRow()
+FR -> AV : onGridAction(targetDataFormRef:\n_rowForm(e), parentReference)
+AV -> AV : _pushEditor(...) for the child form\n(same as steps above); parentLink;\nelement bound to parentReference locked
 User -> FR : fill in child form, Submit
 alt parent is new (no id yet)
   FR -> AV : onBeforeSave(values, displayValues)
-  AV -> AV : _popEditor(saved: true)\nnew PendingChild on the parent frame
+  AV -> AV : _popEditor(saved: true)\nnew PendingChild(sourceElementCode)\non the parent frame
   AV -> FR : parent form again, grid shows\nthe pending row (nothing saved yet)
 else parent already saved
-  FR -> DMC : mutation saveDataFormData\n(child values incl. parent id)
+  FR -> DMC : mutation saveDataFormData\n(child values, parent: form,\ngrid element, parent id)
   DMC -> DSS : save(data)\n(check, then save; as below)
   DMC --> FR : success
   FR -> AV : onSaved()\n_popEditor(saved: true)
@@ -99,10 +101,10 @@ group read-only transaction
 end
 DSS -> PS : saveWithChildren(data)\nor save(data)
 group one write transaction
-  PS -> PS : save(data): applyValues,\ncheckMandatoryFields,\ncheckUniqueConstraints
+  PS -> PS : save(data): applyValues,\nset parentReference from parent,\ncheckMandatoryFields,\ncheckUniqueConstraints
   PS -> DB : merge parent entity
   loop each PendingChild
-    PS -> PS : put parent id into\ncontextBindingTarget field;\nsaveWithChildren(childData)
+    PS -> PS : set the parentReference of the\ngrid sourceElementCode to the\nnew parent; saveWithChildren(childData)
     PS -> DB : merge child entity
   end
 end

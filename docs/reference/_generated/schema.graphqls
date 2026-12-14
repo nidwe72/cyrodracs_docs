@@ -118,21 +118,25 @@ type DataForm {
   elements: [DataFormElement]
   entity: DataFormEntityType
   id: Int
+  label: String
 }
 
 type DataFormElement {
-  addAction: AddAction
   bindingProblem: String
   code: String
+  contextBindings: [ContextBinding]
   dataBinding: String
+  dataFormRef: String
   editabilityRule: EditabilityRule
   entityProviderRef: String
   entityRendererRef: String
   id: Int
+  parentReference: String
   reloadOnChangeOf: [String]
   tableColumns: [TableColumn]
   type: DataFormElementType
   visibilityRule: VisibilityRule
+  allowAdd: Boolean
   editable: Boolean
   mandatory: Boolean
 }
@@ -165,6 +169,7 @@ type ViewNode {
   label: String
   tableColumns: [TableColumn]
   type: ViewNodeType
+  allowAdd: Boolean
 }
 
 type FilterNode {
@@ -195,14 +200,6 @@ type TableColumn {
   id: Int
   key: String
   restrictByVisibleRows: Boolean
-}
-
-type AddAction {
-  childLabel: String
-  code: String
-  contextBindings: [ContextBinding]
-  id: Int
-  targetDataFormRef: String
 }
 
 type ContextBinding {
@@ -262,11 +259,20 @@ type EntityOption {
   label: String
 }
 
+type EntitySelectCandidates {
+  items: [EntityOption]
+  totalCount: Int
+}
+
 type ElementState {
   editable: Boolean
+  label: String
   options: [EntityOption]
+  totalCount: Int
   value: JSON
   hasValue: Boolean
+  missing: Boolean
+  searchable: Boolean
   visible: Boolean
 }
 
@@ -286,15 +292,22 @@ type BindingCompletion {
 type DataFormData {
   dataFormCode: String
   entityId: Int
+  parent: ParentLink
   pendingChildren: [PendingChild]
   values: JSON
 }
 
 type PendingChild {
-  contextBindingTarget: String
   dataFormCode: String
   pendingChildren: [PendingChild]
+  sourceElementCode: String
   values: JSON
+}
+
+type ParentLink {
+  dataFormCode: String
+  elementCode: String
+  entityId: Int
 }
 
 type AppConfigTypeEntity {
@@ -378,6 +391,7 @@ type Query {
     evaluateDataForm(input: EvaluateInput!): EvaluateResult
     bindingProposals(entityType: String!, prefix: String): BindingProposalResponse
     entitySelectOptions(provider: String!, renderer: String!): [EntityOption]
+    entitySelectCandidates(input: EntitySelectCandidatesInput!): EntitySelectCandidates!
     viewData(viewNodeCode: String!, page: Int, size: Int,
              userFilter: FilterNodeInput, userSort: [SortFieldInput!]): PagedResult
     gridData(input: GridDataInput!): PagedResult
@@ -403,9 +417,6 @@ type Mutation {
     updateEntityProvider(input: UpdateEntityProviderInput!): AppConfig
     updateEntityRenderer(input: UpdateEntityRendererInput!): AppConfig
     saveDataFormData(input: DataFormDataInput!): DataFormDataResult
-    deleteCamera(id: Int!): Boolean
-    deleteCameraProducer(id: Int!): Boolean
-    deleteCameraLensMount(id: Int!): Boolean
     deleteViewEntity(viewNodeCode: String!, id: Int!): Boolean
     deleteGridEntity(dataFormCode: String!, elementCode: String!, entityId: Int!): Boolean
 }
@@ -415,6 +426,17 @@ input EvaluateInput {
     entityId: Int
     changedElement: String
     formState: [MapEntryInput!]
+    lockedElements: [String!]
+}
+# filteredEntitySelect.md F9: the matches of a searchable
+# reference field, with the unsaved form values as context
+input EntitySelectCandidatesInput {
+    dataFormCode: String!
+    elementCode: String!
+    entityId: Int
+    formState: [MapEntryInput!]
+    term: String
+    size: Int
 }
 input GridDataInput {
     dataFormCode: String!
@@ -512,10 +534,18 @@ input DataFormDataInput {
     entityId: Int
     values: JSON
     pendingChildren: [PendingChildInput]
+    "The table this form was opened from (G9): its parentReference is set by the server"
+    parent: ParentLinkInput
+}
+input ParentLinkInput {
+    dataFormCode: String!
+    elementCode: String!
+    entityId: Int
 }
 input PendingChildInput {
     dataFormCode: String!
-    contextBindingTarget: String!
+    "The parent form's GRID element the row was added in; the server sets the row's parentReference (G9)"
+    sourceElementCode: String!
     values: JSON
     pendingChildren: [PendingChildInput]
 }

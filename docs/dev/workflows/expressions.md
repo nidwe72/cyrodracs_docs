@@ -83,33 +83,11 @@ Expressions are edited in the configuration editor (see
 
 ## The expressions in the current configuration
 
-The camera catalog has three expressions. All are camera-specific; the
-mechanism is not.
-
-**{cfg}`producerMountFilter <Expression>`** (type `INJECTABLE_CLASS`, base
-class `FILTER`). Used by the entity provider
-{cfg}`mountsForCurrentProducer <EntityProvider>`, which feeds the grid
-{cfg}`lensMountMappings <DataFormElement>` in the data form
-{cfg}`cameraProducer <DataForm>`. The grid should
-only show the lens mounts of the producer being edited:
-
-```java
-@Override
-public void execute() {
-    CameraProducer p = (CameraProducer) getInjectionContext().getEditorEntity();
-    if (p == null || p.getId() == null) {
-        // Brand-new (transient) producer or no editor entity at all:
-        // no mappings can possibly reference this producer yet, so the
-        // GRID must show zero rows. Use a match-nothing predicate
-        // (cameraProducer is a non-null FK so id IS NULL never holds).
-        setResult(isNull("cameraProducer.id"));
-        return;
-    }
-    setResult(
-        comparison("cameraProducer.id", FilterOperator.EQUALS, p.getId())
-    );
-}
-```
+The camera catalog has two expressions. Both are camera-specific; the
+mechanism is not. The embedded table of lens mounts in the form
+{cfg}`cameraProducer <DataForm>` needs none: its parent reference
+({attribute}`parentReference <DataFormElement>`) keeps it to the edited
+producer's rows (see {doc}`forms`, step 3).
 
 **{cfg}`cameraMountFilter <Expression>`** (type `INJECTABLE_CLASS`, base
 class `FILTER`). Used by the entity provider

@@ -2,6 +2,7 @@
 area: lists
 status: done
 topic: "ViewTree navigation, ViewNode types, view data endpoint"
+status_note: "V1–V5 done (V5 \"+\" switch on list views 2026-12-14; allowAdd on GRIDs V5.1 built by G9c1)"
 ---
 
 # View Integration Specification
@@ -282,6 +283,52 @@ Typical workflow: copy the "Cameras" ViewNode, rename to "Nikon Cameras", change
 ViewNodes within a collection should respect insertion order (the AppConfig tree already preserves order via `LinkedHashMap` and database insertion order). Future enhancement: drag-and-drop reordering with an explicit `sortOrder` field.
 
 ---
+
+## Task V5 — Switching off "+" on a list view (done)
+
+Planned 2026-12-13 (`lenses.md` L12, D6). **Done for list views
+2026-12-14 (framework phase V5)**: config type `ViewNodeAllowAdd`
+(`allowAdd`, Boolean, under `ViewNode`; seeder + migration
+`V0002__view_allow_add.sql`, which also sets `false` on `Nikon`,
+`Minolta`, `chinonCameras` in dev and the snapshot), `ViewNode.allowAdd`
+(default true; tree builder: only `"false"` hides), frontend
+`ViewNodeFields` → `_ViewDef.allowAdd`, "+" only if `dataFormRef != null
+&& allowAdd` (`app_view.dart`), admin editor checkbox "Allow add"
+(`configEditor.allowAdd`). Tests: `ViewNodeAllowAddTest`, UI
+`NavigationTest.noAddOnNikon`. `allowAdd` on GRIDs (V5.1) is done:
+built by `gridElement.md` G9 (phase G9c1, type `GridAllowAdd`).
+
+**Problem.** Every `ENTITY_LIST` with a `dataFormRef` shows "+"
+(`app_view.dart`, `if (def.dataFormRef != null)`); nothing switches it
+off. On filtered views it misleads: "+" on the view `Nikon` opens an empty
+camera form, and the new camera is not a Nikon.
+
+**Behaviour.** A ViewNode setting, working name `allowAdd` (default true;
+`false` hides "+"). Editing and deleting rows are unaffected. Config type
+row via `AppConfigTypeSeeder`; frontend reads it from the view definition.
+
+**Use.** The views `Nikon`, `Minolta`, `chinonCameras`. With
+`filteredEntitySelect.md` F9 the `lenses` list no longer needs it.
+
+**Tests.** UI: no "+" on a view with `allowAdd = false`, "+" elsewhere
+unchanged.
+
+### V5.1 Decisions (2026-12-14)
+
+**Done:** framework phase G9c1 built `allowAdd` on GRIDs (type
+`GridAllowAdd`, next to the GRID's `dataFormRef`; `gridElement.md` G9.7).
+
+Decided with the user on 2026-12-14 in a three-round discussion (interactive page "Parent–child tables discussion"), after the review `history/review-parent-child-2026-12-13.md`.
+
+- **`allowAdd` on list views and on GRIDs** (user, Q5/R5), default true.
+  It hides only "+"; the form that opens rows stays configured as before
+  (`dataFormRef` on views, the AddAction's target on GRIDs), so
+  double-click editing is unaffected. Today a GRID can hide "+" only by
+  removing its AddAction, which also removes editing (review finding 10,
+  "one job per block").
+- On a GRID the form is named by `dataForm`, like on a list view; the
+  `AddAction` piece is removed (`gridElement.md` G9.6, decided
+  2026-12-14).
 
 ## Task Dependency Order
 

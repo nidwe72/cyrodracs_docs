@@ -7,6 +7,7 @@ covers:
     - src/main/java/sciens/cyrodracs/graphql/controller/AppConfigMutationController.java
     - src/main/java/sciens/cyrodracs/appconfig/service/DataFormPersistenceService.java
     - src/main/java/sciens/cyrodracs/appconfig/service/GridDataService.java
+    - src/main/java/sciens/cyrodracs/appconfig/service/GridSurfaceResolver.java
     - src/main/java/sciens/cyrodracs/appconfig/DataFormEntityType.java
   cyrodracs_frontend:
     - lib/admin/admin_tab.dart
@@ -271,6 +272,9 @@ To build it:
    {val}`Nikon`, then open the copy and change {ui}`Label` to {val}`Nikon` and
    {ui}`Entity Provider` to {cfg}`nikonCameras <EntityProvider>`. The copy
    keeps all columns.
+5. Clear {ui}`Allow add` and {ui}`Save`: a camera added in this list would
+   not necessarily be a Nikon. Editing stays
+   ([how-to](howtos.md#switch-off-the-add-button)).
 
 A single comparison would also work directly under {ui}`filter`; the group
 makes it easy to add more conditions later. A provider uses only one root
@@ -282,75 +286,84 @@ provider's result but never widen it ({doc}`/concepts/showing-data`).
 
 ## Step 7: an embedded table (grid)
 
-A form can contain a table of related entities. In the camera catalog, the
-producer form {cfg}`cameraProducer <DataForm>` has the element
+A form can contain a table of the records that belong to the edited
+record, its children. In the camera catalog, the producer form
+{cfg}`cameraProducer <DataForm>` has the element
 {cfg}`lensMountMappings <DataFormElement>` of type `GRID`: it lists the lens
 mounts assigned to the producer and lets the user add, edit and remove
 assignments. How forms show related records: {doc}`/concepts/related-data`.
-The finished configuration:
+
+**The shortest configuration** of such a table names two things: the form
+for one row, and the attribute of a row that points to the edited record.
 
 ```text
 lensMountMappings          GRID
-├─ entityProviderRef       mountsForCurrentProducer
-├─ tableColumns
-│  ├─ col_mount            key cameraLensMount          header Lens Mount  renderer lensMountCaption
-│  ├─ col_inventor         key cameraLensMount.producer header Inventor    renderer producerCaption
-│  └─ col_comment          key comment                  header Comment
-└─ addAction               addLensMountMapping
-   ├─ targetDataFormRef    lensMountMappingForm
-   ├─ childLabel           LensMount Assignment
-   └─ contextBindings
-      └─ cameraProducerBinding   target cameraProducer, source ENTITY
+├─ dataForm                lensMountMappingForm
+├─ parentReference         cameraProducer
+└─ tableColumns
+   ├─ col_mount            key cameraLensMount          header Lens Mount  renderer lensMountCaption
+   ├─ col_inventor         key cameraLensMount.producer header Inventor    renderer producerCaption
+   └─ col_comment          key comment                  header Comment
 ```
 
-The pieces:
-
-- **Rows.** The grid shows the rows of an entity provider
-  ({attribute}`entityProviderRef <DataFormElement>`). That provider must keep
-  only the rows that belong to the producer being edited.
-  {cfg}`mountsForCurrentProducer <EntityProvider>` does this with an
-  **expression** ({cls}`Expression`),
-  {cfg}`producerMountFilter <Expression>` (base class `FILTER`), which
-  compares {attribute}`cameraProducer.id <CameraLensMount2CameraProducer>`
-  with the edited producer's id. Expressions of this kind are short pieces of
-  Java; the editor's {ui}`Edit Source` button opens a code editor with a
-  {ui}`Check` button that compiles the code. See
-  {doc}`/reference/expression-types` and {doc}`/concepts/dynamic-forms`.
+- **Row form.** The grid's {attribute}`dataFormRef <DataFormElement>`
+  ({ui}`Data Form` in the editor) is the form that opens for a new or an
+  existing row, {cfg}`lensMountMappingForm <DataForm>`, like the form of a
+  list view. Its entity also says what the rows are:
+  `CAMERA_LENS_MOUNT_2_CAMERA_PRODUCER`.
+- **Parent reference.** {attribute}`parentReference <DataFormElement>`
+  names the attribute of a row that points to the producer,
+  {attribute}`cameraProducer <CameraLensMount2CameraProducer>`. It keeps
+  only the rows of the producer being edited, and it links new rows: the
+  row form's {cfg}`cameraProducer <DataFormElement>` field (bound to that
+  attribute) shows the producer, locked, and the server sets it on save.
 - **Columns.** Double-click the element's {ui}`tableColumns` collection
   ({ui}`Add GridTableColumn`). The fields are the same as for list columns.
 
-- **Add and edit.** The **add action** ({cls}`AddAction`,
-  {attribute}`addAction <DataFormElement>`) names the form that opens for a
-  new or an existing row ({cfg}`lensMountMappingForm <DataForm>`) and which of
-  its fields is filled in from the parent: the **context binding**
-  ({cls}`ContextBinding`) {cfg}`cameraProducerBinding <ContextBinding>` sets
-  the form's {cfg}`cameraProducer <DataFormElement>` field to the id of the
-  producer being edited (`ENTITY`) and shows it read-only. Without an add
-  action the grid has no {ui}`Add` and {ui}`Edit` buttons.
+Without an entity provider the rows are sorted by id. **The real
+configuration** adds two refinements:
+
+```text
+lensMountMappings          GRID
+└─ entityProviderRef       mountsForCurrentProducer   (sort: cameraLensMount.name ASC)
+
+lensMountMappingForm       DataForm
+└─ label                   LensMount Assignment
+```
+
+- **A provider for the sort.** {cfg}`mountsForCurrentProducer <EntityProvider>`
+  has no filter; it only sorts the rows by mount name. A provider can also
+  add filters; they apply on top of the parent reference.
+- **A label.** The row form's {attribute}`label <DataForm>` names a row in
+  the {ui}`+` tooltip ({ui}`Add LensMount Assignment`) and in the path above
+  a new row's form ({ui}`New LensMount Assignment`); without it the form's
+  code is used.
 
 To build such a grid:
 
-1. Create the provider for the rows, with its filter expression, and the
-   form for one row (here {cfg}`lensMountMappingForm <DataForm>`).
+1. Create the form for one row (here {cfg}`lensMountMappingForm <DataForm>`).
+   It can have a normal selection list for the parent.
 2. In the parent form's {ui}`elements`, add an element with {ui}`Type`
    `GRID`. The editor shows a {ui}`tableColumns` collection below it; add the
    columns there.
-3. Set the element's entity provider and the add action.
+3. Double-click the element: with {ui}`Type` `GRID` it offers the
+   {ui}`Entity Provider` (optional), the {ui}`Data Form`, the checkbox
+   {ui}`Allow add` (unchecked hides {ui}`+`, editing stays) and the
+   {ui}`Parent reference`: the row's references to the form's entity type
+   (here only {val}`cameraProducer`). Choose the data form and the parent
+   reference, {ui}`Save`.
 
-   Double-click the element: with {ui}`Type` `GRID` it offers the
-   {ui}`Entity Provider`.
+   The {ui}`Config issues` tab reports a grid with neither provider nor
+   data form, a provider and data form of different entity types, and a
+   parent reference that does not point to the form's entity type.
+4. Optionally give the row form a {attribute}`label <DataForm>`; it is not
+   in the editor yet, set it as described in
+   [Set a field the editor does not show](howtos.md#set-a-field-the-editor-does-not-show).
 
-   A `GRID` element without add action shows {ui}`addAction` in the tree.
-   Double-click it, enter a {ui}`Code` and {ui}`Add`; then double-click the
-   new add action and choose the {ui}`Target Data Form` (the form a new row
-   is filled in) and, if you like, a {ui}`Child Label`. Under
-   {ui}`contextBindings`, {ui}`Add ContextBinding` adds a binding; double-click
-   it to choose the {ui}`Target element` (a field of the target form) and the
-   {ui}`Source` `ENTITY`. Until target form, target and source are set, the
-   {ui}`Config issues` tab shows a hint.
-
-While the parent entity is still new (not saved yet), rows added in the
-grid are kept as *pending* and saved together with the parent.
+While the parent record is still new (not saved yet), rows added in the
+grid are kept as *pending* and saved together with the parent; the server
+then sets their parent reference. A grid without parent reference cannot
+link new rows: saving pending rows of such a grid is refused.
 
 ## What you built
 

@@ -234,11 +234,12 @@ cyrodracs_db/
 ├── appConfigBootstrap.db     # bootstrap (JDBC connection config)
 ├── appConfig.db              # main application data
 ├── backup.sh                 # timestamped backup script
-├── backups/                  # backup snapshots
-└── test/                     # isolated test databases
-    ├── appConfigBootstrap.db
-    └── appConfig.db
+└── backups/                  # backup snapshots
 ```
+
+There is no separate test database here any more (retired 2026-12-14,
+framework phase A0a): the tests use the UI-test snapshot
+`photracs_tests_ui/snapshot/photracs.db`.
 
 Paths are configured via `application.properties`:
 
@@ -247,8 +248,10 @@ Paths are configured via `application.properties`:
 | `app.bootstrap.path` | `./appConfigBootstrap.db` | Path to the bootstrap SQLite file |
 | `app.default-db.url` | `jdbc:sqlite:./appConfig.db` | JDBC URL written into a newly created bootstrap file |
 
-Tests override both properties to point to `cyrodracs_db/test/`, ensuring
-they never read or write the production database.
+Tests set both properties as system properties to a temporary copy of the
+UI-test snapshot (`TestDatabaseSession`, `testing.md` T6), so they never
+read or write the dev database; the test `application.properties` has no
+database lines.
 
 ### Table: `APP_CONFIG_DATABASE`
 

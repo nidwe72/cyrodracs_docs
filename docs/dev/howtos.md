@@ -1,6 +1,10 @@
 ---
 covers:
   cyrodracs:
+    - src/main/java/sciens/cyrodracs/migration/MigrationLedger.java
+    - src/main/java/sciens/cyrodracs/migration/MigrationStartupCheck.java
+    - tools/apply-migrations.sh
+    - tools/config-diff.sh
     - src/main/java/sciens/cyrodracs/camera/CameraLensMount.java
     - src/main/java/sciens/cyrodracs/camera/CameraLensMountRepository.java
     - src/main/java/sciens/cyrodracs/appconfig/DataFormEntityType.java
@@ -123,10 +127,9 @@ What the framework relies on:
 
 The table is created on the next backend start: Hibernate runs with
 `spring.jpa.hibernate.ddl-auto=update` against the active database. The
-backend tests run on a fresh temporary copy of
-`cyrodracs_db/test/appConfig.db` (see {doc}`testing`), so the table is
-created in that copy on every test run; the committed test database stays
-unchanged.
+backend tests run on a fresh temporary copy of the UI-test snapshot
+`photracs_tests_ui/snapshot/photracs.db` (see {doc}`testing`), so the table
+is created in that copy on every test run; the snapshot stays unchanged.
 
 A Spring Data repository (like {cls}`CameraLensMountRepository`) is optional. The
 framework does not use repositories; only the camera-specific query and
@@ -189,7 +192,10 @@ to use the fully qualified class name:
   if you add a query that returns the entity itself (see
   [Add a GraphQL query](#add-a-graphql-query)).
 - **No delete mutation.** List views delete through `deleteViewEntity`,
-  embedded grids through `deleteGridEntity`.
+  embedded grids through `deleteGridEntity`. Both refuse a row that other
+  rows still reference ({cls}`ReferenceGuard` finds every `@ManyToOne` and
+  `@OneToOne` attribute pointing at the entity's class), so a new
+  entity is protected without extra code.
 
 ### Then: configure it
 
@@ -289,17 +295,18 @@ model on {doc}`architecture`). The real example below is
    javaType)`:
 
    ```java
-   AppConfigTypeEntity editableType = ensureType("Editable", dataFormElementType, "editable", false, false,
+   ensureType("Editable", dataFormElementType, "editable", false, false,
            "java.lang.Boolean");
    ```
 
    `ensureType` only creates missing types; it never changes an existing
    one. The list on {doc}`/reference/config` is generated from this method.
-2. **Existing rows (optional).** If every existing building block needs an
-   explicit value, write a one-time migration in the seeder that runs only
-   when the type is new, as `migrateEditable` does: it checks
-   `typeRepo.findByCode("Editable").isEmpty()` before `ensureType` and then
-   adds an `Editable` row to every form element.
+2. **Type row and existing rows: a migration script.** The seeder only
+   makes sure the type exists; add the same type row to both databases
+   with a script (see "Write and apply a database migration", here
+   `V0001__editable_alignment.sql`), or `SeederTypesMatchSnapshotTest`
+   fails. If existing building blocks need an explicit value, the same
+   script adds those rows, found by code. The seeder never writes data.
 3. **Model field.** Add the field, with getter and setter, to the class in
    `appconfig/` (here `editable` and `editableNodeId` on
    {cls}`DataFormElement`). The GraphQL type is generated from the getters;
@@ -454,7 +461,7 @@ compiled and run: {doc}`workflows/expressions`.
    {cfg}`isCameraProducerSelected <Expression>`;
    {attribute}`filterInjectableRef <EntityProvider>` (type
    `FilterInjectableRef`) → {cls}`FilterExecutor` → `resolveFilter`, used by
-   {cfg}`producerMountFilter <Expression>`. A new field is added as in
+   {cfg}`cameraMountFilter <Expression>`. A new field is added as in
    [Add a configuration field](#add-a-configuration-field).
    Expressions only answer questions and never change data: the calling
    code must run in a read-only transaction
@@ -472,6 +479,51 @@ compiled and run: {doc}`workflows/expressions`.
 7. **Docs.** Add the value to the `InjectableBaseClass` block in
    `cyrodracs_docs/docs/reference/descriptions.yaml` (shown on
    {doc}`/reference/expression-types`) and run `cyrodracs_docs/build.sh schema`.
+
+## Write and apply a database migration
+
+Every change of stored data in the databases (configuration rows, new
+tables, data imports) is a numbered script, applied to **both** databases:
+the development database `cyrodracs_db/appConfig.db` and the test database
+`photracs_tests_ui/snapshot/photracs.db` (framework phase A0b). Hibernate
+still adds new tables and columns of new entities by itself
+(`ddl-auto=update`); everything else goes through a script.
+
+1. **Write the script** in `cyrodracs/src/main/resources/db/migrations/`,
+   named `V<4 digits>__<what>.sql` with the next free number. Numbers are
+   never reused, and a script is never edited after it was applied: write
+   a new one. A data import that needs more than SQL is a Python script
+   `V<nnnn>__<what>.py` taking the database path; it writes its own ledger
+   row.
+2. **Rules for the content:**
+   - Find rows by **code**, never by id: the ids of the two databases
+     differ (`tools/config-diff.sh` compares by code path).
+   - Make inserts idempotent: `INSERT … SELECT … WHERE NOT EXISTS (…)`.
+     The type seeder may already have created a type row at startup.
+   - No `BEGIN`/`COMMIT` in the script: the apply script wraps it in one
+     transaction with its ledger row.
+   - A new form element (also a test element in `test-config.sql`) needs
+     its `Editable` row, or it is shown read-only.
+3. **Apply it** to both databases:
+
+   ```bash
+   cd cyrodracs
+   tools/apply-migrations.sh ../cyrodracs_db/appConfig.db
+   tools/apply-migrations.sh ../photracs_tests_ui/snapshot/photracs.db
+   sqlite3 ../photracs_tests_ui/snapshot/photracs.db VACUUM   # keeps the committed file small
+   ```
+
+   The script backs the database up first (`cyrodracs_db/backups/…_pre_V<nnnn>.db`),
+   runs every pending script in version order, records each in the ledger
+   table `db_migration(version, name, sha256, applied_at)`, and stops when
+   an applied script was edited. `--check` lists applied and pending
+   scripts without changing anything.
+4. **Check:** `tools/config-diff.sh` (dev vs snapshot, report only) and
+   `./mvnw test`: `MigrationsAppliedTest` fails when the snapshot
+   lags behind the scripts or a script was edited. At startup the backend
+   logs a warning when the development database lags
+   ({cls}`MigrationStartupCheck`).
+5. Commit the script together with the changed snapshot.
 
 ## Good to know
 

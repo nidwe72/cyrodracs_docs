@@ -2,6 +2,7 @@
 area: forms
 status: done
 topic: "Filtered ENTITY_SELECT via FilterInjectable, reloadOnChangeOf, mandatory, save validation"
+status_note: "F1–F9 done (F8 locked field as text, F9 searchable field 2026-12-14; F9 UI test with the lenses)"
 ---
 
 # Filtered ENTITY_SELECT Specification
@@ -354,6 +355,153 @@ DataForm: code="camera"
 | Saves without lens mount | Allowed (field is not mandatory; fixed-lens camera) |
 
 ---
+
+## Task F8 — Locked reference field shows its value as text (done)
+
+Planned 2026-12-13 (found in `lenses.md` L12; part of the framework step
+"parent–child tables", see `specifications.md`). **Done 2026-12-14
+(framework phase F8).** Implementation:
+
+- SDL `EvaluateInput.lockedElements: [String!]`; `ElementState.label`
+  (text of the bound record) and `missing` (id given, record gone).
+- `DataFormEvaluationService.evaluate(…, lockedElements)`: a select is
+  locked when the client lists it (bound to the parent row), when it is
+  not editable, or when its editability rule says no. A locked select gets
+  `label` via `EntitySelectService.renderOne` (one `find` by id + the
+  element's renderer) and **no options**. Its id: the form state's value
+  if sent (a bound value), else the stored record's (a non-editable field
+  is not in the form state). No value → no label; unknown id →
+  `missing`.
+- Frontend: `_evaluateForm` sends `lockedElements` (bound and
+  non-writable selects); a locked select renders `_lockedSelectText`
+  (label, lock, test ID `field.<form>.<element>.value`; "(record N not
+  found)" in the error colour when missing), never `_EntitySelectField`,
+  so no own option fetch. The unsaved-parent placeholder "(will be
+  assigned on save)" is unchanged. The read-only mode of
+  `_EntitySelectField` is gone.
+- Tests: `LockedSelectEvaluationTest` (label, no options, stored value,
+  missing, no value, unlocked unchanged), widget tests in
+  `form_field_types_test.dart` (no `EntityOptions` request,
+  `lockedElements` sent, missing marked), UI `ParentChildTest` (Minolta
+  shown locked as text in the mapping form opened from the GRID).
+
+**Problem.** An ENTITY_SELECT that is locked because its value comes from
+the parent (`gridElement.md` G6.5, and later G9) still loads **all** its
+options: the frontend calls `fetchEntityOptions` without form context for
+every select, locked or not (`form_renderer_view.dart`, `_EntitySelectField`),
+the server takes the unfiltered branch of `EntitySelectService`, and the
+first form evaluation loads options for every ENTITY_SELECT
+(`DataFormEvaluationService`). With 13 producers this is invisible; with
+7,789 lens models it is not.
+
+**Behaviour.** A locked reference field is shown as read-only text: the
+bound record rendered with the element's `EntityRenderer` (e.g. "Laowa
+105 mm f/2 Smooth Trans Focus"). No option list is loaded. The value is
+still sent on save (as today for context-bound values), so the backend is
+unaware of the change. This is what G6.5 "Option A — visible but locked"
+always described. *Superseded in part by F8.1: for the parent link the
+server sets the value (`gridElement.md` G9.6).*
+
+**Changes.**
+- Backend: render a single referenced record by id with a renderer (one
+  record, not the candidate list); the evaluation does not load options
+  for locked selects.
+- Frontend: a locked ENTITY_SELECT renders the text instead of
+  `_EntitySelectField`.
+- Tests: the producer → mount-mapping form opened from the producer's
+  GRID loads no producer options (backend), shows the producer as text
+  (UI test).
+
+### F8.1 Decisions (2026-12-14)
+
+Decided with the user on 2026-12-14 in a three-round discussion (interactive page "Parent–child tables discussion"), after the review `history/review-parent-child-2026-12-13.md`.
+
+- **One rule for every locked reference field** (user, Q2): whatever the
+  reason for the lock (`Editable = false`, an `EditabilityRule`, or the
+  parent link of G9), the field is shown as read-only text and loads one
+  record, no option list. No setting.
+- Lock is a matter of the path, not of the form: the same form (e.g. the
+  lens form) shows its `model` field locked when opened from the model's
+  table and searchable (F9) when opened from the `lenses` list.
+- From the review (finding 5): the backend does not know today which
+  selects are locked. The evaluation (`DataFormEvaluationService`) gets the
+  list of locked elements from the client and returns a rendered label
+  instead of options for them. The field's own unfiltered fetch
+  (`form_renderer_view.dart`) is skipped for locked selects.
+- Null cases to specify in the implementation: unsaved parent (first cut:
+  placeholder "(will be assigned on save)"; the label from the pending
+  parent's form values follows as an add-on after G9b, user 2026-12-14), no value (empty text), a referenced
+  record that no longer exists (marked text, no error).
+
+## Task F9 — Searchable reference field (done)
+
+Planned 2026-12-13 (`lenses.md` L12, D6). Built 2026-12-14: backend F9a (F9.2), frontend F9b (F9.3); the UI test follows with the lenses (F9.3).
+
+**Problem.** An open ENTITY_SELECT loads all candidates unpaged
+(`EntitySelectService`, `Integer.MAX_VALUE`) into a plain dropdown
+(`DropdownButtonFormField`). Unusable for large tables (7,789 lens models).
+
+**Behaviour: one reference field, no setting.** The field shows all
+candidates when there are few, and becomes searchable when there are many:
+the user types, the server returns one page of matches ("N more, type to
+narrow"). The search uses the renderer's search fields, like the
+column-filter picker (`PickerCandidatesService`, frontend
+`widgets/filters/entity_ref_filter_input.dart`), which is reused (see F9.1:
+widget and typeahead yes, service no). Filtered candidates
+(FilterInjectable with form context, `reloadOnChangeOf`, F3) keep working.
+There is deliberately no switch "dropdown or search": one element, one
+behaviour.
+
+**Open points for the review.** The threshold between "show all" and
+"search" (the column-filter picker uses 25); whether the search endpoint
+is shared with the column-filter picker or a sibling; keyboard and test
+IDs (`testing.md`).
+
+**Tests.** A form in `test-config.sql` with a reference to one of the 503
+cameras: typing narrows, paging works, the chosen value is saved;
+existing small selects behave as before.
+
+### F9.1 Decisions (2026-12-14)
+
+Decided with the user on 2026-12-14 in a three-round discussion (interactive page "Parent–child tables discussion"), after the review `history/review-parent-child-2026-12-13.md`.
+
+- **Type to narrow, no paging** (user, Q6): the field shows the first
+  matches and "N more, type to narrow". The test in "Tests" above changes
+  accordingly ("paging works" is dropped).
+- **Threshold:** one server-side constant, about 50 candidates; the
+  evaluation returns either the options or a "searchable" flag. No
+  administrator setting. Consequence: the 129 lens mounts become a
+  searchable field too.
+- From the review (findings 6, 7): `PickerCandidatesService` is not
+  reusable as is: it returns the distinct values of a column of a list's
+  rows, and reads the stored record instead of the unsaved form values
+  (which would break F3 `reloadOnChangeOf`). A sibling endpoint searches
+  the provider's candidates with the form context; the frontend reuses the
+  typeahead and overlay of `entity_ref_filter_input.dart` (whose 25 is a
+  page size, not a threshold), adding the total count and test IDs.
+- Depends on F8 (label of one record by id). Save validation is unchanged
+  (the chosen id is checked with one query, F6).
+- **Test target** (user, 2026-12-14, framework round 16 X5 and round 18
+  Y2): no app form has a camera select, so F9 is tested on an unbound test
+  form in `test-config.sql` with a select over all cameras (500+). No save
+  test in F9 (the form cannot save; saving is unchanged). Built in two
+  phases: F9a backend, F9b frontend and UI test.
+
+### F9.2 Implementation, backend (F9a, 2026-12-14)
+
+- `EntitySelectService.SEARCH_THRESHOLD = 50`. `candidates(provider, renderer, form, entityId, formState, term, limit)` returns `EntitySelectCandidates {items, totalCount}`: one page from `FilterExecutor.executePagedQuery` with the search as user filter (`searchFilter`: `LIKE` contains, any case, OR over the renderer's search fields, `%`/`_` literal, term trimmed). `getOptions` is the same call without term and limit; a form without entity gets no editor record.
+- Evaluation (`DataFormEvaluationService`): a select with provider and renderer asks for the first 50; with more matches it gets `searchable = true`, `totalCount` and the current value's text in `label` (`renderOne`, as F8), no `options`.
+- Query `entitySelectCandidates(input: {dataFormCode, elementCode, entityId, formState, term, size})`: provider and renderer come from the element, not the browser; `size` at most 50; the form values give a filter expression its context (F3).
+- Checker hint `SEARCH_WITHOUT_SEARCH_FIELDS`: a select whose provider's table has more than 50 rows (upper bound) and whose renderer has no search fields.
+- Test form `e2eSearch` (no entity) in `test-config.sql`: `e2eAnyCamera` over all cameras with renderer `e2eCameraCaption` (search field `name`), `e2eAnyMount` over the 4 lens mounts. `SearchableSelectTest` (6): searchable vs. plain list, narrowing and count, size cap, form context on the camera form's mount select, GraphQL, the hint.
+- The real configuration has no select above 50 candidates yet (13 producers, 4 mounts): nothing changes on screen until the lenses.
+
+### F9.3 Implementation, frontend (F9b, 2026-12-14)
+
+- `EntityRefFilterInput` (`widgets/filters/entity_ref_filter_input.dart`, the column-filter picker) also serves as a form field: `fetchPage` (its own query instead of `entityRefPickerCandidates`), `decoration` (label, full width, overlay as wide as the field) and `testIdPrefix`. Lists end with "N more, type to narrow" when more match than are shown (column filters too). Test IDs `field.<form>.<element>.search`, `.option`, `.more`.
+- `ElementState.searchable`/`totalCount`; `AppConfigService.fetchEntitySelectCandidates` (sends the form values). `_EntitySelectField` shows the search field when the evaluation says `searchable`, with `label` as the current text; small selects keep their dropdown.
+- Test: `test/widgets/searchable_select_test.dart` (2).
+- **UI test moved to the lenses** (user, framework round 21, f9ui = A): the entity-less test form `e2eSearch` cannot be opened in the app (views list records; a form opens for a record of a list), and no entity refers to a camera, so no test form with an entity can hold the camera select. The first real searchable field gets the UI test in `lenses.md` L14 P4, together with a searching `Field.choose` in the testkit.
 
 ## Future Improvements
 

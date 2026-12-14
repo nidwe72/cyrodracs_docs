@@ -47,7 +47,7 @@ REFS = {
     "GridTableColumnRendererRef": ("EntityRenderer", "grid column {via}\\nformatted by"),
     "EntityProviderRef": ("EntityProvider", "{via}:\\n{choices}"),
     "EntityRendererRef": ("EntityRenderer", "{via}:\\nformatted by"),
-    "AddActionTarget": ("DataForm", "{via}:\\nadd opens"),
+    "GridDataFormRef": ("DataForm", "{via}:\\nrows open in"),
     "VisibilityExpressionRef": ("Expression", "{via}:\\nvisible if"),
     "FilterInjectableRef": ("Expression", "filter computed by"),
     "FilterExpressionRef": ("Expression", "filter value from"),

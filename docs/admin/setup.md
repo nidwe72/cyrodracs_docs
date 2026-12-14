@@ -99,10 +99,11 @@ list is not empty).
 When the backend starts, it also adds any **missing configuration types** to
 `app_config_type` (it never removes or changes existing ones), and Hibernate
 adds missing tables and columns for the entities (`ddl-auto=update`). Existing
-data is kept. When the type `Editable` is added (once per database), every
-existing form element gets an explicit editable value: not editable for a
-binding with a dot (such as `producer.foundationYear`), editable for all
-others.
+data is kept. The backend changes no other data at start: changes of
+stored rows come as numbered migration scripts that a developer applies
+with `cyrodracs/tools/apply-migrations.sh`; the backend log says at start
+whether the database has all of them ("Database migrations: up to date",
+otherwise a warning).
 
 A **broken configuration does not stop the backend.** A piece that cannot be
 loaded (for example an unknown enum value, a duplicate code or a
@@ -114,15 +115,15 @@ dialect is set to SQLite in `application.properties`.
 
 ### Development and test databases
 
-`cyrodracs_db/test/` holds a second pair of files with the same structure.
-The backend's automated tests (`./mvnw test`) start from them, through
-`cyrodracs/src/test/resources/application.properties`, so tests never touch
-the real data: each test run works on a fresh temporary copy of
-`cyrodracs_db/test/appConfig.db` with the test configuration
-(`photracs_tests_ui/snapshot/test-config.sql`) applied, and the file itself is
-never written. The two pairs are **not synchronized automatically**: after
-changing the configuration or the database structure in the development
-database, make the same change in the test database if the tests rely on it.
+There is one test database: the UI-test snapshot
+`photracs_tests_ui/snapshot/photracs.db`, versioned in git with the UI
+tests. The backend's automated tests (`./mvnw test`) and the UI tests both
+start from it, so tests never touch the real data: each test run works on a
+fresh temporary copy with the test configuration
+(`photracs_tests_ui/snapshot/test-config.sql`) applied, and the snapshot
+itself is never written. The development database and the snapshot are
+**not synchronized automatically**: a change of the configuration or the
+database structure goes into both.
 
 ## Starting
 
@@ -166,7 +167,8 @@ cyrodracs_db/backup.sh              # back up, keep all older backups
 cyrodracs_db/backup.sh --prune 5    # back up, keep only the 5 newest per file
 ```
 
-The test databases in `cyrodracs_db/test/` are not included.
+The test database (the UI-test snapshot) is not included: it is versioned
+in git.
 
 To **restore**, stop the backend, copy the backup over the live file, and
 start the backend again:

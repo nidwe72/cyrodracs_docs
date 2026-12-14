@@ -356,7 +356,7 @@ enables the canonical demo for the future ENUM-restriction work
 ### Task D4 -- Add `comment` field to `CameraLensMount2CameraProducer`
 
 > **Status: Done** — entity field, `col_comment` GridTableColumn on
-> `lensMountMappings`, and seed data are in place (dev + test DB).
+> `lensMountMappings`, and seed data are in place (dev DB and the UI-test snapshot).
 
 **Goal:** Extend the mapping entity with an optional free-text
 `comment` field capturing the historical / contextual note about why

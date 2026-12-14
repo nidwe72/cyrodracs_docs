@@ -125,6 +125,10 @@ config:
   DataForm.entity: >-
     Entity type the form creates and edits. Without it, Submit only shows
     the entered values and saves nothing.
+  DataForm.label: >-
+    Title of the form for people, e.g. `LensMount Assignment`. Shown in
+    the "+" tooltip of a table that opens the form and in the breadcrumb.
+    If empty, the form's code is shown.
   DataForm.elements: >-
     The fields of the form, shown in this order. The element's code is
     also the field's label.
@@ -134,6 +138,18 @@ config:
     or `producer`. If empty, the element's code is used. A dotted path such
     as `producer.foundationYear` reads through the relation; if the field
     is editable, a save writes to the related record.
+  DataFormElement.dataFormRef: >-
+    GRID only: the form a row opens in, by "+" and by the row's edit
+    button, like a list view's form. Without an entity provider the table
+    shows the records of this form's entity, sorted by id.
+  DataFormElement.allowAdd: >-
+    GRID only: whether "+" is shown above the table (needs a form). Off
+    hides "+"; editing and deleting rows are not affected. Default on.
+  DataFormElement.parentReference: >-
+    GRID only: the reference of the row entity that points to the record
+    being edited, e.g. `cameraProducer`. The table then shows only that
+    record's children (none while it is unsaved), and the server sets the
+    reference on new rows; a value from the browser is ignored.
   DataFormElement.entityProviderRef: >-
     Code of the entity provider that supplies the choices of an
     ENTITY_SELECT or the rows of a GRID.
@@ -141,9 +157,10 @@ config:
     Code of the entity renderer that turns each ENTITY_SELECT choice into
     text. Options are only loaded when both provider and renderer are set.
   DataFormElement.tableColumns: Columns of a GRID element (same fields as a list view column).
-  DataFormElement.addAction: >-
-    For a GRID: which form opens when the user adds or edits a row. Without
-    it the grid has no Add and Edit buttons.
+  DataFormElement.contextBindings: >-
+    For a GRID: values a new row's form would take over, each filling one
+    element of the GRID's `dataFormRef` form. Not used at present: the
+    parent of a new row is set by the grid's `parentReference`.
   DataFormElement.reloadOnChangeOf: >-
     Codes of sibling elements. When one of them changes, this field is
     cleared and its choices and visibility are computed again. Must name
@@ -215,7 +232,8 @@ config:
   EntityRenderer.searchFields: >-
     Attributes searched when the user types in a related-entity column
     filter. A column gets such a filter only if its renderer has search
-    fields.
+    fields. A selection list with more than 50 candidates is searched by
+    typing in the same fields.
   EntityRenderer.sortFields: >-
     Order of the candidates in a related-entity column filter. Sorting a
     list or grid column that shows a related record with this renderer
@@ -230,6 +248,10 @@ config:
   ViewNode.dataFormRef: >-
     Code of the form used to add and edit rows. Without it the list has no
     Add button and no edit icon.
+  ViewNode.allowAdd: >-
+    `false` hides the Add button (+) above an ENTITY_LIST, e.g. on a filtered
+    list where a new row would not match the filter. Editing and deleting
+    rows stay. Without a value the button is shown.
   ViewNode.content: Text shown on a STATIC_PAGE.
   ViewNode.children: Nested view nodes; shown under a GROUP.
   ViewNode.tableColumns: The columns of an ENTITY_LIST, in this order.
@@ -253,17 +275,10 @@ config:
   GridTableColumn.restrictByVisibleRows: Same as for list view columns, for the grid's column filters.
 
   # AppView, FormRendererView (frontend)
-  AddAction.targetDataFormRef: Code of the form opened for adding or editing a grid row.
-  AddAction.childLabel: >-
-    Name of the row in the breadcrumb above the form, e.g. "New
-    LensMount Assignment".
-  AddAction.contextBindings: Values the opened form takes over from the parent form.
-  ContextBinding.target: >-
-    Code of the element in the opened form that receives the value; it is
-    shown read-only.
+  ContextBinding.target: Code of the element in the opened form that would receive the value.
   ContextBinding.source: >-
-    Where the value comes from. Only `ENTITY` (the id of the parent
-    form's entity) is supported.
+    Where the value would come from. `ENTITY` no longer sets anything; the
+    configuration check warns about such a binding.
 
   # ExpressionResolver, InjectableExecutor
   Expression.type: How the expression is evaluated; see the expression types reference.

@@ -133,7 +133,8 @@ separate label text yet. Choose codes users can read.
    A new record starts with empty fields.
 2. **Edit.** The user changes the editable fields; the others show a lock. A
    selection list shows the related record as text (the renderer), but its
-   value is the record's id.
+   value is the record's id. A locked selection list is plain text and
+   loads no choices: the backend renders the one record.
 3. **Submit.** The form first checks its mandatory fields; if one is empty,
    it says so below the field and sends nothing. Then it sends one request
    with a value per editable element, keyed by element code. The backend ({cls}`DataFormPersistenceService`) loads the

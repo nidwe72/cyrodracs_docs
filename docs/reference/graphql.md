@@ -3,7 +3,6 @@ covers:
   cyrodracs:
     - src/main/java/sciens/cyrodracs/graphql
     - src/main/java/sciens/cyrodracs/camera
-    - src/main/java/sciens/cyrodracs/appconfig/AddAction.java
     - src/main/java/sciens/cyrodracs/appconfig/AppConfig.java
     - src/main/java/sciens/cyrodracs/appconfig/AppConfigStore.java
     - src/main/java/sciens/cyrodracs/appconfig/BindingCompletion.java

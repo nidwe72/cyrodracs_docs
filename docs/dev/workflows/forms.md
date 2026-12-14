@@ -9,6 +9,7 @@ covers:
     - src/main/java/sciens/cyrodracs/appconfig/service/DataFormEvaluationService.java
     - src/main/java/sciens/cyrodracs/appconfig/service/EntitySelectService.java
     - src/main/java/sciens/cyrodracs/appconfig/service/GridDataService.java
+    - src/main/java/sciens/cyrodracs/appconfig/service/GridSurfaceResolver.java
     - src/main/java/sciens/cyrodracs/expression/EditorEntityBuilder.java
     - src/main/java/sciens/cyrodracs/appconfig/value/ValueConverter.java
     - src/main/java/sciens/cyrodracs/appconfig/DataFormElement.java
@@ -49,10 +50,10 @@ one grid:
 | {cfg}`lensMountMappings <DataFormElement>` | `GRID` | rows from the entity provider {cfg}`mountsForCurrentProducer <EntityProvider>` |
 
 The grid lists which lens mounts the producer uses (entity
-{cls}`CameraLensMount2CameraProducer`). Its **add action**
-({cls}`AddAction`, here {cfg}`addLensMountMapping <AddAction>`) opens the
-form {cfg}`lensMountMappingForm <DataForm>` for a new row and fills that
-row's field {attribute}`cameraProducer <CameraLensMount2CameraProducer>`
+{cls}`CameraLensMount2CameraProducer`). Its **row form**
+({attribute}`dataFormRef <DataFormElement>`, here
+{cfg}`lensMountMappingForm <DataForm>`) opens for a new row and for editing
+a row; for a new row, the grid's parent reference fills that row's field {attribute}`cameraProducer <CameraLensMount2CameraProducer>`
 with the producer being edited. For the parts about field evaluation, the
 example is the form {cfg}`camera <DataForm>`, where the lens mount select
 depends on the selected producer.
@@ -107,8 +108,11 @@ In the list view, each row has an edit icon if the {cls}`ViewNode` has a form
   query `appConfig` (`AppConfigService.fetchTree`) and builds a {cls}`DataForm`
   model from it (`_buildDataFormByCode`): elements with type, data binding,
   entity provider and renderer, {attribute}`reloadOnChangeOf <DataFormElement>`,
-  {attribute}`mandatory <DataFormElement>`, and for grids the table columns
-  and the add action with its context bindings.
+  {attribute}`mandatory <DataFormElement>`, and for grids the table columns,
+  the row form ({attribute}`dataFormRef <DataFormElement>`, with
+  {attribute}`allowAdd <DataFormElement>` and the form's
+  {attribute}`label <DataForm>`) and the **parent reference**
+  ({attribute}`parentReference <DataFormElement>`).
   Loading it fresh means a form always reflects the latest configuration.
 - **Values.** For an existing entity it sends the query
   `dataFormData(dataFormCode, entityId)`. {cls}`DataFormQueryController` hands
@@ -135,7 +139,8 @@ text equals no value, `12.0` equals `12`), or finds pending children.
 
 `_buildEditorView` shows the top frame as a {cls}`FormRendererView`
 (`lib/basic/form_renderer_view.dart`). On start it fills its value map:
-a value from a context binding wins (see step 5), then the loaded value,
+a value fixed by the frame wins (the parent of a new table row, see
+step 5), then the loaded value,
 otherwise a type default (for example `false` for a checkbox). Every field
 widget starts with its value and reports each change through
 `_updateValue`; empty text is stored as no value (`null`). Date and time
@@ -183,17 +188,24 @@ A {cls}`_GridField` for an existing entity sends the query `gridData` with the
 form code, the element code, the entity id and the current form values.
 `ViewQueryController.gridData` calls `GridDataService.getGridData`:
 
-- It finds the grid's entity provider, here
-  {cfg}`mountsForCurrentProducer <EntityProvider>`.
+- It asks {cls}`GridSurfaceResolver` which rows the grid shows
+  (`resolveRows`): the entity class and the provider to query, here
+  {cfg}`mountsForCurrentProducer <EntityProvider>`. The grid's parent
+  reference, here {attribute}`cameraProducer <CameraLensMount2CameraProducer>`,
+  adds the condition "`cameraProducer.id` equals the edited producer's id"
+  to a copy of the provider's filter (AND). For a record without id the
+  grid has no rows, and no query is run. Every service that reads
+  a grid's rows asks the same class: the rows and their count, deleting a
+  row, column filters and their candidates, enum values, values of pending
+  rows, and the configuration check.
 - It builds an **editor entity**: a not-persisted copy of the entity being
   edited, filled from the form values (`EditorEntityBuilder.buildFromFormState`).
   Expressions can read it, so the grid can depend on what the user has
   typed but not saved yet.
-- The provider's filter is the expression
-  {cfg}`producerMountFilter <Expression>`
-  ({attribute}`filterInjectableRef <EntityProvider>`). It reads
-  the editor entity and returns "`cameraProducer.id` equals the producer's
-  id", or a filter that matches nothing for a producer without id.
+- The provider adds only its sort, {attribute}`cameraLensMount.name <CameraLensMount2CameraProducer>`
+  ascending. A provider may also have fixed conditions or a filter
+  expression ({attribute}`filterInjectableRef <EntityProvider>`); they are
+  combined with the parent condition by AND.
 - It runs the query (all rows, no paging) and renders each column with its
   renderer, the same way as in a list view:
   {attribute}`cameraLensMount <CameraLensMount2CameraProducer>` with the
@@ -262,27 +274,36 @@ mounts.
 
 ### 5. Adding grid rows, also before the parent is saved
 
-The grid's add button (tooltip {ui}`Add`) runs its add action. For
-{cfg}`lensMountMappings <DataFormElement>` the action targets the form
-{cfg}`lensMountMappingForm <DataForm>`
-({attribute}`targetDataFormRef <AddAction>`) and has the **context binding**
-({cls}`ContextBinding`) {cfg}`cameraProducerBinding <ContextBinding>`:
-{attribute}`cameraProducer <CameraLensMount2CameraProducer>` ← `ENTITY`. The
-new row's field {attribute}`cameraProducer <CameraLensMount2CameraProducer>`
-gets the id of the entity being edited. `onGridAction` makes {cls}`AppView`
-push a second editor frame for that form. A context-bound field is shown
-read-only.
+The grid's add button opens the grid's row form
+({attribute}`dataFormRef <DataFormElement>`): for
+{cfg}`lensMountMappings <DataFormElement>` the form
+{cfg}`lensMountMappingForm <DataForm>`. Its tooltip names the form's
+title ({attribute}`label <DataForm>`), here {ui}`Add LensMount Assignment`.
+The button is shown while {attribute}`allowAdd <DataFormElement>` is on;
+the row's edit button opens the same form either way
+(`_rowForm`, `_rowFormTitle` in {cls}`FormRendererView`). The add button
+calls the grid's `onAddRow`, the edit button `onEditAction`; both call
+`onGridAction` with the row form's code, which makes
+{cls}`AppView` push a second editor frame for that form (`_pushEditor`).
+Because the grid has the parent reference
+{attribute}`cameraProducer <CameraLensMount2CameraProducer>`, the new frame
+gets a **parent link** (`EditorFrame.parentLink`): the parent's form, the
+grid element and the parent's id. The child form's element whose data
+binding equals the parent reference, here
+{cfg}`cameraProducer <DataFormElement>`, is shown locked, as text with the
+parent. The frontend never decides the parent: the server sets it (step 6).
 
 What happens on {ui}`Submit` in the child form depends on the parent:
 
 - **Parent already saved.** The child is saved at once with its own
-  `saveDataFormData` (step 6). The editor returns to the parent, whose grid
-  reloads and shows the new row.
-- **Parent is new (no id yet).** The bound field shows
+  `saveDataFormData` (step 6), with the parent link as `parent`. The editor
+  returns to the parent, whose grid reloads and shows the new row.
+- **Parent is new (no id yet).** The locked field shows
   {ui}`(will be assigned on save)`. Instead of saving, `onBeforeSave` hands
   the values to `_popEditor`, which stores a {cls}`PendingChild` on the
-  parent frame: the child form code, the field that will receive the parent
-  id ({attribute}`contextBindingTarget <PendingChild>`), the values, and display labels for the grid.
+  parent frame: the child form code, the grid element it was added in
+  ({attribute}`sourceElementCode <PendingChild>`), the values, and display
+  labels for the grid. `_popEditor` never drops a pending row.
   Nothing is sent to the database. The grid shows pending rows
   highlighted, with a remove icon instead of edit and delete. Values of
   columns with a dot path, like
@@ -357,10 +378,16 @@ calls `save` and itself inside the same transaction.
    producer only once.
 5. `merge` the entity and return its id.
 
-`saveWithChildren` then saves each pending child the same way, after
-putting the new parent id into the child's
-{attribute}`contextBindingTarget <PendingChild>` field (here
-{attribute}`cameraProducer <CameraLensMount2CameraProducer>`).
+**The parent of a new row.** A child saved from a grid names the grid in
+`parent` ({cls}`ParentLink`: form, grid element, parent id). If the grid has a parent
+reference, `save` sets that reference to the parent record and ignores a
+value the browser sent for it; the check before the save does the same.
+`saveWithChildren` saves each pending child the same way: it looks up the
+parent reference of the grid named in the child's
+{attribute}`sourceElementCode <PendingChild>` (here
+{attribute}`cameraProducer <CameraLensMount2CameraProducer>`) and sets it to
+the newly saved parent. A pending row of a grid without parent reference
+could not be linked, so the save is refused before anything is written.
 
 If any step throws, for example a duplicate lens mount in the third
 pending row, the transaction is rolled back: neither the producer nor any
@@ -379,9 +406,13 @@ and the list reloads.
   administrator declares which fields an element depends on.
 - **Deleting a grid row is not part of the save.** The delete icon in a
   grid deletes the row at once (mutation `deleteGridEntity`), even if the
-  parent form is not submitted afterwards; the confirmation says so. If the
-  delete fails, a message with the backend's reason appears
-  (`grid.deleteError`).
+  parent form is not submitted afterwards; the confirmation says so. A row
+  that other rows still reference is not deleted: {cls}`ReferenceGuard`
+  refuses, and the message names the referring rows by type, count and
+  first ids, for example "Cannot delete CameraLensMount2CameraProducer 7:
+  still referenced by 2 Camera (…)" (`grid.deleteError`). A list view
+  refuses the same way and shows the message in a dialog
+  (`list.deleteError`).
 - **Pending children can be nested.** A grid inside a pending row's form
   collects rows of its own; they travel with that row
   (`PendingChild.children`) and are saved after it, recursively
@@ -414,5 +445,5 @@ and the list reloads.
 | Check, then save | {cls}`DataFormSaveService` |
 | Loading and saving, all checks | {cls}`DataFormPersistenceService` (`load`, `checkBeforeSave`, `save`, `saveWithChildren`) |
 | Visibility, editability, options, dotted values | `DataFormEvaluationService.evaluate`, `EntitySelectService.getOptions` |
-| Grid rows | `GridDataService.getGridData` |
+| Grid rows | `GridDataService.getGridData`; which rows: {cls}`GridSurfaceResolver` |
 | Editor entity from form values | `EditorEntityBuilder.buildFromFormState` |

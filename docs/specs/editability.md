@@ -34,11 +34,16 @@ through a dotted binding). `addDataFormElement` takes `editable: Boolean`
 to start it as editable; the editor's Add dialog shows the checkbox.
 Changing a binding path does not change the value.
 
-### ED1.4 Migration at backend start
+### ED1.4 Migration of the existing elements
 
-When `AppConfigTypeSeeder` creates the type `Editable` (once per
-database), every existing element gets a row keeping its behaviour so
-far: `"true"`, except dotted bindings, `"false"` (they were read-only).
+Originally `AppConfigTypeSeeder` created the type `Editable` and, once per
+database, a row for every existing element keeping its behaviour so far:
+`"true"`, except dotted bindings, `"false"` (they were read-only). Since
+framework phase A1 (2026-12-14) the seeder only makes sure the types
+exist; the rows are data: migration script `V0001__editable_alignment.sql`
+brought the dev database and the UI-test snapshot to the same 16 rows, and
+every new element (also in `test-config.sql`) gets its row explicitly. An
+element without a row is not editable.
 
 ## ED2 Effect
 

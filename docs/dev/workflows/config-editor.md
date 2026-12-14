@@ -155,8 +155,8 @@ What it shows depends on the node:
   new child of `childTypeCode`, with the fields that type needs. The title
   names that type ({ui}`Add Expression`, {ui}`Add ContextBinding`, …).
 - **Value node without id:** some values are shown as tree entries of
-  their own although they have no row id in the answer (the target form
-  and label of an add action). The panel shows them read-only.
+  their own although they have no row id in the answer (the target and
+  source of a context binding). The panel shows them read-only.
 - **Instance node:** an edit form (`_buildEditForm`) with {ui}`Code`, the
   type-specific fields, and the buttons {ui}`Save`, {ui}`Copy` and
   {ui}`Delete` (the root node has only {ui}`Save`).
@@ -171,14 +171,24 @@ element shows the same {ui}`Editable` checkbox, unchecked by default.
 The visibility and editability dropdowns offer only expressions of base
 class `BOOLEAN_VALUE` (`_expressionCodes(baseClass: …)`).
 
-A `GRID` element without add action gets a slot {ui}`addAction` in the
-tree (a collection node built in `AppConfigNode.fromJson`), so one can be
-created with {ui}`Add`. An {cls}`AddAction` node has the fields
-{ui}`Target Data Form` and {ui}`Child Label`; a {cls}`ContextBinding` node
-has {ui}`Target element` (the elements of the add action's target form)
-and {ui}`Source` (`ENTITY`). Both save through `setAppConfigChildValues`
-like every other node (`AddActionTarget`, `AddActionLabel`,
-`ContextBindingTarget`, `ContextBindingSource`).
+A `GRID` element shows the dropdowns {ui}`Entity Provider`,
+{ui}`Data Form` (the form a row opens in, saved as `GridDataFormRef`),
+the checkbox {ui}`Allow add` (saved as `GridAllowAdd`, `false` when
+unchecked) and {ui}`Parent reference` (`_parentReferenceDropdown`). The
+same {ui}`Data Form` dropdown and {ui}`Allow add` checkbox serve list
+views; `_onSave` sends them as `ViewNodeDataFormRef`/`ViewNodeAllowAdd`
+for a view and as the `Grid…` kinds for a `GRID`. The parent reference
+offers the references of the provider's entity type that point to the
+form's entity type (`_loadParentReferenceOptions`, from the binding
+proposals); it is saved as `ParentReference`. Under a `GRID` element the
+tree shows the collections {ui}`tableColumns` and {ui}`contextBindings`
+(collection nodes built in `AppConfigNode.fromJson`), so columns and
+context bindings can be created with {ui}`Add`. A {cls}`ContextBinding`
+node has {ui}`Target element` (the elements of the grid's
+{ui}`Data Form`) and {ui}`Source`. No source is proposed: `ENTITY` no
+longer sets anything (the parent reference links new rows), and a stored
+`ENTITY` is only shown. It saves through `setAppConfigChildValues` like
+every other node (`ContextBindingTarget`, `ContextBindingSource`).
 
 If the user selects another tree row without opening it, the panel is shown
 greyed out (`stale`) until the new node is opened.
@@ -284,9 +294,19 @@ in a single transaction:
    references to elements that do not exist, data bindings, column keys,
    filter and sort fields that name no attribute of the entity, views
    without a type, and list views on providers with expression filters.
-   A form in which no element is editable gets a hint, and so do an add
-   action without target form and a context binding without target or
-   source. A visibility or editability rule naming an expression that is
+   A form in which no element is editable gets a hint, and so does a
+   context binding without target or source. A grid with neither an
+   entity provider nor a {attribute}`dataFormRef <DataFormElement>`
+   shows nothing (`GRID_WITHOUT_ROWS`), and a grid whose provider and row
+   form name different entity types is a warning
+   (`GRID_FORM_TYPE_MISMATCH`). A context binding with source `ENTITY` is a warning
+   (`CONTEXT_BINDING_ENTITY_UNUSED`): it no longer sets anything. A grid's
+   {attribute}`parentReference <DataFormElement>` is checked too: a path
+   that does not exist (`UNKNOWN_ATTRIBUTE`), one that does not lead to one
+   record of the form's entity type (`PARENT_REFERENCE_WRONG_TYPE`), a
+   dotted path on a grid that shows {ui}`+`
+   (`PARENT_REFERENCE_DOTTED_WITH_ADD`), and, as a hint, a context binding
+   that fills the same field (`PARENT_REFERENCE_ALSO_BOUND`). A visibility or editability rule naming an expression that is
    not `BOOLEAN_VALUE` is a warning (`WRONG_EXPRESSION_KIND`). A data
    binding that names no attribute is also marked on the element
    (`bindingProblem`): the form shows it as broken and never writes it.
@@ -336,8 +356,7 @@ a notice that the configuration changed, with {ui}`Reload form`.
   editor. The backend queries `appConfigTypes` and
   `appConfigTypeEnumValues` exist but are not used by the frontend.
 - **Some fields are still missing in the editor.** It has no input for
-  {attribute}`reloadOnChangeOf <DataFormElement>`, cannot create a grid's
-  add action, and has none for a renderer's search and sort fields or a
+  {attribute}`reloadOnChangeOf <DataFormElement>` and none for a renderer's search and sort fields or a
   filter's expression and value list.
 - **Entity types are camera-specific.** The editor's entity dropdown
   (`_kEntityValues`) lists the camera entities, and binding proposals work

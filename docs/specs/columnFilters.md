@@ -1263,7 +1263,7 @@ junction tables than CF3.4.1's projection ever could on those tables.
   pending-row augmentation in create-new mode), with a per-column admin
   opt-out via `restrictByVisibleRows`. The canonical example —
   `Camera.photoEquipmentMarketSegment` on the `cameras` ENTITY_LIST — is
-  seeded in the dev and test DBs.
+  seeded in the dev DB and the UI-test snapshot.
 
 #### Future considerations
 

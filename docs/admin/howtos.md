@@ -11,6 +11,8 @@ covers:
     - src/main/java/sciens/cyrodracs/appconfig/service/FilterExecutor.java
     - src/main/java/sciens/cyrodracs/appconfig/service/ColumnFilterMetadataService.java
     - src/main/java/sciens/cyrodracs/appconfig/service/PickerCandidatesService.java
+    - src/main/java/sciens/cyrodracs/appconfig/service/GridSurfaceResolver.java
+    - src/main/java/sciens/cyrodracs/appconfig/service/ConfigIntegrityChecker.java
     - src/main/java/sciens/cyrodracs/expression/ExpressionResolver.java
     - src/main/resources/application.properties
   cyrodracs_frontend:
@@ -19,6 +21,7 @@ covers:
     - lib/app_config_editor/expression_editor_dialog.dart
     - lib/basic/form_renderer_view.dart
     - lib/app/app_view.dart
+    - lib/widgets/filters/entity_ref_filter_input.dart
 verified:
   cyrodracs: 587e720
   cyrodracs_frontend: 57941b5
@@ -64,7 +67,7 @@ backend ships with GraphiQL, a query page in the browser.
 
    Other ids are available the same way, e.g.
    `entityRenderers { id code }` or
-   `dataForms { elements { code addAction { id contextBindings { id code } } } }`.
+   `dataForms { elements { code contextBindings { id code } } }`.
 3. Add the field record with `addAppConfigNode`. Example: the element
    {cfg}`cameraLensMount2CameraProducer <DataFormElement>` (id 265) of the
    form {cfg}`camera <DataForm>` is reloaded when
@@ -86,11 +89,10 @@ guide:
 | Field | Parent | Type code | `code` | `enumValue` |
 |---|---|---|---|---|
 | {attribute}`reloadOnChangeOf <DataFormElement>` | form element | `ReloadOnChangeOf` | code of a sibling element | |
-| {attribute}`addAction <DataFormElement>` | form element | `AddAction` | any name | |
-| {attribute}`targetDataFormRef <AddAction>` | add action | `AddActionTarget` | form code | |
-| {attribute}`childLabel <AddAction>` | add action | `AddActionLabel` | label text | |
-| context binding ({attribute}`contextBindings <AddAction>`) | add action | `ContextBinding` | any name | |
-| {attribute}`target <ContextBinding>` / {attribute}`source <ContextBinding>` | context binding | `ContextBindingTarget` / `ContextBindingSource` | element code / `ENTITY` | |
+| {attribute}`parentReference <DataFormElement>` | `GRID` element | `ParentReference` | attribute of the row entity | |
+| {attribute}`dataFormRef <DataFormElement>` | `GRID` element | `GridDataFormRef` | form code | |
+| {attribute}`allowAdd <DataFormElement>` | `GRID` element | `GridAllowAdd` | `false` hides "+" | |
+| {attribute}`label <DataForm>` | form | `DataFormLabel` | title text | |
 | {attribute}`searchFields <EntityRenderer>` | entity renderer | `EntityRendererSearchField` | attribute | |
 | {attribute}`sortFields <EntityRenderer>` | entity renderer | `EntityRendererSortField` | any name | |
 | {attribute}`field <SortField>` / {attribute}`direction <SortField>` | renderer sort field | `EntityRendererSortFieldField` / `EntityRendererSortFieldDirection` | attribute / any name | – / `ASC` or `DESC` |
@@ -111,16 +113,82 @@ the editor. Make a backup first ({doc}`setup`).
 ```
 
 To change or remove a single-value field such as
-{attribute}`childLabel <AddAction>`, use `setAppConfigChildValues` on its
+{attribute}`label <DataForm>`, use `setAppConfigChildValues` on its
 parent: it changes the stored record in place, and an empty `code` removes
-it. Example for the add action {cfg}`addLensMountMapping <AddAction>`
-(id 224):
+it. Example for the form {cfg}`lensMountMappingForm <DataForm>` (id 197),
+whose label the configuration already holds:
 
 ```graphql
 mutation {
-  setAppConfigChildValues(input: {id: 224, values: [{typeCode: "AddActionLabel", code: "LensMount Assignment"}]}) { code }
+  setAppConfigChildValues(input: {id: 197, values: [{typeCode: "DataFormLabel", code: "LensMount Assignment"}]}) { code }
 }
 ```
+
+## A table of a record's children
+
+**Goal:** a form shows the records that belong to the edited record, with
+{ui}`+` to add one and {ui}`✎` to edit one. Background:
+{doc}`/concepts/related-data`.
+
+**What you need:** a form for one row (the **row form**), and an attribute
+of the row's entity that points to the edited record (the **parent
+reference**). Example: the assignments
+{cls}`CameraLensMount2CameraProducer` point to their producer through
+{attribute}`cameraProducer <CameraLensMount2CameraProducer>`.
+
+**Steps:**
+
+1. Make sure the row form exists, here
+   {cfg}`lensMountMappingForm <DataForm>` with entity
+   `CAMERA_LENS_MOUNT_2_CAMERA_PRODUCER`. It may have an ordinary
+   selection list for the parent; opened from the table it is shown
+   locked with the edited record, opened from elsewhere it is a normal
+   choice.
+2. In the parent form's {ui}`elements`, add an element of {ui}`Type`
+   `GRID`, here {cfg}`lensMountMappings <DataFormElement>` in
+   {cfg}`cameraProducer <DataForm>`.
+3. Double-click it, choose the row form in {ui}`Data Form`, {ui}`Save`.
+4. Set its {ui}`Parent reference`, here {val}`cameraProducer`.
+5. Add the columns under its {ui}`tableColumns`
+   ([Column settings](#column-settings)).
+
+That is all: no entity provider, no filter expression, no context binding.
+The table shows the row form's records whose parent reference is the
+edited record, sorted by id; {ui}`+` opens the row form, and on save the
+server sets the parent reference to the edited record. Rows added to a
+record that is not saved yet wait and are saved with it.
+
+**Refinements:**
+
+- *Sort or filter further:* choose an {ui}`Entity Provider` of the same
+  entity type. Its sort and filters apply on top of the parent reference.
+  The real grid uses {cfg}`mountsForCurrentProducer <EntityProvider>` only
+  to sort the rows by
+  {attribute}`cameraLensMount.name <CameraLensMount2CameraProducer>`.
+- *A name for the row:* give the row form a {attribute}`label <DataForm>`
+  (type code `DataFormLabel`): {val}`LensMount Assignment` makes the
+  tooltip {ui}`Add LensMount Assignment` and the path
+  {ui}`New LensMount Assignment`.
+- *No {ui}`+`:* next recipe.
+
+The {ui}`Config issues` tab reports a parent reference that is no
+attribute of the rows or does not point to the form's entity type, a grid
+with neither provider nor row form, and a provider and row form of
+different entity types.
+
+## Switch off the add button
+
+**Goal:** users edit the rows of a list or table but cannot add new ones.
+
+**Steps:** double-click the list view (view node of type `ENTITY_LIST`) or
+the `GRID` element, clear {ui}`Allow add`, {ui}`Save`. This sets
+{attribute}`allowAdd <ViewNode>` or {attribute}`allowAdd <DataFormElement>`
+to `false`; {ui}`+` disappears, {ui}`✎` and delete stay. Without a value
+{ui}`+` is shown, as long as a data form is set.
+
+**Example:** the list {cfg}`Nikon <ViewNode>` shows only Nikon cameras;
+a camera added there would not be a Nikon, so it has no {ui}`+`. The same
+holds for {cfg}`Minolta <ViewNode>` and {cfg}`chinonCameras <ViewNode>`.
 
 ## Required fields
 
@@ -159,6 +227,13 @@ same checkbox; a new element starts as not editable.
 decides for each record instead of the checkbox: the form shows the field
 locked until the expression says yes, and the backend checks it again
 before saving and drops the value if it says no.
+
+**A locked selection list** (`ENTITY_SELECT`
+that is not editable, or bound to the table's parent reference when the
+form was opened from a table) shows the selected record as text, rendered with
+its entity renderer, and loads no list of choices. A record that no longer
+exists is shown as "(record 7 not found)"; a new row of a parent that is
+not saved yet shows "(will be assigned on save)".
 
 **A field of a related record** (a dotted binding such as
 `producer.foundationYear`) that is editable changes the related record
@@ -272,6 +347,32 @@ Renaming an element in the config editor updates these references
 automatically, and deleting an element removes the references to it. See the warning above for what happens with a code that does
 not exist.
 
+## Searchable selection lists
+
+**Goal:** a selection list with many records lets the user type to find
+one.
+
+There is nothing to switch on: a selection list with more than
+{codeval}`50 <cyrodracs/src/main/java/sciens/cyrodracs/appconfig/service/EntitySelectService.java SEARCH_THRESHOLD>`
+candidates becomes a search field by itself. It shows the first 50 matches
+and {ui}`N more, type to narrow`; the provider's filters still apply. What
+you configure is **where the typed text is looked for**: the search fields
+of the element's entity renderer ({attribute}`searchFields <EntityRenderer>`,
+set as described in
+[Set a field the editor does not show](#set-a-field-the-editor-does-not-show)).
+A record matches when one of them contains the text.
+
+**Example:** {cfg}`producerCaption <EntityRenderer>` has the search fields
+{attribute}`name <CameraProducer>`, {attribute}`foundationYear <CameraProducer>`
+and {attribute}`shutdownYear <CameraProducer>`; a producer selection list
+using it would find {rec}`Nikon <CameraProducer>` by {val}`nik`. In the
+camera catalog no selection list has more than 50 candidates yet, so all of
+them are still lists.
+
+Without search fields typing does not narrow; the {ui}`Config issues` tab
+gives the hint `SEARCH_WITHOUT_SEARCH_FIELDS` for a selection list whose
+entity has more than 50 records and whose renderer has none.
+
 ## Show a field only under a condition
 
 **Goal:** a form field is hidden until a condition holds.
@@ -355,7 +456,8 @@ can follow relations with dots and show parts only when a value exists:
 
 A column whose key ends at a related entity gets a filter (a picker where
 the user types to search) only if its renderer has **search fields**
-({attribute}`searchFields <EntityRenderer>`). The renderer's **sort fields**
+({attribute}`searchFields <EntityRenderer>`); the same search fields serve
+[searchable selection lists](#searchable-selection-lists). The renderer's **sort fields**
 ({attribute}`sortFields <EntityRenderer>`) set the order of the candidates.
 Both are set as described in *Set a field the editor does not show*. More on
 related records: {doc}`/concepts/related-data`.

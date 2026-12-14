@@ -2,8 +2,8 @@
 area: forms
 status: done
 topic: "GRID element, EditorStack, AddAction, context bindings, pending children"
-status_note: "latest: G1.6.8 / G1.6.9 / G7.8 — embedded-GRID hug-content sizing, row-count badge, pending-row dot-path resolution"
-shipped: 2026-05-03
+status_note: "G1–G9 done (G9.7: parentReference, row form dataFormRef/allowAdd, AddAction removed)"
+shipped: 2026-12-14
 ---
 
 # Grid Element Specification
@@ -48,7 +48,7 @@ proprietary mounts (X-Mount, created by Fuji) and adopted foreign mounts (M42, c
 | `EditorStack` + stack path tree (frontend) | Done (G5) |
 | Standalone ViewNode for CameraLensMount2CameraProducer | Done (G8) |
 | `EntitySelectService` nested relationship rendering | Done (G6.8 fix) |
-| Application-level cascade delete (`ViewDataService`) | Done (SQLite fix) |
+| Application-level cascade delete (`ViewDataService`) | Replaced in framework phase B (2026-12-14): a referenced row is refused (`ReferenceGuard`) |
 | Application-level unique constraint check (`DataFormPersistenceService`) | Done (SQLite fix) |
 | `ColumnRenderer.buildEntityContext` nested relationship support | Done (Mustache fix) |
 | Embedded-GRID vertical hug-content sizing (G1.6.8) | Done (shipped 2026-05-02) |
@@ -989,6 +989,8 @@ DataFormElement "lensMountMappings"
 
 ### G6.4 Context Binding: Target and Source
 
+> **Superseded (2026-12-14):** the parent link is now the GRID's `parentReference`; a source `ENTITY` no longer sets anything (G9.7).
+
 A contextBinding entry maps a **target** (child DataForm element code) to a **source**
 (expression referencing the parent context). The parent's `addAction` defines the injection
 context into the child.
@@ -1262,6 +1264,8 @@ Clicking an existing GRID row (or an edit icon) pushes an EditorFrame with:
 The edit flow reuses the same DataForm, same context bindings, same save/cancel lifecycle.
 
 ### G7.6 Pending Children: Backend Contract
+
+> **Superseded (2026-12-14):** `contextBindingTarget` is removed; pending rows name their table in `sourceElementCode` and the server sets the parent from its `parentReference` (G9.7).
 
 **Goal:** When a parent entity is saved together with pending children (collected while
 the parent had no ID), everything is persisted atomically in one transaction. This
@@ -1735,6 +1739,276 @@ ENTITY_LIST ViewNodes generically. The only prerequisite is that `lensMountMappi
 and `lensMountWithProducerCaption` EntityRenderer (G6.7) exist.
 
 ---
+
+## Task G9 — `parentReference`: tables of children (done)
+
+Planned 2026-12-13 (found in `lenses.md` L12; part of the framework step
+"parent–child tables", see `specifications.md`). Backend implemented
+2026-12-14 with frontend and conversion of the existing GRID (G9.7);
+the GRID's own form (`dataForm`, G9c) follows. An
+interactive explainer ("Children on a parent's form", as-is vs. planned)
+was published during the discussion.
+
+### G9.1 Problem
+
+A GRID that shows the children of the record being edited needs today:
+a provider with a hand-written filter expression ("children of the edited
+record, none while it is unsaved", e.g. `producerMountFilter`) **and** a
+context binding that sets the parent on "+" (`cameraProducer ← ENTITY`).
+The same fact, "the child points to the parent via `cameraProducer`", is
+stated twice, and nothing checks that both agree: a typo in one of them
+saves children that vanish from the table, without an error. The pattern
+repeats for every parent–child table (model → lenses, company → names,
+company → roles).
+
+### G9.2 Concept
+
+The GRID element gets one setting, **`parentReference`**: the reference of
+the child entity that points to the record being edited (e.g. `model`,
+`cameraProducer`). From it the framework derives:
+
+1. **Rows:** only children whose `parentReference` is the edited record;
+   none while the record is unsaved (its pending children are still shown,
+   G7.1.2).
+2. **Add:** "+" sets `parentReference` of the new child to the edited
+   record (no context binding needed); the field is locked and shown as
+   text (`filteredEntitySelect.md` F8).
+3. **Entity and sort:** the provider is **optional**. Without one, the
+   entity type comes from the form the AddAction opens, the sort is by
+   id.
+
+**One job per building block** (agreed with the user 2026-12-13, so
+administrators find one way, not three):
+
+| Block | Only job | Needed |
+|---|---|---|
+| `parentReference` | the parent–child link | always, for a table of children |
+| Provider | another sort or an extra filter (fixed conditions, conditions with computed values, filter expressions) | only to refine; required for tables that are not children and for list views |
+| Context binding | pre-filling *other* fields of a new child | only when needed; never the parent link |
+
+Filters combine with AND as today (`FilterExecutor`): `parentReference`
+filter + the provider's fixed conditions + its filter expression + the
+user's column filters. An expression contains only its own extra
+condition.
+
+### G9.3 Config check
+
+`ConfigIntegrityChecker` reports: a `parentReference` that is not a
+`@ManyToOne` of the child entity to the parent form's entity type; a
+context binding whose target is the `parentReference`; a GRID without
+`parentReference` and without provider.
+
+### G9.4 Open points for the review
+
+- **Paths** for read-only grandchildren (`parentReference:
+  model.producer.company`, "all lenses of a company"); "+" only for
+  one-step references.
+- Where the derived filter is applied (`GridDataService`, the row-count
+  baseline, column-filter pickers of the GRID) and how pending children
+  get the parent id (`DataFormPersistenceService.saveWithChildren`,
+  `PendingDotPathResolverService`), which today rely on the context
+  binding.
+- New config type rows (`AppConfigTypeSeeder`), admin editor proposals
+  for `parentReference` (child entity's references to the parent type).
+
+### G9.5 Migration and tests
+
+- The producer form's `lensMountMappings` is converted: `parentReference:
+  cameraProducer`; `producerMountFilter` and the context binding
+  `cameraProducerBinding` are removed; the provider becomes plain or is
+  dropped. Same behaviour, checked by the existing GRID tests plus a test
+  for "unsaved producer shows no rows".
+- New tests: rows filtered by `parentReference`; "+" sets the parent;
+  provider-less GRID; combination with a fixed filter condition; config
+  check findings.
+- Docs: the concept page "Related data" and the administrator how-tos are
+  rewritten didactically after implementation (`lenses.md` L7.2).
+
+### G9.6 Decisions (2026-12-14)
+
+Decided with the user on 2026-12-14 in a three-round discussion (interactive page "Parent–child tables discussion"), after the review `history/review-parent-child-2026-12-13.md`. The decisions answer the open points of G9.4 and the review's
+blockers.
+
+**Where the table finds its rows (R1: A).** `parentReference` names the
+reference *in the child* (the arrow `CameraLensMount2CameraProducer.cameraProducer`).
+Rejected alternative B: a `@OneToMany` list attribute on the parent class
+(`CameraProducer.lensMountMappings`) with a `DataBinding` on the GRID, like
+every other field. More uniform, but it adds attributes to domain classes
+only for screens, and the generated GraphQL schema would expose them
+(large lists, cycles). Domain classes stay unchanged.
+
+**Who sets the parent (Q1: B, the server).** The server resolves the
+GRID's `parentReference` and sets it on the new child itself, also for
+pending children of an unsaved parent; a value sent by the browser for that
+field is ignored. Consequences (review blockers 1, 2):
+- the child form's parent field needs no `Editable` and no writable
+  element; it is shown as locked text (`filteredEntitySelect.md` F8.1);
+- `PendingChild` / `EditorFrame` carry the GRID element instead of a
+  context-binding target; `DataFormPersistenceService.saveWithChildren`
+  and `PendingDotPathResolverService` derive the parent field from it;
+  `app_view.dart` no longer treats "the first binding" as the parent and
+  never drops a pending child silently.
+
+**Which records the table shows (Q4/R4: from the form).** The entity type
+comes from the form the GRID's AddAction opens. A provider is needed only
+for an extra filter or sort, or for a GRID without AddAction (e.g. a
+read-only table of grandchildren). Config check: provider and form entity
+types must match; a GRID with neither AddAction nor provider is an error;
+a dotted `parentReference` (grandchildren) is allowed only without "+".
+
+**Sort.** The explainer pages showed a sort line on the GRID for brevity.
+In the spec the sort stays in a provider (one job per block, review
+finding 8): converting `lensMountMappings` keeps a plain provider with
+`cameraLensMount.name ASC` and no filter expression.
+
+**Form of a table (R7: C, R11: `dataForm`; decided 2026-12-14).** A GRID
+names the form for its rows like a list view does: a setting `dataForm`
+(stored kind `GridDataFormRef`, the counterpart of `ViewNodeDataFormRef`),
+used by "+" and by double-click; `allowAdd` (`viewIntegration.md` V5.1)
+only decides whether "+" is shown. The `AddAction` piece (with
+`AddActionLabel` and `AddActionTarget`) is removed: the existing
+`addLensMountMapping` is converted, the "+" tooltip comes from the form's
+title, and future pre-fill bindings hang on the GRID. Reason: "AddAction"
+became a misnomer once "+" can be hidden, and one shape for every table
+(navigation or form) is learnt once. In the configuration trees of the
+docs the keyword is `dataForm` for list views and GRIDs alike.
+
+**Implementation details (round 9, 2026-12-14).** The GRID's stored
+field is named `dataFormRef` like `ViewNode.dataFormRef` (trees print
+`dataForm`). The text of the removed `AddActionLabel` moves to a new
+optional `label` on DataForm (fallback: the form's code), used for "+"
+tooltips and breadcrumbs of GRIDs and list views. The GRID's `allowAdd`
+is built in the phase that adds `dataFormRef` (G9c), not in V5. Database
+changes of every phase are repeatable SQL scripts in
+`cyrodracs/src/main/resources/db/migrations/`, applied by hand to dev,
+test and the UI-test snapshot for now. Implementation phases T, V5, F8,
+G9a, G9b, G9c, F9, D: review report
+`parley/projects/cyrodracs/framework/review-implementation.md` (parley, not versioned).
+
+**The child form's parent field (R12: A).** The child form configures its
+parent field plainly (an ENTITY_SELECT with binding and options, no lock
+setting). One form serves both ways in: opened from the parent's table the
+field is locked text set by the server; opened from a list (e.g. all
+mappings) it is a normal choice. No second form.
+
+**Context binding (Q3/R3: B, keep, build later).** After G9 its only job
+is pre-filling *other* fields of a new child from the parent, as an
+editable suggestion (`ENTITY.fieldPath`, never built). Examples kept for
+when a case needs it: a new lens takes its model's year as `fromYear`; a
+new company name starts where the previous one ended. Until then: the
+config check reports a binding whose target is the `parentReference`;
+the admin editor stops proposing bare `ENTITY` bindings; existing parent
+bindings are removed in the conversion.
+
+**From the review, adopted:**
+- One helper (working name `resolveGridSurface`: entity type, combined
+  filter with `parentReference`, sort) used by every place that reads a
+  GRID's rows today: `GridDataService` (rows, delete), the row-count
+  baseline, `PendingDotPathResolverService`, `EnumValuesService`,
+  `ColumnFilterMetadataService`, `PickerCandidatesService`,
+  `ConfigIntegrityChecker` (finding 3).
+- "No rows while the parent is unsaved" returns no rows without a query,
+  instead of `IS NULL` on the parent id, which would show orphans for a
+  nullable reference (finding 9).
+- Conversion of the existing GRID in all three DBs: dev, test, and the
+  UI-test snapshot `photracs.db`; update the example in `expressions.md`
+  E2.8 (`producerMountFilter`).
+- Tests first (Q7): UI tests for "+" in the producer's mount table and for
+  adding mappings to an unsaved producer, written against today's
+  behaviour before the conversion; backend tests with a provider-less
+  `parentReference` GRID, including a nullable reference.
+
+**Order of the framework step (Q7):** tests → `viewIntegration.md` V5 →
+`filteredEntitySelect.md` F8 → G9 → F9 → didactic docs rewrite → lenses.
+
+### G9.7 Implementation status (2026-12-14)
+
+Framework phases G9a, G9b1 (backend), G9b2 (frontend, conversion of
+`lensMountMappings`, removal of the context-binding path) and G9c1
+(`dataFormRef`/`allowAdd` on the GRID, `label` on DataForm, provider
+optional) and G9c2 (AddAction removed) are done.
+
+- **One helper** (G9a): {cls}`GridSurfaceResolver` decides a GRID's rows
+  (entity class, effective provider, "no rows"). All services in the list
+  above use it; the config check uses its static variant, because the
+  check runs while the configuration loads.
+- **Rows** (G9b1): with a `parentReference`, `resolveRows` ANDs
+  `<parentReference>.id = <edited record>` onto the provider's filter (a
+  copy; the stored provider is unchanged). For an unsaved record
+  `GridDataService` returns no rows without a query; the other services
+  get the condition `id IS NULL`, which never matches, so a nullable
+  reference never shows its orphans.
+- **Save** (G9b1): `DataFormDataInput.parent` (form, GRID element, parent
+  id) on a child saved from a table, and `PendingChildInput.sourceElementCode`
+  on pending rows, name the table. When it has a `parentReference`,
+  `DataFormPersistenceService` sets that reference to the parent record
+  and drops a value the browser sent for it, in the check before the save
+  and in the save.
+- **Old path removed** (G9b2): `contextBindingTarget` is gone from
+  `PendingChild` (Java, SDL, Dart); `PendingChildInput.sourceElementCode`
+  is now `String!`. `saveWithChildren` sets the parent of a pending row
+  from its table's `parentReference`; a pending row of a table without
+  one is refused before anything is saved.
+- **Frontend** (G9b2): "+" opens the AddAction's form with
+  `EditorFrame.parentLink` (form, GRID element, parent id); the child
+  form's element whose binding equals the `parentReference` is shown
+  locked, as text, with the parent; the save sends `parent`.
+  `_popEditor` never drops a pending row. The config editor offers a
+  "Parent reference" dropdown in the GRID panel (the row entity's
+  references to the form's entity type) and no longer proposes `ENTITY`
+  as a context-binding source.
+- **Conversion** (G9b2, migration `V0004__producer_mounts_parent_reference.sql`):
+  `lensMountMappings` has `ParentReference cameraProducer`; the context
+  binding `cameraProducerBinding` and the expression `producerMountFilter`
+  are deleted; `mountsForCurrentProducer` is a plain provider kept for its
+  sort `cameraLensMount.name ASC`. A context binding with source `ENTITY`
+  no longer does anything (warning `CONTEXT_BINDING_ENTITY_UNUSED`).
+- **Checks** (`ConfigIntegrityChecker`): `UNKNOWN_ATTRIBUTE` for a path
+  that does not exist; `PARENT_REFERENCE_WRONG_TYPE` when it does not lead
+  to one record of the form's entity type; `PARENT_REFERENCE_DOTTED_WITH_ADD`
+  for a dotted path on a GRID with "+"; hint `PARENT_REFERENCE_ALSO_BOUND`
+  for a context binding that fills the same field.
+- **Stored as** type `ParentReference` under `DataFormElement`
+  (migration `V0003__grid_parent_reference.sql`).
+- **Form of a table** (G9c1, migration `V0005__grid_data_form.sql`):
+  types `GridDataFormRef` (field `dataFormRef`) and `GridAllowAdd`
+  (`allowAdd`, "false" hides "+") under `DataFormElement`, `DataFormLabel`
+  (`label`) under `DataForm`. V0005 converted every AddAction: its target
+  became the GRID's `dataFormRef`, its label the target form's `label`
+  (`lensMountMappings` → `lensMountMappingForm`, "LensMount Assignment").
+  The frontend shows "+" when the GRID has a `dataFormRef` and `allowAdd`,
+  edit whenever it has one (until G9c2 the AddAction's target is the
+  fallback); the "+" tooltip and breadcrumb use the form's label. Without
+  a provider `GridSurfaceResolver.effectiveProvider` builds a plain one of
+  the row form's entity (no filter, sorted by id). Checks:
+  `GRID_WITHOUT_ROWS` (neither provider nor row form),
+  `GRID_FORM_TYPE_MISMATCH` (provider and row form name different
+  entities), and the row form must exist. Admin editor: "Data Form"
+  dropdown and "Allow add" checkbox in the GRID panel. Tests:
+  `GridRowFormTest` (6; provider-less table `e2eFormRows` in
+  test-config), flutter `grid_row_form_test.dart` (2) and the GRID panel
+  test.
+- **Tests:** `ParentReferenceTest` (11) on the test forms `e2eParentForm`
+  / `e2eMappingForm` / `e2eMountForm` of `test-config.sql`, including the
+  nullable reference camera → mapping; `GridSurfaceResolverTest` (3);
+  `PendingChildrenSaveTest` now saves through tables. Flutter:
+  `editor_stack_test.dart`, `pending_child_test.dart`,
+  `config_editor_add_action_test.dart` (parent reference dropdown).
+- **AddAction removed** (G9c2, migration `V0006__remove_add_action.sql`):
+  the rows and the types `AddAction`, `AddActionTarget`, `AddActionLabel`
+  are deleted; `AddAction.java`, `DataFormElement.addAction`, the GraphQL
+  type, the admin editor's AddAction panel and the frontend
+  `AddActionConfig` / `AddActionContextBinding` are gone. `ContextBinding`
+  now hangs directly on the GRID (`DataFormElement.contextBindings`, type
+  parent re-parented by V0006); its target choices are the elements of
+  the GRID's `dataFormRef` form; in the config editor tree a GRID has a
+  `contextBindings` collection instead of the `addAction` slot. The grid
+  widget's callback is `onAddRow` (was `onAddAction`); "+" needs
+  `dataFormRef` and `allowAdd`, edit needs `dataFormRef`. The check
+  `INCOMPLETE_ADD_ACTION` is gone; `GuideFindingsTest` tests
+  `anIncompleteContextBindingIsHinted` instead.
+
+- **Config editor follows the backend** (phase D, framework round 23 pref = A): the "Parent reference" dropdown takes the row entity from the provider, else from the row form (`_loadParentReferenceOptions`, `_resolveFormEntityType` in `app_config_detail_panel.dart`) and reloads when either changes, so the shortest configuration (row form + parentReference, no provider) can be entered. Test: `config_editor_grid_test.dart` "a table without provider takes the parent reference choices from its row form".
 
 ## Task G5–G8 Dependency Order
 

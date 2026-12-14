@@ -32,8 +32,12 @@ Generated from the `shipped` dates in the specs' front matter.
    F1); each fix comes with a test on the layer where the bug shows and
    deletes its `{known-issue}` boxes (done 2026-12-12, including the
    findings from re-checking the guides)
-4. Framework / application separation (below)
-5. The Lenses feature (below)
+4. Framework step "parent–child tables" (below; added 2026-12-13, found
+   while planning the lenses): `filteredEntitySelect.md` F8, F9,
+   `gridElement.md` G9, `viewIntegration.md` V5 (done 2026-12-14)
+5. The Lenses feature (below; moved before the separation by the user
+   on 2026-12-13): `lenses.md`
+6. Framework / application separation (below)
 
 ### ✅ Human-facing documentation: Developer Guide + Administrator Guide
 
@@ -84,28 +88,169 @@ Generated from the `shipped` dates in the specs' front matter.
   committed DB snapshot as test data; Developer Guide page "Testing".
   Next: the bug fixes ("Bug fixes: plan" below).
 
+### ✅ Framework step: parent–child tables (before the lenses)
+
+**Done 2026-12-14.** Phases A0a, A0b, A1, T, B, V5, F8, G9a, G9b1, G9b2,
+G9c1, G9c2, F9a, F9b and D (didactic rewrite of the concept page "Related
+data", the administrator how-tos and the tutorial) are built. The UI test
+for the searchable reference field (F9) moved to the lens phase P4 (the
+lenses are the first selection list above the threshold). Below: the plan
+as it was agreed.
+
+Added 2026-12-13. Planning the lenses ("create a lens from its model")
+showed that the most common form use case, "a table of the record's
+children with a +", needs workarounds today. Specified, not implemented;
+a rubber-duck review was started on 2026-12-13 (report:
+`cyrodracs_docs/history/review-parent-child-2026-12-13.md` if it
+finished).
+
+- `filteredEntitySelect.md` F8: a locked reference field shows its value
+  as text and loads no option list.
+- `filteredEntitySelect.md` F9: one reference field that becomes
+  searchable when there are many candidates (reuses the column-filter
+  picker).
+- `gridElement.md` G9: `parentReference` on a GRID states the parent–child
+  link once; filter, "+" filling, entity and sort are derived; one job per
+  building block (parentReference / provider / context binding).
+- `viewIntegration.md` V5: switching off "+" on a list view.
+- Afterwards: didactic rewrite of the concept page "Related data" and the
+  administrator how-tos (`lenses.md` L7.2), so administrators take the
+  shortest configuration.
+
+**Discussed and decided 2026-12-14** (three rounds, see `gridElement.md`
+G9.6, `filteredEntitySelect.md` F8.1, F9.1, `viewIntegration.md` V5.1).
+Phases (approved as plan 2026-12-14, each started only on request): T
+tests for today's behaviour → V5 → F8 → G9a helper → G9b parentReference →
+G9c GRID dataFormRef/allowAdd → F9 → D docs rewrite → lenses.
+
+**Revised after three reviews (2026-12-14; plan approved by the user after five reviews, round 19, F1):**
+A0a one test database → A0b migration tooling → A1 `Editable` alignment
+(16 rows + 3 type rows) → T → B delete fix (parallel to V5/F8) → V5 → F8 →
+G9a → G9b1 backend → G9b2 frontend and database conversion → G9c1 new table
+settings (AddAction still works) → G9c2 AddAction removed → F9a backend →
+F9b frontend → D (splits: round 18, see below). Step lists per phase live in the Work
+tab of the discussion tool (`parley/projects/cyrodracs/work/`). Reports:
+`parley/projects/cyrodracs/framework/review-3.md`, `parley/projects/cyrodracs/lenses/review-lens-phases-2.md`.
+Decided by the user (discussion "Framework changes", round 14):
+
+- The four old seeder tests are deleted in T (not kept as read-only checks).
+- One test database: the backend tests use the UI-test snapshot;
+  `cyrodracs_db/test/appConfig.db` retires (in A0). Migrations then go to
+  dev and the snapshot only.
+- The three unused hard-coded delete commands (`deleteCamera`,
+  `deleteCameraProducer`, `deleteCameraLensMount`) are removed in B.
+- From A1 on, the seeder only makes sure the setting kinds exist; every
+  change of stored data is a migration script; the one-time `Editable`
+  step leaves the seeder.
+
+**Fourth review (2026-12-14, report `parley/projects/cyrodracs/framework/review-4.md`):**
+every step checked against the code; the phase order is unchanged, about 40
+steps were corrected, merged or added (retiring the test DB moves to the
+start of A0; missing test and guide-page updates added). Decided by the
+user (round 16):
+
+- F9 is tested on an unbound test form with a select over all cameras
+  (no app form has a camera select).
+- The backend tests find the snapshot relative to the workspace
+  (`../photracs_tests_ui/snapshot/photracs.db`), like `test-config.sql`.
+- `cyrodracs_db/test/` is backed up once and then deleted.
+
+**Fifth review (2026-12-14, report `parley/projects/cyrodracs/framework/review-5.md`):**
+the step lists read as a whole. Fixed in the lists: X6 wording in A0a (the
+test session decides the database, the properties file has no DB lines),
+idempotent type inserts, `Editable` rows for new test elements, sharper
+"done when" lines; the rules shared by all phases (scripts `V<4 digits>`,
+never reused; find rows by code; `WHERE NOT EXISTS`; apply to dev and
+snapshot) go into the migration how-to of A0b. Decided by the user
+(round 18): A0 split into A0a/A0b (Y1); F9 drops the "save check" (the
+test form cannot save; F9 does not change saving) (Y2); G9c split into
+G9c1/G9c2 (Y3). F9 is split the same way into F9a/F9b (backend /
+frontend).
+
+**Progress (2026-12-14):** A0a done (one test database: backend tests on
+the UI snapshot, `cyrodracs_db/test/` retired), A0b done (numbered
+migrations `V<nnnn>__*.sql|.py`, `tools/apply-migrations.sh`, ledger
+`db_migration`, `MigrationsAppliedTest`, startup check,
+`tools/config-diff.sh`; how-to in `dev/howtos.md`), A1 done (`V0001`
+Editable alignment: dev and snapshot without drift; the seeder only
+ensures types, `SeederTypesMatchSnapshotTest`). Backend 159 tests, UI 22
+tests green. T done (old seeder tests deleted; `PendingChildrenSaveTest`,
+UI `ParentChildTest`; testkit `FormGrid.add`, `rowCount`,
+`EntityForm.keepAsPending`): backend 158, UI 24 green. B done (delete bug: `ReferenceGuard` on list and
+GRID delete, `deleteDependents` and the three camera delete mutations
+removed; `DeleteGuardTest`, UI `DeleteRefusedTest`): backend 162, UI 26
+green. Next: V5.
+
+**Session note (user, 2026-12-13):** a thorough discussion of these
+framework topics before anything is implemented. The user's summary: no
+fundamental mistake was made; the architecture evolved the usual way and
+now needs more use cases and refinement; nothing has been released to
+production.
+
 ### Next feature: Lenses (Objektive)
 
-- **🔜 Lens domain + bulk import** (not yet specified). Add lenses to
-  the domain model and import an existing list of **~8,000 lenses from
-  ~300 producers** (added to the roadmap 2026-12-10). Open questions
-  for the spec:
-  - Entity shape: `CameraLens` (name, producer, lens mount(s), focal
-    length / range, max aperture, release year, …) — which attributes
-    does the source list actually carry?
-  - Producer matching: ~300 source producers vs. the handful in
-    `CameraProducer` today — match by name, create missing ones,
-    handle spelling variants / aliases.
-  - Mount matching: link lenses to `CameraLensMount` (one or many per
-    lens; adapters out of scope?).
-  - Import mechanism: one-off import (CSV / JSON → SQL or a Java
-    importer) vs. a repeatable importer that can be re-run on an
-    updated list (idempotency, natural keys).
-  - Scale: first real data volume in the app — check ENTITY_LIST
-    paging, column-filter / picker performance (CF3.4.x DISTINCT
-    queries), and indexes on SQLite.
-  - AppConfig: ViewNode, DataForm, EntityProvider/Renderer for lenses;
-    possibly a lenses GRID on the producer and mount editors.
+- **🔜 Spec `lenses.md`** (draft 2026-12-13, waiting for review). A view
+  `lenses` with all ~8,000 lenses from the lens database of the knowhowAi
+  project, built without new framework concepts: companies with roles
+  (Party/Role) and name history, `CameraLensModel` + `CameraLens` (one per
+  mount), extended `CameraLensMount` with a kind, a one-time migration.
+  Implementation only on the user's explicit request.
+
+### ✅ Fixed (framework phase B, 2026-12-14): delete removes referencing rows one level deep
+
+Added 2026-12-13 (user: high priority; found in the lenses review,
+`lenses.md` L11 D2). Deleting a row through a list view
+(`ViewDataService.deleteDependents`, called from the generic delete
+endpoint, `viewIntegration.md` V2.3) bulk-deletes every row that points to
+it directly, without asking and without going further:
+
+- Today: deleting a producer silently deletes its cameras and mounts; rows
+  that point to those (mount mappings) are left pointing at deleted rows.
+- With the lenses: deleting the mount "Barrel" would delete all its
+  lenses; deleting a company would leave cameras and models pointing at
+  deleted roles.
+- Every `ENTITY_LIST` shows a delete action; no configuration switches it
+  off. Exceptions inside the bulk delete are swallowed (`catch (Exception
+  ignored)`).
+
+Direction agreed in principle: refuse to delete a row that other rows
+still reference, and say which ones. To be understood and decided like the
+other bugs (cause, exact code places, then the user decides the fix).
+
+**Cause (framework phase B, 2026-12-14).** The SQLite tables have no
+foreign keys (`camera`, `camera_lens_mount`,
+`camera_lens_mount_2_camera_producer` are created by Hibernate without
+`REFERENCES`), so the database refuses nothing; every guard has to be in
+the code. Five GraphQL mutations delete data rows
+(`DataMutationController`, SDL `GraphQLSchemaConfig:125-129`):
+
+| Mutation | Code | Used by the frontend | What it leaves behind |
+|---|---|---|---|
+| `deleteViewEntity` | `ViewDataService.delete:118` → `deleteDependents:145` | list delete (`app_view.dart:693`) | bulk-deletes every row pointing at the row, one level, no question; rows pointing at *those* stay, pointing at nothing; errors in the bulk delete swallowed (`catch (Exception ignored)`, `:156`). Example (snapshot): deleting producer ZeissIkon deletes mount M42, which 5 mappings of other producers use; these 5 and the 2 Chinon cameras using one of them are left broken. |
+| `deleteGridEntity` | `GridDataService.deleteGridEntity:140` | GRID row delete (`app_view.dart:1128`, message `grid.deleteError`) | no check at all: deleting the M42/Chinon mapping leaves 2 cameras pointing at it |
+| `deleteCamera` | `DataMutationController:76`, `cameraRepo.deleteById` | no | nothing references a camera today: harmless, but no guard |
+| `deleteCameraProducer` | `DataMutationController:79` | no | Nikon: 351 cameras, its mount and mappings left pointing at nothing |
+| `deleteCameraLensMount` | `DataMutationController:82` | no | M42: 6 mappings (and through them cameras) left broken |
+
+Both databases have no broken references today (checked 2026-12-14).
+
+**Decided (framework round 20, B1 = A):** refuse on every path and name
+the referrers (type, count, first ids); the `deleteDependents` cascade and
+the three camera-specific delete mutations go.
+
+**Fix (2026-12-14).** `ReferenceGuard.checkNotReferenced` (backend,
+`appconfig/service`) finds referrers through the JPA metamodel (every
+`@ManyToOne`/`@OneToOne` whose type is the row's class) and throws
+"Cannot delete <Type> <id>: still referenced by <n> <Type> (<first 5
+ids>) and …" (types sorted by name). `ViewDataService.delete` and
+`GridDataService.deleteGridEntity` call it before removing;
+`deleteDependents` is gone, and so are `deleteCamera`,
+`deleteCameraProducer`, `deleteCameraLensMount` (controller, repositories,
+SDL). Frontend: the list shows the message in a dialog
+(`list.deleteError`) and keeps the list (before, the whole view was
+replaced by "Delete failed"); the GRID already showed it
+(`grid.deleteError`). Tests: `DeleteGuardTest` (4; all red without the
+guard), UI `DeleteRefusedTest` (2).
 
 ### Small open items (no new spec needed)
 
@@ -476,8 +621,8 @@ binding). Test IDs now also in the testkit's `TestIds`.
   sent); compile check warns on setter calls.
 - Loop guard for expressions (instrument loops in the compiled code so
   a timed-out expression really stops).
-- Camera queries/mutations and the `deleteCameraProducer` cascade: with
-  the framework/application separation.
+- Camera queries: with the framework/application separation (the camera
+  delete mutations were removed in framework phase B).
 - A real sandbox for expressions (only if expressions ever become
   untrusted).
 
@@ -534,11 +679,20 @@ description, ✗ not a bug, + new (found by the review).
 | Slider/rating/select options can't be configured | ✔ (improvement) | to-do |
 | Entity-ref filter picker shows only 25 candidates | ✔ (improvement) | to-do |
 | Type-mismatch warning in the expression editor never fires | ✔ | to-do |
-| Camera queries/mutations unused; `DataMutationController` needs camera repositories | ✗ (separation track) | to-do |
-| `deleteCameraProducer` skips the dependent-row cascade | + | to-do (separation track) |
+| Camera queries unused (the delete mutations and camera repositories left `DataMutationController` in framework phase B) | ✗ (separation track) | to-do |
+| `deleteCameraProducer` skips the dependent-row cascade | + | done: mutation removed, every delete path refuses referenced rows (framework phase B) |
 
 ### Other open tracks
 
+- **Schema migrations** (added 2026-12-13, user; found in `lenses.md`
+  L12): the backend has no migration mechanism. Hibernate
+  (`ddl-auto=update`) only creates missing tables and adds missing
+  columns; it never drops or changes columns and cannot add NOT NULL
+  columns to existing tables on SQLite. The lenses step is the first real
+  change of existing tables and uses a hand-written script. Since the app
+  is now the master of its data, a versioned migration tool (e.g. Flyway
+  or Liquibase, applied to dev and test DB alike) is needed; a new
+  infrastructure concept, to be discussed.
 - **CF7 — Advanced Filter Editor v2** (`columnFilters.md`) — next larger feature: Nested AND/OR editor in
   EditorStack frame, session-only named filters, LITERAL + PARENT_ENTITY bindings.
   v1 (CF1–CF6) is shipped; see `columnFilters.md` "v1 implementation notes" for

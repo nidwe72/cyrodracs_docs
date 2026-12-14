@@ -7,7 +7,6 @@ covers:
     - src/main/java/sciens/cyrodracs/appconfig/EntityRenderer.java
     - src/main/java/sciens/cyrodracs/appconfig/DataForm.java
     - src/main/java/sciens/cyrodracs/appconfig/DataFormElement.java
-    - src/main/java/sciens/cyrodracs/appconfig/AddAction.java
     - src/main/java/sciens/cyrodracs/appconfig/ContextBinding.java
     - src/main/java/sciens/cyrodracs/appconfig/FilterNode.java
     - src/main/java/sciens/cyrodracs/appconfig/SortField.java
@@ -83,6 +82,7 @@ and paging need no configuration.
 |---|---|---|---|
 | create a form for one kind of record | a {cls}`DataForm` with {attribute}`entity <DataForm>`, e.g. {cfg}`camera <DataForm>` with `CAMERA` | double-click {ui}`dataForms`, {ui}`Add DataForm`; then {ui}`Entity` | {doc}`building-a-form` |
 | open a form from a list (add and edit) | {attribute}`dataFormRef <ViewNode>` | {ui}`Data Form` | {doc}`building-a-form` |
+| hide {ui}`+` on a list, keep editing (e.g. a filtered list) | {attribute}`allowAdd <ViewNode>` `false` | checkbox {ui}`Allow add` | {doc}`screens-and-navigation` |
 | add a field | a {cls}`DataFormElement` in {attribute}`elements <DataForm>` | double-click {ui}`elements`, {ui}`Add DataFormElement` | [tutorial, step 3](../admin/tutorial.md#step-3-a-data-form) |
 | choose the input of a field | {attribute}`type <DataFormElement>`, e.g. `INPUT_STRING`, `DATE_PICKER__YEAR_MONTH` | {ui}`Type` | {doc}`/reference/element-types` |
 | choose which attribute a field edits | {attribute}`dataBinding <DataFormElement>`; without it the element's code is used | {ui}`Data Binding` (needs the form's {ui}`Entity`) | {doc}`building-a-form` |
@@ -97,13 +97,16 @@ and paging need no configuration.
 | I want to … | Element and field | In the config editor | Explained in |
 |---|---|---|---|
 | pick a related record from a list | element {attribute}`type <DataFormElement>` `ENTITY_SELECT` with {attribute}`entityProviderRef <DataFormElement>` and {attribute}`entityRendererRef <DataFormElement>`, e.g. {cfg}`cameraProducer <DataFormElement>` | {ui}`Entity Provider`, {ui}`Entity Renderer` (shown for `ENTITY_SELECT`) | {doc}`related-data` |
+| let users type to find the record (above 50 candidates) | {attribute}`searchFields <EntityRenderer>` of the element's renderer; the field becomes searchable by itself | not in the editor yet | [searchable selection lists](../admin/howtos.md#searchable-selection-lists) |
 | offer only some records in that list | a {attribute}`filter <EntityProvider>` on the element's provider | the provider's {ui}`filter` | [filtered selection lists](../admin/howtos.md#filtered-selection-lists) |
-| show a table of related records inside a form | element {attribute}`type <DataFormElement>` `GRID`, e.g. {cfg}`lensMountMappings <DataFormElement>` | {ui}`Type` {ui}`GRID` | [tutorial, step 7](../admin/tutorial.md#step-7-an-embedded-table-grid) |
-| choose the rows of that table | {attribute}`entityProviderRef <DataFormElement>` of the grid | {ui}`Entity Provider` (shown for `GRID`) | {doc}`related-data` |
+| show a table of the record's children inside a form (shortest way) | element {attribute}`type <DataFormElement>` `GRID` with {attribute}`dataFormRef <DataFormElement>` and {attribute}`parentReference <DataFormElement>`, e.g. {cfg}`lensMountMappings <DataFormElement>` | {ui}`Type` {ui}`GRID`, {ui}`Data Form`, {ui}`Parent reference` | [how-to](../admin/howtos.md#a-table-of-a-records-children) |
+| sort or filter the rows of that table further | {attribute}`entityProviderRef <DataFormElement>` of the grid (optional; same entity as the row form) | {ui}`Entity Provider` (shown for `GRID`) | {doc}`related-data` |
+| show only the edited record's rows, and link new rows to it | {attribute}`parentReference <DataFormElement>` of the grid: the row's reference to the edited record, e.g. {attribute}`cameraProducer <CameraLensMount2CameraProducer>` | {ui}`Parent reference` (shown for `GRID`) | {doc}`related-data` |
 | choose its columns | {attribute}`tableColumns <DataFormElement>` | double-click {ui}`tableColumns`, {ui}`Add GridTableColumn` | {doc}`related-data` |
-| add and edit rows of that table | {attribute}`addAction <DataFormElement>` with {attribute}`targetDataFormRef <AddAction>`, e.g. {cfg}`addLensMountMapping <AddAction>` | {ui}`addAction` under the `GRID` element, then {ui}`Target Data Form` | [tutorial, step 7](../admin/tutorial.md#step-7-an-embedded-table-grid) |
-| name the new row in the breadcrumb | {attribute}`childLabel <AddAction>` | {ui}`Child Label` | {doc}`related-data` |
-| fill in the parent automatically in the row's form | {attribute}`contextBindings <AddAction>`: a {cls}`ContextBinding` with {attribute}`target <ContextBinding>` (element code) and {attribute}`source <ContextBinding>` `ENTITY`, e.g. {cfg}`cameraProducerBinding <ContextBinding>` | {ui}`Add ContextBinding` under {ui}`contextBindings`, then {ui}`Target element` and {ui}`Source` | {doc}`related-data` |
+| add and edit rows of that table | {attribute}`dataFormRef <DataFormElement>` of the grid: the form a row opens in, e.g. {cfg}`lensMountMappingForm <DataForm>` | {ui}`Data Form` (shown for `GRID`) | [tutorial, step 7](../admin/tutorial.md#step-7-an-embedded-table-grid) |
+| edit rows, but not add new ones | {attribute}`allowAdd <DataFormElement>` of the grid set to `false` | uncheck {ui}`Allow add` (shown for `GRID`) | {doc}`related-data` |
+| name the new row in the {ui}`+` tooltip and the breadcrumb | {attribute}`label <DataForm>` of the row form, e.g. {val}`LensMount Assignment` | not in the editor yet ([how-to](../admin/howtos.md#set-a-field-the-editor-does-not-show)) | {doc}`related-data` |
+| fill in the parent automatically in the row's form | the grid's {attribute}`parentReference <DataFormElement>`: the row form's element bound to it shows the parent, locked, and the server sets it on save | {ui}`Parent reference` | {doc}`related-data` |
 
 ## Dynamic behaviour
 

@@ -321,12 +321,14 @@ saveDataFormData(input: DataFormDataInput!)          → DataFormDataResult
 #### Entity deletion
 
 ```
-deleteCamera(id: Int!)                              → Boolean
-deleteCameraProducer(id: Int!)                      → Boolean
-deleteCameraLensMount(id: Int!)                     → Boolean
 deleteViewEntity(viewNodeCode: String!, id: Int!)   → Boolean
 deleteGridEntity(dataFormCode: String!, elementCode: String!, entityId: Int!) → Boolean
 ```
+
+Both refuse a row that other rows still reference, with a GraphQL error
+naming the referrers (`ReferenceGuard`, framework phase B, 2026-12-14).
+The camera-specific `deleteCamera`, `deleteCameraProducer` and
+`deleteCameraLensMount` were removed then.
 
 ### Mutation Return Pattern
 
@@ -390,21 +392,38 @@ input DataFormDataInput {
   entityId: Int
   values: JSON!
   pendingChildren: [PendingChildInput!]
+  parent: ParentLinkInput
+}
+
+input ParentLinkInput {
+  dataFormCode: String!
+  elementCode: String!
+  entityId: Int
 }
 ```
 
 Note: `values` uses the `JSON` scalar because values are `Map<String, Object>`.
+
+`parent` names the table a child form was opened from: the parent's form,
+its GRID element and the parent record. When that GRID has a
+`parentReference`, the server sets the reference to the parent and
+ignores a value sent for it (`gridElement.md` G9.7).
 
 ### PendingChildInput (recursive)
 
 ```graphql
 input PendingChildInput {
   dataFormCode: String!
-  contextBindingTarget: String!
+  sourceElementCode: String!
   values: JSON!
   pendingChildren: [PendingChildInput!]
 }
 ```
+
+`sourceElementCode` is the parent form's GRID element the row was added
+in; the server sets the parent from that table's `parentReference`. A
+pending row of a table without `parentReference` is refused before
+anything is saved.
 
 ### AddNodeInput
 

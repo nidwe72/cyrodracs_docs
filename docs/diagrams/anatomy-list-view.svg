@@ -38,7 +38,6 @@
   <rect x="191" y="76" width="729" height="34" fill="#F6F8FA"/>
   <text x="206" y="98" font-weight="bold">Nikon</text>
   <text x="256" y="98" class="muted" font-size="12">(351 total)</text>
-  <text x="836" y="99" font-size="18">+</text>
   <text x="862" y="98" class="muted" font-size="13">⊘</text>
   <text x="888" y="98" class="muted" font-size="14">↻</text>
 
@@ -75,6 +74,5 @@
   <a href="#marker-5" class="cy-marker-link" aria-label="Marker 5, explained in row 5 of the table below"><g class="marker"><circle cx="530" cy="153" r="12"/><text x="530" y="153">5</text></g></a>
   <a href="#marker-6" class="cy-marker-link" aria-label="Marker 6, explained in row 6 of the table below"><g class="marker"><circle cx="212" cy="320" r="12"/><text x="212" y="320">6</text></g></a>
   <line x1="212" y1="308" x2="207" y2="200" stroke="#57606A" stroke-width="1" stroke-dasharray="3 2"/>
-  <a href="#marker-6" class="cy-marker-link" aria-label="Marker 6, explained in row 6 of the table below"><g class="marker"><circle cx="812" cy="93" r="12"/><text x="812" y="93">6</text></g></a>
   <a href="#marker-7" class="cy-marker-link" aria-label="Marker 7, explained in row 7 of the table below"><g class="marker"><circle cx="700" cy="445" r="12"/><text x="700" y="445">7</text></g></a>
 </svg>
