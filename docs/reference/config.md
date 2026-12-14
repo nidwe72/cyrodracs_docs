@@ -2,7 +2,7 @@
 covers:
   cyrodracs: [src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTypeSeeder.java]
 verified:
-  cyrodracs: 587e720
+  cyrodracs: 0d7e670
 ---
 
 # Configuration elements

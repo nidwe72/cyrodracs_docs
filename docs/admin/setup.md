@@ -14,8 +14,8 @@ covers:
     - lib/graphql_client.dart
     - lib/home_page.dart
 verified:
-  cyrodracs: 587e720
-  cyrodracs_frontend: 57941b5
+  cyrodracs: 0d7e670
+  cyrodracs_frontend: b67c844
 ---
 
 # Setup and operation
@@ -61,7 +61,7 @@ internet once.
 
 ```{uml} ../diagrams/storage-model.puml
 :caption: The bootstrap database points to the application database.
-:alt: Storage model: appConfigBootstrap.db with APP_CONFIG_DATABASE pointing to appConfig.db with app_config_type, app_config_object and the entity tables.
+:alt: Storage model: appConfigBootstrap.db with APP_CONFIG_DATABASE pointing to appConfig.db with app_config_type, app_config_object, the migration ledger db_migration and the entity tables.
 ```
 
 There are two SQLite files the backend uses:

@@ -23,8 +23,8 @@ covers:
     - lib/models/form_values.dart
     - lib/app_config_editor/app_config_service.dart
 verified:
-  cyrodracs: 587e720
-  cyrodracs_frontend: 57941b5
+  cyrodracs: 0d7e670
+  cyrodracs_frontend: b67c844
 ---
 
 # Opening, editing and saving a form
@@ -161,8 +161,8 @@ editable dotted binding (`producer.foundationYear`) writes through to the
 related record: `DataFormPersistenceService.setProperty` follows the path
 and sets the last step on the related entity. Every new element gets
 {attribute}`editable <DataFormElement>` `false` (`AppConfigMutationService.addNode`);
-`AppConfigTypeSeeder` gave the existing elements explicit values once,
-when it created the type `Editable`.
+the elements that existed before editability was introduced got explicit
+values from the database migration `V0001__editable_alignment.sql`.
 
 **Mandatory** elements get a {ui}`*` after the label and a check in the
 form: {ui}`Submit` with an empty mandatory field shows
@@ -233,10 +233,21 @@ entity provider, or a dotted binding while not editable, it computes an
   (`ExpressionResolver.resolveBoolean`). Elements without a rule stay
   visible.
 - **options:** for an `ENTITY_SELECT`, the entities of its provider,
-  rendered with its renderer (`EntitySelectService.getOptions`). If the
+  rendered with its renderer (`EntitySelectService.candidates`). If the
   provider has an expression filter
   ({attribute}`filterInjectableRef <EntityProvider>`), that filter
-  sees the editor entity.
+  sees the editor entity. Above
+  {codeval}`50 <cyrodracs/src/main/java/sciens/cyrodracs/appconfig/service/EntitySelectService.java SEARCH_THRESHOLD>`
+  candidates no options are sent: the state is `searchable`, with
+  `totalCount` and the text of the current value (`label`), and the field
+  becomes a search field that asks `entitySelectCandidates` with the typed
+  text as the user types (at most 50 matches, then
+  {ui}`… more, type to narrow`).
+- **label instead of options:** a locked `ENTITY_SELECT` (not editable by
+  configuration or rule, or named in `lockedElements` by the form because
+  it is bound to the parent row) gets only the text of its record
+  (`EntitySelectService.renderOne`), or `missing` when the record does not
+  exist; the form shows it as text with a lock icon.
 - **editable:** for an element with an editability rule, the rule's
   result for the editor entity.
 - **value:** for a not editable element with a dotted binding, the value
@@ -329,7 +340,7 @@ other; expressions never run inside the write transaction.
 **Check (read-only).** `DataFormPersistenceService.checkBeforeSave`
 (`@Transactional(readOnly = true)`) works on the record as stored (loaded
 by id) or on a new instance, for the parent and, recursively, for every
-pending child (with the unsaved parent as the value of its bound field):
+pending child (with the unsaved parent set as its grid's parent reference):
 
 - *Editability rules:* for each element with an editability rule that has
   a value in the request, the rule's expression is run against the stored
@@ -440,10 +451,10 @@ and the list reloads.
 | Edit/add click, editor stack, pending children | `cyrodracs_frontend/lib/app/app_view.dart` (`_editEntity`, `_addEntity`, `_pushEditor`, `_popEditor`, `_buildEditorView`, `_buildDataFormByCode`) |
 | Editor frames, {cls}`PendingChild` | `cyrodracs_frontend/lib/models/editor_stack.dart` |
 | Field widgets, evaluation, save request, grid | `cyrodracs_frontend/lib/basic/form_renderer_view.dart` (`_updateValue`, `_evaluateForm`, `_persistEntity`, `_buildField`, `_GridField`) |
-| `appConfig`, `evaluateDataForm`, `entitySelectOptions` requests | `cyrodracs_frontend/lib/app_config_editor/app_config_service.dart` |
-| GraphQL entry points | {cls}`DataFormQueryController` (`dataFormData`, `evaluateDataForm`), `ViewQueryController.gridData`, {cls}`DataMutationController` (`saveDataFormData`, `deleteGridEntity`) |
+| `appConfig`, `evaluateDataForm`, `entitySelectOptions`, `entitySelectCandidates` requests | `cyrodracs_frontend/lib/app_config_editor/app_config_service.dart` |
+| GraphQL entry points | {cls}`DataFormQueryController` (`dataFormData`, `evaluateDataForm`, `entitySelectCandidates`), `ViewQueryController.gridData`, {cls}`DataMutationController` (`saveDataFormData`, `deleteGridEntity`) |
 | Check, then save | {cls}`DataFormSaveService` |
 | Loading and saving, all checks | {cls}`DataFormPersistenceService` (`load`, `checkBeforeSave`, `save`, `saveWithChildren`) |
-| Visibility, editability, options, dotted values | `DataFormEvaluationService.evaluate`, `EntitySelectService.getOptions` |
+| Visibility, editability, options, dotted values | `DataFormEvaluationService.evaluate`, `EntitySelectService.candidates`, `EntitySelectService.renderOne` |
 | Grid rows | `GridDataService.getGridData`; which rows: {cls}`GridSurfaceResolver` |
 | Editor entity from form values | `EditorEntityBuilder.buildFromFormState` |

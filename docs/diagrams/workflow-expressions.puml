@@ -28,8 +28,8 @@ database "SQLite\nappConfig.db" as DB
 == Run: a form is opened or a field changes ==
 User -> FRV : open form / change\na reloadOnChangeOf field
 FRV -> FRV : _evaluateForm(changedElement)\n_buildFormState()
-FRV -> DQC : query evaluateDataForm(\ndataFormCode, entityId,\nchangedElement, formState)
-DQC -> DES : evaluate(dataFormCode, entityId,\nchangedElement, formState)\n@Transactional(readOnly = true)
+FRV -> DQC : query evaluateDataForm(\ndataFormCode, entityId,\nchangedElement, formState,\nlockedElements)
+DQC -> DES : evaluate(dataFormCode, entityId,\nchangedElement, formState,\nlockedElements)\n@Transactional(readOnly = true)
 DES -> EEB : buildFromFormState(class,\nentityId, formState)
 EEB -> DB : find related entities\n(ManyToOne ids)
 EEB --> DES : transient editor entity
@@ -48,7 +48,7 @@ group visibility or editability rule (BOOLEAN_VALUE)
   ER --> DES : Boolean → visible / editable
 end
 group options of an entity select (FILTER)
-  DES -> ESS : getOptions(provider, renderer,\ndataFormCode, entityId, formState)
+  DES -> ESS : candidates(provider, renderer,\ndataFormCode, entityId, formState,\nnull, SEARCH_THRESHOLD)
   ESS -> FE : executePagedQuery(provider,\nentityClass, …, context)
   FE -> FE : materialiseFilter(provider, context)
   FE -> ER : resolveFilter(filterInjectableRef, ctx)
@@ -62,7 +62,7 @@ group options of an entity select (FILTER)
   ESS --> DES : options (id, label)
 end
 DES --> DQC : ElementState per element
-DQC --> FRV : elements { visible editable\noptions value }
+DQC --> FRV : elements { visible editable\noptions value label\nsearchable totalCount }
 FRV --> User : hide / show fields,\nnew option lists
 
 == Edit: compile check in the configuration editor ==

@@ -10,8 +10,8 @@ covers:
     - lib/app_config_editor/app_config_service.dart
     - lib/basic/form_renderer_view.dart
 verified:
-  cyrodracs: 587e720
-  cyrodracs_frontend: 57941b5
+  cyrodracs: 0d7e670
+  cyrodracs_frontend: b67c844
 ---
 
 # 2. Screens and navigation
@@ -128,8 +128,10 @@ Both use the form named in the view node's {attribute}`dataFormRef <ViewNode>`.
 (checkbox {ui}`Allow add`): on a filtered list such as {cfg}`Nikon <ViewNode>`
 a new record would not match the filter, so the list offers editing only.
 A list without a form has neither: it can be viewed and rows can be
-deleted, but not edited or added. Because the list names the form, and not
-the other way round, one form can serve many lists.
+deleted, but not edited or added. A record that other records still
+point to, such as a producer that cameras name, is never deleted: a dialog
+{ui}`Not deleted` names the referring records. Because the list names the
+form, and not the other way round, one form can serve many lists.
 
 A form can also be opened from inside another form: a table of related
 records in a form (a grid) opens its own form for a row. In the camera

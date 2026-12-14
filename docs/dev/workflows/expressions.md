@@ -29,8 +29,8 @@ covers:
     - lib/app_config_editor/app_config_service.dart
     - lib/app_config_editor/expression_editor_dialog.dart
 verified:
-  cyrodracs: 587e720
-  cyrodracs_frontend: 57941b5
+  cyrodracs: 0d7e670
+  cyrodracs_frontend: b67c844
 ---
 
 # Expressions: compile and run
@@ -212,7 +212,9 @@ flag.
 ### 5. Filters: `filterInjectableRef`
 
 For an element with an entity provider (a drop-down), the service calls
-`EntitySelectService.getOptions` with the same form values. If the provider
+`EntitySelectService.candidates` with the same form values (a locked
+drop-down gets only the text of its record, without a query of the
+provider). If the provider
 has a {attribute}`filterInjectableRef <EntityProvider>`, it builds the same kind of context and calls
 `FilterExecutor.executePagedQuery` with it.
 
@@ -232,11 +234,15 @@ has a {attribute}`filterInjectableRef <EntityProvider>`, it builds the same kind
 
 Both are joined with AND (a missing part is simply left out), and then the
 query runs as for a list view (see {doc}`list-view`). Each row is rendered
-with the element's entity renderer into an option.
+with the element's entity renderer into an option. A drop-down with more
+than 50 candidates gets no options but becomes a search field; each search
+(query `entitySelectCandidates`, `EntitySelectService.candidatesFor`) runs
+the same filter with the same context.
 
 ### 6. Back in the browser
 
-The answer contains, per element, `visible`, the `options`, `editable` and,
+The answer contains, per element, `visible`, the `options` (or, for a
+locked or searchable drop-down, the `label` of its record), `editable` and,
 for read-only dotted fields, the `value`. {cls}`FormRendererView` skips
 hidden elements when it builds the rows, rebuilds drop-downs whose options
 changed with the new list, and keeps a field with an editability rule
@@ -248,7 +254,7 @@ locked until the answer says `editable`.
 |---|---|
 | `DataFormEvaluationService.evaluate` (visibility, drop-down options) | `editor` from form values, `formState` |
 | `DataFormEvaluationService.evaluate` (editability) | `editor` = the record as stored; for a new record, from the form values; `formState` |
-| `EntitySelectService.getOptions` with a data form code | `editor` from form values, `formState` |
+| `EntitySelectService.candidates` with a data form code (options in the evaluation, query `entitySelectCandidates`) | `editor` from form values, `formState` |
 | `GridDataService.getGridData` (grids inside a form, query `gridData`) | `editor` from form values or the saved entity, `formState` |
 | `DataFormPersistenceService.checkBeforeSave`, editability rules | `editor` = the record as stored (for a new record: a temporary record with the form values), `formState` = the form values |
 | `DataFormPersistenceService.checkBeforeSave`, filtered drop-downs | `editor` = a temporary record with the form values, `formState` = the form values |
@@ -265,8 +271,8 @@ otherwise; it is never written and is dropped afterwards) and, for every
 drop-down whose provider filters by an expression, asks whether the
 selected record is among the provider's rows. It runs one query, with the
 selected id added to the filter. Unsaved rows of a grid
-(pending children) are checked the same way, with the unsaved parent as
-the value of their bound field. Then the save itself runs, in a write
+(pending children) are checked the same way, with the unsaved parent set
+as their grid's parent reference. Then the save itself runs, in a write
 transaction without any expression. So a filter is enforced on the server,
 not only in the drop-down.
 
@@ -325,7 +331,8 @@ saves it like any other field (see {doc}`config-editor`).
   a list view that uses one.
 - **Drop-downs wait for the evaluation.** In a form, an
   {cls}`_EntitySelectField` takes its options from the `evaluateDataForm`
-  answer, where the filter expression has run. Only if that answer fails or
+  answer, where the filter expression has run (a searchable one asks
+  `entitySelectCandidates` with the form values). Only if that answer fails or
   brings no options for it does it load them with the query
   `entitySelectOptions`, which has no form context and so no filter
   expression.
@@ -368,7 +375,7 @@ saves it like any other field (see {doc}`config-editor`).
 | What the code can see | {cls}`InjectionContext`, {cls}`FilterInjectable`, {cls}`BooleanInjectable` |
 | Editor entity from form values | `EditorEntityBuilder.buildFromFormState` |
 | Static + expression filter merge | `FilterExecutor.materialiseFilter` |
-| Visibility and options of form elements | `DataFormEvaluationService.evaluate`, `EntitySelectService.getOptions` |
+| Visibility and options of form elements | `DataFormEvaluationService.evaluate`, `EntitySelectService.candidates` |
 | Grids in forms | `GridDataService.getGridData` |
 | Compile check and autocomplete data | {cls}`ExpressionQueryController`, {cls}`CompileCheckService`, {cls}`ExpressionTypeResolver` |
 | Form side | `cyrodracs_frontend/lib/basic/form_renderer_view.dart` (`_evaluateForm`, `_isElementVisible`) |

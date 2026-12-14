@@ -26,8 +26,8 @@ covers:
   cyrodracs_frontend:
     - lib/basic/form_renderer_view.dart
 verified:
-  cyrodracs: 587e720
-  cyrodracs_frontend: 57941b5
+  cyrodracs: 0d7e670
+  cyrodracs_frontend: b67c844
 ---
 
 # 5. Dynamic forms
@@ -222,6 +222,9 @@ Both are written for the camera entities; the mechanism is not.
   depend on it (directly or through a chain) are emptied and evaluated again.
   Their visibility, editability and choices are computed, also for elements
   that end up hidden.
+- **While the user types** in a searchable selection list (one with more
+  than 50 candidates, see {doc}`related-data`), each search runs the
+  provider's filter expression again with the current form values.
 - **When the form is saved**, the backend first checks, in a separate
   read-only step, every selection list whose provider uses a filter
   expression: the expression runs again with the values being saved, and a

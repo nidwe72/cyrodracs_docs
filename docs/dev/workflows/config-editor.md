@@ -26,8 +26,8 @@ covers:
     - lib/models/app_config_node.dart
     - lib/app/app_view.dart
 verified:
-  cyrodracs: 587e720
-  cyrodracs_frontend: 57941b5
+  cyrodracs: 0d7e670
+  cyrodracs_frontend: b67c844
 ---
 
 # The AppConfig editor
@@ -178,8 +178,8 @@ unchecked) and {ui}`Parent reference` (`_parentReferenceDropdown`). The
 same {ui}`Data Form` dropdown and {ui}`Allow add` checkbox serve list
 views; `_onSave` sends them as `ViewNodeDataFormRef`/`ViewNodeAllowAdd`
 for a view and as the `Grid…` kinds for a `GRID`. The parent reference
-offers the references of the provider's entity type that point to the
-form's entity type (`_loadParentReferenceOptions`, from the binding
+offers the references of the rows' entity type (the provider's, else
+the row form's) that point to the form's entity type (`_loadParentReferenceOptions`, from the binding
 proposals); it is saved as `ParentReference`. Under a `GRID` element the
 tree shows the collections {ui}`tableColumns` and {ui}`contextBindings`
 (collection nodes built in `AppConfigNode.fromJson`), so columns and
@@ -306,7 +306,10 @@ in a single transaction:
    record of the form's entity type (`PARENT_REFERENCE_WRONG_TYPE`), a
    dotted path on a grid that shows {ui}`+`
    (`PARENT_REFERENCE_DOTTED_WITH_ADD`), and, as a hint, a context binding
-   that fills the same field (`PARENT_REFERENCE_ALSO_BOUND`). A visibility or editability rule naming an expression that is
+   that fills the same field (`PARENT_REFERENCE_ALSO_BOUND`). A reference
+   field with more than 50 candidates becomes a search field; if its
+   entity renderer has no search fields, typing cannot narrow it, which is
+   a hint (`SEARCH_WITHOUT_SEARCH_FIELDS`). A visibility or editability rule naming an expression that is
    not `BOOLEAN_VALUE` is a warning (`WRONG_EXPRESSION_KIND`). A data
    binding that names no attribute is also marked on the element
    (`bindingProblem`): the form shows it as broken and never writes it.

@@ -9,6 +9,7 @@ covers:
     - src/main/java/sciens/cyrodracs/appconfig/service/ColumnFilterMetadataService.java
     - src/main/java/sciens/cyrodracs/appconfig/service/PickerCandidatesService.java
     - src/main/java/sciens/cyrodracs/appconfig/service/EnumValuesService.java
+    - src/main/java/sciens/cyrodracs/appconfig/service/GridSurfaceResolver.java
     - src/main/java/sciens/cyrodracs/appconfig/service/UserFilterInputs.java
     - src/main/java/sciens/cyrodracs/appconfig/service/ViewDataService.java
     - src/main/java/sciens/cyrodracs/appconfig/service/FilterExecutor.java
@@ -31,8 +32,8 @@ covers:
     - lib/widgets/grid/trina_grid_adapter.dart
     - lib/widgets/grid/trina_grid_header.dart
 verified:
-  cyrodracs: 587e720
-  cyrodracs_frontend: 57941b5
+  cyrodracs: 0d7e670
+  cyrodracs_frontend: b67c844
 ---
 
 # Column filters and sorting
@@ -183,7 +184,8 @@ current user filter. `PickerCandidatesService.getCandidates`:
   list view that is the provider's fixed conditions
   (`FilterExecutor.listViewFilter`, no expressions); in a grid inside a
   form, the filter with its expressions run for the edited record
-  (`materialiseFilter`). For simple cases it rewrites the row filter into a filter
+  (`materialiseFilter`), and, for a grid with a parent reference, only
+  that record's rows (`GridSurfaceResolver.resolveRows`). For simple cases it rewrites the row filter into a filter
   on the candidate entity; otherwise it uses a `SELECT DISTINCT` subquery
   over the rows. If the flag is false, all entities of the target type are
   candidates;
@@ -309,7 +311,8 @@ The same merged filter is used for the count query, so the page count
 ## Good to know
 
 - **Only the first 25 picker candidates are shown.** The entity picker always
-  asks for page 0 with size 25; type to narrow the list.
+  asks for page 0 with size 25; when more match, the list ends with a line
+  such as {ui}`12 more, type to narrow`.
 - **One value per picker.** Entity and enum filters select exactly one
   value (`EQUALS`); there is no multi-select.
 - **Filters and sort are reset when another view is opened**

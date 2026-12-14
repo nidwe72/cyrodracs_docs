@@ -25,7 +25,7 @@ DES -> DES : resolveAffectedElements(camera, cameraProducer)\n= cameraLensMount2
 DES -> DES : editor = the camera as entered,\nwith the new producer
 DES -> ER : resolveBoolean(isCameraProducerSelected)
 ER --> DES : true, so the field is visible
-DES -> ESS : getOptions(mountsForCamera,\nmountMappingCaption, formState)
+DES -> ESS : candidates(mountsForCamera,\nmountMappingCaption, formState)
 ESS -> FE : executePagedQuery(mountsForCamera, context)
 FE -> ER : resolveFilter(cameraMountFilter)
 ER --> FE : cameraProducer id EQUALS\nthe new producer's id

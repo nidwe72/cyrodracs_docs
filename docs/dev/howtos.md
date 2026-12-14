@@ -43,8 +43,8 @@ covers:
     - lib/app_config_editor/app_config_service.dart
     - lib/app_config_editor/expression_editor_dialog.dart
 verified:
-  cyrodracs: 587e720
-  cyrodracs_frontend: 57941b5
+  cyrodracs: 0d7e670
+  cyrodracs_frontend: b67c844
 ---
 
 # How-to guides
@@ -132,8 +132,8 @@ backend tests run on a fresh temporary copy of the UI-test snapshot
 is created in that copy on every test run; the snapshot stays unchanged.
 
 A Spring Data repository (like {cls}`CameraLensMountRepository`) is optional. The
-framework does not use repositories; only the camera-specific query and
-delete endpoints and the tests do.
+framework does not use repositories; only the camera-specific query
+endpoints ({cls}`CameraQueryController`) and the tests do.
 
 ### 2. Register the class in `DataFormEntityType`
 
@@ -485,7 +485,7 @@ compiled and run: {doc}`workflows/expressions`.
 Every change of stored data in the databases (configuration rows, new
 tables, data imports) is a numbered script, applied to **both** databases:
 the development database `cyrodracs_db/appConfig.db` and the test database
-`photracs_tests_ui/snapshot/photracs.db` (framework phase A0b). Hibernate
+`photracs_tests_ui/snapshot/photracs.db`. Hibernate
 still adds new tables and columns of new entities by itself
 (`ddl-auto=update`); everything else goes through a script.
 

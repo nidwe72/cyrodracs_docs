@@ -41,6 +41,14 @@ package "appConfig.db" {
     enum_value : VARCHAR
   }
 
+  entity db_migration {
+    * version : TEXT <<PK>>
+    --
+    * name : TEXT
+    * sha256 : TEXT
+    * applied_at : TEXT
+  }
+
   entity "domain tables" as domain {
     camera, camera_producer,
     camera_lens_mount,

@@ -52,11 +52,11 @@ par embedded grid
   GDS --> VQC : rows, one value per column
   VQC --> GF : items, totalCount, baselineTotal
 else initial evaluation
-  FR -> DFQ : query evaluateDataForm\n(dataFormCode, entityId)
-  DFQ -> ES : evaluate(dataFormCode, entityId,\nnull, formState)
-  ES -> ES : visibility + editability rules:\nresolveBoolean(...)\nselect options: getOptions(...)\ndotted values: resolveValue(...)
+  FR -> DFQ : query evaluateDataForm\n(dataFormCode, entityId,\nlockedElements)
+  DFQ -> ES : evaluate(dataFormCode, entityId,\nnull, formState, lockedElements)
+  ES -> ES : visibility + editability rules:\nresolveBoolean(...)\nselect options: candidates(...)\n(locked select: renderOne(...))\ndotted values: resolveValue(...)
   ES --> DFQ : ElementState per element
-  DFQ --> FR : visible, editable,\noptions, value
+  DFQ --> FR : visible, editable,\noptions or label, value
 end
 
 == Edit a field ==

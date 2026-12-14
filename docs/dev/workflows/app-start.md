@@ -15,6 +15,7 @@ covers:
     - src/main/java/sciens/cyrodracs/graphql/controller/AppConfigQueryController.java
     - src/main/java/sciens/cyrodracs/graphql/controller/AppConfigSchemaController.java
     - src/main/java/sciens/cyrodracs/graphql/controller/AppConfigMutationController.java
+    - src/main/java/sciens/cyrodracs/migration/MigrationStartupCheck.java
   cyrodracs_frontend:
     - lib/main.dart
     - lib/home_page.dart
@@ -22,8 +23,8 @@ covers:
     - lib/app_config_editor/app_config_service.dart
     - lib/models/app_config_node.dart
 verified:
-  cyrodracs: 587e720
-  cyrodracs_frontend: 57941b5
+  cyrodracs: 0d7e670
+  cyrodracs_frontend: b67c844
 ---
 
 # App start and configuration loading
@@ -274,8 +275,9 @@ From here, a double-click on an entry opens the view, see
   configuration. If the view tree is suddenly empty, check the paths first.
 - **Existing types are never updated.** `ensureType` only creates missing
   types. If the parent, field name or Java type of an existing type is
-  changed in `seedTypes()`, the database keeps the old values until the row
-  is fixed by hand.
+  changed in `seedTypes()`, the database keeps the old values until a
+  migration script changes the row (see {doc}`../howtos`, "Write and
+  apply a database migration").
 - **Broken configuration does not stop the backend.** An entry of
   {attribute}`reloadOnChangeOf <DataFormElement>` that names no sibling
   element, an unknown enum value or a duplicate code is skipped at start

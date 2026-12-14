@@ -18,8 +18,8 @@ covers:
     - lib/app/app_view.dart
     - lib/basic/form_renderer_view.dart
 verified:
-  cyrodracs: 587e720
-  cyrodracs_frontend: 57941b5
+  cyrodracs: 0d7e670
+  cyrodracs_frontend: b67c844
 ---
 
 # Tutorial: build an application
@@ -298,7 +298,7 @@ for one row, and the attribute of a row that points to the edited record.
 
 ```text
 lensMountMappings          GRID
-├─ dataForm                lensMountMappingForm
+├─ dataFormRef             lensMountMappingForm
 ├─ parentReference         cameraProducer
 └─ tableColumns
    ├─ col_mount            key cameraLensMount          header Lens Mount  renderer lensMountCaption

@@ -18,9 +18,9 @@ covers:
     - testkit/src/main/java/cyrodracs/testkit
     - suite/src/test/java/photracs/tests/ui
 verified:
-  cyrodracs: 587e720
-  cyrodracs_frontend: 57941b5
-  photracs_tests_ui: 67b3d07
+  cyrodracs: 0d7e670
+  cyrodracs_frontend: b67c844
+  photracs_tests_ui: 704d188
 ---
 
 # Testing
@@ -42,8 +42,10 @@ The design and its decisions are in the spec `testing.md`.
 The UI tests are a small **smoke set**: what a person would click through
 after a change to see that the app still works. Opening lists, filtering,
 sorting, paging, opening forms, creating, editing and deleting a camera,
-the admin view with its {ui}`Config issues` list, and keeping open forms
-across a tab switch or a configuration change. They run against the real backend and the real Flutter
+the admin view with its {ui}`Config issues` list, keeping open forms
+across a tab switch or a configuration change, tables of children (rows
+added in a form, also before the parent is saved), and a delete that is
+refused because the record is still referenced. They run against the real backend and the real Flutter
 web app, with Playwright for Java and JUnit 5.
 
 ### Running them
@@ -58,8 +60,8 @@ photracs_tests_ui/run.sh --help              # all options
 The output is a few lines:
 
 ```text
-UI tests  snapshot 2026-12-11 (96b75abfabd5)  backend 587e720  frontend 57941b5
-PASS 22  FAIL 0  SKIP 0   44 s
+UI tests  snapshot migrations V0006 (64fc663820a4)  backend 0d7e670  frontend b67c844
+PASS 27  FAIL 0  SKIP 0   58 s
 ```
 
 A failed test adds its name, the first line of the error with the element
@@ -231,8 +233,8 @@ the photo app; they work for any application built on cyrodracs:
 |---|---|
 | `UiTest` | marks a test class: one browser per class, trace and screenshot kept only for failed tests |
 | `FlutterUi` | open the app, double tap, wait for a GraphQL operation, type, read text |
-| `EntityList` | an entity list: open, total, filter, sort, pages, row IDs, cells, add, edit, delete |
-| `EntityForm`, `Field`, `FormGrid` | an open form: field values (also of locked fields), typing, choosing in a select, saving; GRID elements: rows, pending rows, "+" (`FormGrid.add`) and keeping a child row as pending (`EntityForm.keepAsPending`) |
+| `EntityList` | an entity list: open, total, filter, sort, pages, row IDs, cells, add, edit, delete, a refused delete (`deleteRefused`) |
+| `EntityForm`, `Field`, `FormGrid` | an open form: field values (also of locked fields, `Field.isLocked`), typing, choosing in a select, saving; GRID elements: rows, pending rows, "+" (`FormGrid.add`), deleting a row, and keeping a child row as pending (`EntityForm.keepAsPending`) |
 | `GraphQl` | expected values from the backend |
 | `TestIds` | builds the test IDs; it must match `testId()` calls in the frontend |
 
@@ -272,7 +274,7 @@ and need no backend. Two helpers in `cyrodracs_frontend/test/support`:
   records every call for assertions.
 - `form_harness.dart`: `pumpForm(tester, [element(...), ...])` renders a
   `FormRendererView` for the given elements (JSON as the app receives
-  it), with optional initial values and entity id. `element(...)` makes
+  it), with optional initial values, entity id and `onGridAction`. `element(...)` makes
   a field editable unless its binding is dotted, as the configuration
   does for existing elements.
 - `finders.dart`: `byTestId(id)` finds a widget wrapped with `testId`.

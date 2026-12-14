@@ -22,6 +22,7 @@ covers:
     - src/main/java/sciens/cyrodracs/appconfig/EntityOption.java
     - src/main/java/sciens/cyrodracs/appconfig/EntityProvider.java
     - src/main/java/sciens/cyrodracs/appconfig/EntityRenderer.java
+    - src/main/java/sciens/cyrodracs/appconfig/EntitySelectCandidates.java
     - src/main/java/sciens/cyrodracs/appconfig/EnumValuesResult.java
     - src/main/java/sciens/cyrodracs/appconfig/Expression.java
     - src/main/java/sciens/cyrodracs/appconfig/ExpressionType.java
@@ -29,6 +30,7 @@ covers:
     - src/main/java/sciens/cyrodracs/appconfig/FilterNodeType.java
     - src/main/java/sciens/cyrodracs/appconfig/FilterOperator.java
     - src/main/java/sciens/cyrodracs/appconfig/InjectableBaseClass.java
+    - src/main/java/sciens/cyrodracs/appconfig/ParentLink.java
     - src/main/java/sciens/cyrodracs/appconfig/PendingChild.java
     - src/main/java/sciens/cyrodracs/appconfig/PickerCandidate.java
     - src/main/java/sciens/cyrodracs/appconfig/PickerCandidatesPagedResult.java
@@ -40,7 +42,7 @@ covers:
     - src/main/java/sciens/cyrodracs/appconfig/ViewNodeType.java
     - src/main/java/sciens/cyrodracs/appconfig/VisibilityRule.java
 verified:
-  cyrodracs: 587e720
+  cyrodracs: 0d7e670
 ---
 
 # GraphQL API

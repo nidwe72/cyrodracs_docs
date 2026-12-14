@@ -20,8 +20,8 @@ covers:
     - lib/widgets/filters/entity_ref_filter_input.dart
     - lib/app_config_editor/app_config_detail_panel.dart
 verified:
-  cyrodracs: 587e720
-  cyrodracs_frontend: 57941b5
+  cyrodracs: 0d7e670
+  cyrodracs_frontend: b67c844
 ---
 
 # 4. Related data
@@ -190,8 +190,10 @@ types (`GRID_FORM_TYPE_MISMATCH`), and context bindings that do nothing
 Deleting a row asks first, with
 {ui}`This row is deleted from the database now, even if you leave the form without saving.`
 After {ui}`Delete`, the row's record is gone at once; leaving the producer
-without {ui}`Submit` does not bring it back. If the database refuses, a
-message {ui}`Could not delete the row: …` appears and the row stays.
+without {ui}`Submit` does not bring it back. A row that other records
+still point to is not deleted: the message
+{ui}`Could not delete the row: …` names them by type, count and first ids,
+and the row stays. The same holds for any other error.
 
 ### Pending rows: adding to a record that is not saved yet
 
@@ -273,8 +275,7 @@ apply, including a filter expression that reads the form. There is no
 setting for the limit; a renderer without search fields leaves the search
 without effect, and the configuration check gives a hint
 (`SEARCH_WITHOUT_SEARCH_FIELDS`). In the camera catalog no selection list
-has that many candidates yet (13 producers, 4 lens mounts); the lenses will
-be the first.
+has that many candidates yet.
 
 ### Dependent: choices that follow another field
 

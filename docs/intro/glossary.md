@@ -15,8 +15,8 @@ covers:
     - lib/data_form_renderer/data_form_renderer_view.dart
     - lib/models/app_config_node.dart
 verified:
-  cyrodracs: 587e720
-  cyrodracs_frontend: 57941b5
+  cyrodracs: 0d7e670
+  cyrodracs_frontend: b67c844
 ---
 
 # Glossary
@@ -174,7 +174,8 @@ written: {doc}`/concepts/notation`.
 
 **Selection list** (form element type `ENTITY_SELECT`)
 : A form element that lets the user pick a related record from a provider's
-  records, shown through a renderer; see {doc}`/concepts/related-data`.
+  records, shown through a renderer; with more than 50 candidates it
+  becomes a search field. See {doc}`/concepts/related-data`.
 
 **Sort field** ({cls}`SortField`)
 : One attribute plus direction (`ASC`, `DESC`) in the sort order of a
