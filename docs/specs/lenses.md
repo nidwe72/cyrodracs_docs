@@ -2,7 +2,7 @@
 area: configuration-model
 status: partial
 topic: "Lenses: companies with roles and name history, lens models, one lens per mount, one-time migration"
-status_note: "spec draft 2026-12-13; reviews 1 and 2 folded in (L11, L12), D1–D8 decided; the framework step F8/F9/G9/V5 is done (2026-12-14); lens run started 2026-12-14: L0, L1 (entities, schema V0007), L2 (data V0008/V0009) and L3a (lookups by id) built"
+status_note: "spec draft 2026-12-13; reviews 1 and 2 folded in (L11, L12), D1–D8 decided; the framework step F8/F9/G9/V5 is done (2026-12-14); lens run started 2026-12-14: L0, L1 (entities, schema V0007), L2 (data V0008/V0009), L3a (lookups by id) and L3b (company paths) built"
 ---
 
 # Lenses Specification
@@ -944,3 +944,32 @@ where they get a real model and an English translation.
   X-Mount, which has no source key (L5.6), by its id
   (`KnownRows.X_MOUNT_ID`). The insert tests (Nikon, Mamiya, Ernemann,
   Fuji) no longer create producers or mounts; they look them up.
+
+### L17.2 Phase L3b (2026-12-14): source names and company paths
+
+- `V0011__producer_company_paths.sql` (rows by code): the mounts F-Mount
+  and K-mount take their source names Nikon F and Pentax K (found by
+  source key); the producer renderers `cameraProducerName` and
+  `producerCaption`, their search and sort fields, the provider sort field
+  of `allLensMountMappings` and the `cameraProducers` column read
+  `company.name`, `company.foundedYear`, `company.closedYear`; the mount
+  templates read `producer.company.name`. Every template is guarded
+  (`{{#company}}…{{/company}}`, `{{#company.foundedYear}}…`), so a producer
+  without company or years renders without error: `testCP001`,
+  `Ernemann (1889-1926)`, `Mamiya (1940-Now)` (`SearchableSelectTest`).
+- New provider `allCompanies` and renderer `companyName` (search and sort
+  on `name`; 325 companies, so the select is searchable).
+- `cameraProducer` form: the element `name` became the company select
+  (`company`, ENTITY_SELECT, editable); `foundationYear`/`shutdownYear`
+  became `foundedYear`/`closedYear`, `INPUT_NUMBER`, bound to
+  `company.foundedYear`/`company.closedYear`, `Editable` false and
+  `ReloadOnChangeOf company`. Deviation from L6.2: no separate read-only
+  name field, because the company select already shows the name, and new
+  elements would only appear below the table.
+- Test configuration `e2eProducerFounded` reads
+  `producer.company.foundedYear` as `INPUT_NUMBER`. Tests use the source
+  names (Fujifilm, Zeiss Ikon, Pentax K, Nikon F) and Integer years; the
+  UI test for a new producer chooses a company (Agilux Ltd.); the testkit
+  closes a searchable select's list after reading its value.
+- The guide pages that show the producer's own name and years are
+  rewritten with L3c, when those fields are dropped.
