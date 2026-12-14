@@ -37,7 +37,8 @@ Generated from the `shipped` dates in the specs' front matter.
    `gridElement.md` G9, `viewIntegration.md` V5 (done 2026-12-14)
 5. The Lenses feature (below; moved before the separation by the user
    on 2026-12-13): `lenses.md`
-6. Framework / application separation (below)
+6. Framework / application separation (below; decided 2026-12-14,
+   all after the lenses)
 
 ### ✅ Human-facing documentation: Developer Guide + Administrator Guide
 
@@ -58,27 +59,71 @@ Generated from the `shipped` dates in the specs' front matter.
   (`covers:` front matter vs. code changes), checked identifiers in
   diagrams, and the "done" rule in CLAUDE.md.
 
-### 🔜 Framework / application separation
+### 🔜 Framework / application separation (after the lenses)
 
-- **Next after the documentation** (added 2026-12-10). cyrodracs is meant
-  as a framework for several application areas; the camera app is one
-  application. Today the framework code references the camera app
-  directly:
-  - `DataFormEntityType` (framework enum) hard-codes `CAMERA`,
-    `CAMERA_PRODUCER`, `CAMERA_LENS_MOUNT`;
-  - `ColumnRenderer`, `ExpressionTypeResolver`, `InjectableSourceBuilder`,
-    `GraphQLSchemaConfig`, `PendingDotPathResolverService` and
-    `DataMutationController` reference camera classes;
-  - `CameraQueryController` is camera-specific.
-- Goal: an application registers its entities and queries through
-  extension points instead of edits in framework code. Not yet specified;
-  the Developer Guide page "Framework vs. application" documents the
-  current coupling as the starting point.
-- Long-term (user, 2026-12-11): the photo/camera app moves to its own
-  repository **`photracs`**; the framework stays `cyrodracs`. Later a
-  generic framework demo application with standard use cases, to test
-  the framework and its concepts independent of a domain (the natural
-  place for a test-data factory, see `testing.md` T6).
+**Discussed and decided 2026-12-14** (parley topic
+`application-framework-separation`, rounds 1–12; inventory
+`evaluation-1.md`, implementation review `review-impl-1.md`, teaching
+overview `blocks/howto.html`, all in
+`parley/projects/cyrodracs/application-framework-separation/`). The user
+found the big picture reasonable (round 12). **Nothing is implemented;
+all of it comes after the lenses** (round 10), each phase only on the
+user's start.
+
+Where things are coupled today (inventory, 2026-12-14): the enum
+`DataFormEntityType` names the camera classes (about 20 files, the
+GraphQL input types, the editor's `_kEntityValues`); expressions import
+`sciens.cyrodracs.camera.*` (`InjectableSourceBuilder`,
+`ExpressionTypeResolver`); `CameraQueryController` and the camera types
+in `GraphQLSchemaConfig`; one Maven artifact, one `@SpringBootApplication`
+scanning everything; one SQLite file for configuration and camera tables;
+migrations V0001/V0002 mix framework kinds and camera rows; 121 of 194
+backend tests and all UI tests run through the camera configuration.
+
+Decisions:
+
+- **T1, how the framework finds the app's classes:** one setting names
+  the app's model package (e.g. `cyrodracs.app.model-package =
+  photracs.model`, the app's own namespace). The framework scans it for
+  entities (replacing the enum); attribute types come along; expressions
+  import that package. Other app code is the app's own Spring code; no
+  further framework mechanism.
+- **T2:** cameras and lenses are one application, **photracs**.
+- **Q1:** the stored entity names stay as they are (`CAMERA`,
+  `CAMERA_LENS_MOUNT_2_CAMERA_PRODUCER`, …); the framework derives them
+  from the class names. No data changes.
+- **T3, migrations:** two folders, one ledger, framework first:
+  `db/migrations/V*` (framework kinds only; framework scripts may change
+  app rows only generically, by kind, never by an app code) and
+  `db/migrations-app/A*` (photracs tables, configuration, data). Applies
+  **with the separation**: the lens scripts go to `db/migrations` as
+  V0007… and are moved then (round 10).
+- **T4/PLAY:** a domain-free **playground app** in the framework repo
+  (test entities and a small configuration) carries the framework tests,
+  serves as sandbox and guide example; its test database is built by a
+  script on every run (Q3).
+- **Q4:** the old demo code (Hello endpoints, the Playground and old tree
+  tabs in the frontend) is deleted with its three frontend screens.
+- **T5/REPO:** two repos: `cyrodracs` (framework + playground) and
+  `photracs` (the app, its UI tests, its snapshot), split directly once the
+  preconditions hold (model-package scan, tests on the playground,
+  migrations split, framework as a local jar). photracs is a **brand-new
+  empty repo** (Q2) with **its own docs site** (Q5).
+
+Phases (review `review-impl-1.md`, about 80–105 focused hours; S0/S1
+moved after the lenses by round 10):
+
+| Phase | Content |
+|---|---|
+| S0 | Write the migration rule down; plan the move of the lens scripts V0007… to A* |
+| S1 | Two migration folders, one ledger, framework first (`apply-migrations.sh`, `MigrationLedger`, guard test); lens scripts moved |
+| S2 | Entity registry from the model package replaces `DataFormEntityType`; GraphQL inputs become text; the editor loads the entity list from the backend (incl. `appConfigTypeEnumValues`) |
+| S3 | Expression imports from the model package; camera queries deleted; `YearMonthConverter` into the framework |
+| S4 | Two Maven modules in the current repo; camera code moves to `photracs.model`; one Spring auto-configuration (no `@EntityScan`/`@EnableJpaRepositories` in the framework, no `application.properties` in its jar) |
+| S5 | Playground app and the test port (24 test classes, 121 tests) |
+| S6 | Testkit to the framework; UI suite and `run.sh` stay with the app (parallel to S5) |
+| S7 | Repo split: new `photracs` repo, own docs site |
+| S8 | Docs with every phase |
 
 ### ✅ UI tests (Playwright for Java)
 

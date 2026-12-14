@@ -1,8 +1,8 @@
 ---
 area: configuration-model
-status: planned
+status: partial
 topic: "Lenses: companies with roles and name history, lens models, one lens per mount, one-time migration"
-status_note: "spec draft 2026-12-13; reviews 1 and 2 folded in (L11, L12), D1–D8 decided; the framework step F8/F9/G9/V5 is done (2026-12-14); implementation only on explicit request"
+status_note: "spec draft 2026-12-13; reviews 1 and 2 folded in (L11, L12), D1–D8 decided; the framework step F8/F9/G9/V5 is done (2026-12-14); lens run started 2026-12-14: L0 and L1 (entities, schema V0007) built"
 ---
 
 # Lenses Specification
@@ -225,6 +225,24 @@ sources know only years, so no months are invented. The existing
 replaced by the company's `foundedYear`/`closedYear`. To check in step 1:
 `Integer` fields in list columns, filters and forms (`INPUT_NUMBER`).
 
+
+### L3.9 Implementation notes (phase L1, 2026-12-14)
+
+- Entities `PhotoEquipmentCompany`, `CompanyName`, `CameraLensProducer`,
+  `CameraLensModel`, `CameraLens`, enums `CameraLensKind`,
+  `CameraLensMountKind`, `MountCertainty` in `sciens.cyrodracs.camera`;
+  `CameraProducer` gained `company`, `fromYear`, `toYear` (old fields stay
+  until L3c), `CameraLensMount` gained `kind`, `flangeMm`, `fromYear`,
+  `toYear`, `sourceKey`. Five new `DataFormEntityType` values.
+- Schema script `db/migrations/V0007__lenses_schema.sql`, written from
+  Hibernate's schema export and applied to dev and the snapshot. A
+  backend start with `ddl-auto=update` on a migrated database leaves the
+  schema unchanged (checked by comparing `.schema` before and after).
+- The unique index (model, mount) and the unique `source_key` indexes
+  (company, model, lens, mount) exist only in the script: the SQLite
+  dialect exports no unique constraints.
+- `LensEntitiesRoundTripTest`: all new fields and enums survive a save and
+  reload; the second lens for the same model and mount is refused.
 ## L4 What changes for the existing camera side
 
 - `CameraProducer.name` → `CameraProducer.company.name`, so config that

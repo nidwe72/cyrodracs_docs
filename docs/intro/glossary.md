@@ -114,7 +114,7 @@ written: {doc}`/concepts/notation`.
 
 **Entity type** ({cls}`DataFormEntityType`)
 : The fixed name by which the configuration refers to an entity class, e.g.
-  `CAMERA`; the list is currently fixed to the camera catalog.
+  `CAMERA`; the list is currently fixed to the camera and lens catalog.
 
 **Expression** ({cls}`Expression`)
 : A value or filter computed while the application runs, referred to by code;

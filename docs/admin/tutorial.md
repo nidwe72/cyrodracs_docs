@@ -41,9 +41,12 @@ the configuration is and how its parts refer to each other:
 :class: note
 
 The configuration can only refer to entity classes that exist in the
-backend. Today these are fixed in the enum {cls}`DataFormEntityType`: `CAMERA`,
-`CAMERA_PRODUCER`, `CAMERA_LENS_MOUNT` and
-`CAMERA_LENS_MOUNT_2_CAMERA_PRODUCER`. A new kind of record (say, a book)
+backend. Today these are fixed in the enum {cls}`DataFormEntityType`: the
+camera entities `CAMERA`, `CAMERA_PRODUCER`, `CAMERA_LENS_MOUNT` and
+`CAMERA_LENS_MOUNT_2_CAMERA_PRODUCER`, and the lens entities
+`PHOTO_EQUIPMENT_COMPANY`, `COMPANY_NAME`, `CAMERA_LENS_PRODUCER`,
+`CAMERA_LENS_MODEL` and `CAMERA_LENS` (lenses.md L3). This tutorial uses
+only the camera entities. A new kind of record (say, a book)
 needs Java code first; see {doc}`../dev/framework-vs-app`. Everything else
 in this tutorial (lists, forms, filters, renderers) is pure configuration.
 ```

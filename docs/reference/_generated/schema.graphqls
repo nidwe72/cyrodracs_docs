@@ -6,6 +6,11 @@ enum DataFormEntityType {
   CAMERA_LENS_MOUNT
   CAMERA_LENS_MOUNT_2_CAMERA_PRODUCER
   CAMERA
+  PHOTO_EQUIPMENT_COMPANY
+  COMPANY_NAME
+  CAMERA_LENS_PRODUCER
+  CAMERA_LENS_MODEL
+  CAMERA_LENS
 }
 
 enum DataFormElementType {
@@ -93,6 +98,18 @@ enum PhotoEquipmentMarketSegment {
   ENTHUSIAST
   PROSUMER
   PROFESSIONAL
+}
+
+enum CameraLensMountKind {
+  BARREL
+  SHUTTER
+  FIXED
+  THREAD
+  BAYONET
+  ADAPTER_SYSTEM
+  ENLARGER
+  CINE
+  OTHER
 }
 
 type AppConfig {
@@ -330,16 +347,24 @@ type Camera {
 }
 
 type CameraProducer {
+  company: PhotoEquipmentCompany
   foundationYear: YearMonth
+  fromYear: Int
   id: Int
   name: String
   shutdownYear: YearMonth
+  toYear: Int
 }
 
 type CameraLensMount {
+  flangeMm: Float
+  fromYear: Int
   id: Int
+  kind: CameraLensMountKind
   name: String
   producer: CameraProducer
+  sourceKey: String
+  toYear: Int
 }
 
 type CameraLensMount2CameraProducer {
@@ -375,6 +400,15 @@ type EditabilityRule {
   code: String
   expressionRef: String
   id: Int
+}
+
+type PhotoEquipmentCompany {
+  closedYear: Int
+  foundedYear: Int
+  fullName: String
+  id: Int
+  name: String
+  sourceKey: String
 }
 
 type TypeContext {
