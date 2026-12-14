@@ -3,7 +3,7 @@ area: configuration-model
 status: done
 shipped: 2026-12-14
 topic: "Lenses: companies with roles and name history, lens models, one lens per mount, one-time migration"
-status_note: "step 1 built 2026-12-14 on branch lenses in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17); open points in L8; merged into main only on the user's word"
+status_note: "step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; open points in L8"
 ---
 
 # Lenses Specification

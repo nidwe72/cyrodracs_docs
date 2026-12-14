@@ -36,8 +36,7 @@ Generated from the `shipped` dates in the specs' front matter.
    while planning the lenses): `filteredEntitySelect.md` F8, F9,
    `gridElement.md` G9, `viewIntegration.md` V5 (done 2026-12-14)
 5. The Lenses feature (below; moved before the separation by the user
-   on 2026-12-13): `lenses.md` (step 1 built 2026-12-14, waiting for the
-   user's review)
+   on 2026-12-13): `lenses.md` (step 1 built and merged into `main` 2026-12-14)
 6. Framework / application separation (below; decided 2026-12-14,
    all after the lenses)
 
@@ -235,15 +234,14 @@ production.
 
 ### ✅ Lenses (Objektive), step 1
 
-- **Built 2026-12-14** on branch `lenses` (phases L0–L5, migrations
+- **Built 2026-12-14** (phases L0–L5, merged into `main`; migrations
   V0007–V0014; spec `lenses.md`, notes in L5.7 and L17): views `lenses`
   (11,311 lenses), `lensModels` (7,789) and `companies` (325), first in
   the view tree; companies with roles (Party/Role) and name history,
   `CameraLensModel` + `CameraLens` (one per mount), `CameraLensMount`
   with a kind; camera producers read name and years from their company.
   No new framework concepts. Open points (enum selects, Boolean cells,
-  semantics click, Fuji data): `lenses.md` L8. Merged into `main` only on
-  the user's word (phase L6).
+  semantics click, Fuji data): `lenses.md` L8.
 
 ### ✅ Fixed (framework phase B, 2026-12-14): delete removes referencing rows one level deep
 
