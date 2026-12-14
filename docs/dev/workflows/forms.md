@@ -39,14 +39,15 @@ through editing to the single request that saves everything.
 *The idea behind it, without code:* {doc}`/concepts/building-a-form`.
 
 The running example is the form {cfg}`cameraProducer <DataForm>` of the
-camera catalog (the current example application). It has three fields and
-one grid:
+camera catalog (the current example application). A producer is the
+camera-making role of a company, so the form has a company select, two
+read-only fields from the chosen company, and one grid:
 
 | Element | Type | Binds to |
 |---|---|---|
-| {cfg}`name <DataFormElement>` | `INPUT_STRING` | {attribute}`name <CameraProducer>` |
-| {cfg}`foundationYear <DataFormElement>` | `DATE_PICKER__YEAR_MONTH` | {attribute}`foundationYear <CameraProducer>` |
-| {cfg}`shutdownYear <DataFormElement>` | `DATE_PICKER__YEAR_MONTH` | {attribute}`shutdownYear <CameraProducer>` |
+| {cfg}`company <DataFormElement>` | `ENTITY_SELECT` (searchable: 325 companies) | {attribute}`company <CameraProducer>` |
+| {cfg}`foundedYear <DataFormElement>` | `INPUT_NUMBER`, not editable, reloads on change of `company` | `company.foundedYear` |
+| {cfg}`closedYear <DataFormElement>` | `INPUT_NUMBER`, not editable, reloads on change of `company` | `company.closedYear` |
 | {cfg}`lensMountMappings <DataFormElement>` | `GRID` | rows from the entity provider {cfg}`mountsForCurrentProducer <EntityProvider>` |
 
 The grid lists which lens mounts the producer uses (entity
@@ -120,7 +121,7 @@ In the list view, each row has an edit icon if the {cls}`ViewNode` has a form
   and reads, for each element, the property its data binding
   ({attribute}`dataBinding <DataFormElement>`) names (or the element code if
   there is no binding). The binding may be a **dotted path** through a
-  relation, such as `producer.foundationYear`; it is followed with
+  relation, such as `company.foundedYear`; it is followed with
   `ColumnRenderer.resolveValue`, and an empty step gives an empty value. A
   related entity is returned as its id. Grid elements are skipped; they
   load their own rows.
@@ -157,7 +158,7 @@ writable and the rule decides per record: the evaluation returns
 `editable` for it, and the form (`_canEdit`) keeps the field locked until
 that is true. A locked field shows a lock icon
 (`field.<form>.<element>.locked`) and is not checked as mandatory. An
-editable dotted binding (`producer.foundationYear`) writes through to the
+editable dotted binding (`company.foundedYear`) writes through to the
 related record: `DataFormPersistenceService.setProperty` follows the path
 and sets the last step on the related entity. Every new element gets
 {attribute}`editable <DataFormElement>` `false` (`AppConfigMutationService.addNode`);
@@ -209,9 +210,9 @@ form code, the element code, the entity id and the current form values.
 - It runs the query (all rows, no paging) and renders each column with its
   renderer, the same way as in a list view:
   {attribute}`cameraLensMount <CameraLensMount2CameraProducer>` with the
-  template `{{name}}`,
+  template `{{name}}` ({cfg}`lensMountCaption <EntityRenderer>`),
   {attribute}`cameraLensMount.producer <CameraLensMount2CameraProducer>` with
-  `{{name}}`.
+  `{{#company}}{{company.name}}{{/company}}` ({cfg}`producerCaption <EntityRenderer>`).
 
 For a new entity no request is sent; the grid only shows pending rows.
 Sorting and column filters in a grid work as in list views; see
@@ -252,7 +253,7 @@ entity provider, or a dotted binding while not editable, it computes an
   result for the editor entity.
 - **value:** for a not editable element with a dotted binding, the value
   read from the editor entity (`value`, with `hasValue` true). So
-  `producer.foundationYear` follows a newly picked producer at once, before
+  `company.foundedYear` follows a newly picked company at once, before
   anything is saved.
 
 The frontend hides invisible elements, gives the selects their options and

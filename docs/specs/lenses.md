@@ -2,7 +2,7 @@
 area: configuration-model
 status: partial
 topic: "Lenses: companies with roles and name history, lens models, one lens per mount, one-time migration"
-status_note: "spec draft 2026-12-13; reviews 1 and 2 folded in (L11, L12), D1–D8 decided; the framework step F8/F9/G9/V5 is done (2026-12-14); lens run started 2026-12-14: L0, L1 (entities, schema V0007), L2 (data V0008/V0009), L3a (lookups by id) and L3b (company paths) built"
+status_note: "spec draft 2026-12-13; reviews 1 and 2 folded in (L11, L12), D1–D8 decided; the framework step F8/F9/G9/V5 is done (2026-12-14); lens run started 2026-12-14: L0, L1 (entities, schema V0007), L2 (data V0008/V0009), L3a (lookups by id), L3b (company paths) and L3c (old producer fields dropped) built"
 ---
 
 # Lenses Specification
@@ -973,3 +973,20 @@ where they get a real model and an English translation.
   closes a searchable select's list after reading its value.
 - The guide pages that show the producer's own name and years are
   rewritten with L3c, when those fields are dropped.
+
+### L17.3 Phase L3c (2026-12-14): the old producer fields leave
+
+- `V0012__drop_old_producer_fields.sql`: `camera_producer` loses `name`,
+  `foundation_year`, `shutdown_year` (SQLite DROP COLUMN, 3.35+); the
+  entity `CameraProducer` and `findByName` are gone. A backend start
+  leaves the dev schema unchanged (Hibernate `ddl-auto=update` adds
+  nothing back), the GraphQL schema lost the three fields.
+- Test form `e2eParentForm`: the element `e2eProducerName` became
+  `e2eProducerCompany` (ENTITY_SELECT on `company`, `allCompanies` /
+  `companyName`); tests create new producers as the camera role of
+  Agilux Ltd. (`PhotoEquipmentCompanyRepository.findBySourceKey`).
+- Guide pages (tutorial, how-tos, concepts, workflows), the form and list
+  pictures and `domain-entities.puml` show company paths, source names and
+  years (`Nikon (1917-Now)`). Corrected with it: since V0008 the
+  Lens Mount column of `lensMountMappings` has a filter (search field
+  `name`), since V0010 `nikonCameras` filters on `producer.id`.

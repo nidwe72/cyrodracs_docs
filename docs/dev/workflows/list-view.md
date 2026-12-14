@@ -107,7 +107,7 @@ the {cls}`EntityProvider` the view refers to
   In the list {cfg}`cameras <ViewNode>`, sorting by {ui}`Producer` (key
   {attribute}`producer <Camera>`, renderer
   {cfg}`cameraProducerName <EntityRenderer>`) sorts by
-  {attribute}`producer.name <Camera>`. A descending sort reverses the
+  {attribute}`producer.company.name <Camera>`. A descending sort reverses the
   renderer's directions. Without renderer sort fields, the column sorts by
   the related record's id.
 
@@ -134,9 +134,9 @@ named in {attribute}`entityRendererRef <TableColumn>`) from the configuration
 is applied: a Mustache template. In the list {cfg}`cameras <ViewNode>`, the
 {ui}`Producer` column holds a {cls}`CameraProducer` entity; its renderer
 {cfg}`cameraProducerName <EntityRenderer>` has the template
-`{{name}}{{#foundationYear}} ({{foundationYear}}-…){{/foundationYear}}`
-and turns the record {rec}`Mamiya <CameraProducer>` into
-{ui}`Mamiya (1940-05-Now)`. Without a renderer, the entity's id is shown.
+`{{#company}}{{company.name}}{{#company.foundedYear}} ({{company.foundedYear}}-…){{/company.foundedYear}}{{/company}}`
+(shortened) and turns the record {rec}`Mamiya <CameraProducer>` into
+{ui}`Mamiya (1940-Now)`. Without a renderer, the entity's id is shown.
 Each row is returned as a map from column key to display value, plus the
 entity's `id`.
 

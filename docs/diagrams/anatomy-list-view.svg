@@ -53,9 +53,9 @@
     <rect x="191" y="172" width="729" height="36" fill="#FFFFFF"/>
     <rect x="191" y="208" width="729" height="36" fill="#F6F8FA"/>
     <rect x="191" y="244" width="729" height="36" fill="#FFFFFF"/>
-    <text x="203" y="195">✎</text><text x="236" y="195" class="cell">Nikon D1</text><text x="566" y="195" class="cell">Nikon (1917-07-Now)</text><text x="894" y="195">🗑</text>
-    <text x="203" y="231">✎</text><text x="236" y="231" class="cell">Nikon D1H</text><text x="566" y="231" class="cell">Nikon (1917-07-Now)</text><text x="894" y="231">🗑</text>
-    <text x="203" y="267">✎</text><text x="236" y="267" class="cell">Nikon D1X</text><text x="566" y="267" class="cell">Nikon (1917-07-Now)</text><text x="894" y="267">🗑</text>
+    <text x="203" y="195">✎</text><text x="236" y="195" class="cell">Nikon D1</text><text x="566" y="195" class="cell">Nikon (1917-Now)</text><text x="894" y="195">🗑</text>
+    <text x="203" y="231">✎</text><text x="236" y="231" class="cell">Nikon D1H</text><text x="566" y="231" class="cell">Nikon (1917-Now)</text><text x="894" y="231">🗑</text>
+    <text x="203" y="267">✎</text><text x="236" y="267" class="cell">Nikon D1X</text><text x="566" y="267" class="cell">Nikon (1917-Now)</text><text x="894" y="267">🗑</text>
     <text x="236" y="300" class="muted">…</text>
   </g>
   <line x1="225" y1="110" x2="225" y2="280" stroke="#D0D7DE"/>

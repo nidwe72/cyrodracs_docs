@@ -116,18 +116,19 @@ Examples from the camera list (view {cfg}`cameras <ViewNode>`, entity
 | Column header | Column key | Java type | Filter type |
 |---|---|---|---|
 | {ui}`Name` | {attribute}`name <Camera>` | `String` | `STRING` |
-| {ui}`Producer` | {attribute}`producer <Camera>` | {cls}`CameraProducer` reference, renderer {cfg}`cameraProducerName <EntityRenderer>` with search field {attribute}`name <CameraProducer>` | `ENTITY_REF` |
+| {ui}`Producer` | {attribute}`producer <Camera>` | {cls}`CameraProducer` reference, renderer {cfg}`cameraProducerName <EntityRenderer>` with search field `company.name` | `ENTITY_REF` |
 | {ui}`Release` | {attribute}`releaseYear <Camera>` | `YearMonth` | `YEAR_MONTH` |
 | {ui}`Segment` | {attribute}`photoEquipmentMarketSegment <Camera>` | enum {cls}`PhotoEquipmentMarketSegment` | `ENUM` (`ENTRY_LEVEL`, `ENTHUSIAST`, `PROSUMER`, `PROFESSIONAL`) |
 
-In the view {cfg}`lensMountMappings <ViewNode>`, the {ui}`Lens Mount` column
-(key {attribute}`cameraLensMount <CameraLensMount2CameraProducer>`) uses the
-renderer {cfg}`lensMountWithProducerCaption <EntityRenderer>`, which has no
-search fields. That column therefore gets `UNSUPPORTED` and shows no filter
-input, while its {ui}`Producer` column (renderer
-{cfg}`producerCaption <EntityRenderer>`, search fields
-{attribute}`name <CameraProducer>`, {attribute}`foundationYear <CameraProducer>`,
-{attribute}`shutdownYear <CameraProducer>`) gets a picker.
+In the view {cfg}`lensMountMappings <ViewNode>`, both related-record
+columns get a picker: the {ui}`Lens Mount` column (key
+{attribute}`cameraLensMount <CameraLensMount2CameraProducer>`, renderer
+{cfg}`lensMountWithProducerCaption <EntityRenderer>`, search field
+{attribute}`name <CameraLensMount>`) and the {ui}`Producer` column (renderer
+{cfg}`producerCaption <EntityRenderer>`, search fields `company.name`,
+`company.foundedYear`, `company.closedYear`: a search field can follow a
+relation with dots). A related-record column whose renderer has no search
+fields gets `UNSUPPORTED` and shows no filter input.
 
 ### 2. The filter widgets
 
@@ -270,7 +271,7 @@ the user sort with `FilterExecutor.sortByShownText` and passes both to
   whichever exists, or a new `AND_GROUP` with both as children. Example: the
   view {cfg}`Nikon <ViewNode>` uses the provider
   {cfg}`nikonCameras <EntityProvider>`, whose filter is an `AND_GROUP` with
-  {attribute}`producer.name <Camera>` `EQUALS` {val}`Nikon`. A user filter
+  {attribute}`producer.id <Camera>` `EQUALS` {val}`3` (Nikon). A user filter
   on {ui}`Name` is
   added next to it with AND, so the user can search within Nikon cameras but
   never see other producers.
@@ -290,7 +291,7 @@ the user sort with `FilterExecutor.sortByShownText` and passes both to
   put under the column key, so {ui}`Producer`
   ({attribute}`producer <Camera>`, renderer
   {cfg}`cameraProducerName <EntityRenderer>`) sorts by
-  {attribute}`producer.name <Camera>`. Descending reverses them. Without
+  {attribute}`producer.company.name <Camera>`. Descending reverses them. Without
   renderer sort fields the column sorts by the reference.
 - **Text filters are plain text.** The text is sent as `LIKE %…%` with
   `%`, `_` and `\` escaped (`like_pattern.dart`); the backend uses `\` as

@@ -348,11 +348,8 @@ type Camera {
 
 type CameraProducer {
   company: PhotoEquipmentCompany
-  foundationYear: YearMonth
   fromYear: Int
   id: Int
-  name: String
-  shutdownYear: YearMonth
   toYear: Int
 }
 

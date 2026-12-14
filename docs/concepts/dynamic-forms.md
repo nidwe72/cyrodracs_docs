@@ -61,7 +61,7 @@ assigned to that producer.
 | 5 | the camera, as the user has entered it so far | automatic: the **editor entity** | a {cls}`Camera` whose {attribute}`producer <Camera>` is {rec}`Pentax <CameraProducer>`, not saved yet |
 | 6–7 | shown or hidden? | the element's **visibility rule** ({cls}`VisibilityRule`) and its expression | {cfg}`mountVisibility <VisibilityRule>` → {cfg}`isCameraProducerSelected <Expression>` returns true |
 | 8–12 | which choices? | the element's entity provider and its **filter expression** | {cfg}`mountsForCamera <EntityProvider>` with {cfg}`cameraMountFilter <Expression>`: {attribute}`cameraProducer.id <CameraLensMount2CameraProducer>` `EQUALS` the id of the chosen producer |
-| 13 | each choice as text | the element's entity renderer | {cfg}`mountMappingCaption <EntityRenderer>`, template `{{cameraLensMount.name}} ({{cameraLensMount.producer.name}})`, for example {ui}`K-mount (Pentax)` and {ui}`M42 (ZeissIkon)` |
+| 13 | each choice as text | the element's entity renderer | {cfg}`mountMappingCaption <EntityRenderer>`, template `{{cameraLensMount.name}}{{#cameraLensMount.producer.company}} ({{cameraLensMount.producer.company.name}}){{/cameraLensMount.producer.company}}`, for example {ui}`Pentax K (Pentax)` and {ui}`M42 (Zeiss Ikon)` |
 | 14–15 | the form shows the field with the new choices | automatic | the field {ui}`cameraLensMount2CameraProducer` appears |
 
 Only what steps 2, 6–7, 8–12 and 13 use is configured. Finding the dependent
@@ -99,7 +99,7 @@ uses no editability rule yet.
 
 **A value that follows a selection.** An element that is not editable and
 whose data binding leads through a relation, such as
-`producer.foundationYear`, is evaluated like the others: when it lists the
+`producer.company.foundedYear`, is evaluated like the others: when it lists the
 producer field in {attribute}`reloadOnChangeOf <DataFormElement>`, the
 backend reads the value from the newly chosen producer and the field shows
 it at once.
@@ -274,7 +274,7 @@ one.
 ## Check yourself
 
 <details>
-<summary>You edit a camera and switch its producer from Pentax to Fuji. What happens to the lens mount you had chosen, and why?</summary>
+<summary>You edit a camera and switch its producer from Pentax to Fujifilm. What happens to the lens mount you had chosen, and why?</summary>
 
 It is cleared. The lens mount field lists `cameraProducer` in
 `reloadOnChangeOf`, so a change of the producer empties it. Its choices are

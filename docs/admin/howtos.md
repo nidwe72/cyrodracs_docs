@@ -236,8 +236,8 @@ exists is shown as "(record 7 not found)"; a new row of a parent that is
 not saved yet shows "(will be assigned on save)".
 
 **A field of a related record** (a dotted binding such as
-`producer.foundationYear`) that is editable changes the related record
-when the form is saved, the producer here, for every form that shows it.
+`producer.company.foundedYear`) that is editable changes the related record
+when the form is saved, the company here, for every form that shows it.
 The editor warns about this. If the relation is empty, nothing is written.
 
 The Admin tab's {ui}`Config issues` gives a hint for a form without any
@@ -363,11 +363,13 @@ set as described in
 A record matches when one of them contains the text.
 
 **Example:** {cfg}`producerCaption <EntityRenderer>` has the search fields
-{attribute}`name <CameraProducer>`, {attribute}`foundationYear <CameraProducer>`
-and {attribute}`shutdownYear <CameraProducer>`; a producer selection list
-using it would find {rec}`Nikon <CameraProducer>` by {val}`nik`. In the
-camera catalog no selection list has more than 50 candidates yet, so all of
-them are still lists.
+`company.name`, `company.foundedYear` and `company.closedYear` (a search
+field can follow a relation with dots); a producer selection list using it
+would find {rec}`Nikon <CameraProducer>` by {val}`nik`. With the lens data,
+two selection lists of the camera catalog are searchable: a lens mount
+(129 mounts, renderer {cfg}`lensMountWithProducerCaption <EntityRenderer>`,
+search field {attribute}`name <CameraLensMount>`) and the company of a
+producer (325 companies, renderer {cfg}`companyName <EntityRenderer>`).
 
 Without search fields typing does not narrow; the {ui}`Config issues` tab
 gives the hint `SEARCH_WITHOUT_SEARCH_FIELDS` for a selection list whose
@@ -447,10 +449,14 @@ can follow relations with dots and show parts only when a value exists:
 
 | Renderer | Entity | Template |
 |---|---|---|
-| {cfg}`producerCaption <EntityRenderer>` | `CAMERA_PRODUCER` | `{{name}}` |
-| {cfg}`lensMountWithProducerCaption <EntityRenderer>` | `CAMERA_LENS_MOUNT` | `{{name}} ({{producer.name}})` |
-| {cfg}`mountMappingCaption <EntityRenderer>` | `CAMERA_LENS_MOUNT_2_CAMERA_PRODUCER` | `{{cameraLensMount.name}} ({{cameraLensMount.producer.name}})` |
-| {cfg}`cameraProducerName <EntityRenderer>` | `CAMERA_PRODUCER` | `{{name}}{{#foundationYear}} ({{foundationYear}}-…){{/foundationYear}}` (shortened; full text in the {doc}`tutorial`) |
+| {cfg}`producerCaption <EntityRenderer>` | `CAMERA_PRODUCER` | `{{#company}}{{company.name}}{{/company}}` |
+| {cfg}`lensMountWithProducerCaption <EntityRenderer>` | `CAMERA_LENS_MOUNT` | `{{name}}{{#producer.company}} ({{producer.company.name}}){{/producer.company}}` |
+| {cfg}`mountMappingCaption <EntityRenderer>` | `CAMERA_LENS_MOUNT_2_CAMERA_PRODUCER` | `{{cameraLensMount.name}}{{#cameraLensMount.producer.company}} ({{cameraLensMount.producer.company.name}}){{/cameraLensMount.producer.company}}` |
+| {cfg}`cameraProducerName <EntityRenderer>` | `CAMERA_PRODUCER` | `{{#company}}{{company.name}}{{#company.foundedYear}} ({{company.foundedYear}}-…){{/company.foundedYear}}{{/company}}` (shortened; full text in the {doc}`tutorial`) |
+
+A section around a relation (`{{#company}}…{{/company}}`) keeps the
+template working when the relation is empty: without it, a missing value
+in `{{company.name}}` stops the rendering with an error.
 
 ### Filters on related-entity columns
 
@@ -463,12 +469,12 @@ Both are set as described in *Set a field the editor does not show*. More on
 related records: {doc}`/concepts/related-data`.
 
 **Example:** {cfg}`producerCaption <EntityRenderer>` has the search fields
-{attribute}`name <CameraProducer>`, {attribute}`foundationYear <CameraProducer>`
-and {attribute}`shutdownYear <CameraProducer>` and the sort field
-{cfg}`sortByName <EntityRendererSortField>` ({attribute}`name <CameraProducer>`,
-`ASC`). The renderer {cfg}`lensMountWithProducerCaption <EntityRenderer>` has
-no search fields, so the {ui}`Lens Mount` column of the list
-{cfg}`lensMountMappings <ViewNode>` shows no filter.
+`company.name`, `company.foundedYear` and `company.closedYear` and the sort
+field {cfg}`sortByName <EntityRendererSortField>` (`company.name`, `ASC`).
+The renderer {cfg}`lensMountWithProducerCaption <EntityRenderer>` has the
+search field {attribute}`name <CameraLensMount>`, so the {ui}`Lens Mount`
+column of the list {cfg}`lensMountMappings <ViewNode>` has a filter too; a
+renderer without search fields gives its column none.
 
 ## Good to know
 

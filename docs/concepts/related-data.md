@@ -58,7 +58,7 @@ to its row below.*
 | <span id="marker-3">3</span> | the columns {ui}`Lens Mount`, {ui}`Inventor`, {ui}`Comment` | the **grid columns** of the element | {cfg}`col_mount <GridTableColumn>` (key {attribute}`cameraLensMount <CameraLensMount2CameraProducer>`, renderer {cfg}`lensMountCaption <EntityRenderer>`), {cfg}`col_inventor <GridTableColumn>` (key {attribute}`cameraLensMount.producer <CameraLensMount2CameraProducer>`, renderer {cfg}`producerCaption <EntityRenderer>`), {cfg}`col_comment <GridTableColumn>` (key {attribute}`comment <CameraLensMount2CameraProducer>`) |
 | <span id="marker-4">4</span> | add {ui}`+` | the element's **row form** ({attribute}`dataFormRef <DataFormElement>`), shown while {attribute}`allowAdd <DataFormElement>` is not `false` | opens the form {cfg}`lensMountMappingForm <DataForm>` for a new row, titled {ui}`New LensMount Assignment` after the form's {attribute}`label <DataForm>` |
 | <span id="marker-5">5</span> | edit {ui}`✎` in each row | the same row form | opens {cfg}`lensMountMappingForm <DataForm>` with the record of that row |
-| <span id="marker-6">6</span> | delete {ui}`🗑` in each row | automatic | after the question {ui}`Delete row`, deletes the row's record from the database at once, not on {ui}`Submit`; here an assignment {cls}`CameraLensMount2CameraProducer`, the lens mount {rec}`K-mount <CameraLensMount>` itself stays |
+| <span id="marker-6">6</span> | delete {ui}`🗑` in each row | automatic | after the question {ui}`Delete row`, deletes the row's record from the database at once, not on {ui}`Submit`; here an assignment {cls}`CameraLensMount2CameraProducer`, the lens mount {rec}`Pentax K <CameraLensMount>` itself stays |
 | <span id="marker-7">7</span> | the path above the form | automatic: the **editor stack** | {ui}`CameraProducers` › {ui}`CameraProducers #7`; a form opened from the table adds a third line, a click on a line goes back to it |
 | <span id="marker-8">8</span> | {ui}`Submit` | automatic | saves the producer, together with table rows added while the producer was still new (see *Pending rows* below) |
 
@@ -167,7 +167,7 @@ attribute to show, a dot follows a reference), a header text and, for a
 related record, a renderer. {ui}`Inventor` shows
 {attribute}`cameraLensMount.producer <CameraLensMount2CameraProducer>`, the
 producer that invented the mount, through
-{cfg}`producerCaption <EntityRenderer>` (`{{name}}`). Unlike a list view, a
+{cfg}`producerCaption <EntityRenderer>` (`{{#company}}{{company.name}}{{/company}}`). Unlike a list view, a
 grid loads all its rows at once, without paging. Clicking the header of a
 related-record column (such as {ui}`Lens Mount`) sorts by the text shown:
 by the sort fields of the column's renderer
@@ -231,7 +231,7 @@ In the form {cfg}`camera <DataForm>`, the element
 | type | `ENTITY_SELECT` | a field to choose a record |
 | {attribute}`dataBinding <DataFormElement>` | {attribute}`producer <Camera>` | the attribute it fills |
 | {attribute}`entityProviderRef <DataFormElement>` | {cfg}`cameraProducers <EntityProvider>` | which records are offered: all of type `CAMERA_PRODUCER` |
-| {attribute}`entityRendererRef <DataFormElement>` | {cfg}`cameraProducerName <EntityRenderer>` | how each one reads: {ui}`Nikon (1917-07-Now)` |
+| {attribute}`entityRendererRef <DataFormElement>` | {cfg}`cameraProducerName <EntityRenderer>` | how each one reads: {ui}`Nikon (1917-Now)` |
 
 **What the list shows.** One entry per record of the provider, in the
 provider's order (its sort fields), each turned into text by the renderer.
@@ -246,7 +246,7 @@ changes how the choices read, never what is stored.
 
 **Showing more of the chosen record.** Another element can show an
 attribute of the chosen record through a dotted data binding, such as
-`producer.foundationYear`. Not editable, it follows the selection list at
+`producer.company.foundedYear`. Not editable, it follows the selection list at
 once; editable, it changes the related record itself. See
 {doc}`building-a-form`.
 
@@ -315,7 +315,7 @@ its parent reference.
   that field plainly. Opened from the table, the framework locks it;
   opened from a list, it is a normal choice.
 - **"The selection list stores the text I see."** It stores a reference to
-  the record. {ui}`Nikon (1917-07-Now)` is only how the renderer shows it.
+  the record. {ui}`Nikon (1917-Now)` is only how the renderer shows it.
 - **"Search fields make a selection list searchable."** The number of
   candidates does: above 50 it becomes a search field. Search fields only
   decide which attributes the typed text is looked for in.

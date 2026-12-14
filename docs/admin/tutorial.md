@@ -45,7 +45,7 @@ backend. Today these are fixed in the enum {cls}`DataFormEntityType`: the
 camera entities `CAMERA`, `CAMERA_PRODUCER`, `CAMERA_LENS_MOUNT` and
 `CAMERA_LENS_MOUNT_2_CAMERA_PRODUCER`, and the lens entities
 `PHOTO_EQUIPMENT_COMPANY`, `COMPANY_NAME`, `CAMERA_LENS_PRODUCER`,
-`CAMERA_LENS_MODEL` and `CAMERA_LENS` (lenses.md L3). This tutorial uses
+`CAMERA_LENS_MODEL` and `CAMERA_LENS` (`lenses.md`). This tutorial uses
 only the camera entities. A new kind of record (say, a book)
 needs Java code first; see {doc}`../dev/framework-vs-app`. Everything else
 in this tutorial (lists, forms, filters, renderers) is pure configuration.
@@ -109,17 +109,22 @@ because lists and forms refer to it. Why lists need renderers:
    click {ui}`Save`:
 
    ```text
-   {{name}}{{#foundationYear}} ({{foundationYear}}-{{#shutdownYear}}{{shutdownYear}}{{/shutdownYear}}{{^shutdownYear}}Now{{/shutdownYear}}){{/foundationYear}}
+   {{#company}}{{company.name}}{{#company.foundedYear}} ({{company.foundedYear}}-{{#company.closedYear}}{{company.closedYear}}{{/company.closedYear}}{{^company.closedYear}}Now{{/company.closedYear}}){{/company.foundedYear}}{{/company}}
    ```
 
-   `{{name}}` inserts an attribute ({attribute}`name <CameraProducer>`).
-   `{{#x}}…{{/x}}` is shown only if `x` has a value, `{{^x}}…{{/x}}` only if
-   it has none. So the producer {rec}`Mamiya <CameraProducer>` is shown as
-   {ui}`Mamiya (1940-05-Now)`. While you type `{{`, the editor suggests the
-   attributes of the chosen entity.
+   A producer is the camera-making role of a company
+   ({attribute}`company <CameraProducer>`); name and years belong to the
+   company. `{{company.name}}` inserts an attribute of that related record
+   ({attribute}`name <PhotoEquipmentCompany>`). `{{#x}}…{{/x}}` is shown
+   only if `x` has a value, `{{^x}}…{{/x}}` only if it has none. So the
+   producer {rec}`Mamiya <CameraProducer>` is shown as
+   {ui}`Mamiya (1940-Now)`, a producer without company as an empty text.
+   While you type `{{`, the editor suggests the attributes of the chosen
+   entity.
 
 A shorter renderer from the same configuration is
-{cfg}`producerCaption <EntityRenderer>` with the template {val}`{{name}}`.
+{cfg}`producerCaption <EntityRenderer>` with the template
+{val}`{{#company}}{{company.name}}{{/company}}`.
 
 ## Step 2: entity providers
 
@@ -257,8 +262,12 @@ provider {cfg}`nikonCameras <EntityProvider>` has this filter tree:
 
 ```text
 and          AND_GROUP
-└─ isNikon   COMPARISON  producer.name EQUALS Nikon
+└─ isNikon   COMPARISON  producer.id EQUALS 3
 ```
+
+`3` is the id of the producer {rec}`Nikon <CameraProducer>`. A filter on the
+id keeps working when a name changes; {attribute}`producer.company.name <Camera>`
+`EQUALS` {val}`Nikon` would also find the Nikon cameras.
 
 To build it:
 
@@ -268,8 +277,8 @@ To build it:
    `AND_GROUP`, {ui}`Add`.
 3. Below the new {cfg}`and <FilterNode>`, double-click {ui}`children` and add
    the condition: {ui}`Code` {val}`isNikon`, {ui}`Filter Type` `COMPARISON`,
-   {ui}`Field (dot-path)` {attribute}`producer.name <Camera>`, {ui}`Operator`
-   `EQUALS`, {ui}`Value` {val}`Nikon`.
+   {ui}`Field (dot-path)` {attribute}`producer.id <Camera>`, {ui}`Operator`
+   `EQUALS`, {ui}`Value` {val}`3`.
 4. Create the view node. The quickest way: double-click the view node
    {cfg}`cameras <ViewNode>`, click {ui}`Copy`, enter the new code
    {val}`Nikon`, then open the copy and change {ui}`Label` to {val}`Nikon` and

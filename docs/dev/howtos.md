@@ -207,7 +207,8 @@ lens mount, the real configuration has for example:
 - an **entity provider** {cfg}`allCameraLensMounts <EntityProvider>` with
   entity type `CAMERA_LENS_MOUNT`,
 - an **entity renderer** {cfg}`lensMountWithProducerCaption <EntityRenderer>`
-  for `CAMERA_LENS_MOUNT` with the template {val}`{{name}} ({{producer.name}})`,
+  for `CAMERA_LENS_MOUNT` with the template
+  {val}`{{name}}{{#producer.company}} ({{producer.company.name}}){{/producer.company}}`,
 - a **data form** {cfg}`cameraLensMount <DataForm>` with entity
   `CAMERA_LENS_MOUNT`.
 

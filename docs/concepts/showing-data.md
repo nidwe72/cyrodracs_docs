@@ -35,9 +35,9 @@ for a short explanation, click it to jump to its row below.*
 | # | On the screen | Comes from | In the example |
 |---|---|---|---|
 | <span id="marker-1">1</span> | the entry {ui}`Nikon` in the tree | the **view node** | {cfg}`Nikon <ViewNode>`, type `ENTITY_LIST`, label {ui}`Nikon`; a double-click on the entry opens the list |
-| <span id="marker-2">2</span> | which rows appear | the **entity provider** named by the view | {cfg}`nikonCameras <EntityProvider>`: entity type `CAMERA`, filter {attribute}`producer.name <Camera>` `EQUALS` {val}`Nikon` |
+| <span id="marker-2">2</span> | which rows appear | the **entity provider** named by the view | {cfg}`nikonCameras <EntityProvider>`: entity type `CAMERA`, filter {attribute}`producer.id <Camera>` `EQUALS` {val}`3` (the id of the producer {rec}`Nikon <CameraProducer>`) |
 | <span id="marker-3">3</span> | the columns {ui}`Name` and {ui}`Producer` | the **table columns** of the view node | attribute {attribute}`name <Camera>` → header {ui}`Name`, attribute {attribute}`producer <Camera>` → header {ui}`Producer` |
-| <span id="marker-4">4</span> | the text in the {ui}`Producer` column | the **entity renderer** of that column | {cfg}`cameraProducerName <EntityRenderer>` turns the record {rec}`Nikon <CameraProducer>` into the text {ui}`Nikon (1917-07-Now)` |
+| <span id="marker-4">4</span> | the text in the {ui}`Producer` column | the **entity renderer** of that column | {cfg}`cameraProducerName <EntityRenderer>` turns the record {rec}`Nikon <CameraProducer>` into the text {ui}`Nikon (1917-Now)` |
 | <span id="marker-5">5</span> | the filter inputs under the headers | automatic, from the type of the column's attribute | under {ui}`Name` a text box ({attribute}`name <Camera>` is text); under {ui}`Producer` a search picker that offers matching producers ({attribute}`producer <Camera>` holds a {cls}`CameraProducer` record) |
 | <span id="marker-6">6</span> | edit {ui}`✎` (and add {ui}`+` above lists that allow it) | the view's **data form** | {cfg}`camera <DataForm>`, named in the field {attribute}`dataFormRef <ViewNode>` of the view node; this view has no {ui}`+`: its {attribute}`allowAdd <ViewNode>` is `false`, because a new camera would not be a Nikon |
 | <span id="marker-7">7</span> | count and paging | automatic | the number of matching records, {codeval}`10 <cyrodracs_frontend/lib/app/app_view.dart _pageSize>` per page |
@@ -48,10 +48,11 @@ the typed text anywhere in the value, character for character: `%` and `_`
 are ordinary characters, not wildcards. A click on the header of a column
 that shows a related record, such as {ui}`Producer`, sorts by the text
 shown: by the sort fields of the column's renderer
-({cfg}`cameraProducerName <EntityRenderer>` sorts by `name`); a renderer
-without sort fields sorts by the attributes its template shows, in their
-order ({cfg}`lensMountWithProducerCaption <EntityRenderer>`,
-`{{name}} ({{producer.name}})`: by `name`, then `producer.name`).
+({cfg}`cameraProducerName <EntityRenderer>` sorts by `company.name`); a
+renderer without sort fields sorts by the attributes its template shows, in
+their order ({cfg}`lensMountWithProducerCaption <EntityRenderer>`,
+`{{name}}{{#producer.company}} ({{producer.company.name}}){{/producer.company}}`:
+by `name`, then `producer.company.name`).
 
 ## Three questions, three building blocks
 
@@ -77,12 +78,12 @@ a {attribute}`key <TableColumn>`, the attribute to show ({attribute}`name <Camer
 **How does a related record read? — the entity renderer.** The attribute
 {attribute}`producer <Camera>` does not hold text but a whole record: the producer
 {rec}`Nikon <CameraProducer>`. A renderer turns such a record into text with
-a template:
+a template; here it even reads the producer's company:
 
 ```text
-{{name}}{{#foundationYear}} ({{foundationYear}}-…){{/foundationYear}}
+{{#company}}{{company.name}}{{#company.foundedYear}} ({{company.foundedYear}}-…){{/company.foundedYear}}{{/company}}
                       ↓
-           Nikon (1917-07-Now)
+           Nikon (1917-Now)
 ```
 
 Plain values like a name or a year need no renderer.
@@ -99,7 +100,7 @@ in four lists **and** the entries of that selection list.
 ## An analogy, and where it breaks
 
 If you know databases: **a provider is like a saved query or an SQL view** —
-`FROM Camera WHERE producer.name = 'Nikon' ORDER BY …`.
+`FROM Camera WHERE producer.id = 3 ORDER BY …`.
 
 *Where it breaks:* a query also chooses the columns (`SELECT name, …`). A
 provider does not; the columns belong to the view node. That is what lets one
@@ -115,7 +116,7 @@ provider feed a table with columns and a selection list without any.
   *record* {rec}`Nikon <CameraProducer>`. On its own, the list can only show
   that record's database id: the cell would read {ui}`3`. Only the renderer
   {cfg}`cameraProducerName <EntityRenderer>` makes it read
-  {ui}`Nikon (1917-07-Now)`.
+  {ui}`Nikon (1917-Now)`.
 - **"A user filter can show more than the provider allows."** Filters typed
   into the column headers are combined with the provider's filter (AND). In
   the {ui}`Nikon` list no column filter can bring up a Minolta camera.
@@ -132,7 +133,7 @@ to `cameraProducerName`.
 <details>
 <summary>You want a list "Pentax cameras". Which building blocks do you need to create, and which can you reuse?</summary>
 
-Create a provider (type `CAMERA`, filter {attribute}`producer.name <Camera>` `EQUALS` {val}`Pentax`) and a
+Create a provider (type `CAMERA`, filter {attribute}`producer.company.name <Camera>` `EQUALS` {val}`Pentax`) and a
 view node naming it, with columns. Reuse the renderer `cameraProducerName`
 for the *Producer* column and the form `camera` for editing. The existing
 list *Chinon Cameras* is built exactly this way.

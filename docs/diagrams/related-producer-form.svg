@@ -49,19 +49,18 @@
 
   <!-- form fields: one per row, label = element code -->
   <rect x="230" y="146" width="650" height="34" rx="4" fill="#FFFFFF" stroke="#8C959F"/>
-  <rect x="238" y="140" width="34" height="12" fill="#FFFFFF"/><text x="241" y="150" class="label">name</text>
+  <rect x="238" y="140" width="50" height="12" fill="#FFFFFF"/><text x="241" y="150" class="label">company</text>
   <text x="244" y="168" class="cell">Pentax</text>
+  <text x="858" y="168" class="muted" font-size="13">▾</text>
 
   <rect x="230" y="194" width="650" height="34" rx="4" fill="#FFFFFF" stroke="#8C959F"/>
-  <rect x="238" y="188" width="84" height="12" fill="#FFFFFF"/><text x="241" y="198" class="label">foundationYear</text>
-  <text x="244" y="216" class="cell">1919-11</text>
-  <text x="836" y="216" class="muted" font-size="13">✕</text>
-  <rect x="856" y="204" width="13" height="13" rx="2" fill="none" stroke="#57606A"/><line x1="856" y1="208" x2="869" y2="208" stroke="#57606A"/>
+  <rect x="238" y="188" width="70" height="12" fill="#FFFFFF"/><text x="241" y="198" class="label">foundedYear</text>
+  <text x="244" y="216" class="cell">1919</text>
+  <text x="854" y="216" class="muted" font-size="13">🔒</text>
 
   <rect x="230" y="242" width="650" height="34" rx="4" fill="#FFFFFF" stroke="#8C959F"/>
-  <rect x="238" y="236" width="80" height="12" fill="#FFFFFF"/><text x="241" y="246" class="label">shutdownYear</text>
-  <text x="244" y="264" class="muted">YYYY-MM</text>
-  <rect x="856" y="252" width="13" height="13" rx="2" fill="none" stroke="#57606A"/><line x1="856" y1="256" x2="869" y2="256" stroke="#57606A"/>
+  <rect x="238" y="236" width="64" height="12" fill="#FFFFFF"/><text x="241" y="246" class="label">closedYear</text>
+  <text x="854" y="264" class="muted" font-size="13">🔒</text>
 
   <!-- GRID element: panel header -->
   <rect x="230" y="292" width="650" height="144" fill="#FFFFFF" stroke="#8C959F"/>
@@ -87,8 +86,8 @@
   <g font-size="13">
     <rect x="231" y="372" width="648" height="32" fill="#FFFFFF"/>
     <rect x="231" y="404" width="648" height="31" fill="#F6F8FA"/>
-    <text x="240" y="393">✎</text><text x="272" y="393" class="cell">K-mount</text><text x="472" y="393" class="cell">Pentax</text><text x="853" y="393">🗑</text>
-    <text x="240" y="425">✎</text><text x="272" y="425" class="cell">M42</text><text x="472" y="425" class="cell">ZeissIkon</text><text x="853" y="425">🗑</text>
+    <text x="240" y="393">✎</text><text x="272" y="393" class="cell">Pentax K</text><text x="472" y="393" class="cell">Pentax</text><text x="853" y="393">🗑</text>
+    <text x="240" y="425">✎</text><text x="272" y="425" class="cell">M42</text><text x="472" y="425" class="cell">Zeiss Ikon</text><text x="853" y="425">🗑</text>
   </g>
   <line x1="262" y1="323" x2="262" y2="435" stroke="#D0D7DE"/>
   <line x1="462" y1="323" x2="462" y2="435" stroke="#D0D7DE"/>

@@ -4,11 +4,17 @@
 !include style.iuml
 
 
-class CameraProducer {
+class PhotoEquipmentCompany {
   id : Long
   name : String
-  foundationYear : YearMonth
-  shutdownYear : YearMonth
+  foundedYear : Integer
+  closedYear : Integer
+}
+
+class CameraProducer {
+  id : Long
+  fromYear : Integer
+  toYear : Integer
 }
 
 class CameraLensMount {
@@ -38,6 +44,7 @@ CameraLensMount "*" --> "0..1" CameraProducer : producer\n(original creator)
 CameraLensMount2CameraProducer "*" --> "1" CameraLensMount : cameraLensMount
 CameraLensMount2CameraProducer "*" --> "1" CameraProducer : cameraProducer
 Camera "*" --> "0..1" CameraProducer : producer
+CameraProducer "*" --> "0..1" PhotoEquipmentCompany : company\n(name and years)
 Camera "*" --> "0..1" CameraLensMount2CameraProducer : cameraLensMount2CameraProducer
 Camera "*" --> "0..1" PhotoEquipmentMarketSegment : photoEquipmentMarketSegment
 

@@ -39,7 +39,7 @@ short explanation, click it to jump to its row below.*
 |---|---|---|---|
 | <span id="marker-1">1</span> | the path {ui}`Nikon` → {ui}`Nikon #132` above the form | the list's **data form**, named in {attribute}`dataFormRef <ViewNode>` of the view node | the list {cfg}`Nikon <ViewNode>` opens {cfg}`camera <DataForm>`, whose entity type is `CAMERA`; the edit icon of the row {rec}`Nikon D1 <Camera>` loads that record |
 | <span id="marker-2">2</span> | a text field with {ui}`Nikon D1` | element {cfg}`name <DataFormElement>` | type `INPUT_STRING`, binding {attribute}`name <Camera>`, mandatory |
-| <span id="marker-3">3</span> | a selection list showing {ui}`Nikon (1917-07-Now)` | element {cfg}`cameraProducer <DataFormElement>` | type `ENTITY_SELECT`, binding {attribute}`producer <Camera>`, mandatory; choices from the provider {cfg}`cameraProducers <EntityProvider>`, as text through the renderer {cfg}`cameraProducerName <EntityRenderer>` |
+| <span id="marker-3">3</span> | a selection list showing {ui}`Nikon (1917-Now)` | element {cfg}`cameraProducer <DataFormElement>` | type `ENTITY_SELECT`, binding {attribute}`producer <Camera>`, mandatory; choices from the provider {cfg}`cameraProducers <EntityProvider>`, as text through the renderer {cfg}`cameraProducerName <EntityRenderer>` |
 | <span id="marker-4">4</span> | a second selection list, here {ui}`(none)` | element {cfg}`cameraLensMount2CameraProducer <DataFormElement>` | type `ENTITY_SELECT`, binding {attribute}`cameraLensMount2CameraProducer <Camera>`; shown only once a producer is chosen, and offers only that producer's lens mounts (Nikon has none assigned yet) |
 | <span id="marker-5">5</span> | a month field with {ui}`1999-01` | element {cfg}`releaseYear <DataFormElement>` | type `DATE_PICKER__YEAR_MONTH`, binding {attribute}`releaseYear <Camera>`; the calendar icon opens a month picker |
 | <span id="marker-6">6</span> | the button {ui}`Submit` | automatic, in every form | sends all values in one request; the backend saves the record and the list comes back |
@@ -110,8 +110,8 @@ checkbox, an expression ({attribute}`editabilityRule <DataFormElement>`)
 can decide per record, like a visibility rule.
 
 **A value of a related record.** A binding can lead through a relation:
-`producer.foundationYear` shows the founding month of the camera's
-producer. Usually such a field is not editable: it then follows the
+`producer.company.foundedYear` shows the founding year of the company
+behind the camera's producer. Usually such a field is not editable: it then follows the
 selection at once when the user picks another producer (if the element
 lists the producer field in {attribute}`reloadOnChangeOf <DataFormElement>`).
 Made editable, it **writes through**: a change is saved to the producer,
@@ -129,7 +129,7 @@ separate label text yet. Choose codes users can read.
    opens the view's data form. For an existing record the backend reads, for
    every element, the bound attribute: a text, a number, a month, or, for a
    related record, its id; a binding through a relation
-   (`producer.foundationYear`) is followed. Each field starts with that value.
+   (`producer.company.foundedYear`) is followed. Each field starts with that value.
    A new record starts with empty fields.
 2. **Edit.** The user changes the editable fields; the others show a lock. A
    selection list shows the related record as text (the renderer), but its
@@ -175,7 +175,7 @@ and date-times.
   {attribute}`producer <Camera>`; the code is the name of the field within the
   form.
 - **"A selection list stores the text it shows."** It stores the id of the
-  chosen record. {ui}`Nikon (1917-07-Now)` is only how the renderer
+  chosen record. {ui}`Nikon (1917-Now)` is only how the renderer
   {cfg}`cameraProducerName <EntityRenderer>` shows the record
   {rec}`Nikon <CameraProducer>`; changing the renderer changes no data.
 - **"Mandatory is checked while typing."** It is checked on {ui}`Submit`:

@@ -224,7 +224,7 @@ element type to `ENTITY_SELECT`. For the camera form's element
 {attribute}`producer <Camera>` gives exactly the configuration shown in the
 table above. The {ui}`Browse attributes` button opens a dialog
 ({cls}`_BindingPickerDialog`) that can step into relations and builds a
-dotted path such as {attribute}`producer.name <Camera>`.
+dotted path such as {attribute}`producer.company.name <Camera>`.
 
 ### 4. Saving
 

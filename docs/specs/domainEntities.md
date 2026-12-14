@@ -17,25 +17,27 @@ All entities use `GenerationType.IDENTITY` for primary keys and reside in the `c
 
 ### CameraProducer
 
-Represents a camera manufacturer.
+Represents a camera manufacturer: the camera-making role of a company
+(`PhotoEquipmentCompany`, lenses.md L3.4). Name and founding years belong to
+the company; the producer's own `name`, `foundationYear` and `shutdownYear`
+were dropped in lens phase L3c (migration V0012, 2026-12-14).
 
-| Field           | Type        | Column           | Description                                  |
-|-----------------|-------------|------------------|----------------------------------------------|
-| id              | Long        | id               | Primary key (auto-generated)                 |
-| name            | String      | name             | Producer name (e.g. "ZeissIkon", "Pentax")   |
-| foundationYear  | YearMonth   | foundation_year  | Year the company was founded                 |
-| shutdownYear    | YearMonth   | shutdown_year    | Year the company shut down (nullable)        |
+| Field    | Type                  | Column     | Description                                         |
+|----------|-----------------------|------------|-----------------------------------------------------|
+| id       | Long                  | id         | Primary key (auto-generated)                        |
+| company  | PhotoEquipmentCompany | company_id | @ManyToOne -- the company with this role (nullable) |
+| fromYear | Integer               | from_year  | Start of the role (nullable)                        |
+| toYear   | Integer               | to_year    | End of the role; empty: ongoing                     |
 
 **Table:** `CAMERA_PRODUCER`
 
-**Example rows:**
+**Example rows** (with the company's name and years):
 
-| id | name       | foundation_year | shutdown_year |
-|----|------------|-----------------|---------------|
-| 1  | ZeissIkon  | 1926-01         | 1972-01       |
-| 2  | Pentax     | 1919-01         | NULL          |
-| 3  | Praktica   | 1919-01         | NULL          |
-| 4  | Fuji       | 1934-01         | NULL          |
+| id | company_id | from_year | to_year | company.name | company.founded_year | company.closed_year |
+|----|------------|-----------|---------|--------------|----------------------|---------------------|
+| 6  | 314        | 1914      | 2008    | Zeiss Ikon   | 1926                 | 2012                |
+| 7  | 210        | 1932      | NULL    | Pentax       | 1919                 | NULL                |
+| 5  | 87         | 1948      | NULL    | Fujifilm     | 1934                 | NULL                |
 
 ---
 
@@ -47,7 +49,7 @@ but may be adopted by other producers (see `CameraLensMount2CameraProducer`).
 | Field    | Type            | Column      | Description                                       |
 |----------|-----------------|-------------|---------------------------------------------------|
 | id       | Long            | id          | Primary key (auto-generated)                      |
-| name     | String          | name        | Mount name (e.g. "M42", "K-mount")                |
+| name     | String          | name        | Mount name (e.g. "M42", "Pentax K")               |
 | producer | CameraProducer  | producer_id | @ManyToOne -- the original creator of this mount   |
 
 **Table:** `CAMERA_LENS_MOUNT`
@@ -57,13 +59,13 @@ but may be adopted by other producers (see `CameraLensMount2CameraProducer`).
 
 **Example rows:**
 
-| id | name    | producer_id |
-|----|---------|-------------|
-| 1  | M42     | 1           |
-| 2  | K-mount | 2           |
-| 3  | X-Mount | 4           |
+| id | name     | producer_id |
+|----|----------|-------------|
+| 1  | M42      | 6           |
+| 2  | Pentax K | 7           |
+| 3  | X-Mount  | 5           |
 
-**Example:** The CameraLensMount with name "M42" has CameraProducer with name "ZeissIkon".
+**Example:** The CameraLensMount with name "M42" has the CameraProducer whose company is "Zeiss Ikon".
 
 ---
 
