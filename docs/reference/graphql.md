@@ -42,7 +42,7 @@ covers:
     - src/main/java/sciens/cyrodracs/appconfig/ViewNodeType.java
     - src/main/java/sciens/cyrodracs/appconfig/VisibilityRule.java
 verified:
-  cyrodracs: 95add12
+  cyrodracs: 9a260ad
 ---
 
 # GraphQL API
