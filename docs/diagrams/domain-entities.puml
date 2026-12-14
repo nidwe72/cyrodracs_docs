@@ -20,6 +20,8 @@ class CameraProducer {
 class CameraLensMount {
   id : Long
   name : String
+  kind : CameraLensMountKind
+  flangeMm : Double
 }
 
 class CameraLensMount2CameraProducer {
@@ -31,6 +33,37 @@ class Camera {
   id : Long
   name : String
   releaseYear : YearMonth
+}
+
+class CompanyName {
+  id : Long
+  name : String
+  fromYear : Integer
+  toYear : Integer
+}
+
+class CameraLensProducer {
+  id : Long
+  fromYear : Integer
+  toYear : Integer
+}
+
+class CameraLensModel {
+  id : Long
+  name : String
+  focal : String
+  aperture : String
+  kind : CameraLensKind
+  year : Integer
+  yearTo : Integer
+  doubtful : Boolean
+}
+
+class CameraLens {
+  id : Long
+  fromYear : Integer
+  toYear : Integer
+  mountCertainty : MountCertainty
 }
 
 enum PhotoEquipmentMarketSegment {
@@ -45,6 +78,11 @@ CameraLensMount2CameraProducer "*" --> "1" CameraLensMount : cameraLensMount
 CameraLensMount2CameraProducer "*" --> "1" CameraProducer : cameraProducer
 Camera "*" --> "0..1" CameraProducer : producer
 CameraProducer "*" --> "0..1" PhotoEquipmentCompany : company\n(name and years)
+CompanyName "*" --> "1" PhotoEquipmentCompany : company
+CameraLensProducer "*" --> "1" PhotoEquipmentCompany : company
+CameraLensModel "*" --> "0..1" CameraLensProducer : producer
+CameraLens "*" --> "1" CameraLensModel : model
+CameraLens "*" --> "0..1" CameraLensMount : mount\n(empty: unknown)
 Camera "*" --> "0..1" CameraLensMount2CameraProducer : cameraLensMount2CameraProducer
 Camera "*" --> "0..1" PhotoEquipmentMarketSegment : photoEquipmentMarketSegment
 

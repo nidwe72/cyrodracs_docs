@@ -1,8 +1,9 @@
 ---
 area: configuration-model
-status: partial
+status: done
+shipped: 2026-12-14
 topic: "Lenses: companies with roles and name history, lens models, one lens per mount, one-time migration"
-status_note: "spec draft 2026-12-13; reviews 1 and 2 folded in (L11, L12), D1–D8 decided; the framework step F8/F9/G9/V5 is done (2026-12-14); lens run started 2026-12-14: L0, L1 (entities, schema V0007), L2 (data V0008/V0009), L3a (lookups by id), L3b (company paths), L3c (old producer fields dropped), L4a (companies and lens models) and L4b (lenses list) built"
+status_note: "step 1 built 2026-12-14 on branch lenses in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17); open points in L8; merged into main only on the user's word"
 ---
 
 # Lenses Specification
@@ -507,8 +508,23 @@ change.
 
 ## L8 Open points
 
-None at the moment (year fields, navigation and edit forms decided
-2026-12-13, see L3.8 and L6.1).
+Found while building step 1 (2026-12-14); none blocks the lens views:
+
+1. **Enum fields in forms** (L17.4): a `SELECT` gets no options from an
+   enum binding, so `CameraLensModel.kind` and `CameraLens.mountCertainty`
+   are read-only in the forms. A framework step "SELECT options from the
+   bound enum" would make them editable (the column filters already read
+   enum values).
+2. **Boolean cells** (L17.4): the column Doubtful shows `true`/`false`
+   instead of ✓ or empty (L6.1).
+3. **Searchable select with semantics on** (`filteredEntitySelect.md`
+   F9.3): a click on a candidate reopens the list; mouse users without
+   semantics are not affected. Screen readers: a later accessibility
+   topic.
+4. **Fuji lens data** waits (L5.6).
+
+Decided before (2026-12-13): year fields, navigation and edit forms, see
+L3.8 and L6.1.
 
 ## L9 Before implementation
 

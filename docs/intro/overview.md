@@ -31,12 +31,16 @@ The framework is the same for every application. What makes an application is
 its **entity classes** (Java classes for its records) plus its configuration.
 
 The one application built on cyrodracs today is a **catalog of film
-cameras**: producers such as {rec}`Nikon <CameraProducer>` or
-{rec}`Minolta <CameraProducer>`, lens mounts, and cameras with their producer,
-lens mount and release year. It exists to develop and demonstrate the
-framework; other application areas are planned. Its configuration contains,
-among others:
+cameras and lenses**: companies such as Leitz or Zeiss Ikon with their
+roles (camera producer, lens producer) and names over time, producers such
+as {rec}`Nikon <CameraProducer>` or {rec}`Minolta <CameraProducer>`, lens
+mounts, cameras with their producer, lens mount and release year, and
+11,311 lenses (7,789 lens models, each for one or more mounts). It exists
+to develop and demonstrate the framework; other application areas are
+planned. Its configuration contains, among others:
 
+- the list views {cfg}`lenses <ViewNode>`, {cfg}`lensModels <ViewNode>`
+  and {cfg}`companies <ViewNode>`, first in the view tree,
 - the list views {cfg}`Nikon <ViewNode>` and {cfg}`Minolta <ViewNode>`
   (cameras filtered by producer),
 - the form {cfg}`cameraProducer <DataForm>`, which shows the lens mounts of

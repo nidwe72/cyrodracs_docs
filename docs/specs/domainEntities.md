@@ -1,7 +1,7 @@
 ---
 area: configuration-model
 status: done
-topic: "Camera domain model (Producer, LensMount, Camera)"
+topic: "Camera and lens domain model (companies, producers, mounts, cameras, lenses)"
 ---
 
 # Domain Entities
@@ -10,6 +10,12 @@ topic: "Camera domain model (Producer, LensMount, Camera)"
 
 This specification documents the JPA domain model entities in the `sciens.cyrodracs.camera` package.
 All entities use `GenerationType.IDENTITY` for primary keys and reside in the `camera` sub-package.
+
+The lens entities (`PhotoEquipmentCompany`, `CompanyName`,
+`CameraLensProducer`, `CameraLensModel`, `CameraLens`, and the company
+reference of `CameraProducer`) are designed in `lenses.md` L3 and were
+added in the lens phases L1–L4b (2026-12-14); this page lists them as
+they are now.
 
 ---
 
@@ -50,7 +56,11 @@ but may be adopted by other producers (see `CameraLensMount2CameraProducer`).
 |----------|-----------------|-------------|---------------------------------------------------|
 | id       | Long            | id          | Primary key (auto-generated)                      |
 | name     | String          | name        | Mount name (e.g. "M42", "Pentax K")               |
-| producer | CameraProducer  | producer_id | @ManyToOne -- the original creator of this mount   |
+| producer | CameraProducer  | producer_id | @ManyToOne -- the original creator of this mount; empty for the mounts from the lens source |
+| kind     | CameraLensMountKind | kind    | How the lens attaches (lenses.md L3.5)            |
+| flangeMm | Double          | flange_mm   | Flange distance in mm, only where known           |
+| fromYear, toYear | Integer | from_year, to_year | Period of the mount                        |
+| sourceKey | String         | source_key  | `mount:<id>` for mounts from the lens source (unique) |
 
 **Table:** `CAMERA_LENS_MOUNT`
 
@@ -124,6 +134,94 @@ Represents a camera model.
 **Relationships:**
 - `producer` -> `CameraProducer` (@ManyToOne): The manufacturer of this camera.
 
+
+### PhotoEquipmentCompany
+
+A company, independent of what it makes (lenses.md L3.2). Its roles are
+`CameraProducer` (makes cameras) and `CameraLensProducer` (makes lenses);
+its names over time are `CompanyName` rows. 325 companies from the lens
+source (lens phase L2, migration V0009).
+
+| Field       | Type    | Column       | Description                                          |
+|-------------|---------|--------------|------------------------------------------------------|
+| id          | Long    | id           | Primary key (auto-generated)                         |
+| name        | String  | name         | Short current name for lists ("Nikon", "Leitz")     |
+| fullName    | String  | full_name    | Full source name, with the part in brackets          |
+| foundedYear | Integer | founded_year | Year founded                                         |
+| closedYear  | Integer | closed_year  | Year closed; empty: active or unknown                |
+| sourceKey   | String  | source_key   | `maker:<id>` (unique); empty for rows not from the source |
+
+**Table:** `PHOTO_EQUIPMENT_COMPANY`
+
+### CompanyName
+
+An official name of a company for a period (lenses.md L3.3), e.g. the
+names of Leitz over time.
+
+| Field    | Type                  | Column     | Description                       |
+|----------|-----------------------|------------|-----------------------------------|
+| id       | Long                  | id         | Primary key (auto-generated)      |
+| company  | PhotoEquipmentCompany | company_id | @ManyToOne, not null              |
+| name     | String                | name       | The name                          |
+| fromYear | Integer               | from_year  | First year of the name            |
+| toYear   | Integer               | to_year    | Last year; empty: still valid     |
+
+**Table:** `COMPANY_NAME`
+
+### CameraLensProducer
+
+The role "makes lenses" of a company, with its period (lenses.md L3.4).
+
+| Field    | Type                  | Column     | Description                  |
+|----------|-----------------------|------------|------------------------------|
+| id       | Long                  | id         | Primary key (auto-generated) |
+| company  | PhotoEquipmentCompany | company_id | @ManyToOne, not null         |
+| fromYear | Integer               | from_year  | Start of the role            |
+| toYear   | Integer               | to_year    | End; empty: ongoing          |
+
+**Table:** `CAMERA_LENS_PRODUCER`
+
+### CameraLensModel
+
+A lens design of a lens producer, independent of the mount (lenses.md
+L3.6). 7,789 models from the source.
+
+| Field          | Type               | Column          | Description                                   |
+|----------------|--------------------|-----------------|-----------------------------------------------|
+| id             | Long               | id              | Primary key (auto-generated)                  |
+| producer       | CameraLensProducer | producer_id     | @ManyToOne (index)                            |
+| name           | String             | name            | Model name as in the source                   |
+| focal          | String             | focal           | Original text, e.g. "80–200"                  |
+| focalMin, focalMax | Double         | focal_min, focal_max | Parsed focal range in mm                 |
+| aperture       | String             | aperture        | Original text                                 |
+| apertureMin, apertureMax | Double   | aperture_min, aperture_max | Parsed f-numbers; min = largest opening |
+| kind           | CameraLensKind     | kind            | Kind of lens                                  |
+| year, yearTo   | Integer            | year, year_to   | First and last year known                     |
+| elementsGroups | String             | elements_groups | Original text, e.g. "4/3"                     |
+| milestone      | Boolean            | milestone       | A milestone in the source                     |
+| doubtful       | Boolean            | doubtful        | Some detail not confirmed (source `doubt`, L16) |
+| sourceKey      | String             | source_key      | Source key (unique)                           |
+
+**Table:** `CAMERA_LENS_MODEL`
+
+### CameraLens
+
+A lens model for one mount: what a buyer gets (lenses.md L3.7). 11,311
+lenses; 522 have no mount (mount unknown).
+
+| Field          | Type            | Column          | Description                                    |
+|----------------|-----------------|-----------------|------------------------------------------------|
+| id             | Long            | id              | Primary key (auto-generated)                   |
+| model          | CameraLensModel | model_id        | @ManyToOne, not null (index)                   |
+| mount          | CameraLensMount | mount_id        | @ManyToOne (index); empty: mount unknown       |
+| fromYear, toYear | Integer       | from_year, to_year | Period for this mount                       |
+| mountCertainty | MountCertainty  | mount_certainty | How sure the source is about the mount         |
+| sourceKey      | String          | source_key      | `lens:<lens id>@<mount id>`, or `@none` (unique) |
+
+**Table:** `CAMERA_LENS`, unique (`model_id`, `mount_id`). Deleting a
+mount that lenses use is refused (`ReferenceGuard`), e.g. "Barrel" with
+943 lenses.
+
 ---
 
 ## Enumerations
@@ -175,6 +273,24 @@ package so both consumers reference one canonical location.
   spans 3–4 tiers), exposing the asymmetry the future feature is
   meant to fix.
 
+### CameraLensKind
+
+The kind of a lens model: the 11 values of the source's `kind` (lenses.md
+L3.6): `NORMAL`, `WIDE`, `TELE`, `ZOOM`, `MACRO`, `FISHEYE`, `MIRROR`,
+`CONVERTER`, `ENLARGER`, `SPECIAL`, `OTHER`.
+
+### CameraLensMountKind
+
+How a lens attaches (lenses.md L3.5): `BARREL`, `SHUTTER`, `FIXED`,
+`THREAD` (M39, M42, T2), `BAYONET` (Nikon F, Canon EF), `ADAPTER_SYSTEM`
+(Adaptall), `ENLARGER`, `CINE`, `OTHER`.
+
+### MountCertainty
+
+How sure the source is that a lens existed for a mount (lenses.md L3.7,
+source `lens_mount.status`): `CERTAIN`, `PARTLY`, `UNCLEAR`; empty when
+the source says nothing.
+
 ---
 
 ## Entity Relationship Diagram
@@ -200,6 +316,29 @@ CameraLensMount2CameraProducer
   |
   |--- N:1 ---> CameraLensMount
   |--- N:1 ---> CameraProducer
+
+
+PhotoEquipmentCompany
+  |
+  |--- 1:N ---> CompanyName.company
+  |--- 1:N ---> CameraProducer.company      (role: cameras)
+  |--- 1:N ---> CameraLensProducer.company  (role: lenses)
+
+
+CameraLensProducer
+  |
+  |--- 1:N ---> CameraLensModel.producer
+
+
+CameraLensModel
+  |
+  |--- 1:N ---> CameraLens.model
+
+
+CameraLens
+  |
+  |--- N:1 ---> CameraLensModel
+  |--- N:0..1 -> CameraLensMount            (empty: mount unknown)
 ```
 
 ---

@@ -34,7 +34,7 @@ number for a short explanation, click it to jump to its row below.*
 
 | # | On the screen | Comes from | In the example |
 |---|---|---|---|
-| <span id="marker-1">1</span> | the tree on the left | the **view tree**: every view node directly under the root, in the order they are stored | seven entries, all of type `ENTITY_LIST` (list icon) |
+| <span id="marker-1">1</span> | the tree on the left | the **view tree**: every view node directly under the root, in the order they are stored | ten entries, all of type `ENTITY_LIST` (list icon) |
 | <span id="marker-2">2</span> | the text of an entry | the view node's {attribute}`label <ViewNode>`; without a label, its code | the view node {cfg}`lensMountMappings <ViewNode>` reads {ui}`Lens Mount Assignments` |
 | <span id="marker-3">3</span> | the highlighted entry | the view node that was double-clicked last | {cfg}`Nikon <ViewNode>`: a double-click opened its list |
 | <span id="marker-4">4</span> | {ui}`Nikon` at the top of the path | the list, still open below the form | a click on it closes the form and shows the list again |
@@ -76,6 +76,9 @@ The camera catalog uses only `ENTITY_LIST`. Its view tree is flat:
 
 | Code | Label in the tree | Provider | Form |
 |---|---|---|---|
+| {cfg}`lenses <ViewNode>` | {ui}`Lenses` | {cfg}`lensesByProducer <EntityProvider>` | {cfg}`lensForm <DataForm>` |
+| {cfg}`lensModels <ViewNode>` | {ui}`Lens Models` | {cfg}`lensModelsByProducer <EntityProvider>` | {cfg}`lensModelForm <DataForm>` |
+| {cfg}`companies <ViewNode>` | {ui}`Companies` | {cfg}`companiesByName <EntityProvider>` | {cfg}`companyForm <DataForm>` |
 | {cfg}`cameraProducers <ViewNode>` | {ui}`CameraProducers` | {cfg}`cameraProducers <EntityProvider>` | {cfg}`cameraProducer <DataForm>` |
 | {cfg}`cameras <ViewNode>` | {ui}`Cameras` | {cfg}`cameras <EntityProvider>` | {cfg}`camera <DataForm>` |
 | {cfg}`Nikon <ViewNode>` | {ui}`Nikon` | {cfg}`nikonCameras <EntityProvider>` | {cfg}`camera <DataForm>` |
