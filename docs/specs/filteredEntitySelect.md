@@ -504,17 +504,21 @@ Decided with the user on 2026-12-14 in a three-round discussion (interactive pag
 - **UI test moved to the lenses** (user, framework round 21, f9ui = A): the entity-less test form `e2eSearch` cannot be opened in the app (views list records; a form opens for a record of a list), and no entity refers to a camera, so no test form with an entity can hold the camera select. The first real searchable field gets the UI test in `lenses.md` L14 P4, together with a searching `Field.choose` in the testkit.
 
 
-**Open point (found in lens phase L2, 2026-12-14):** in the web build, a
-click on a candidate of the searchable field selects it, but the field
-gets the focus back right away and opens its list again; a following
-click (e.g. on Submit) can then land on another candidate. Choosing with
-the keyboard (arrow keys, Enter) does not do this, and the widget test
-(no browser) stays closed (`searchable_select_test.dart` checks it). The
-cause lies in the web layer, seen through Flutter's semantics nodes as
-Playwright clicks them; whether a mouse user without the semantics layer
-sees it is not yet checked. The testkit chooses with the keyboard
-meanwhile (`Field.choose`). To be settled with the field's own UI test in
-lens phase L4b.
+**Settled in lens phase L4b (2026-12-14), found in L2:** in the web build
+with **semantics switched on** (the E2E build of the UI tests, and so also
+for a screen reader), a click on a candidate of the searchable field
+selects it, but the field gets the focus back right away and opens its
+list again; a following click can then land on another candidate. The
+cause is the semantics layer: Flutter turns the click on the semantics
+node into a tap action and the browser focuses the text field again. A
+**mouse user without semantics is not affected**: in a build without E2E,
+the same mouse click at the same place selects the model, the list stays
+closed, and a click into the next field keeps the value (checked with
+screenshots on the `lensForm` model select, 7,789 models). Choosing with
+the keyboard (arrow keys, Enter) works in both builds; the testkit chooses
+that way (`Field.choose`), and the field's UI test is `LensListTest`
+(photracs_tests_ui). Left open: the behaviour with a screen reader, as a
+later accessibility topic.
 
 ## Future Improvements
 

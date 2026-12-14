@@ -2,7 +2,7 @@
 area: configuration-model
 status: partial
 topic: "Lenses: companies with roles and name history, lens models, one lens per mount, one-time migration"
-status_note: "spec draft 2026-12-13; reviews 1 and 2 folded in (L11, L12), D1–D8 decided; the framework step F8/F9/G9/V5 is done (2026-12-14); lens run started 2026-12-14: L0, L1 (entities, schema V0007), L2 (data V0008/V0009), L3a (lookups by id), L3b (company paths), L3c (old producer fields dropped) and L4a (companies and lens models) built"
+status_note: "spec draft 2026-12-13; reviews 1 and 2 folded in (L11, L12), D1–D8 decided; the framework step F8/F9/G9/V5 is done (2026-12-14); lens run started 2026-12-14: L0, L1 (entities, schema V0007), L2 (data V0008/V0009), L3a (lookups by id), L3b (company paths), L3c (old producer fields dropped), L4a (companies and lens models) and L4b (lenses list) built"
 ---
 
 # Lenses Specification
@@ -1023,3 +1023,26 @@ where they get a real model and an English translation.
      SELECT over the enum).
   2. A list cell shows a Boolean as its raw value (`true`/`false`), not
      ✓ or empty as L6.1 asks for the column Doubtful.
+
+### L17.5 Phase L4b (2026-12-14): the lenses list
+
+- `V0014__lenses_view.py`: provider `lensesByProducer` (sort
+  `model.producer.company.name`, `model.name`, `mount.name`) and the view
+  `lenses` (fixed id 21, first node of the tree) with the columns of
+  L6.1 as plain dot paths (Producer, Lens, Mount, Focal length, Aperture,
+  Kind, Year), form `lensForm`, "+" active. The model select of
+  `lensForm` is searchable since V0013 (typing narrows the 7,789 models).
+- Tests: backend `LensListTest` (11,311 lenses, first and last page,
+  filter by producer Leitz (246) and sort by mount, the 522 lenses
+  without mount have an empty mount cell, the model select narrows,
+  deleting the mount Barrel is refused: 943 lenses), UI `LensListTest`
+  (tree order lenses, lens models, companies; the list; a lens created
+  with "+", model and mount chosen by searching, then deleted).
+- `filteredEntitySelect.md` F9.3: the click/reopen effect is settled (only
+  with semantics switched on; mouse users are not affected).
+- **Walkthrough on dev** (a copy of the dev DB, every list with sort,
+  next page and filters, every form, every searchable picker with a
+  typed term, filters on three-step paths; two runs): 133 requests, the slowest
+  138 ms (evaluation of the camera form); the model picker over 7,789
+  models answers in 29 ms, the lens list in 43 ms. Nothing near 1 s; no
+  index beyond those of V0007 is needed.
