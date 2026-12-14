@@ -12,8 +12,8 @@ covers:
     - lib/app/app_view.dart
     - lib/widgets/grid/trina_grid_adapter.dart
 verified:
-  cyrodracs: 0d7e670
-  cyrodracs_frontend: b67c844
+  cyrodracs: e0d9423
+  cyrodracs_frontend: 51925f2
 ---
 
 # 1. Showing data

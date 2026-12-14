@@ -25,8 +25,8 @@ covers:
     - lib/app_config_editor/app_config_service.dart
     - lib/admin/config_issues_view.dart
 verified:
-  cyrodracs: 0d7e670
-  cyrodracs_frontend: b67c844
+  cyrodracs: e0d9423
+  cyrodracs_frontend: 51925f2
 ---
 
 # Architecture: the map

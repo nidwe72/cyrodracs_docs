@@ -32,8 +32,8 @@ covers:
     - lib/widgets/grid/trina_grid_adapter.dart
     - lib/widgets/grid/trina_grid_header.dart
 verified:
-  cyrodracs: 0d7e670
-  cyrodracs_frontend: b67c844
+  cyrodracs: e0d9423
+  cyrodracs_frontend: 51925f2
 ---
 
 # Column filters and sorting

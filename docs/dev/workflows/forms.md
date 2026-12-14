@@ -23,8 +23,8 @@ covers:
     - lib/models/form_values.dart
     - lib/app_config_editor/app_config_service.dart
 verified:
-  cyrodracs: 0d7e670
-  cyrodracs_frontend: b67c844
+  cyrodracs: e0d9423
+  cyrodracs_frontend: 51925f2
 ---
 
 # Opening, editing and saving a form
