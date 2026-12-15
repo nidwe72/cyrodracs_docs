@@ -14,4 +14,5 @@ Data forms, their elements, embedded grids and filtered selection lists.
 ../gridElement
 ../filteredEntitySelect
 ../editability
+../valueExpression
 ```

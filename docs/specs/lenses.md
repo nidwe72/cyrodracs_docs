@@ -427,10 +427,12 @@ Complete list from review 1 (row ids of the dev DB):
   `Integer` years.
 - Provider sort field `cameraProducer.name` (195).
 - `cameraProducers` view column key `name` (54).
-- `cameraProducer` form (elements and bindings 14–19, 24–26): name and
-  years become read-only dotted bindings `company.*` (`INPUT_NUMBER`
-  instead of `DATE_PICKER__YEAR_MONTH`), plus an ENTITY_SELECT for the
-  company.
+- `cameraProducer` form (elements and bindings 14–19, 24–26): the
+  ENTITY_SELECT for the company takes the place of the name field (the
+  producer has no name of its own since V0012, so a read-only name next
+  to it would show the same text twice; decided 2026-12-14, Lenses round
+  25 E3); the years become read-only dotted bindings `company.*`
+  (`INPUT_NUMBER` instead of `DATE_PICKER__YEAR_MONTH`).
 - Filters of the views `Nikon`, `Minolta`, `chinonCameras` (92, 117,
   237): see decision D1 (L11).
 - **Null-safe templates.** JMustache (default compiler, used in
@@ -512,11 +514,13 @@ Found while building step 1 (2026-12-14); none blocks the lens views:
 
 1. **Enum fields in forms** (L17.4): a `SELECT` gets no options from an
    enum binding, so `CameraLensModel.kind` and `CameraLens.mountCertainty`
-   are read-only in the forms. A framework step "SELECT options from the
-   bound enum" would make them editable (the column filters already read
-   enum values).
+   are read-only in the forms. **Decided 2026-12-14** (Lenses round 25
+   E1 = A): framework step "a `SELECT` bound to an enum without options
+   of its own takes the enum's values"; built in topic CW51A.
 2. **Boolean cells** (L17.4): the column Doubtful shows `true`/`false`
-   instead of ✓ or empty (L6.1).
+   instead of ✓ or empty (L6.1). **Decided 2026-12-14** (E2 = A):
+   framework display rule, in every list and table true shows as ✓ and
+   false as an empty cell; built in topic CW51A.
 3. **Searchable select with semantics on** (`filteredEntitySelect.md`
    F9.3): a click on a candidate reopens the list; mouse users without
    semantics are not affected. Screen readers: a later accessibility

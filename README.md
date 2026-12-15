@@ -47,7 +47,7 @@ are cited in code comments and **must never change**.
   `specs/columnFilters.html#CF3.4.3`.
 - Each prefix belongs to one spec: C components, CF columnFilters, D domainEntities,
   E expressions, ED editability, F filteredEntitySelect, G gridElement, S frontendStyling,
-  L lenses, T testing, U entityTableUnification, V viewIntegration. A new spec picks a free
+  L lenses, T testing, U entityTableUnification, V viewIntegration, VE valueExpression. A new spec picks a free
   prefix.
 - Not definitions: ranges (`Task G5–G8 Dependency Order`) and headings that repeat the
   ID of the heading they are nested in (`### E8 Implementation Status` under `## Task E8`).
