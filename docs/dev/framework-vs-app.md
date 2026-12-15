@@ -21,7 +21,7 @@ covers:
     - lib/app_config_editor/expression_editor_dialog.dart
     - lib/app/app_view.dart
 verified:
-  cyrodracs: 43627ff
+  cyrodracs: cf3ff7c
   cyrodracs_frontend: 4d70955
 ---
 
@@ -72,10 +72,10 @@ starting point for separating the two.
 
 | Part | Where |
 |---|---|
-| JPA entities and repositories | `cyrodracs/src/main/java/sciens/cyrodracs/camera/`: {cls}`Camera`, {cls}`CameraProducer`, {cls}`CameraLensMount`, {cls}`CameraLensMount2CameraProducer`, the lens entities {cls}`PhotoEquipmentCompany`, {cls}`CompanyName`, {cls}`CameraLensProducer`, {cls}`CameraLensModel`, {cls}`CameraLens` (`lenses.md`), their `*Repository` interfaces, the enums {cls}`PhotoEquipmentMarketSegment`, {cls}`CameraLensKind`, {cls}`CameraLensMountKind`, {cls}`MountCertainty` |
+| JPA entities and repositories | `cyrodracs/src/main/java/sciens/cyrodracs/camera/`: {cls}`Camera`, {cls}`CameraProducer`, {cls}`CameraLensMount`, {cls}`CameraLensMount2CameraProducer`, the lens entities {cls}`PhotoEquipmentCompany`, {cls}`CompanyName`, {cls}`CameraLensProducer`, {cls}`CameraLensModel`, {cls}`CameraLens` (`lenses.md`), their `*Repository` interfaces, the enums {cls}`PhotoEquipmentMarketSegment`, {cls}`CameraLensKind`, {cls}`FocalKind`, {cls}`CameraLensMountKind`, {cls}`MountCertainty` |
 | Camera queries | `cyrodracs/src/main/java/sciens/cyrodracs/graphql/controller/CameraQueryController.java` (`cameras`, `cameraProducers`, `cameraLensMounts`) |
 | Data and configuration | `cyrodracs_db/appConfig.db`: tables `camera`, `camera_producer`, `camera_lens_mount`, `camera_lens_mount_2_camera_producer`, plus all configuration rows (views such as {cfg}`cameras <ViewNode>`, forms such as {cfg}`camera <DataForm>`, expressions such as {cfg}`cameraMountFilter <Expression>`) |
-| Tests | `cyrodracs/src/test/java/sciens/cyrodracs/camera/` (insert tests, lens data and lens configuration tests, the data fit of the year rules) and most tests in `src/test/java/sciens/cyrodracs/appconfig/` (for example `EditabilityTest`, `PendingChildrenSaveTest`), which use the camera configuration in a temporary copy of the UI-test snapshot `photracs_tests_ui/snapshot/photracs.db` made for each test run; the UI tests in `photracs_tests_ui` click through the camera screens, with extra test forms and views from `snapshot/test-config.sql` (see {doc}`testing`) |
+| Tests | `cyrodracs/src/test/java/sciens/cyrodracs/camera/` (insert tests, lens data and lens configuration tests, the data fit of the year rules and of the lens model form) and most tests in `src/test/java/sciens/cyrodracs/appconfig/` (for example `EditabilityTest`, `PendingChildrenSaveTest`), which use the camera configuration in a temporary copy of the UI-test snapshot `photracs_tests_ui/snapshot/photracs.db` made for each test run; the UI tests in `photracs_tests_ui` click through the camera screens, with extra test forms and views from `snapshot/test-config.sql` (see {doc}`testing`) |
 
 Application data and framework configuration share one database
 (`appConfig.db`): Hibernate creates the entity tables there

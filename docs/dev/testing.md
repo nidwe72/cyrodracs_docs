@@ -18,9 +18,9 @@ covers:
     - testkit/src/main/java/cyrodracs/testkit
     - suite/src/test/java/photracs/tests/ui
 verified:
-  cyrodracs: 43627ff
+  cyrodracs: cf3ff7c
   cyrodracs_frontend: 4d70955
-  photracs_tests_ui: 3ad2e54
+  photracs_tests_ui: d64b5c1
 ---
 
 # Testing

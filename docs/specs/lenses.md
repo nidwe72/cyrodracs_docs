@@ -3,7 +3,7 @@ area: configuration-model
 status: done
 shipped: 2026-12-15
 topic: "Lenses: companies with roles and name history, lens models, one lens per mount, one-time migration"
-status_note: "step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); open points in L8"
+status_note: "step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); open points in L8"
 ---
 
 # Lenses Specification
@@ -180,14 +180,15 @@ What all versions of a lens share: producer, name, optics.
 | id | Long | |
 | producer | CameraLensProducer | `maker_id` |
 | name | String | `name`, unchanged |
-| focal | String | `focal` (original text, e.g. "80–200") |
-| focalMin, focalMax | Double | `f_min`, `f_max` |
-| aperture | String | `aperture` (original text) |
-| apertureMin, apertureMax | Double | `n_min` (largest opening), `n_max` |
+| focalKind | `FocalKind` (since L17.8) | UNIFOCAL, VARIOFOCAL, RANGE, UNKNOWN |
+| focalMin, focalMax | Double | `f_min`, `f_max` ("to" only for VARIOFOCAL and RANGE, L17.8) |
+| apertureMin, apertureMax | Double | `n_min` (largest opening), `n_max` ("to" as focal) |
 | kind | `CameraLensKind` (new enum) | `kind`: NORMAL, WIDE, TELE, ZOOM, MACRO, FISHEYE, MIRROR, CONVERTER, ENLARGER, SPECIAL, OTHER (all 11 source values) |
 | year | see L3.8 | `year` (first year known) |
 | yearTo | Integer | `year_to` (last year known) |
-| elementsGroups | String | `design`, original text, e.g. "4/3" |
+| elements, groups | Integer | from `design` "4/3" (since L17.8) |
+| design | String | `design` where the two numbers do not say it all ("5/?", "Triplet"; L17.8) |
+| note | String | free text; what the old focal/aperture texts said beyond the numbers (L17.8) |
 | milestone | Boolean | `milestone` |
 | doubtful | Boolean | `doubt`: some detail of the entry was not confirmed (L16) |
 | sourceKey | String | `lens:<id>` |
@@ -201,6 +202,11 @@ be complete from the start (review 1).
 **Rule:** same producer + same optics = same model. Mount, period and
 mechanics may differ within a model (variants, L3.7). A different focal
 length is a different model; groupings of models (series) come later.
+Since L17.8 one entry may also stand for several fixed focal lengths of
+one design (focal kind RANGE, e.g. "Componon-S 28–360" or a dual lens);
+splitting them into models belongs to the topic "Lens model update".
+The old text fields `focal` and `aperture` left the entity in L17.8; their
+columns stay in the table until that topic.
 
 ### L3.7 CameraLens
 
@@ -1116,3 +1122,62 @@ where they get a real model and an English translation.
   Save is refused; a lens model's year to picked in the grid before its
   year); the walk-through's value hints give every year field a year that
   passes (from 2000, to 2001).
+
+### L17.8 Topic CW51A W8 (2026-12-15): focal kind, numbers, note, elements/groups
+
+- Entity `CameraLensModel` (data only, no logic): `focalKind`
+  (`FocalKind` UNIFOCAL, VARIOFOCAL, RANGE, UNKNOWN; column `focal_kind`
+  with the CHECK constraint Hibernate writes), `note`, `elements`,
+  `groups` (columns `element_count`, `group_count`), `design` (the column
+  `elements_groups`, renamed in Java). `focal` and `aperture` are no
+  longer mapped; their DB columns stay until "Lens model update".
+- `V0018__lens_focal_kind_data.py` (app script, schema + data, PRAGMA
+  guard, `--dry-run`; both DBs): focal "to" > "from" → VARIOFOCAL if kind
+  ZOOM, else RANGE; one value → UNIFOCAL; no number → UNKNOWN; 17 rows
+  whose numbers were sizes, inches or catalogue numbers (305, 872, 886,
+  892, 898, 1125, 1131, 1138, 1145, 1146, 2123, 2793, 2851, 3385, 5701,
+  5704, 7434) → UNKNOWN without focal numbers. Result VARIOFOCAL 1,615,
+  RANGE 570, UNIFOCAL 4,877, UNKNOWN 727 (dev 728: test row 7790); the
+  script stops without writing if a count differs. "To" (focal and
+  aperture) emptied for UNIFOCAL and UNKNOWN. An old focal or aperture
+  text that says more than the remaining numbers (compared after: comma
+  → point, no spaces, every dash → "–", no "mm", no "f/" or "1:", "50.0"
+  → "50") goes into the note as "Focal: … · Aperture: …"; a placeholder
+  text ("–", "?") says nothing and is not copied: 198 notes (focal 117
+  saying more, 81 text only; aperture 3 saying more). Design "n/m" →
+  elements, groups, text cleared (4,796); "n/?" → elements only, text
+  kept (65); 162 other texts kept.
+- `V0019__lens_model_form_and_lists.py` (app script, config): parts that
+  stay are **moved** to new ids as whole subtrees, never created again
+  (order = row id), so the kind dropdown (V0015), the year pickers and
+  rules (V0017) and the lens table keep their rows. `lensModelForm` in
+  the order producer, company, name, focalKind, focalFrom, focalTo,
+  apertureFrom, apertureTo, kind, year, yearTo, elements, groups, design,
+  note, milestone, doubtful, lenses:
+  - `company`: read-only `producer.company.name`, reloads on producer
+    and focalKind; `focalTo`/`apertureTo` reload on company. This chain
+    refreshes their visibility without emptying their values (the
+    frontend empties only direct dependents of a changed field).
+  - `focalKind`: RADIO_GROUP over the enum, mandatory, no default.
+  - `focalTo` (mandatory) and `apertureTo`: visible for VARIOFOCAL and
+    RANGE (snippet `lensModelHasFocalRange`); hidden = saved empty.
+  - Validity rules with their messages: focal and aperture "At least
+    0.5, at most 2 decimals." (exact, `BigDecimal`), focalTo "Must not be
+    before focalFrom.", apertureTo "Fill in 'to' as well." when
+    apertureFrom is filled, elements/groups "At least 1.".
+  - `note` TEXTAREA; the text fields `focal`/`aperture` removed.
+  - Lists: lens models Producer, Lens, Focal from, Focal to, Aperture
+    from, Aperture to, Kind, Year, Doubtful, Note; lenses Producer, Lens,
+    Mount, Focal from, Focal to, Aperture from, Aperture to, Kind, Year,
+    Note. The text columns are gone.
+- Not as in the mock-up (no framework concept for it yet): labels are the
+  element codes (`focalFrom`, not "Focal from (mm)"), every field takes a
+  full row, the radio lists its values one below the other as the enum
+  constants, the note has the default 3 rows.
+- Tests: backend `LensModelFormTest` (element and column order, moved
+  parts keep their settings, the chain, messages, a zoom and a prime
+  saved, a zoom without focal to refused; **data fit**: every stored lens
+  model passes every rule and the mandatory check of its visible
+  fields), `LensDataTest`, `LensEntitiesRoundTripTest`; UI
+  `LensModelFocalKindTest` (model 202: focal kind to UNIFOCAL and back
+  keeps 70; a zoom and a prime created and deleted).
