@@ -18,9 +18,9 @@ covers:
     - testkit/src/main/java/cyrodracs/testkit
     - suite/src/test/java/photracs/tests/ui
 verified:
-  cyrodracs: 85821bd
+  cyrodracs: 38cdd8b
   cyrodracs_frontend: 51925f2
-  photracs_tests_ui: 9778958
+  photracs_tests_ui: 306af6d
 ---
 
 # Testing
@@ -48,6 +48,38 @@ added in a form, also before the parent is saved), and a delete that is
 refused because the record is still referenced. They run against the real backend and the real Flutter
 web app, with Playwright for Java and JUnit 5.
 
+### The walk-through
+
+One test class, `WalkThroughTest`, is not written per screen: it reads
+the menu and the forms from the configuration and visits all of them,
+as a person checking the app by hand would.
+
+- **Every list:** open it, compare its total with the backend, check that
+  "+" is shown exactly when the view allows adding, open the first row and
+  check its form: the view's form opens, every field is there, no data
+  binding is broken, and no field bound to an attribute of the form's own
+  record is locked.
+- **Every list with "+":** create a record with only the mandatory
+  fields, save it, find it in the list, reopen it, compare the values,
+  delete it.
+- **Every table inside a form that a list opens:** "+" opens the table's
+  row form, which has a field for every column of the table; add a row
+  with the mandatory fields and delete it again.
+
+The values come from `FieldValues` in `testkit`: per element type a
+default (a unique text, the number 1, the first option of a select, a
+searchable select or a radio group, chosen with `Field.chooseFirst`). An
+element type without a default fails the walk, so a new type is noticed.
+The photo app adds **hints** (`WalkThroughTest.HINTS`, e.g. year 2000 for
+`lensModelForm.year`); a hinted field is filled even when optional.
+
+Checks that are known to fail today are listed in
+`WalkThroughTest.KNOWN_GAPS` with the reason and when they are fixed. Such
+a test runs its other steps and then counts as skipped, so the run stays
+green; a listed gap that no longer occurs fails, so the list is cleaned up
+with the fix. The views of `snapshot/test-config.sql` are walked like the
+app's own views; tables of forms that no list opens are not.
+
 ### Running them
 
 ```bash
@@ -69,7 +101,9 @@ PASS 27  FAIL 0  SKIP 0   58 s
 ```
 
 A failed test adds its name, the first line of the error with the element
-it waited for, and a folder with `screenshot.png` and `trace.zip`. The
+it waited for, and a folder with `screenshot.png` and `trace.zip` (for a
+test that runs once per view or table, the folder name adds the number
+and the view, e.g. `WalkThroughTest.createReopenDelete[5_cameras]`). The
 trace is a step-by-step recording of the test (page, clicks, network);
 open it with `npx playwright show-trace <file>` or on
 <https://trace.playwright.dev>, which reads the file locally in the
@@ -199,8 +233,8 @@ Tests check facts that do not change with ordinary data entry ("camera
 214 is the Nikon F2S from 1973-01"), or they ask the backend for the
 expected value (`GraphQl.query(...)`) and compare it with the screen: the
 total of a list, the rows of a page, the sort order. Tests that change
-data create their own record with a unique name (`e2e-<time>`) and only
-edit and delete that one; they run last.
+data create their own record with a unique name (`e2e-<time>`, the
+walk-through `walk-<n>`) and only edit and delete that one; they run last.
 
 ## Writing a UI test
 
@@ -237,10 +271,12 @@ the photo app; they work for any application built on cyrodracs:
 | Class | For |
 |---|---|
 | `UiTest` | marks a test class: one browser per class, trace and screenshot kept only for failed tests |
-| `FlutterUi` | open the app, double tap, wait for a GraphQL operation, type, read text |
+| `FlutterUi` | open the app, double tap, wait for a GraphQL operation (returns the response body), type, read text |
 | `EntityList` | an entity list: open, total, filter, sort, pages, row IDs, cells, add, edit, delete, a refused delete (`deleteRefused`) |
-| `EntityForm`, `Field`, `FormGrid` | an open form: field values (also of locked fields, `Field.isLocked`), typing, choosing in a select (in a searchable select `Field.choose` types the option text up to its first " (" as search term, or the term given, and chooses with the arrow keys and Enter: with semantics on, a click on a candidate would reopen the list), saving; GRID elements: rows, pending rows, "+" (`FormGrid.add`), deleting a row, and keeping a child row as pending (`EntityForm.keepAsPending`) |
+| `EntityForm`, `Field`, `FormGrid` | an open form: field values (also of locked fields, `Field.isLocked`), typing, choosing in a select (in a searchable select `Field.choose` types the option text up to its first " (" as search term, or the term given, and chooses with the arrow keys and Enter: with semantics on, a click on a candidate would reopen the list), `Field.chooseFirst` picks the first option of any choice field, saving (`EntityForm.save` returns the response, with the new record's id); GRID elements: rows, pending rows, "+" (`FormGrid.add`; found by its text "Add ...", since the clear-filters button next to it can carry the same test ID once the table has rows), deleting a row, and keeping a child row as pending (`EntityForm.keepAsPending`) |
 | `GraphQl` | expected values from the backend |
+| `ScreenConfig` | the views (all menu levels), forms, elements and table columns of the configuration, read through GraphQL |
+| `WalkThrough`, `FieldValues`, `KnownGaps` | the walk-through: its steps, the values it enters, and the application's known gaps (a test meeting one ends as skipped) |
 | `TestIds` | builds the test IDs; it must match `testId()` calls in the frontend |
 
 Wait for what the app does, never for a fixed time: the helpers wait for

@@ -2,8 +2,8 @@
 area: infrastructure
 status: done
 topic: "UI tests (Playwright for Java): test layers, test IDs, runner, test data"
-status_note: "17 UI tests (smoke set T7) green; next: regression tests with the bug fixes"
-shipped: 2026-12-11
+status_note: "smoke set T7 plus the generic walk-through T10 (CW51A W0) green"
+shipped: 2026-12-15
 ---
 
 # UI Tests Specification
@@ -296,7 +296,8 @@ FAIL CameraFormTest.opensStoredValues
 | 9 | `AdminViewTest` | admin view | the Admin tab loads the config tree (header + root node from GraphQL); the Config issues tab lists `configIssues` (bug-fix plan B3) |
 | – | `NavigationTest` | navigation and state (bug-fix plan B6) | an open form with an unsaved value survives a switch to Admin and back; no `menu.*`/`field.*` IDs while the App tab is hidden; a configuration change shows `notice.configChanged`, reloading keeps the value; a menu double-click asks before discarding |
 | 7–8 | `CameraLifecycleTest` | create, entity select, edit, reload, delete | `e2e-<time>` camera with producer Mamiya: saved, found by filter, total + 1; renamed and producer changed to Nikon; after a page reload both stay; deleted → filter finds nothing |
-| – | `ParentChildTest` (last; framework phase T) | child rows of a form GRID, today's behaviour | producer 4 (Minolta): "+" in `lensMountMappings`, choose F-Mount, save → a stored row F-Mount, no pending row; a new producer: the GRID shows no rows, two rows added with "+" stay pending (nothing stored), saving the producer stores both (M42, X-Mount) |
+| – | `ParentChildTest` (framework phase T) | child rows of a form GRID, today's behaviour | producer 4 (Minolta): "+" in `lensMountMappings`, choose F-Mount, save → a stored row F-Mount, no pending row; a new producer: the GRID shows no rows, two rows added with "+" stay pending (nothing stored), saving the producer stores both (M42, X-Mount) |
+| – | `WalkThroughTest` (last; CW51A W0) | walk-through of every list, form and form table (T10) | per view: list, first record, create/reopen/delete; per form table: add and delete a row; known gaps skipped "until Wn" |
 
 Runtime (2026-12-11, builds cached): 34–36 s for the tests, about 40 s for
 the whole `run.sh`; three runs in a row green. First run with both builds
@@ -396,3 +397,75 @@ The tests of T7; three runs in a row green, runtime in T7.
 Developer Guide page `dev/testing.md` (layers, running, how widgets are
 found, test data, writing a test); this spec's status → done; roadmap in
 `specifications.md`.
+
+## T10 Walk-through test (CW51A phase W0, 2026-12-15)
+
+A generic test that visits every list, form and form table, so that
+problems a person finds by clicking around (a "+" that opens the wrong
+form, a form that cannot be saved, a field that is locked although the
+user must set it) are caught without a hand-written test per screen.
+
+### T10.1 What is walked
+
+The walker reads the screens from the configuration
+(`appConfig { viewTree, dataForms }`, all menu levels) through
+`ScreenConfig` and runs three parameterized tests (`WalkThroughTest`,
+one invocation per view or table, so a skipped or failed one is named):
+
+| Test | For | Steps and checks |
+|---|---|---|
+| `listAndFirstRecord` | every ENTITY_LIST view | open from the menu; total equals the backend's `viewData` total; "+" shown exactly when the view allows adding and has a form; open the first row: the view's form opens, every element without a visibility rule has its field, no broken binding or unknown type, no field bound to an own attribute (no dot) is locked |
+| `createReopenDelete` | views with a form and `allowAdd` | "+" opens the view's form; fill the mandatory fields (and hinted ones, T10.2); save; the id comes from the `SaveFormData` response; total + 1; find the row (filter of a column that shows an entered text, else a filter on a text column of a chosen reference, else first/last page); reopen it and compare the entered values; delete it; total as before |
+| `gridRowAddAndDelete` | GRID elements with a row form and `allowAdd`, in forms that a list opens | open the first record of that list; "+" of the table opens its row form; the row form has a field for every column of the table (key = binding, or binding + "." for a value of the referenced record); the same field checks as above, except the parent-reference field; fill, save, the new row appears, delete it |
+
+Optional fields stay empty (so a unique key such as `CameraLens`
+(model, mount) cannot collide: SQLite treats empty values as distinct).
+The walk changes data only on the temporary copy and deletes what it
+created.
+
+**Test-config views are walked too** (ids ≥ 100000, T6): they are part of
+the menu of the test database, and the walker is generic, so it walks
+what the menu shows; they add field types the app's forms lack
+(TEXTAREA, SELECT, year-month, a dotted binding). Tables of forms that no
+list opens (`e2eParentForm`, `e2eMountForm`, `e2eMappingForm`) are not
+walked; `ParentChildTest` and the backend tests cover them.
+
+### T10.2 Values (testkit `FieldValues`, suite hints)
+
+Defaults by element type: text fields a unique text `walk-<n>-<element>`
+(so a list filter finds the record), e-mail `walk-<n>@example.org`,
+numbers `1`, year-month the current year's January, SELECT /
+ENTITY_SELECT / searchable select / RADIO_GROUP the first option
+(`Field.chooseFirst`: in a searchable select the first candidate of the
+list that opens on focus), check boxes untouched. Any other type fails
+with "no value for element type": a phase that adds an element type
+(YEAR_PICKER in W6) or a rule that the default breaks (W4–W8) extends
+`FieldValues` or the hints.
+
+The application's hints live in the suite (`WalkThroughTest.HINTS`, key
+`<form>.<element>`, the text to type or the option to choose); a hinted
+field is filled even when optional, e.g. year 2000, focal 50.
+
+### T10.3 Known gaps (testkit `KnownGaps`, suite list)
+
+A check known to fail is listed in the suite (`WalkThroughTest.KNOWN_GAPS`)
+with its reason and the phase that fixes it ("until W3: ..."). Keys:
+`addForm:<scope>`, `editForm:<view>`, `save:<scope>`,
+`locked:<form>.<element>`, `columns:<form>.<grid>`. A test that meets a
+known gap runs its other steps and then ends as **skipped** (JUnit
+assumption), so the gate stays green; an unknown problem fails it; a
+known gap that no longer occurs fails too ("remove it from the known
+gaps"), so the list shrinks with each fix. Skipped tests keep no
+artifacts.
+
+### T10.4 Found while building it
+
+- A form GRID with rows has two elements with the ID
+  `grid.<form>.<element>.add` and none with `.clearFilters`: the web
+  engine reuses the semantics node of "+" for the clear-filters button
+  once the row count appears in the header, and keeps the old
+  identifier. `FormGrid` therefore picks the "+" by its text ("Add ...").
+  Reported as W0 finding; the frontend is not changed in W0.
+- The surefire report names invocations `method(Type)[n]`; the
+  artifacts folder of a failed invocation is
+  `Class.method[n_<display name>]`, and `run.sh` prints that folder.
