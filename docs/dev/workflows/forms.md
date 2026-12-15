@@ -24,7 +24,7 @@ covers:
     - lib/app_config_editor/app_config_service.dart
 verified:
   cyrodracs: 38cdd8b
-  cyrodracs_frontend: 6edbf9c
+  cyrodracs_frontend: 2288e3b
 ---
 
 # Opening, editing and saving a form

@@ -520,7 +520,8 @@ Found while building step 1 (2026-12-14); none blocks the lens views:
 2. **Boolean cells** (L17.4): the column Doubtful shows `true`/`false`
    instead of ✓ or empty (L6.1). **Decided 2026-12-14** (E2 = A):
    framework display rule, in every list and table true shows as ✓ and
-   false as an empty cell; built in topic CW51A.
+   false as an empty cell; built in topic CW51A. **Done 2026-12-15**
+   (`gridElement.md` G1.6.11).
 3. **Searchable select with semantics on** (`filteredEntitySelect.md`
    F9.3): a click on a candidate reopens the list; mouse users without
    semantics are not affected. Screen readers: a later accessibility

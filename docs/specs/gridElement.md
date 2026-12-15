@@ -2,7 +2,7 @@
 area: forms
 status: done
 topic: "GRID element, EditorStack, AddAction, context bindings, pending children"
-status_note: "G1–G9 done (G9.7: parentReference, row form dataFormRef/allowAdd, AddAction removed); G1.6.10 filter focus and column widths kept across refetches"
+status_note: "G1–G9 done (G9.7: parentReference, row form dataFormRef/allowAdd, AddAction removed); G1.6.10 filter focus and column widths kept across refetches; G1.6.11 yes/no cells show ✓ or nothing"
 shipped: 2026-12-15
 ---
 
@@ -55,6 +55,7 @@ proprietary mounts (X-Mount, created by Fuji) and adopted foreign mounts (M42, c
 | Embedded-GRID row-count badge `(N)` / `(N of M)` (G1.6.9) | Done (shipped 2026-05-02) |
 | Pending-row dot-path resolution (G7.8) | Done (shipped 2026-05-02) |
 | Filter keeps focus/cursor, dragged column widths kept across refetches (G1.6.10) | Done (shipped 2026-12-15) |
+| Yes/no cells: ✓ for true, empty for false (G1.6.11) | Done (shipped 2026-12-15) |
 
 ---
 
@@ -224,7 +225,7 @@ Each `tableColumns` entry defines a column:
   the getter chain (see Task G3). The final value is either rendered via EntityRenderer
   (if the value is a JPA entity and `entityRendererRef` is set) or used directly (primitives).
 - The response already contains rendered values (Mustache-applied for relationship columns),
-  so the frontend simply displays `row[key].toString()`.
+  so the frontend simply displays `row[key].toString()`, except for yes/no values (G1.6.11).
 
 #### G1.6.4 Reload Triggers
 
@@ -558,6 +559,33 @@ a time, each key after the filtered data arrived, also with the cursor
 moved into the middle; checks focus, text and cursor after every key;
 drags a column border (test ID `resize.<grid>.<column>`, `testing.md`
 T4.2) and checks both widths after filtering, Reload and reopening.
+
+#### G1.6.11 Yes/No Cells (CW51A W2, shipped 2026-12-15)
+
+A cell whose value is a boolean shows a check mark `✓` for `true` and
+stays **empty** for `false`, like a null value; it never shows the words
+"true"/"false". This is a framework rule, not configured per column: it
+applies to every data column of an entity list (`app_view.dart`) and of
+a GRID element (`form_renderer_view.dart`), including pending rows. In
+the photo app the lens model list's column "Doubtful" is such a column.
+
+- **One place.** Both hosts' cell renderers (and `defaultCellRenderer`)
+  take their text from `cellDisplayText(value)` in
+  `lib/widgets/grid/trina_grid_adapter.dart`. The check mark is the text
+  character U+2713 with the cell's usual style, alignment and tooltip, so
+  the cell keeps its test ID and the tests read `✓` as its text.
+- **What counts as yes/no.** The value as it arrives in the row map: a
+  JSON `true`/`false` (Dart `bool`). A string `"true"` stays as it is;
+  the backend sends attributes of type `Boolean`/`boolean` as JSON
+  booleans.
+- **Filter unchanged.** The column filter of a yes/no column keeps its
+  any/true/false buttons (`boolean_filter_input.dart`).
+
+**Tests.** Frontend `test/widgets/boolean_cells_test.dart` (the text
+function; a GRID with a true, a false and a null row). UI test
+`BooleanCellsTest` (photracs_tests_ui): in the list `lensModels`, model
+42 (doubtful) shows `✓` and model 43 (not doubtful) an empty cell. No
+form table of the photo app has a yes/no column.
 
 ---
 

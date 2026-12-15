@@ -10,7 +10,7 @@ covers:
   cyrodracs_frontend: [lib/app/app_view.dart, lib/widgets/filters/column_filter_input.dart]
 verified:
   cyrodracs: 38cdd8b
-  cyrodracs_frontend: 6edbf9c
+  cyrodracs_frontend: 2288e3b
 ---
 
 # Filters

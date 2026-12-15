@@ -4,7 +4,7 @@ covers:
   cyrodracs_frontend: [lib/basic/form_renderer_view.dart, lib/models/data_form_element.dart]
 verified:
   cyrodracs: 38cdd8b
-  cyrodracs_frontend: 6edbf9c
+  cyrodracs_frontend: 2288e3b
 ---
 
 # Form element types

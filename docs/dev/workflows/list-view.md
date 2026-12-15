@@ -14,7 +14,7 @@ covers:
     - lib/widgets/grid/trina_grid_adapter.dart
 verified:
   cyrodracs: 38cdd8b
-  cyrodracs_frontend: 6edbf9c
+  cyrodracs_frontend: 2288e3b
 ---
 
 # Rendering a list view
@@ -147,7 +147,9 @@ the most recent request counts. Otherwise every row becomes a `TrinaRow`
 (`buildTrinaRow` in `trina_grid_adapter.dart`) and a new `TrinaGrid` is
 built (`TrinaGrid` reads its rows only when it is created, so the list
 changes its key, `_gridGeneration`). Each cell shows its value as text,
-with the full text as tooltip. While the answer is on its way a spinner
+with the full text as tooltip; a yes/no value shows as ✓ for true and as
+an empty cell for false (`cellDisplayText` in `trina_grid_adapter.dart`,
+also used by the tables in forms). While the answer is on its way a spinner
 takes the list's place, except for requests from the list on screen
 (filter, sort, page, {ui}`Reload`): they leave it there until the answer
 arrives. Column widths the user dragged are
