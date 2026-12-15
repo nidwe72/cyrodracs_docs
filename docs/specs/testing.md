@@ -420,7 +420,7 @@ one invocation per view or table, so a skipped or failed one is named):
 | Test | For | Steps and checks |
 |---|---|---|
 | `listAndFirstRecord` | every ENTITY_LIST view | open from the menu; total equals the backend's `viewData` total; "+" shown exactly when the view allows adding and has a form; open the first row: the view's form opens, every element without a visibility rule has its field, no broken binding or unknown type, no field bound to an own attribute (no dot) is locked |
-| `createReopenDelete` | views with a form and `allowAdd` | "+" opens the view's form; fill the mandatory fields (and hinted ones, T10.2); save; the id comes from the `SaveFormData` response; total + 1; find the row (filter of a column that shows an entered text, else a filter on a text column of a chosen reference, else first/last page); reopen it and compare the entered values; delete it; total as before |
+| `createReopenDelete` | views with a form and `allowAdd` | "+" opens the view's form; fill the mandatory fields (and hinted ones and enum choice fields, T10.2); save; the id comes from the `SaveFormData` response; total + 1; find the row (filter of a column that shows an entered text, else a filter on a text column of a chosen reference, else first/last page); reopen it and compare the entered values; delete it; total as before |
 | `gridRowAddAndDelete` | GRID elements with a row form and `allowAdd`, in forms that a list opens | open the first record of that list; "+" of the table opens its row form; the row form has a field for every column of the table (key = binding, or binding + "." for a value of the referenced record); the same field checks as above, except the parent-reference field; fill, save, the new row appears, delete it |
 
 Optional fields stay empty (so a unique key such as `CameraLens`
@@ -449,7 +449,10 @@ with "no value for element type": a phase that adds an element type
 
 The application's hints live in the suite (`WalkThroughTest.HINTS`, key
 `<form>.<element>`, the text to type or the option to choose); a hinted
-field is filled even when optional, e.g. year 2000, focal 50.
+field is filled even when optional, e.g. year 2000, focal 50. A SELECT or
+RADIO_GROUP bound to an enum (it has `options` in the configuration) is
+filled even when optional too, with its first constant (CW51A W3), so the
+enum fields are saved and compared after reopening.
 
 ### T10.3 Known gaps (testkit `KnownGaps`, suite list)
 

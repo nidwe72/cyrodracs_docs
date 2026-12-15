@@ -1,6 +1,8 @@
 ---
 area: forms
 status: done
+shipped: 2026-12-15
+status_note: "enum-bound SELECT and RADIO_GROUP offer the enum's constants (2026-12-15, topic CW51A W3)"
 topic: "DataForm elements, field types, form rendering"
 ---
 
@@ -59,6 +61,35 @@ topic: "DataForm elements, field types, form rendering"
 ### Enum Values Endpoint
 
 - `GET /api/app-config/types/{typeCode}/enum-values` — returns enum constant names for any enum type (e.g. `DataFormEntityType`, `DataFormElementType`).
+
+---
+
+## Options of SELECT and RADIO_GROUP from an enum binding
+
+Shipped 2026-12-15 (topic CW51A, phase W3; decided E1 and K4 A).
+
+- A `SELECT` or `RADIO_GROUP` element whose data binding (also a dotted
+  one) ends in a Java enum attribute offers the enum's constants, in
+  declaration order. The stored value is the constant's name
+  (`@Enumerated(EnumType.STRING)`, e.g. `CERTAIN`).
+- The options are not configured: `ConfigIntegrityChecker` fills
+  `DataFormElement.options` (a `List<String>`, not stored) where it
+  resolves the binding, after every build of the configuration, the same
+  way the column filter of an enum column builds its values
+  (`ColumnFilterMetadataService`). Other element types, non-enum bindings
+  and broken bindings get an empty list. `EnumValuesService` is not used:
+  it works per table column.
+- GraphQL: `DataFormElement.options: [String]` in the configuration query.
+  The frontend reads it in the `AppConfigFields` fragment into
+  `AppConfigNode.options` and passes it to the form's `DataFormElement`
+  (`app_view.dart`, `data_form_renderer_view.dart`); `_SelectField` lists
+  the options after "(none)", `_RadioGroupField` one radio button each.
+  A stored value that is not among the options stays visible.
+- Labels: the constants are shown as they are (`PARTLY`); readable labels
+  come later (K4).
+- Tests: backend `EnumOptionsTest` (test forms `e2eFields.e2eSegment`,
+  a SELECT, and `e2eLensFields.e2eCertainty`, a RADIO_GROUP, from
+  `test-config.sql`, and the GraphQL field); UI `EnumOptionsTest`.
 
 ---
 

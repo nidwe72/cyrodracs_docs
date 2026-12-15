@@ -90,10 +90,10 @@ enums:
     INPUT_EMAIL: E-mail input.
     INPUT_PASSWORD: Password input with hidden text.
     TEXTAREA: Multi-line text input.
-    SELECT: Dropdown with one choice.
+    SELECT: Dropdown with one choice; bound to an enum attribute, the choices are the enum's values.
     MULTI_SELECT: Choice of several values.
     CHECKBOX_GROUP: Several checkboxes.
-    RADIO_GROUP: Radio buttons, one choice.
+    RADIO_GROUP: Radio buttons, one choice; bound to an enum attribute, one button per enum value.
     CHECKBOX: A single checkbox.
     TOGGLE: On/off switch.
     DATE_PICKER: Date.

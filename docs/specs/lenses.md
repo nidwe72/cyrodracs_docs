@@ -1,9 +1,9 @@
 ---
 area: configuration-model
 status: done
-shipped: 2026-12-14
+shipped: 2026-12-15
 topic: "Lenses: companies with roles and name history, lens models, one lens per mount, one-time migration"
-status_note: "step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; open points in L8"
+status_note: "step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); open points in L8"
 ---
 
 # Lenses Specification
@@ -516,7 +516,9 @@ Found while building step 1 (2026-12-14); none blocks the lens views:
    enum binding, so `CameraLensModel.kind` and `CameraLens.mountCertainty`
    are read-only in the forms. **Decided 2026-12-14** (Lenses round 25
    E1 = A): framework step "a `SELECT` bound to an enum without options
-   of its own takes the enum's values"; built in topic CW51A.
+   of its own takes the enum's values"; built in topic CW51A. **Done
+   2026-12-15** (L17.6; framework part: `dataForms.md`, "Options of
+   SELECT and RADIO_GROUP from an enum binding").
 2. **Boolean cells** (L17.4): the column Doubtful shows `true`/`false`
    instead of ✓ or empty (L6.1). **Decided 2026-12-14** (E2 = A):
    framework display rule, in every list and table true shows as ✓ and
@@ -1067,3 +1069,19 @@ where they get a real model and an English translation.
   138 ms (evaluation of the camera form); the model picker over 7,789
   models answers in 29 ms, the lens list in 43 ms. Nothing near 1 s; no
   index beyond those of V0007 is needed.
+
+### L17.6 Topic CW51A W3 (2026-12-15): the enum fields as dropdowns
+
+- Framework: a `SELECT` or `RADIO_GROUP` bound to an enum offers the
+  enum's constants (`dataForms.md`, "Options of SELECT and RADIO_GROUP
+  from an enum binding"); shown as the constants are (`PARTLY`), readable
+  labels later.
+- `V0015__lens_enum_selects.py` (app script, dev DB and snapshot):
+  `lensModelForm.kind` and `lensForm.mountCertainty` change from
+  `INPUT_STRING`, `Editable false` to `SELECT`, `Editable true` (4 rows;
+  each must hold the old value, else the script stops).
+- Tests: backend `LensConfigurationTest` (both fields editable selects
+  with the 11 and 3 values; a chosen kind is saved), UI `LensFormsTest`
+  (kind and mount certainty chosen, saved, reopened, set back); the
+  walk-through no longer lists them as known gaps and fills every enum
+  choice field of a new record.

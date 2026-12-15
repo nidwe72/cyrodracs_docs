@@ -14,8 +14,8 @@ covers:
     - lib/models/data_form_element.dart
     - lib/app_config_editor/app_config_detail_panel.dart
 verified:
-  cyrodracs: 38cdd8b
-  cyrodracs_frontend: 2288e3b
+  cyrodracs: 70e9deb
+  cyrodracs_frontend: bbc2740
 ---
 
 # 3. Building a form
@@ -157,6 +157,14 @@ converts each value to the attribute's type: text, whole and decimal
 numbers, true/false, fixed lists of values (enums, such as
 {attribute}`photoEquipmentMarketSegment <Camera>`), months, dates, times
 and date-times.
+
+**Fixed lists of values.** An element of type `SELECT` or `RADIO_GROUP`
+whose binding leads to an enum attribute offers the enum's values by
+itself; nothing else is configured. The element
+{cfg}`kind <DataFormElement>` of the form {cfg}`lensModelForm <DataForm>`
+is such a dropdown over {attribute}`kind <CameraLensModel>`: {ui}`NORMAL`,
+{ui}`WIDE`, {ui}`TELE` and so on. The values are shown as they are in the
+code, in capitals; the value stored is that name.
 
 ## What comes next
 

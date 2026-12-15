@@ -18,9 +18,9 @@ covers:
     - testkit/src/main/java/cyrodracs/testkit
     - suite/src/test/java/photracs/tests/ui
 verified:
-  cyrodracs: 38cdd8b
-  cyrodracs_frontend: 2288e3b
-  photracs_tests_ui: 696b287
+  cyrodracs: 70e9deb
+  cyrodracs_frontend: bbc2740
+  photracs_tests_ui: 519153b
 ---
 
 # Testing
@@ -71,7 +71,8 @@ default (a unique text, the number 1, the first option of a select, a
 searchable select or a radio group, chosen with `Field.chooseFirst`). An
 element type without a default fails the walk, so a new type is noticed.
 The photo app adds **hints** (`WalkThroughTest.HINTS`, e.g. year 2000 for
-`lensModelForm.year`); a hinted field is filled even when optional.
+`lensModelForm.year`); a hinted field is filled even when optional, and
+so is every select or radio group bound to an enum (its first value).
 
 Checks that are known to fail today are listed in
 `WalkThroughTest.KNOWN_GAPS` with the reason and when they are fixed. Such
@@ -219,7 +220,8 @@ On top of the snapshot, `snapshot/test-config.sql` adds test forms and
 views for what the photo app itself does not use (more field types, a
 dotted binding, a 5-level menu under the group "E2E Tests", tables of
 children by parent reference in `e2eParentForm`, `e2eMappingForm` and
-`e2eMountForm`). `run.sh`
+`e2eMountForm`, a radio group bound to an enum in `e2eLensFields`).
+`run.sh`
 applies it to the temporary copy before the backend starts; your
 development database never contains it. The file uses ids from 100000
 up, deletes that range first, and looks types up by name.

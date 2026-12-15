@@ -148,6 +148,7 @@ type DataFormElement {
   entityProviderRef: String
   entityRendererRef: String
   id: Int
+  options: [String]
   parentReference: String
   reloadOnChangeOf: [String]
   tableColumns: [TableColumn]

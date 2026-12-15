@@ -15,6 +15,7 @@ covers:
     - src/main/java/sciens/cyrodracs/appconfig/DataFormElement.java
     - src/main/java/sciens/cyrodracs/appconfig/service/DataFormSaveService.java
     - src/main/java/sciens/cyrodracs/appconfig/EditabilityRule.java
+    - src/main/java/sciens/cyrodracs/appconfig/service/ConfigIntegrityChecker.java
   cyrodracs_frontend:
     - lib/app/app_view.dart
     - lib/basic/form_renderer_view.dart
@@ -22,9 +23,10 @@ covers:
     - lib/models/data_form_element.dart
     - lib/models/form_values.dart
     - lib/app_config_editor/app_config_service.dart
+    - lib/models/app_config_node.dart
 verified:
-  cyrodracs: 38cdd8b
-  cyrodracs_frontend: 2288e3b
+  cyrodracs: 70e9deb
+  cyrodracs_frontend: bbc2740
 ---
 
 # Opening, editing and saving a form
@@ -148,6 +150,19 @@ widget starts with its value and reports each change through
 pickers use ISO text: `2026-12-12`, `10:30`, `2026-12-12T10:30`, and
 `2026-12-12/2026-12-19` for a range. A `SELECT` whose stored value is not
 among its options shows it as an extra, disabled entry.
+
+**Choices from an enum.** A `SELECT` or `RADIO_GROUP` bound to a Java enum
+attribute offers the enum's constants, in declaration order and shown as
+they are (`CERTAIN`, `PARTLY`, `UNCLEAR` for
+{attribute}`mountCertainty <CameraLens>`); the stored value is the
+constant's name. Nothing is configured for this: after every build of the
+configuration, `ConfigIntegrityChecker` resolves each element's binding and
+fills `DataFormElement.options` from the enum. The configuration query
+carries them (`options` in the `AppConfigFields` fragment), `AppConfigNode`
+keeps them, and `app_view.dart` hands them to the form's
+`DataFormElement`; {cls}`_SelectField` lists them after {ui}`(none)`,
+{cls}`_RadioGroupField` as one radio button each. Other element types and
+bindings get no options.
 
 **Editable or locked.** One rule decides whether the form may write an
 element: `DataFormElement.isWritable` in the frontend, `canWrite` in the

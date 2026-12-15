@@ -23,8 +23,8 @@ covers:
     - lib/app_config_editor/app_config_service.dart
     - lib/models/app_config_node.dart
 verified:
-  cyrodracs: 38cdd8b
-  cyrodracs_frontend: 2288e3b
+  cyrodracs: 70e9deb
+  cyrodracs_frontend: bbc2740
 ---
 
 # App start and configuration loading
@@ -156,6 +156,9 @@ seeder as a parameter only to make Spring run the seeder first. Its
 `reload()` then runs {cls}`ConfigIntegrityChecker` on the built tree, which
 adds warnings that never block anything (for example references to codes
 that do not exist, bindings to unknown attributes, views without a type).
+Where it resolves an element's binding it also fills the element's
+`options`: a `SELECT` or `RADIO_GROUP` bound to an enum gets the enum's
+constants (see {doc}`forms`).
 `swap()` makes the result the live configuration, gives it a new
 {attribute}`version <AppConfig>` (a start id plus a counter, so it differs
 after every change and after a restart), logs every issue as a warning and

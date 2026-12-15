@@ -21,8 +21,8 @@ covers:
     - lib/app_config_editor/expression_editor_dialog.dart
     - lib/app/app_view.dart
 verified:
-  cyrodracs: 38cdd8b
-  cyrodracs_frontend: 2288e3b
+  cyrodracs: 70e9deb
+  cyrodracs_frontend: bbc2740
 ---
 
 # Framework vs. application
@@ -128,7 +128,7 @@ Comments in framework code also use camera examples (for example
 |---|---|---|---|
 | 9 | `lib/app_config_editor/app_config_detail_panel.dart:32-37` — `_kEntityValues` (`'CAMERA_PRODUCER'`, `'CAMERA_LENS_MOUNT'`, `'CAMERA_LENS_MOUNT_2_CAMERA_PRODUCER'`, `'CAMERA'`), used by `_entityDropdown` (`:1647-1664`), which is shown when adding an entity provider or renderer (`:802-805`) and when editing a data form, provider or renderer (`:1181-1184`) | A copy of the backend enum of row 1. The configuration editor offers only these values in the dropdown {ui}`Entity`. An existing value that is not in the list shows as empty in the dropdown | Keep the list in sync with {cls}`DataFormEntityType`. (The backend already offers the values generically through the query `appConfigTypeEnumValues`, which the editor does not use.) |
 | 10 | `lib/app_config_editor/expression_editor_dialog.dart:12-17` — `_kImports` with `import sciens.cyrodracs.camera.*;` | The import block shown above the code in the expression editor; a copy of `IMPORTS_DISPLAY` (row 4) | Change it together with row 4. It is display only; the backend adds the real imports |
-| 11 | `lib/app/app_view.dart:636` — `_confirmDelete(id, entity?['name'])` | Not camera code, but a soft assumption all camera list views happen to meet: the delete confirmation shows the row's `name` column and falls back to the id | Nothing required; give list views a column with the {attribute}`key <TableColumn>` `name` to get a readable confirmation |
+| 11 | `lib/app/app_view.dart:655` — `_confirmDelete(id, entity?['name'])` | Not camera code, but a soft assumption all camera list views happen to meet: the delete confirmation shows the row's `name` column and falls back to the id | Nothing required; give list views a column with the {attribute}`key <TableColumn>` `name` to get a readable confirmation |
 
 ### Outside the code
 

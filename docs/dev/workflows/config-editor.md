@@ -26,8 +26,8 @@ covers:
     - lib/models/app_config_node.dart
     - lib/app/app_view.dart
 verified:
-  cyrodracs: 38cdd8b
-  cyrodracs_frontend: 2288e3b
+  cyrodracs: 70e9deb
+  cyrodracs_frontend: bbc2740
 ---
 
 # The AppConfig editor
@@ -313,6 +313,8 @@ in a single transaction:
    not `BOOLEAN_VALUE` is a warning (`WRONG_EXPRESSION_KIND`). A data
    binding that names no attribute is also marked on the element
    (`bindingProblem`): the form shows it as broken and never writes it.
+   A resolved binding of a `SELECT` or `RADIO_GROUP` that ends in an enum
+   gives the element its `options` (the enum's constants).
    These warnings never block a change.
 5. Only after the commit, `AppConfigStore.swap` makes the new
    {cls}`AppConfig` the live one and gives it a new
