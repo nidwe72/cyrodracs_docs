@@ -33,7 +33,7 @@ covers:
     - lib/widgets/grid/trina_grid_adapter.dart
     - lib/widgets/grid/trina_grid_header.dart
 verified:
-  cyrodracs: 70e9deb
+  cyrodracs: c7f4d38
   cyrodracs_frontend: bbc2740
 ---
 

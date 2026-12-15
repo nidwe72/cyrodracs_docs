@@ -43,7 +43,7 @@ covers:
     - lib/app_config_editor/app_config_service.dart
     - lib/app_config_editor/expression_editor_dialog.dart
 verified:
-  cyrodracs: 70e9deb
+  cyrodracs: c7f4d38
   cyrodracs_frontend: bbc2740
 ---
 
@@ -460,6 +460,9 @@ compiled and run: {doc}`workflows/expressions`.
    {attribute}`expressionRef <VisibilityRule>` (type `VisibilityExpressionRef`)
    → {cls}`DataFormEvaluationService` → `resolveBoolean`, used by
    {cfg}`isCameraProducerSelected <Expression>`;
+   {attribute}`expressionRef <ValidityRule>` (type `ValidityExpressionRef`)
+   → {cls}`DataFormPersistenceService` (the check before a save) →
+   `resolveValidity`;
    {attribute}`filterInjectableRef <EntityProvider>` (type
    `FilterInjectableRef`) → {cls}`FilterExecutor` → `resolveFilter`, used by
    {cfg}`cameraMountFilter <Expression>`. A new field is added as in

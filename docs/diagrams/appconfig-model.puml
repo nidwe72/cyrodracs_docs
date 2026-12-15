@@ -74,6 +74,9 @@ class VisibilityRule {
 class EditabilityRule {
   code
 }
+class ValidityRule {
+  code
+}
 
 class FilterNode {
   code
@@ -101,6 +104,7 @@ DataFormElement *-- "*" TableColumn : tableColumns
 DataFormElement *-- "*" ContextBinding : contextBindings
 DataFormElement *-- "0..1" VisibilityRule : visibilityRule
 DataFormElement *-- "0..1" EditabilityRule : editabilityRule
+DataFormElement *-- "0..1" ValidityRule : validityRule
 ViewNode *-- "*" ViewNode : children
 ViewNode *-- "*" TableColumn : tableColumns
 EntityProvider *-- "0..1" FilterNode : filter
@@ -117,6 +121,7 @@ TableColumn ..> EntityRenderer : entityRendererRef
 DataFormElement ..> DataForm : dataFormRef
 VisibilityRule ..> Expression : expressionRef
 EditabilityRule ..> Expression : expressionRef
+ValidityRule ..> Expression : expressionRef
 EntityProvider ..> Expression : filterInjectableRef
 FilterNode ..> Expression : expressionRef
 

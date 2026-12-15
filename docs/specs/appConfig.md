@@ -81,6 +81,7 @@ Represents a single field within a form.
 |---|---|---|
 | `code` | `String` | Unique identifier of this element (e.g. `"firstName"`) |
 | `type` | `DataFormElementType` | Enum value controlling how the element is rendered |
+| `validityRule` | `ValidityRule` | Optional child `ValidityRule` → `ValidityExpressionRef`: a `BOOLEAN_VALUE` expression deciding whether the element's value is fine; one per element (`validity.md` VR1, types from migration V0016). Siblings of the same shape: `visibilityRule` (`expressions.md` E3), `editabilityRule` (`editability.md` ED1.2) |
 | `options` | `List<String>` | Not stored. `SELECT`/`RADIO_GROUP` bound to an enum attribute: the enum's constant names, filled when the binding is resolved (`dataForms.md`, "Options of SELECT and RADIO_GROUP from an enum binding"); empty otherwise |
 
 ```java

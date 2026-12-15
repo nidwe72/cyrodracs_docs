@@ -87,7 +87,7 @@ Run `build` and `check` after every spec change. Both must pass.
   sections with new IDs instead.
 - An ID is defined by a heading starting with it (optionally after `Task`):
   `### CF3.4.3 Title`, `## Task G5 — Title`. Each prefix belongs to one spec
-  (C, CF, D, E, ED, F, G, L, S, T, U, V, VE); a new spec takes a
+  (C, CF, D, E, ED, F, G, L, S, T, U, V, VE, VR); a new spec takes a
   free prefix and registers it in `README.md`.
 - Cross-references: write `` `gridElement.md` G7.8 `` or a bare `G7.8`; the
   build turns them into links and fails on unknown targets.

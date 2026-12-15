@@ -23,7 +23,7 @@ covers:
     - lib/app/app_view.dart
     - lib/widgets/filters/entity_ref_filter_input.dart
 verified:
-  cyrodracs: 70e9deb
+  cyrodracs: c7f4d38
   cyrodracs_frontend: bbc2740
 ---
 
@@ -209,7 +209,8 @@ The form marks mandatory fields with {ui}`*` after the label and checks them
 before sending; the backend checks again when the form is saved (message
 {ui}`Error: Field 'cameraProducer' is mandatory and must not be empty`). A
 text that is empty or only spaces counts as missing. An element of type
-`GRID` and an element that is not editable are never checked.
+`GRID`, an element that is not editable and an element hidden by its
+visibility rule are never checked (a hidden field is saved empty).
 
 ## Editable and locked fields
 

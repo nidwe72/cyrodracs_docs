@@ -26,7 +26,7 @@ covers:
     - lib/models/app_config_node.dart
     - lib/app/app_view.dart
 verified:
-  cyrodracs: 70e9deb
+  cyrodracs: c7f4d38
   cyrodracs_frontend: bbc2740
 ---
 
@@ -235,7 +235,8 @@ with the new code if it changed and one entry per changed field: the field's
 child type and its new value. An emptied field is sent with no value, which
 deletes the child row. The visibility rule of an element is a child of a
 child; its entry names the path `VisibilityRule/VisibilityExpressionRef`
-(the editability rule likewise `EditabilityRule/EditabilityExpressionRef`).
+(the editability rule likewise `EditabilityRule/EditabilityExpressionRef`,
+the validity rule `ValidityRule/ValidityExpressionRef`).
 {ui}`Editable` is always stored, as `true` or `false`.
 For an `ENTITY_LIST` or `STATIC_PAGE` view, the type is required.
 
@@ -309,8 +310,11 @@ in a single transaction:
    that fills the same field (`PARENT_REFERENCE_ALSO_BOUND`). A reference
    field with more than 50 candidates becomes a search field; if its
    entity renderer has no search fields, typing cannot narrow it, which is
-   a hint (`SEARCH_WITHOUT_SEARCH_FIELDS`). A visibility or editability rule naming an expression that is
-   not `BOOLEAN_VALUE` is a warning (`WRONG_EXPRESSION_KIND`). A data
+   a hint (`SEARCH_WITHOUT_SEARCH_FIELDS`). A visibility, editability or validity rule naming an expression that is
+   not `BOOLEAN_VALUE` is a warning (`WRONG_EXPRESSION_KIND`), one naming
+   an expression that does not exist too (`DANGLING_REFERENCE`); a
+   validity rule without any expression is a warning
+   (`INCOMPLETE_VALIDITY_RULE`). A data
    binding that names no attribute is also marked on the element
    (`bindingProblem`): the form shows it as broken and never writes it.
    A resolved binding of a `SELECT` or `RADIO_GROUP` that ends in an enum

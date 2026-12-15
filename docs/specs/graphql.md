@@ -265,6 +265,7 @@ appConfigTypes                                     → [AppConfigType]
 appConfigTypeEnumValues(typeCode: String!)          → [String]
 dataFormData(dataFormCode: String!, entityId: Int!) → DataFormData
 evaluateDataForm(input: EvaluateInput!)             → EvaluateResult
+checkDataForm(input: DataFormDataInput!)           → [ValidityResult!]!
 bindingProposals(entityType: String!, prefix: String) → BindingProposalResult
 entitySelectOptions(provider: String!, renderer: String!) → [EntityOption]
 viewData(viewNodeCode: String!, page: Int, size: Int)     → PagedResult
@@ -531,6 +532,20 @@ type ElementStateEntry {
 type ElementState {
   visible: Boolean
   options: [EntityOption]
+}
+```
+
+### ValidityResult
+
+The answer of `checkDataForm` (`validity.md` VR3.3): the check of a record
+as `saveDataFormData` would save it (same input), without saving; one entry
+per message, empty list = the record passes. A pending row's message names
+the table element and starts with the row. `ElementState` is unchanged.
+
+```graphql
+type ValidityResult {
+  element: String!
+  message: String!
 }
 ```
 

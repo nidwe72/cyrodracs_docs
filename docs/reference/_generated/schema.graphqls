@@ -153,6 +153,7 @@ type DataFormElement {
   reloadOnChangeOf: [String]
   tableColumns: [TableColumn]
   type: DataFormElementType
+  validityRule: ValidityRule
   visibilityRule: VisibilityRule
   allowAdd: Boolean
   editable: Boolean
@@ -400,6 +401,12 @@ type EditabilityRule {
   id: Int
 }
 
+type ValidityRule {
+  code: String
+  expressionRef: String
+  id: Int
+}
+
 type PhotoEquipmentCompany {
   closedYear: Int
   foundedYear: Int
@@ -421,6 +428,7 @@ type Query {
     appConfigTypeEnumValues(typeCode: String!): [String]
     dataFormData(dataFormCode: String!, entityId: Int!): DataFormData
     evaluateDataForm(input: EvaluateInput!): EvaluateResult
+    checkDataForm(input: DataFormDataInput!): [ValidityResult!]!
     bindingProposals(entityType: String!, prefix: String): BindingProposalResponse
     entitySelectOptions(provider: String!, renderer: String!): [EntityOption]
     entitySelectCandidates(input: EntitySelectCandidatesInput!): EntitySelectCandidates!
@@ -640,6 +648,12 @@ input CompileCheckInput {
 
 type EvaluateResult {
     elements: [ElementStateEntry]
+}
+# validity.md VR3: one message of the check of a form; a pending
+# row's message names the table element and starts with the row
+type ValidityResult {
+    element: String!
+    message: String!
 }
 type ElementStateEntry {
     key: String!

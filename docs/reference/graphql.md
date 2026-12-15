@@ -38,11 +38,13 @@ covers:
     - src/main/java/sciens/cyrodracs/appconfig/SortDirection.java
     - src/main/java/sciens/cyrodracs/appconfig/SortField.java
     - src/main/java/sciens/cyrodracs/appconfig/TableColumn.java
+    - src/main/java/sciens/cyrodracs/appconfig/ValidityResult.java
+    - src/main/java/sciens/cyrodracs/appconfig/ValidityRule.java
     - src/main/java/sciens/cyrodracs/appconfig/ViewNode.java
     - src/main/java/sciens/cyrodracs/appconfig/ViewNodeType.java
     - src/main/java/sciens/cyrodracs/appconfig/VisibilityRule.java
 verified:
-  cyrodracs: 70e9deb
+  cyrodracs: c7f4d38
 ---
 
 # GraphQL API

@@ -18,9 +18,9 @@ covers:
     - testkit/src/main/java/cyrodracs/testkit
     - suite/src/test/java/photracs/tests/ui
 verified:
-  cyrodracs: 70e9deb
+  cyrodracs: c7f4d38
   cyrodracs_frontend: bbc2740
-  photracs_tests_ui: 519153b
+  photracs_tests_ui: 3d7091d
 ---
 
 # Testing
@@ -220,7 +220,9 @@ On top of the snapshot, `snapshot/test-config.sql` adds test forms and
 views for what the photo app itself does not use (more field types, a
 dotted binding, a 5-level menu under the group "E2E Tests", tables of
 children by parent reference in `e2eParentForm`, `e2eMappingForm` and
-`e2eMountForm`, a radio group bound to an enum in `e2eLensFields`).
+`e2eMountForm`, a radio group bound to an enum in `e2eLensFields`,
+validity rules on lens models in `e2eValidity`, with a table of such rows
+in `e2eValidityParent`).
 `run.sh`
 applies it to the temporary copy before the backend starts; your
 development database never contains it. The file uses ids from 100000

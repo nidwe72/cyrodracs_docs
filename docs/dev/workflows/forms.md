@@ -16,6 +16,9 @@ covers:
     - src/main/java/sciens/cyrodracs/appconfig/service/DataFormSaveService.java
     - src/main/java/sciens/cyrodracs/appconfig/EditabilityRule.java
     - src/main/java/sciens/cyrodracs/appconfig/service/ConfigIntegrityChecker.java
+    - src/main/java/sciens/cyrodracs/appconfig/ValidityRule.java
+    - src/main/java/sciens/cyrodracs/appconfig/ValidityResult.java
+    - src/main/java/sciens/cyrodracs/appconfig/value/InvalidValueException.java
   cyrodracs_frontend:
     - lib/app/app_view.dart
     - lib/basic/form_renderer_view.dart
@@ -25,7 +28,7 @@ covers:
     - lib/app_config_editor/app_config_service.dart
     - lib/models/app_config_node.dart
 verified:
-  cyrodracs: 70e9deb
+  cyrodracs: c7f4d38
   cyrodracs_frontend: bbc2740
 ---
 
@@ -217,7 +220,9 @@ form code, the element code, the entity id and the current form values.
 - It builds an **editor entity**: a not-persisted copy of the entity being
   edited, filled from the form values (`EditorEntityBuilder.buildFromFormState`).
   Expressions can read it, so the grid can depend on what the user has
-  typed but not saved yet.
+  typed but not saved yet. A value that does not fit its attribute (19.5
+  in a whole-number field, a bad id) leaves that attribute empty, so the
+  grid, the selects and the evaluation keep working.
 - The provider adds only its sort, {attribute}`cameraLensMount.name <CameraLensMount2CameraProducer>`
   ascending. A provider may also have fixed conditions or a filter
   expression ({attribute}`filterInjectableRef <EntityProvider>`); they are
@@ -354,27 +359,64 @@ mutation SaveFormData($input: DataFormDataInput!) {
 other; expressions never run inside the write transaction.
 
 **Check (read-only).** `DataFormPersistenceService.checkBeforeSave`
-(`@Transactional(readOnly = true)`) works on the record as stored (loaded
-by id) or on a new instance, for the parent and, recursively, for every
-pending child (with the unsaved parent set as its grid's parent reference):
+(`@Transactional(readOnly = true)`) runs `checkRecord` on the record as it
+would be saved: the stored record (loaded by id) or a new instance, with
+the form values put on it. It does this for the parent and, recursively,
+for every pending child (with the unsaved parent set as its grid's parent
+reference). In this order:
 
-- *Editability rules:* for each element with an editability rule that has
-  a value in the request, the rule's expression is run against the stored
-  record (`editor`; for a new record, including a pending child, a
-  temporary record filled with the form values) and the form values
-  (`formState`). If it does not
-  return true, the value is removed from the request (debug log only), so
-  the save does not write it.
-- *Filtered selects* (`checkFilteredEntitySelectValues`): the form values
-  are applied to the record, and for every writable `ENTITY_SELECT` whose
-  provider uses an expression, the provider's query is run once with
-  `id = <selected id>` added (limit 1). No row means the value is not
-  allowed for this record, for example a lens mount that does not belong
-  to the camera's producer: the save fails with
-  {ui}`Selected value for '…' is not valid for the current context`.
+1. *Editability rules:* for each element with an editability rule (that
+   has a value in the request, or a visibility or validity rule), the
+   rule's expression is run against the stored record (`editor`; for a
+   new record, including a pending child, a temporary record filled with
+   the form values) and the form values (`formState`). If it does not
+   return true, the element is **locked** for this record: its value is
+   removed from the request (debug log only), so the save does not write
+   it.
+2. *Values:* `applyValues` puts the form values on the record. A value
+   that does not fit its attribute is not set; {cls}`ValueConverter` gives
+   it a short text for the field ({cls}`InvalidValueException`): "whole
+   number expected" for 19.5 in a whole-number field, "number too large"
+   beyond the type's range (also `1e400`), otherwise the converter's text.
+3. *Visibility rules:* for each element the form may write, its
+   visibility rule is run on that record. A **hidden** element does not
+   apply to this record (`appliesTo`): its value is set empty on the
+   record and in the request, also if the form did not send it, and its
+   validity rule is skipped. A visibility rule that throws or gives no
+   answer keeps the value and counts as a problem ("Could not be
+   checked"): a failing rule must never empty a stored value.
+4. *Problems per element,* in form order: a value that did not fit, an
+   undecided visibility rule, or a broken **validity rule**
+   ({cls}`ValidityRule`): its true/false expression runs for every element
+   that is writable for this record, not hidden and has its value. False
+   gives the expression's own message (`getMessage()`) or
+   {ui}`Invalid value`; an expression that throws or sets no result gives
+   {ui}`Could not be checked`.
+5. *Filtered selects* (`checkFilteredEntitySelectValues`): for every
+   writable `ENTITY_SELECT` whose provider uses an expression, the
+   provider's query is run once with `id = <selected id>` added (limit 1).
+   No row means the value is not allowed for this record, for example a
+   lens mount that does not belong to the camera's producer:
+   {ui}`Selected value is not valid for the current context`.
 
-Afterwards the persistence context is cleared, so nothing of the temporary
-records is written. More on the read-only contract in {doc}`expressions`.
+Before a save the first problem stops everything, with the element named:
+`Field '<element>': <message>`; a problem of a
+pending row names the grid and the row
+(`Table '<grid>' row 2: field '<element>': <message>`).
+`checkBeforeSave` returns the hidden elements of the record and of each
+pending row (`DataFormPersistenceService.CheckedRecord`) for the
+write. Afterwards the persistence context is cleared, so nothing of the
+temporary records is written. More on the read-only contract in
+{doc}`expressions`.
+
+**The same check without saving.** The query `checkDataForm` takes the
+same input as the save and runs the same `checkRecord`
+(`DataFormPersistenceService.check`), but collects every problem instead
+of stopping: a list of {cls}`ValidityResult` (element, message), empty if
+the record would pass. A pending row's message belongs to its grid
+element and starts with the row (`Row 2: field '<element>': <message>`). The
+form does not call it yet; the server refuses a broken record on Save in
+any case.
 
 **Write.** `DataFormSaveService` then calls
 `DataFormPersistenceService.saveWithChildren` if there are pending
@@ -396,7 +438,8 @@ calls `save` and itself inside the same transaction.
    are skipped.
 3. `checkMandatoryFields`: every writable element marked
    {attribute}`mandatory <DataFormElement>` must have a value; blank text
-   counts as missing. In the form
+   counts as missing. Elements the check found hidden are skipped (they
+   were set empty). In the form
    {cfg}`camera <DataForm>`, {cfg}`name <DataFormElement>` and
    {cfg}`cameraProducer <DataFormElement>` are mandatory.
 4. `checkUniqueConstraints`: for each `@UniqueConstraint` on the entity
@@ -468,9 +511,9 @@ and the list reloads.
 | Editor frames, {cls}`PendingChild` | `cyrodracs_frontend/lib/models/editor_stack.dart` |
 | Field widgets, evaluation, save request, grid | `cyrodracs_frontend/lib/basic/form_renderer_view.dart` (`_updateValue`, `_evaluateForm`, `_persistEntity`, `_buildField`, `_GridField`) |
 | `appConfig`, `evaluateDataForm`, `entitySelectOptions`, `entitySelectCandidates` requests | `cyrodracs_frontend/lib/app_config_editor/app_config_service.dart` |
-| GraphQL entry points | {cls}`DataFormQueryController` (`dataFormData`, `evaluateDataForm`, `entitySelectCandidates`), `ViewQueryController.gridData`, {cls}`DataMutationController` (`saveDataFormData`, `deleteGridEntity`) |
+| GraphQL entry points | {cls}`DataFormQueryController` (`dataFormData`, `evaluateDataForm`, `checkDataForm`, `entitySelectCandidates`), `ViewQueryController.gridData`, {cls}`DataMutationController` (`saveDataFormData`, `deleteGridEntity`) |
 | Check, then save | {cls}`DataFormSaveService` |
-| Loading and saving, all checks | {cls}`DataFormPersistenceService` (`load`, `checkBeforeSave`, `save`, `saveWithChildren`) |
+| Loading and saving, all checks | {cls}`DataFormPersistenceService` (`load`, `checkBeforeSave`, `check`, `checkRecord`, `save`, `saveWithChildren`) |
 | Visibility, editability, options, dotted values | `DataFormEvaluationService.evaluate`, `EntitySelectService.candidates`, `EntitySelectService.renderOne` |
 | Grid rows | `GridDataService.getGridData`; which rows: {cls}`GridSurfaceResolver` |
 | Editor entity from form values | `EditorEntityBuilder.buildFromFormState` |

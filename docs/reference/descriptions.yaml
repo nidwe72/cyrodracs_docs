@@ -169,8 +169,11 @@ config:
     If true, the field is marked with `*` and must have a value: the form
     refuses Submit, and the backend fails the save with "Field … is
     mandatory" while the bound attribute is empty (blank text counts as
-    empty). Not checked for fields that may not be written.
-  DataFormElement.visibilityRule: Shows the field only while an expression is true.
+    empty). Not checked for fields that may not be written, nor for fields
+    hidden by their visibility rule.
+  DataFormElement.visibilityRule: >-
+    Shows the field only while an expression is true. On a save the backend
+    runs it too; a hidden field is saved empty.
   DataFormElement.editable: >-
     May a form write the field? Always stored; new elements start as false.
     A field that is not editable shows its value with a lock, and the
@@ -178,6 +181,9 @@ config:
   DataFormElement.editabilityRule: >-
     Decides per record whether the field is editable, instead of
     `editable`.
+  DataFormElement.validityRule: >-
+    Decides whether the field's value is fine; the backend refuses to save
+    a record that breaks it.
 
   # DataFormEvaluationService, DataFormPersistenceService.checkBeforeSave
   EditabilityRule.expressionRef: >-
@@ -189,6 +195,14 @@ config:
   VisibilityRule.expressionRef: >-
     Code of a BOOLEAN_VALUE expression. The field is hidden while it
     returns false.
+
+  # DataFormPersistenceService.checkRecord, ExpressionResolver.resolveValidity
+  ValidityRule.expressionRef: >-
+    Code of a BOOLEAN_VALUE expression. The value is fine while it returns
+    true; false shows the expression's message (getMessage(), else
+    "Invalid value") and the save is refused. An expression that fails or
+    gives no answer counts as "Could not be checked". Not run for fields
+    that are hidden or locked for the record.
 
   # EntityProvider: FilterExecutor, ViewDataService, EntitySelectService, GridDataService
   EntityProvider.entityType: Entity type the provider loads.

@@ -14,7 +14,7 @@ covers:
     - lib/models/data_form_element.dart
     - lib/app_config_editor/app_config_detail_panel.dart
 verified:
-  cyrodracs: 70e9deb
+  cyrodracs: c7f4d38
   cyrodracs_frontend: bbc2740
 ---
 
@@ -141,8 +141,10 @@ separate label text yet. Choose codes users can read.
    record (or creates a new one), sets each value through the bound
    attribute, converts it to the attribute's type (text, numbers, true/false,
    enum values, month, date, time; an id becomes the related record),
-   leaves out read-only fields, checks mandatory fields and the
-   other rules, and saves. If one check fails, nothing is saved and the
+   leaves out read-only fields, empties fields hidden by their visibility
+   rule, checks mandatory fields and the other rules (a value of the wrong
+   kind, such as 19.5 for a whole number, is refused with a message naming
+   the field), and saves. If one check fails, nothing is saved and the
    message appears below {ui}`Submit`. On success the form closes and the list
    reloads.
 

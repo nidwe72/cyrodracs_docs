@@ -12,6 +12,8 @@ covers:
     - src/main/java/sciens/cyrodracs/expression/InjectionContextImpl.java
     - src/main/java/sciens/cyrodracs/expression/FilterInjectable.java
     - src/main/java/sciens/cyrodracs/expression/BooleanInjectable.java
+    - src/main/java/sciens/cyrodracs/expression/ValidityMessage.java
+    - src/main/java/sciens/cyrodracs/expression/ValidityOutcome.java
     - src/main/java/sciens/cyrodracs/expression/EditorEntityBuilder.java
     - src/main/java/sciens/cyrodracs/expression/CompileCheckService.java
     - src/main/java/sciens/cyrodracs/expression/ExpressionTypeResolver.java
@@ -29,7 +31,7 @@ covers:
     - lib/app_config_editor/app_config_service.dart
     - lib/app_config_editor/expression_editor_dialog.dart
 verified:
-  cyrodracs: 70e9deb
+  cyrodracs: c7f4d38
   cyrodracs_frontend: bbc2740
 ---
 
@@ -164,7 +166,9 @@ unsaved instance of the form's entity class and fills it from the form
 values, so it reflects edits the user has not saved yet. For a relation
 (such as a camera's {attribute}`producer <Camera>`) the form value is an id, and the related
 entity is loaded from the database. If there are no form values but an
-entity id, the saved entity is loaded instead.
+entity id, the saved entity is loaded instead. A value that does not fit
+its attribute (19.5 in a whole-number field, a bad id) leaves that
+attribute empty instead of failing the whole evaluation.
 
 Both go into an {cls}`ExpressionContext` under the names `editor` and
 `formState`. Inside the expression code, they are reached through
@@ -180,6 +184,17 @@ expression, and the answer becomes the element's `editable` flag. The
 resolver finds the expression in the in-memory configuration
 ({cls}`AppConfigStore`) and checks that its base class is `BOOLEAN_VALUE`, then
 calls `InjectableExecutor.executeBoolean`.
+
+A **validity rule** ({cls}`ValidityRule`) is not part of this evaluation;
+it runs only in the check of a record (below). For it the resolver's
+`resolveValidity` calls `InjectableExecutor.executeValidity`, which returns
+a {cls}`ValidityOutcome`: the result and the expression's message.
+{cls}`BooleanInjectable` implements {cls}`ValidityMessage` with
+`getMessage()` returning null (the standard text {ui}`Invalid value`). The
+class header is generated, so only an `INJECTABLE_CLASS` body can override
+`getMessage()`; a snippet always gets the standard text. `getMessage()`
+runs after `execute()`, outside the time limit, so the text is best worked
+out in `execute()` and only returned there.
 
 ### 4. Compile once, run every time
 
@@ -257,24 +272,28 @@ locked until the answer says `editable`.
 | `EntitySelectService.candidates` with a data form code (options in the evaluation, query `entitySelectCandidates`) | `editor` from form values, `formState` |
 | `GridDataService.getGridData` (grids inside a form, query `gridData`) | `editor` from form values or the saved entity, `formState` |
 | `DataFormPersistenceService.checkBeforeSave`, editability rules | `editor` = the record as stored (for a new record: a temporary record with the form values), `formState` = the form values |
-| `DataFormPersistenceService.checkBeforeSave`, filtered drop-downs | `editor` = a temporary record with the form values, `formState` = the form values |
+| `DataFormPersistenceService.checkBeforeSave` and `check` (query `checkDataForm`), visibility and validity rules, filtered drop-downs | `editor` = the record as it would be saved (the stored record or a new one, with the form values applied; for validity rules also with hidden fields emptied), `formState` = the form values (keys = element codes) |
 | `ViewDataService.getDataPaged` (list views) and its column filters | **none**: expressions are not used |
 
 When the form is saved, {cls}`DataFormSaveService` works in two
 transactions, one after the other. First
 `DataFormPersistenceService.checkBeforeSave`, read-only: it runs the
-editability rules of the elements that have a value in the request and
-removes the values of elements that are not editable for this record. Then
-it applies the form
-values to a temporary record (the loaded record for an edit, a new one
-otherwise; it is never written and is dropped afterwards) and, for every
+editability rules and removes the values of elements that are not
+editable for this record. Then it applies the form values to the record
+as it would be saved (the loaded record for an edit, a new one otherwise;
+it is never written and is dropped afterwards), runs the visibility rules
+on it (a hidden field is set empty, a rule that cannot decide blocks the
+save), runs the validity rules of the fields that apply, and, for every
 drop-down whose provider filters by an expression, asks whether the
-selected record is among the provider's rows. It runs one query, with the
-selected id added to the filter. Unsaved rows of a grid
-(pending children) are checked the same way, with the unsaved parent set
-as their grid's parent reference. Then the save itself runs, in a write
-transaction without any expression. So a filter is enforced on the server,
-not only in the drop-down.
+selected record is among the provider's rows (one query, with the
+selected id added to the filter). Unsaved rows of a grid (pending
+children) are checked the same way, with the unsaved parent set as their
+grid's parent reference. The first problem refuses the save. Then the save
+itself runs, in a write transaction without any expression; it gets the
+hidden fields from the check, so they are not mandatory there. So filters
+and rules are enforced on the server, not only in the form. The query
+`checkDataForm` runs the same check without saving and returns every
+problem; details in {doc}`forms`.
 
 The column filter value lists of a grid ({cls}`PickerCandidatesService`,
 {cls}`EnumValuesService`) also run the provider's filter expression, with only
@@ -368,7 +387,7 @@ saves it like any other field (see {doc}`config-editor`).
 | What | Where |
 |---|---|
 | Expression model, types, base classes | {cls}`Expression`, {cls}`ExpressionType`, {cls}`InjectableBaseClass` (`appconfig/`) |
-| Look up and dispatch by type / base class | {cls}`ExpressionResolver` (`resolve`, `resolveFilter`, `resolveBoolean`) |
+| Look up and dispatch by type / base class | {cls}`ExpressionResolver` (`resolve`, `resolveFilter`, `resolveBoolean`, `resolveValidity`) |
 | Compile, cache, run with time limit, read-only check, thread pool | {cls}`InjectableExecutor` |
 | Check before a save, then save | {cls}`DataFormSaveService`, `DataFormPersistenceService.checkBeforeSave` |
 | Generated source (package, imports, class) | {cls}`InjectableSourceBuilder` |

@@ -672,6 +672,10 @@ public Boolean resolveBoolean(String expressionCode, ExpressionContext context) 
 }
 ```
 
+Since FC1 (`validity.md` VR2.1) the kind check is shared with
+`resolveValidity`, and its message says "BOOLEAN_VALUE is required for a
+rule" (visibility, editability or validity).
+
 ### E3.5 Unified Evaluation Endpoint
 
 Visibility and options reload are evaluated together in a single server call. The existing
@@ -718,6 +722,18 @@ Response:
 |---|---|
 | `null` / omitted | **Initial load.** Evaluate ALL elements that have a `visibilityRule` and/or `entityProviderRef`. Used when the form first renders. |
 | `"producer"` | **Field change.** Walk the transitive dependency graph from `"producer"` and evaluate only the affected elements. |
+
+#### Validity is not part of the evaluation
+
+Validity rules (`validity.md`) do not run in this endpoint, and
+`ElementState` has no validity fields. A form asks for them with the
+separate query `checkDataForm` (`validity.md` VR3.3), which checks the
+record as Save would see it: the stored record with the form values
+applied (values by element code), not the record built from `formState`
+here. Since FC1 that built record leaves a value of the wrong kind (19.5 in
+a whole-number field) empty instead of failing the evaluation
+(`validity.md` VR4). On the save path the server runs the visibility rules
+itself to find hidden fields, which are saved empty (`validity.md` VR5).
 
 #### Design Rule: Data Independence from Visibility
 

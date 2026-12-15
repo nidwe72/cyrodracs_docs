@@ -25,7 +25,7 @@ covers:
     - lib/app_config_editor/app_config_service.dart
     - lib/admin/config_issues_view.dart
 verified:
-  cyrodracs: 70e9deb
+  cyrodracs: c7f4d38
   cyrodracs_frontend: bbc2740
 ---
 
@@ -108,11 +108,13 @@ change data. When the user clicks *Submit*, all values go to the backend in
 one request. {cls}`DataFormSaveService` first lets
 {cls}`DataFormPersistenceService` run the expressions a save needs, in a
 read-only transaction: editability rules (values of fields that are not
-editable for this record are dropped) and the filters of selects (every
-selected choice must be allowed). Then it saves the values in one write
+editable for this record are dropped), visibility rules (hidden fields are
+saved empty), validity rules (a {cls}`ValidityRule` that says no refuses
+the save with its message) and the filters of selects (every selected
+choice must be allowed). Then it saves the values in one write
 transaction, which runs no expressions: it skips fields that are not
 editable, converts each value to its attribute's Java type with
-{cls}`ValueConverter` and checks mandatory fields.
+{cls}`ValueConverter` and checks mandatory fields (except hidden ones).
 
 That is the whole cycle: **configure → store as rows → build the tree in
 memory → show → edit → save**. Each step is explained in detail in one of the
@@ -140,7 +142,7 @@ ideas; **supporting** ones do one specific job for a core class;
 
 | Tier | Classes | Notes |
 |---|---|---|
-| **Core: the configuration** | {cls}`AppConfig`, {cls}`ViewNode`, {cls}`TableColumn`, {cls}`EntityProvider`, {cls}`FilterNode`, {cls}`EntityRenderer`, {cls}`DataForm`, {cls}`DataFormElement`, {cls}`Expression`, {cls}`VisibilityRule`, {cls}`EditabilityRule`, {cls}`ContextBinding` | the building blocks in memory (package `appconfig`) |
+| **Core: the configuration** | {cls}`AppConfig`, {cls}`ViewNode`, {cls}`TableColumn`, {cls}`EntityProvider`, {cls}`FilterNode`, {cls}`EntityRenderer`, {cls}`DataForm`, {cls}`DataFormElement`, {cls}`Expression`, {cls}`VisibilityRule`, {cls}`EditabilityRule`, {cls}`ValidityRule`, {cls}`ContextBinding` | the building blocks in memory (package `appconfig`) |
 | **Core: configuration lifecycle** | {cls}`AppConfigStore`, {cls}`AppConfigTreeBuilder`, {cls}`AppConfigChangeService`, {cls}`DataFormEntityType` | load, hold, change and rebuild the tree; {cls}`DataFormEntityType` is the seam to the application's entity classes |
 | **Core: runtime** | {cls}`ViewDataService`, {cls}`FilterExecutor`, {cls}`ColumnRenderer`, {cls}`DataFormEvaluationService`, {cls}`DataFormSaveService`, {cls}`DataFormPersistenceService`, {cls}`ExpressionResolver`, {cls}`InjectableExecutor` | lists, queries, display text, form evaluation, saving, expressions |
 | **Supporting** | {cls}`GridDataService`, {cls}`GridSurfaceResolver`, {cls}`ReferenceGuard`, {cls}`EntitySelectService`, {cls}`PickerCandidatesService`, {cls}`ColumnFilterMetadataService`, {cls}`UserFilterInputs`, {cls}`FilterProjector`, {cls}`EnumValuesService`, {cls}`DataBindingService`, {cls}`PendingDotPathResolverService`, {cls}`EditorEntityBuilder`, {cls}`ValueConverter`, {cls}`FormValues`, {cls}`InjectableSourceBuilder`, {cls}`CompileCheckService`, {cls}`ExpressionTypeResolver`, {cls}`AppConfigMutationService`, {cls}`ConfigIntegrityChecker`, {cls}`ConfigIssue`, {cls}`AppConfigTypeSeeder` | each serves one core class; {cls}`AppConfigTypeSeeder` is where a new configuration field is declared |

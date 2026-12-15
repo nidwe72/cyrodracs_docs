@@ -26,7 +26,7 @@ covers:
   cyrodracs_frontend:
     - lib/basic/form_renderer_view.dart
 verified:
-  cyrodracs: 70e9deb
+  cyrodracs: c7f4d38
   cyrodracs_frontend: bbc2740
 ---
 
@@ -87,7 +87,12 @@ just emptied.
 **Shown or hidden? — the visibility rule.** An element can have a
 {attribute}`visibilityRule <DataFormElement>`. The rule names an expression
 in {attribute}`expressionRef <VisibilityRule>`; the expression answers true
-(show) or false (hide). Without a rule, an element is always shown.
+(show) or false (hide). Without a rule, an element is always shown. When
+the form is saved, the backend runs the rule again on the record as it
+would be saved: a field that is hidden then does not apply to the record,
+so it is saved **empty** and is not mandatory. If the rule fails or gives
+no answer, the save is refused ("Could not be checked") rather than
+emptying a stored value.
 
 **Changeable or locked? — the editability rule.** Instead of its fixed
 {attribute}`editable <DataFormElement>` value, an element can have an
