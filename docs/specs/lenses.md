@@ -3,7 +3,7 @@ area: configuration-model
 status: done
 shipped: 2026-12-15
 topic: "Lenses: companies with roles and name history, lens models, one lens per mount, one-time migration"
-status_note: "step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); open points in L8"
+status_note: "step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
 ---
 
 # Lenses Specification
@@ -1181,3 +1181,40 @@ where they get a real model and an English translation.
   fields), `LensDataTest`, `LensEntitiesRoundTripTest`; UI
   `LensModelFocalKindTest` (model 202: focal kind to UNIFOCAL and back
   keeps 70; a zoom and a prime created and deleted).
+
+### L17.9 Topic CW51A W9 (2026-12-15): Camera Role form, role years, dev clean-up
+
+- `V0020__camera_role_form.py` (app script, config, both DBs; rows
+  956–1030):
+  - new form `cameraRoleForm` (label "Camera Role", entity
+    `CAMERA_PRODUCER`), the shape of the lens role form: `company`
+    (ENTITY_SELECT over `allCompanies`, mandatory; locked by the table's
+    `ParentReference company`), `fromYear`, `toYear`;
+  - `companyForm.cameraRoles` opens it (its `GridDataFormRef` changed
+    from `cameraProducer`); the table shows the role's years as before;
+  - the `cameraProducer` form gets the role's own years `roleFromYear`
+    and `roleToYear` (bindings `fromYear`/`toYear`) after the company's
+    locked years and before the mount table: `lensMountMappings` was
+    **moved** as a whole subtree to new ids (1010–1026), never created
+    again (order = row id);
+  - these 4 year elements are `YEAR_PICKER` with validity rules like
+    L17.7 (`cameraRoleFromYearValid`, `cameraRoleToYearValid`,
+    `cameraProducerRoleFromYearValid`, `cameraProducerRoleToYearValid`):
+    1700 .. next year, "to" not before "from" ("Must not be before
+    fromYear." / "… roleFromYear.");
+  - `lensMountMappingForm` gets the element `comment` (INPUT_STRING), so
+    the table's column Comment can be filled.
+- `V0021__remove_dev_test_rows.py` (app script, data): deletes the
+  hand-made test rows of the dev DB, each by id **and** its values (stops
+  if they differ or another row still points at them), children first:
+  lens 11312, lens model 7790 "TestLens001", mount assignment 10, camera
+  producer 14, company name 582 "TC01", company 326 "TestCompany". The
+  snapshot has none of them (no-op there). Company 324 "testCP001" stays.
+- Tests: backend `CameraRoleFormTest` (form, grid row form, element
+  order, the moved table keeps its settings, messages, refused save),
+  `YearRulesTest` (14 year pickers; **data fit**: the 13 camera producers
+  pass the role year rules of both forms); UI `CameraRoleFormTest` ("+"
+  in Leitz's camera roles opens the Camera Role form, company locked, a
+  wrong "to" year refused, a role 1930–1935 saved, shown in the table and
+  deleted; the producer form shows the role years above the mount
+  table); the walk-through has no known gaps left.

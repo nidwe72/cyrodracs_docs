@@ -134,7 +134,8 @@ decided C2 → K2 A, R8 A, R3-10; mock-up W4 C).
   `YearPickerTest`, all on the test form `e2eYearPicker` of
   `test-config.sql` (lens models, list E2E Year picker, with the year rules
   of `e2eValidity`). The photo app's 10 editable year fields are year pickers since
-  `V0017` (topic CW51A W7, `lenses.md` L17.7).
+  `V0017` (topic CW51A W7, `lenses.md` L17.7), 4 more (the camera role
+  years) since `V0020` (W9, `lenses.md` L17.9).
 
 ## DataFormData — Generic Frontend Data Structure
 
