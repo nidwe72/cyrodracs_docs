@@ -116,7 +116,10 @@ Specifies the rendering/input behaviour of a `DataFormElement`.
 | `DATE_RANGE_PICKER` | Date range picker |
 | `SLIDER` | Numeric range slider |
 | `RATING` | Star rating input |
+| `DATE_PICKER__YEAR_MONTH` | Year and month only (e.g. a release date like `1985-01`) |
 | `YEAR_PICKER` | A year: typed, ▲▼ (±1 year) or picked from a grid of decades; no range of its own (`dataForms.md`, "Year picker"; topic CW51A W6, 2026-12-15) |
+| `ENTITY_SELECT` | Choose a related entity from an entity provider, optionally filtered and reloaded when other fields change (`filteredEntitySelect.md`) |
+| `GRID` | Embedded table of related entities with add/edit through a nested form (`gridElement.md`) |
 
 ```java
 public enum DataFormElementType {
@@ -137,8 +140,10 @@ public enum DataFormElementType {
     DATE_RANGE_PICKER,
     SLIDER,
     RATING,
-    // …
-    YEAR_PICKER
+    DATE_PICKER__YEAR_MONTH,
+    YEAR_PICKER,
+    ENTITY_SELECT,
+    GRID
 }
 ```
 
@@ -366,7 +371,11 @@ enum DataFormElementType {
   DATE_TIME_PICKER = "DATE_TIME_PICKER",
   DATE_RANGE_PICKER = "DATE_RANGE_PICKER",
   SLIDER = "SLIDER",
-  RATING = "RATING"
+  RATING = "RATING",
+  DATE_PICKER__YEAR_MONTH = "DATE_PICKER__YEAR_MONTH",
+  YEAR_PICKER = "YEAR_PICKER",
+  ENTITY_SELECT = "ENTITY_SELECT",
+  GRID = "GRID"
 }
 ```
 

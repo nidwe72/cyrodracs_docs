@@ -37,6 +37,8 @@ Generated from the `shipped` dates in the specs' front matter.
    `gridElement.md` G9, `viewIntegration.md` V5 (done 2026-12-14)
 5. The Lenses feature (below; moved before the separation by the user
    on 2026-12-13): `lenses.md` (step 1 built and merged into `main` 2026-12-14)
+   and its follow-up topic CW51A, the fixes of the user's app-test
+   findings (below; done 2026-12-15)
 6. Framework / application separation (below; decided 2026-12-14,
    all after the lenses)
 7. Lens model update (added 2026-12-15, after CW51A): the lens domain
@@ -246,6 +248,62 @@ production.
   with a kind; camera producers read name and years from their company.
   No new framework concepts. Open points (enum selects, Boolean cells,
   semantics click, Fuji data): `lenses.md` L8.
+
+### ✅ CW51A: fixes of the app-test findings (done 2026-12-15)
+
+- **Built 2026-12-15** in phases W0–W10 (parley topic `cw51a`; migrations
+  V0015–V0021, applied to the dev DB and the test snapshot). Four
+  framework concepts: validity rules per form element (FC1,
+  `validity.md`), enum-bound `SELECT` / `RADIO_GROUP` offer the enum's
+  constants (FC2, `dataForms.md`), element type `YEAR_PICKER` (FC3,
+  `dataForms.md`, `appConfig.md`), yes/no cells as ✓ or empty (FC4,
+  `gridElement.md` G1.6.11). Also: filter focus and column widths kept
+  across refetches (G1.6.10) and a walk-through UI test of every view,
+  form and form table (`testing.md` T10).
+- Application side (`lenses.md` L17.6–L17.9): lens enum fields as
+  dropdowns, year fields as year pickers with validity rules, lens model
+  focal kind with focal/aperture numbers, note and elements/groups, the
+  Camera Role form with role years, dev test rows removed.
+- Still open from the topic: user question W9F (keep the comment field of
+  the mount assignment); the later topics below.
+
+### 🔜 Form layout (CW51A subtopic, not started)
+
+- From the approved CW51A mock-ups (phase W8): what they show and today's
+  forms cannot do, for all forms of the app. Each item is a new framework
+  setting (outside FC1–FC4); proposals with mock-ups first (parley page
+  `cw51a`, block "form-layout").
+  - **Labels per element**: readable field labels ("Focal from (mm)"
+    instead of `focalFrom`), also in validity messages ("Must not be
+    before foundedYear.").
+  - **Several fields per row**: from/to pairs, elements / groups / design.
+    The frontend can already lay out rows (`breakBefore`, `cols` on its
+    `DataFormElement`); no configuration type feeds them yet.
+  - **Radio groups inline** with readable option labels ("unifocal"
+    instead of `UNIFOCAL`; same for `SELECT`; see readable enum labels
+    below).
+  - **Text area height**: `TEXTAREA` always has 3 rows; the lens model
+    note wants 2.
+  - **Lists**: number cells right-aligned; column widths so that headings
+    are not cut off.
+
+### 🔜 Later form topics (roadmap candidates from CW51A, not scheduled)
+
+- **Front-end checks per element** (CW51A question K7): configurable
+  checks that run in the browser without a server call (e.g. an e-mail
+  format, a year picker's own limits). Fast, but weaker than the server's
+  validity rules (`validity.md`): the browser can be bypassed and cannot
+  see the database. The e-mail format message waits for this topic.
+- **Readable enum labels** (K4; CW51A shows the raw constants,
+  K4 A): a text per enum value ("Zoom" for `VARIOFOCAL`, German labels)
+  in dropdowns, radio groups and list cells.
+- **Internationalization (i18n)**: translated texts for validity messages
+  (plain text today), enum labels and the other texts of forms and
+  lists.
+- **ValueExpression** (`valueExpression.md`): fields the application fills
+  in from other fields (e.g. a lens model's short text "24–70 mm f/2.8"),
+  submitted, saved and checked like any field but never typed. CW51A
+  keeps room for it (VE2.1, VE2.3, VE2.4).
 
 ### 🔜 Lens model update (after CW51A)
 
