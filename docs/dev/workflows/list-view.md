@@ -13,8 +13,8 @@ covers:
     - lib/app/app_view.dart
     - lib/widgets/grid/trina_grid_adapter.dart
 verified:
-  cyrodracs: e0d9423
-  cyrodracs_frontend: 51925f2
+  cyrodracs: 38cdd8b
+  cyrodracs_frontend: 6edbf9c
 ---
 
 # Rendering a list view
@@ -145,7 +145,14 @@ entity's `id`.
 If the user has clicked again in the meantime, the answer is dropped: only
 the most recent request counts. Otherwise every row becomes a `TrinaRow`
 (`buildTrinaRow` in `trina_grid_adapter.dart`) and a new `TrinaGrid` is
-built. Each cell shows its value as text, with the full text as tooltip.
+built (`TrinaGrid` reads its rows only when it is created, so the list
+changes its key, `_gridGeneration`). Each cell shows its value as text,
+with the full text as tooltip. While the answer is on its way a spinner
+takes the list's place, except for requests from the list on screen
+(filter, sort, page, {ui}`Reload`): they leave it there until the answer
+arrives. Column widths the user dragged are
+stored per list ({cls}`GridColumnWidths`) and given to the new grid, so
+they stay until the browser reloads the app.
 The page buttons below the table call `_fetchEntities` again with the
 previous or next page number; the whole sequence from step 3 repeats.
 

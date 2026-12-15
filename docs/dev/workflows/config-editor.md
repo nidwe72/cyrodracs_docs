@@ -26,8 +26,8 @@ covers:
     - lib/models/app_config_node.dart
     - lib/app/app_view.dart
 verified:
-  cyrodracs: 95add12
-  cyrodracs_frontend: fdae999
+  cyrodracs: 38cdd8b
+  cyrodracs_frontend: 6edbf9c
 ---
 
 # The AppConfig editor

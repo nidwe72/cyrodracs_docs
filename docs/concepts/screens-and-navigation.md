@@ -10,8 +10,8 @@ covers:
     - lib/app_config_editor/app_config_service.dart
     - lib/basic/form_renderer_view.dart
 verified:
-  cyrodracs: e0d9423
-  cyrodracs_frontend: 51925f2
+  cyrodracs: 38cdd8b
+  cyrodracs_frontend: 6edbf9c
 ---
 
 # 2. Screens and navigation

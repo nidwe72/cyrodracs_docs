@@ -19,6 +19,7 @@ covers:
     - lib/models/column_filter_meta.dart
     - lib/widgets/filters/column_filter_input.dart
     - lib/widgets/filters/debouncer.dart
+    - lib/widgets/filters/filter_focus.dart
     - lib/widgets/filters/like_pattern.dart
     - lib/widgets/filters/string_filter_input.dart
     - lib/widgets/filters/number_range_filter_input.dart
@@ -32,8 +33,8 @@ covers:
     - lib/widgets/grid/trina_grid_adapter.dart
     - lib/widgets/grid/trina_grid_header.dart
 verified:
-  cyrodracs: e0d9423
-  cyrodracs_frontend: 51925f2
+  cyrodracs: 38cdd8b
+  cyrodracs_frontend: 6edbf9c
 ---
 
 # Column filters and sorting
@@ -160,6 +161,16 @@ and are passed on immediately.
 Every widget ends in the same callback, `AppView._onColumnFilterChanged`. It
 stores the value in `_columnFilters` (an empty value removes the column's
 entry), redraws the headers and calls `_fetchEntities` for **page 0**.
+
+**Typing on while the list reloads.** The answer builds a new grid with
+new header fields (see {doc}`list-view`, step 4), so the text fields keep
+their state in the host: the text in their `TextEditingController`s, the
+keyboard focus in a `FocusNode` per field ({cls}`FilterFieldFocus`, by the
+same keys). Just before the new grid is built, `beforeRemount` notes which
+filter has the focus and where the cursor is; after the frame it gives the
+focus back to that filter and puts the cursor where it was. So a word can
+be typed slowly, with a new request after every pause. Form tables
+({cls}`_GridField`) do the same in `_remountGrid`.
 
 ### 3. The pickers: related entities and enums
 

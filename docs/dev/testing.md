@@ -19,8 +19,8 @@ covers:
     - suite/src/test/java/photracs/tests/ui
 verified:
   cyrodracs: 38cdd8b
-  cyrodracs_frontend: 51925f2
-  photracs_tests_ui: 306af6d
+  cyrodracs_frontend: 6edbf9c
+  photracs_tests_ui: 7daea19
 ---
 
 # Testing
@@ -150,6 +150,7 @@ by it. The IDs are built from **configuration codes**:
 | `grid.cameras.row.214.name` | the `name` cell of the camera with id 214 |
 | `grid.cameras.row.214.edit` | its edit button (`.delete` the delete button) |
 | `filter.cameras.name`, `sort.cameras.name` | the filter input and the sort toggle of the `name` column |
+| `resize.cameras.name` | the drag handle on the right border of the `name` column (not on the last data column) |
 | `grid.cameras.add`, `.reload`, `.clearFilters`, `.page.next`, … | the buttons of the list |
 | `form.camera`, `form.camera.save` | the open form `camera` and its save button |
 | `field.camera.releaseYear` | a field of that form |
@@ -187,6 +188,11 @@ helper.
 - **Typing goes through the keyboard.** The test clicks the field, selects
   all and types. Setting the value of the hidden input directly does not
   always reach Flutter.
+- **The focused field is `document.activeElement`**, an `<input>` inside
+  the element with the field's ID; `FlutterUi.focusedInput` reads its ID,
+  text and cursor.
+- **A column is resized with the mouse.** The handle has no click
+  handler; the helper presses the mouse on it, moves in steps and lets go.
 - **A text field's value is only in the page while it has focus.**
   `Field.value()` focuses it first. A field that is not editable has no
   input; `Field.value()` recognises it by its `.locked` ID and reads the
@@ -272,7 +278,7 @@ the photo app; they work for any application built on cyrodracs:
 |---|---|
 | `UiTest` | marks a test class: one browser per class, trace and screenshot kept only for failed tests |
 | `FlutterUi` | open the app, double tap, wait for a GraphQL operation (returns the response body), type, read text |
-| `EntityList` | an entity list: open, total, filter, sort, pages, row IDs, cells, add, edit, delete, a refused delete (`deleteRefused`) |
+| `EntityList` | an entity list: open, total, filter, sort, pages, reload, row IDs, cells, add, edit, delete, a refused delete (`deleteRefused`); `focusFilter` + `typeSlowly` type into a filter one key at a time and check after each key that the filter kept focus, text and cursor; `dragColumnBorder` and `columnWidth` resize a column and read its width (the same four on `FormGrid`) |
 | `EntityForm`, `Field`, `FormGrid` | an open form: field values (also of locked fields, `Field.isLocked`), typing, choosing in a select (in a searchable select `Field.choose` types the option text up to its first " (" as search term, or the term given, and chooses with the arrow keys and Enter: with semantics on, a click on a candidate would reopen the list), `Field.chooseFirst` picks the first option of any choice field, saving (`EntityForm.save` returns the response, with the new record's id); GRID elements: rows, pending rows, "+" (`FormGrid.add`; found by its text "Add ...", since the clear-filters button next to it can carry the same test ID once the table has rows), deleting a row, and keeping a child row as pending (`EntityForm.keepAsPending`) |
 | `GraphQl` | expected values from the backend |
 | `ScreenConfig` | the views (all menu levels), forms, elements and table columns of the configuration, read through GraphQL |
@@ -281,7 +287,8 @@ the photo app; they work for any application built on cyrodracs:
 
 Wait for what the app does, never for a fixed time: the helpers wait for
 the GraphQL response a click causes (`ViewData` for a list,
-`LoadFormData` when a form opens, `SaveFormData` when it is saved).
+`LoadFormData` when a form opens, `SaveFormData` when it is saved), and
+then for three animation frames, in which the app draws the answer.
 
 A new widget the tests need: wrap it with `testId(...)` in the frontend,
 add the ID to `TestIds` and, if it belongs on a main screen, to

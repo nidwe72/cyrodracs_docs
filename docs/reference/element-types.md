@@ -3,8 +3,8 @@ covers:
   cyrodracs: [src/main/java/sciens/cyrodracs/appconfig/DataFormElementType.java]
   cyrodracs_frontend: [lib/basic/form_renderer_view.dart, lib/models/data_form_element.dart]
 verified:
-  cyrodracs: e0d9423
-  cyrodracs_frontend: 51925f2
+  cyrodracs: 38cdd8b
+  cyrodracs_frontend: 6edbf9c
 ---
 
 # Form element types

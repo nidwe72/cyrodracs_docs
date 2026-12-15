@@ -130,6 +130,7 @@ purpose.
 | `grid.<view>.page.first`, `.page.prev`, `.page.next`, `.page.last` | paging of an entity list | fixed names |
 | `filter.<grid>.<column>` | a column's filter input | column key |
 | `sort.<grid>.<column>` | a column's label, which cycles the sort order | column key |
+| `resize.<grid>.<column>` | the drag handle on the right border of a column's header (not on the last data column) | column key |
 | `form.<form>` | an open form | DataForm code |
 | `form.<form>.save` | its save button | |
 | `field.<form>.<element>` | a form field (any type, including GRID elements) | DataForm code, element code |
@@ -172,6 +173,8 @@ Rules:
 | Typing | `fill()` on the semantics `<input>` is not reliable: after a screen change (e.g. back from a form) Flutter receives keystrokes through another editing element, and the filled value never reaches the widget. | `FlutterUi.replaceText`: click the input, select all, type with the keyboard |
 | Select field | Its text is the label and the selected value on two lines. While it loads its options it shows only the label and ignores clicks (found in framework phase T: a select opened right after its form failed). | `Field.value()` returns the value line; `Field.choose(text)` waits for the value line, opens it and clicks the menu item |
 | Merged texts | Texts without an ID can sit in a parent's `aria-label` (e.g. the admin tree header "Config Tree"). | `FlutterUi.textOnPage` also searches aria-labels |
+| Focus | The field with the keyboard focus is `document.activeElement`: an `<input>` inside the element with the field's ID, with `value` and `selectionStart`/`selectionEnd`. | `FlutterUi.focusedInput`; `typeSlowly(column, text)` of a list or form table types one key at a time, waits for the filtered data and checks focus, text and cursor after each key |
+| Column resize | The handle (`resize.<grid>.<column>`) is 6 px wide at the column's right border and has no tap handler; Playwright's mouse (down, move in steps, up) at its centre drags it. | `dragColumnBorder(column, dx)`; `columnWidth(column)` reads the width of the column label |
 | Saving / deleting | These are GraphQL mutations (`SaveFormData`, `DeleteViewEntity`), not queries. | `waitForGraphQl` matches `query <Name>` and `mutation <Name>` |
 
 ## T5 Runner `run.sh`
@@ -307,7 +310,9 @@ about 1.5 min.
 
 - No fixed sleeps. Wait for the GraphQL operation a click causes
   (`ViewData` list, `LoadFormData` form opens, `SaveFormData` save,
-  `DeleteViewEntity` delete) or for an element. (Two short pauses remain
+  `DeleteViewEntity` delete) or for an element. After a response the
+  helpers also wait for three animation frames, in which the app draws
+  the answer (`FlutterUi.nextFrames`). (Two short pauses remain
   inside testkit: 100 ms between the clicks of a double tap, and after
   focusing a field, where Flutter syncs the value without a network
   event.) SQLite runs one write at a time,

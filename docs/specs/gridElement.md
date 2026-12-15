@@ -2,8 +2,8 @@
 area: forms
 status: done
 topic: "GRID element, EditorStack, AddAction, context bindings, pending children"
-status_note: "G1–G9 done (G9.7: parentReference, row form dataFormRef/allowAdd, AddAction removed)"
-shipped: 2026-12-14
+status_note: "G1–G9 done (G9.7: parentReference, row form dataFormRef/allowAdd, AddAction removed); G1.6.10 filter focus and column widths kept across refetches"
+shipped: 2026-12-15
 ---
 
 # Grid Element Specification
@@ -54,6 +54,7 @@ proprietary mounts (X-Mount, created by Fuji) and adopted foreign mounts (M42, c
 | Embedded-GRID vertical hug-content sizing (G1.6.8) | Done (shipped 2026-05-02) |
 | Embedded-GRID row-count badge `(N)` / `(N of M)` (G1.6.9) | Done (shipped 2026-05-02) |
 | Pending-row dot-path resolution (G7.8) | Done (shipped 2026-05-02) |
+| Filter keeps focus/cursor, dragged column widths kept across refetches (G1.6.10) | Done (shipped 2026-12-15) |
 
 ---
 
@@ -500,6 +501,63 @@ equality. Both `visiblePending` (filtered) and `totalPending`
 (unfiltered) feed the badge formula above so a pending row that's
 hidden by the active filter is correctly reflected in
 `N != M` → `(N of M)`.
+
+#### G1.6.10 Filter Focus and Column Widths Across Refetches (CW51A W1, shipped 2026-12-15)
+
+Applies to both table surfaces: entity lists (`app_view.dart`) and GRID
+elements (`form_renderer_view.dart`).
+
+**Why state is lost.** Both hosts remount their `TrinaGrid` on every
+fetch (a generation number in the widget key): `TrinaGrid` 2.2.1 reads
+`rows` and `columns` only once, in `initState`; its `didUpdateWidget`
+reacts to configuration and mode only. The imperative path
+(`removeAllRows` / `appendRows`) was tried first and left the body stale;
+the remount stays. A remount builds new header widgets, so without help
+the filter field being typed in loses the keyboard focus after each
+debounced fetch (300 ms), and every column falls back to its initial
+width. Two more causes took the focus in the same situations:
+
+- Lists: every refetch set `_loading`, and `_buildDetailPanel` replaces
+  the whole panel by a spinner while `_loading` is set. A refetch from
+  the list on screen (filter, sort, page, Reload: `keepList`) now keeps
+  it there; opening a list, coming back from a form and a delete still
+  show the spinner.
+- GRID elements: a refetch of an empty GRID swapped the "No entries"
+  text for the first-load spinner. That changes the grid's semantics
+  tree; on the web the browser then moves the focused filter input and
+  blurs it. The body spinner is now for the first load only, as the
+  table in G1.6.5 says.
+
+**Focus and cursor.** Each filter text field (STRING, NUMBER from/to)
+has a `FocusNode` held in the host state next to its controller
+(`FilterFieldFocus`, `lib/widgets/filters/filter_focus.dart`). Where the
+grid key changes, the host calls `beforeRemount`: the focused filter
+gives up the focus (its text input connection closes), and after the
+frame that builds the new grid it asks for the focus again and puts the
+selection back (on the web a field selects all text when it gets the
+focus). `TrinaGrid`'s `FocusScope` moves the focus to the grid's own
+node when the scope gains it (`setKeepFocus`); the field therefore asks
+a second time once the focus changes are applied. The text itself is
+kept by the controllers, as before.
+
+**Column widths.** The resize handle (`_ColumnResizeHandle`) stores the
+widths of **all** columns of the grid on pointer-up, read from the state
+manager: in `pushAndPull` mode a drag also changes the neighbour. The
+store (`GridColumnWidths`, `trina_grid_adapter.dart`) is a map per grid
+scope (`<view>` of a list, `<form>.<element>` of a GRID element, as in
+the test IDs) that lives outside the widgets: widths survive filtering,
+sorting, paging, Reload, switching to another list and back, closing and
+reopening a form, until the browser reloads the app. `buildTrinaColumn`
+takes the stored width as the column's initial width (`widthScope`);
+`autoSizeMode: scale` keeps the proportions when the table width
+changed.
+
+**Test.** UI test `FilterFocusAndColumnWidthTest` (photracs_tests_ui):
+types a word into a list filter and into a form-table filter one key at
+a time, each key after the filtered data arrived, also with the cursor
+moved into the middle; checks focus, text and cursor after every key;
+drags a column border (test ID `resize.<grid>.<column>`, `testing.md`
+T4.2) and checks both widths after filtering, Reload and reopening.
 
 ---
 
