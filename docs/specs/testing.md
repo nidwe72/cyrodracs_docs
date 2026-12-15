@@ -140,6 +140,7 @@ purpose.
 | `grid.deleteError` | the message when deleting a grid row failed | fixed name |
 | `list.deleteError`, `dialog.close` | the dialog when a list refused a delete, its OK button (framework phase B) | fixed names |
 | `field.<form>.<element>.brokenBinding` | a field whose data binding names no attribute | fixed suffix |
+| `field.<form>.<element>.up`, `.down`, `.pick`; `.years` with `.prev`, `.next`, `.decade`, `.year.<yyyy>` | a year picker's ▲ ▼ 📅 and its open grid of years (CW51A W6). The year cells are keyed by year: the web page keeps a semantics node's test ID when only the ID changes | fixed suffixes, the year |
 | `configEditor.editable`, `.editableDottedWarning`, `.add.editable`, `.addAction.target`, `.addAction.label`, `.contextBinding.target`, `.contextBinding.source` | config editor inputs | fixed names |
 
 Buttons are scoped to their grid or form (not global `action.*` names,
@@ -439,12 +440,13 @@ walked; `ParentChildTest` and the backend tests cover them.
 
 Defaults by element type: text fields a unique text `walk-<n>-<element>`
 (so a list filter finds the record), e-mail `walk-<n>@example.org`,
-numbers `1`, year-month the current year's January, SELECT /
+numbers `1`, year-month the current year's January, a year picker the
+current year (typed; CW51A W6), SELECT /
 ENTITY_SELECT / searchable select / RADIO_GROUP the first option
 (`Field.chooseFirst`: in a searchable select the first candidate of the
 list that opens on focus), check boxes untouched. Any other type fails
 with "no value for element type": a phase that adds an element type
-(YEAR_PICKER in W6) or a rule that the default breaks (W4–W8) extends
+or a rule that the default breaks (W4–W8) extends
 `FieldValues` or the hints.
 
 The application's hints live in the suite (`WalkThroughTest.HINTS`, key

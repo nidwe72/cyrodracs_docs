@@ -18,9 +18,9 @@ covers:
     - testkit/src/main/java/cyrodracs/testkit
     - suite/src/test/java/photracs/tests/ui
 verified:
-  cyrodracs: dda768e
-  cyrodracs_frontend: 36e54ed
-  photracs_tests_ui: c87042e
+  cyrodracs: dc771e6
+  cyrodracs_frontend: 4d70955
+  photracs_tests_ui: f4ca3c2
 ---
 
 # Testing
@@ -67,7 +67,8 @@ as a person checking the app by hand would.
   with the mandatory fields and delete it again.
 
 The values come from `FieldValues` in `testkit`: per element type a
-default (a unique text, the number 1, the first option of a select, a
+default (a unique text, the number 1, the current year typed into a year
+picker, the first option of a select, a
 searchable select or a radio group, chosen with `Field.chooseFirst`). An
 element type without a default fails the walk, so a new type is noticed.
 The photo app adds **hints** (`WalkThroughTest.HINTS`, e.g. year 2000 for
@@ -156,6 +157,7 @@ by it. The IDs are built from **configuration codes**:
 | `form.camera`, `form.camera.save` | the open form `camera` and its save button |
 | `field.camera.releaseYear` | a field of that form |
 | `field.<form>.<element>.locked`, `.value` | the lock of a field that is not editable, and its value shown as text |
+| `field.<form>.<element>.up`, `.down`, `.pick`; `.years`, `.prev`, `.next`, `.decade`, `.year.<yyyy>` | a year picker's arrows and calendar button; its open grid of years, the decade buttons and header, a year (testkit `Field.stepYear`, `pickYear`) |
 | `field.<form>.<element>.invalid`, `.unknownType` | the message under a field (validity rule, wrong kind of value, "is mandatory"; the node is missing while the place is empty); the placeholder for an unknown element type |
 | `form.<form>.result` | the text under {ui}`Submit` (a save error, or messages of fields the page does not show) |
 | `grid.cameraProducer.lensMountMappings…` | a GRID element inside the form `cameraProducer`, with the same row, filter and button IDs |
@@ -224,7 +226,8 @@ children by parent reference in `e2eParentForm`, `e2eMappingForm` and
 `e2eMountForm`, a radio group bound to an enum in `e2eLensFields`,
 validity rules on lens models in `e2eValidity`, with a table of such rows
 in `e2eValidityParent`; the lists {ui}`E2E Validity` and
-{ui}`E2E Validity producers` open them).
+{ui}`E2E Validity producers` open them; two year pickers on lens models
+in `e2eYearPicker`, opened by the list {ui}`E2E Year picker`).
 `run.sh`
 applies it to the temporary copy before the backend starts; your
 development database never contains it. The file uses ids from 100000

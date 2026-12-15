@@ -21,8 +21,8 @@ covers:
     - lib/app_config_editor/expression_editor_dialog.dart
     - lib/app/app_view.dart
 verified:
-  cyrodracs: dda768e
-  cyrodracs_frontend: 36e54ed
+  cyrodracs: dc771e6
+  cyrodracs_frontend: 4d70955
 ---
 
 # Framework vs. application

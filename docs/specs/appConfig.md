@@ -116,6 +116,7 @@ Specifies the rendering/input behaviour of a `DataFormElement`.
 | `DATE_RANGE_PICKER` | Date range picker |
 | `SLIDER` | Numeric range slider |
 | `RATING` | Star rating input |
+| `YEAR_PICKER` | A year: typed, ▲▼ (±1 year) or picked from a grid of decades; no range of its own (`dataForms.md`, "Year picker"; topic CW51A W6, 2026-12-15) |
 
 ```java
 public enum DataFormElementType {
@@ -135,7 +136,9 @@ public enum DataFormElementType {
     DATE_TIME_PICKER,
     DATE_RANGE_PICKER,
     SLIDER,
-    RATING
+    RATING,
+    // …
+    YEAR_PICKER
 }
 ```
 

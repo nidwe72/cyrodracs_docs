@@ -28,8 +28,8 @@ covers:
     - lib/app_config_editor/app_config_service.dart
     - lib/models/app_config_node.dart
 verified:
-  cyrodracs: dda768e
-  cyrodracs_frontend: 36e54ed
+  cyrodracs: dc771e6
+  cyrodracs_frontend: 4d70955
 ---
 
 # Opening, editing and saving a form
@@ -85,7 +85,8 @@ that is {cfg}`cameraProducer <DataForm>`.
    triggers a new evaluation for just those elements.
    A stored record is checked once against its **validity rules** (query
    `checkDataForm`); after that a changed field is checked when the user
-   leaves it, a picked value at once. A message stands under its field.
+   leaves it, a picked value at once, a year stepped with the arrows of a
+   `YEAR_PICKER` 300 ms after the last click. A message stands under its field.
 5. Rows added to a grid while the parent entity is still new are kept in
    the browser as **pending children** ({cls}`PendingChild`).
 6. {ui}`Submit` checks mandatory fields and formats, then asks
@@ -154,7 +155,12 @@ a value fixed by the frame wins (the parent of a new table row, see
 step 5), then the loaded value,
 otherwise a type default (for example `false` for a checkbox). Every field
 widget starts with its value and reports each change through
-`_updateValue`; empty text is stored as no value (`null`). Date and time
+`_updateValue`; empty text is stored as no value (`null`). A widget with
+its own buttons says how the value changed: the year picker
+({cls}`_YearPickerField`) passes `_ChangedBy.pick` for a year taken from
+its grid (checked at once) and `_ChangedBy.step` for its arrows (checked
+300 ms after the last click by a `Debouncer` that any other check
+cancels). Date and time
 pickers use ISO text: `2026-12-12`, `10:30`, `2026-12-12T10:30`, and
 `2026-12-12/2026-12-19` for a range. A `SELECT` whose stored value is not
 among its options shows it as an extra, disabled entry.
@@ -216,7 +222,8 @@ a guessed field. The type value is converted once, in
 Elements are laid out in rows of a Bootstrap-style 12-column grid. Each
 element type maps to a Flutter widget in `_buildField`; for example
 `INPUT_STRING` becomes a `TextFormField`, `DATE_PICKER__YEAR_MONTH` a
-month picker ({cls}`_YearMonthField`), `ENTITY_SELECT` a dropdown of related
+month picker ({cls}`_YearMonthField`), `YEAR_PICKER` a year with ▲▼ and
+a grid of decades ({cls}`_YearPickerField`, no range of its own), `ENTITY_SELECT` a dropdown of related
 entities ({cls}`_EntitySelectField`) and `GRID` an embedded table
 ({cls}`_GridField`). The full mapping is in {doc}`/reference/element-types`. The
 element code is used as the field label.

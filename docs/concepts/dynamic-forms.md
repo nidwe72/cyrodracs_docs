@@ -26,8 +26,8 @@ covers:
   cyrodracs_frontend:
     - lib/basic/form_renderer_view.dart
 verified:
-  cyrodracs: dda768e
-  cyrodracs_frontend: 36e54ed
+  cyrodracs: dc771e6
+  cyrodracs_frontend: 4d70955
 ---
 
 # 5. Dynamic forms
@@ -106,7 +106,8 @@ uses no editability rule yet.
 {attribute}`validityRule <DataFormElement>`, answers whether the field's
 value is fine. It is not part of the evaluation above: the form sends the
 whole record to a separate check when a changed field is left, when a
-value is picked, when a stored record opens, and before saving; a false
+value is picked (a year stepped with the arrows: 300 ms after the last
+click), when a stored record opens, and before saving; a false
 answer puts the expression's message under the field and blocks the save
 (see [Check a field's value](../admin/howtos.md#check-a-fields-value)).
 

@@ -23,8 +23,8 @@ covers:
     - lib/app/app_view.dart
     - lib/widgets/filters/entity_ref_filter_input.dart
 verified:
-  cyrodracs: dda768e
-  cyrodracs_frontend: 36e54ed
+  cyrodracs: dc771e6
+  cyrodracs_frontend: 4d70955
 ---
 
 # How-to guides
@@ -433,7 +433,8 @@ the field (the **validity rule**, {cls}`ValidityRule`, field
 To remove the check, choose {ui}`(none — not checked)` and click {ui}`Save`.
 
 **What the user sees:** after changing the field and leaving it (a
-dropdown or radio button: at once), the field turns red and the message
+dropdown or radio button: at once; the arrows of a year field of type
+`YEAR_PICKER`: 300 ms after the last click), the field turns red and the message
 stands under it. Typing in the field hides the message until the field is
 left again. {ui}`Submit` checks every rule once more; while a message stands,
 nothing is saved. A stored record that breaks a rule shows its messages

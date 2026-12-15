@@ -43,8 +43,8 @@ covers:
     - lib/app_config_editor/app_config_service.dart
     - lib/app_config_editor/expression_editor_dialog.dart
 verified:
-  cyrodracs: dda768e
-  cyrodracs_frontend: 36e54ed
+  cyrodracs: dc771e6
+  cyrodracs_frontend: 4d70955
 ---
 
 # How-to guides
@@ -275,6 +275,19 @@ configuration; no database change is needed.
    and run `cyrodracs_docs/build.sh schema`. The table on
    {doc}`/reference/element-types` shows the new value and its widget
    automatically; it shows **not rendered** if step 3 is missing.
+11. **Walk-through value.** The UI tests' walk-through fills every field of
+   a new record by type (`FieldValues.fill` in
+   `photracs_tests_ui/testkit/src/main/java/cyrodracs/testkit/FieldValues.java`);
+   a type without a case there fails with "no value for element type". Add
+   what a user would type, e.g. the current year for `YEAR_PICKER`.
+
+When a value rule ({cls}`ValidityRule`) is checked depends on how the
+widget changes the value: `_updateValue(e.key, v)` checks a type listed in
+`_checkedOnChange` at once and a typed value when the element is left. A
+widget with its own buttons can say how the value changed:
+`_updateValue(e.key, v, how: _ChangedBy.pick)` checks at once (the year
+grid), `_ChangedBy.step` 300 ms after the last click (the year picker's
+arrows, `_YearPickerField`).
 
 If the element needs its own settings (like
 {attribute}`entityProviderRef <DataFormElement>` and

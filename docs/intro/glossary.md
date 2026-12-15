@@ -15,8 +15,8 @@ covers:
     - lib/data_form_renderer/data_form_renderer_view.dart
     - lib/models/app_config_node.dart
 verified:
-  cyrodracs: dda768e
-  cyrodracs_frontend: 36e54ed
+  cyrodracs: dc771e6
+  cyrodracs_frontend: 4d70955
 ---
 
 # Glossary
@@ -194,7 +194,8 @@ written: {doc}`/concepts/notation`.
 : A `BOOLEAN_VALUE` expression that decides whether a form element's value
   is fine; when it gives false, the record is not saved and the field gets
   the expression's message (or "Invalid value") under it; the form checks
-  a field when it is left after a change or a value is picked; see
+  a field when it is left after a change or a value is picked (a year
+  stepped with the arrows 300 ms after the last click); see
   {doc}`/dev/workflows/forms`.
 
 **View tree** ({attribute}`viewTree <AppConfig>`)

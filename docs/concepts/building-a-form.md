@@ -14,8 +14,8 @@ covers:
     - lib/models/data_form_element.dart
     - lib/app_config_editor/app_config_detail_panel.dart
 verified:
-  cyrodracs: dda768e
-  cyrodracs_frontend: 36e54ed
+  cyrodracs: dc771e6
+  cyrodracs_frontend: 4d70955
 ---
 
 # 3. Building a form
@@ -114,8 +114,9 @@ can decide per record, like a visibility rule.
 `BOOLEAN_VALUE` that answers true (fine) or false. With false the field
 gets a red outline and the expression's message (or {ui}`Invalid value`)
 under it, and the record is not saved. The form checks a field when the
-user leaves it after a change, a picked value at once, and everything
-again on {ui}`Submit`; the backend checks once more when saving. The camera
+user leaves it after a change, a picked value at once (the arrows of a
+year field 300 ms after the last click), and everything again on
+{ui}`Submit`; the backend checks once more when saving. The camera
 catalog has no validity rule yet; see
 [Check a field's value](../admin/howtos.md#check-a-fields-value).
 

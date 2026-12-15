@@ -103,6 +103,10 @@ enums:
     SLIDER: Number on a slider.
     RATING: Star rating.
     DATE_PICKER__YEAR_MONTH: Year and month only, e.g. a release date like 1985-01.
+    YEAR_PICKER: >-
+      A year (whole number), typed, stepped with the arrows (one year) or
+      picked from a grid of the decade around it. It has no range of its
+      own: wrong years are caught by a validity rule.
     ENTITY_SELECT: >-
       Choose a related entity from an entity provider, optionally filtered
       and reloaded when other fields change.

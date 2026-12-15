@@ -2,7 +2,7 @@
 area: forms
 status: done
 shipped: 2026-12-15
-status_note: "enum-bound SELECT and RADIO_GROUP offer the enum's constants (2026-12-15, topic CW51A W3); validity messages under the fields (2026-12-15, CW51A W5b)"
+status_note: "enum-bound SELECT and RADIO_GROUP offer the enum's constants (2026-12-15, topic CW51A W3); validity messages under the fields (2026-12-15, CW51A W5b); element type YEAR_PICKER (2026-12-15, CW51A W6)"
 topic: "DataForm elements, field types, form rendering"
 ---
 
@@ -101,6 +101,39 @@ there with a red outline and label; the form checks a field when it is
 left after a change, a picked value at once, a stored record once on
 opening, and every rule again before Save, which a message blocks. Details,
 including row editors of an unsaved parent: `validity.md` VR7.
+
+## Year picker (element type YEAR_PICKER)
+
+Shipped 2026-12-15 (topic CW51A, phase W6, framework concept FC3;
+decided C2 → K2 A, R8 A, R3-10; mock-up W4 C).
+
+- `DataFormElementType.YEAR_PICKER` (Java and Dart `yearPicker`), for a
+  whole-number year attribute (`Integer`). Nothing else to configure: no
+  rows besides the type, no range rows. The admin type list offers it.
+- The field (`_YearPickerField` in `form_renderer_view.dart`): the year as
+  text, ▲ / ▼ (one year up / down; from this year when empty) and 📅,
+  which opens a grid below the field with the ten years of the decade
+  around the value (around this year when empty), the value marked, and
+  ◀ / ▶ to the previous / next decade. A click on a year takes it and
+  closes the grid; a click outside or Escape closes it too. Typing stays
+  possible: text that is a number is the value (a decimal is reported by
+  the server, "whole number expected"), other text keeps the last value
+  and Save reports "Not a number", as in `INPUT_NUMBER`.
+- **No range of its own** (R8 A): ▲▼ and the grid go to any year. Wrong
+  years are caught only by a `ValidityRule` (`validity.md`).
+- When it is checked (`validity.md` VR7.1): a typed year on leaving the
+  field, a year picked in the grid at once, ▲▼ 300 ms after the last
+  click (one check for a series of clicks). The grid and the arrows are
+  part of the element (focus wrapper), so using them is not leaving it.
+- Test IDs (`testing.md` T4.2): `field.<form>.<element>` plus `.up`,
+  `.down`, `.pick`; the open grid `.years` with `.prev`, `.next`,
+  `.decade` (the header, e.g. `2010 – 2019`) and `.year.<yyyy>`. Testkit:
+  `Field.stepYear`, `openYearGrid`, `moveYearGrid`, `pickYear`; the
+  walk-through types the current year.
+- Tests: backend `YearPickerTypeTest`, Flutter `year_picker_test.dart`, UI
+  `YearPickerTest`, all on the test form `e2eYearPicker` of
+  `test-config.sql` (lens models, list E2E Year picker, with the year rules
+  of `e2eValidity`). The photo app's year fields switch in phase W7.
 
 ## DataFormData — Generic Frontend Data Structure
 

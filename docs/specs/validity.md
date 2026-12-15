@@ -2,7 +2,7 @@
 status: done
 topic: "Validity rules of form elements: a true/false expression per field, its message, the check call and the server refusal"
 area: forms
-status_note: "Server part (topic CW51A, phase W5a) and the form's part VR7 (phase W5b: messages under the fields, check on leaving / on a picked value, Save order, row editors, admin dropdown) shipped."
+status_note: "Server part (topic CW51A, phase W5a) and the form's part VR7 (phase W5b: messages under the fields, check on leaving / on a picked value, Save order, row editors, admin dropdown) shipped; the year picker's checks (W6) too."
 shipped: 2026-12-15
 ---
 
@@ -242,8 +242,12 @@ stored row opened from a table), and its messages show at once. Then:
   and closing it without a change sends nothing;
 - **on change** for picked values (dropdown, radio, checkbox, checkbox
   group, toggle, rating, record select, multi-select);
-- the **slider on let-go** (`onChangeEnd`), not on every step. ▲▼ arrows
-  and the year picker come with phase W6.
+- the **slider on let-go** (`onChangeEnd`), not on every step;
+- the **year picker** (`YEAR_PICKER`, `dataForms.md`): a typed year on
+  leaving, a year picked in its grid at once (like a picked value), its
+  ▲▼ arrows **300 ms after the last click** (one check for a series of
+  clicks; `_updateValue(…, how: _ChangedBy.step)` with a `Debouncer`, which
+  any other check cancels). Shipped 2026-12-15 (CW51A W6).
 
 Typing in a field hides its own message until the focus leaves it.
 Messages show only under fields the user changed (plus all after the
