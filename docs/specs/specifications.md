@@ -39,6 +39,10 @@ Generated from the `shipped` dates in the specs' front matter.
    on 2026-12-13): `lenses.md` (step 1 built and merged into `main` 2026-12-14)
 6. Framework / application separation (below; decided 2026-12-14,
    all after the lenses)
+7. Lens model update (added 2026-12-15, after CW51A): the lens domain
+   model aligned with the terms of the lens data-gathering project
+   (family, line/series, variant, adapter systems, milestone and dating
+   fields); see "Lens model update" below
 
 ### ✅ Human-facing documentation: Developer Guide + Administrator Guide
 
@@ -242,6 +246,22 @@ production.
   with a kind; camera producers read name and years from their company.
   No new framework concepts. Open points (enum selects, Boolean cells,
   semantics click, Fuji data): `lenses.md` L8.
+
+### 🔜 Lens model update (after CW51A)
+
+- **Added 2026-12-15** (from the CW51A discussion of lens "series"). The
+  lens data-gathering project uses the levels mount system → group →
+  line (system or series) → family → model → variant. Our model
+  (`lenses.md` L3) has model, lens per mount, mount and milestone, but no
+  family, line, variant or adapter system, and treats T2 as a mount.
+- Proposed additions, not decided: `LensFamily`, `LensLine` (kind SYSTEM
+  or SERIES), `LensVariant` (coupling, finish, edition, renaming),
+  `AdapterSystem`, and on the model milestone note / check date, dating
+  reason, family start. First step: check which of these the gathering
+  project already holds as data.
+- CW51A keeps only the focal kind value `RANGE` (one model entry for one
+  design in several focal lengths, the large-format case).
+- Discussion: parley topic `lens-model-update`.
 
 ### ✅ Fixed (framework phase B, 2026-12-14): delete removes referencing rows one level deep
 
