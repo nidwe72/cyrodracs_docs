@@ -734,6 +734,9 @@ here. Since FC1 that built record leaves a value of the wrong kind (19.5 in
 a whole-number field) empty instead of failing the evaluation
 (`validity.md` VR4). On the save path the server runs the visibility rules
 itself to find hidden fields, which are saved empty (`validity.md` VR5).
+The form calls `checkDataForm` when a changed field is left, on a picked
+value, once on opening a stored record and before every save
+(`validity.md` VR7); it calls this endpoint as before.
 
 #### Design Rule: Data Independence from Visibility
 

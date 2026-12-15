@@ -23,8 +23,8 @@ covers:
     - lib/app/app_view.dart
     - lib/widgets/filters/entity_ref_filter_input.dart
 verified:
-  cyrodracs: c7f4d38
-  cyrodracs_frontend: bbc2740
+  cyrodracs: dda768e
+  cyrodracs_frontend: 36e54ed
 ---
 
 # How-to guides
@@ -411,6 +411,50 @@ setResult(c != null && c.getProducer() != null);
 Because the element also has
 {attribute}`reloadOnChangeOf <DataFormElement>` = {val}`cameraProducer`, the
 field appears as soon as the user picks a producer.
+
+## Check a field's value
+
+**Goal:** a form refuses a value that is not right, with a message under
+the field (the **validity rule**, {cls}`ValidityRule`, field
+{attribute}`expressionRef <ValidityRule>`).
+
+**Steps:**
+
+1. Create an expression with {ui}`Base Class` `BOOLEAN_VALUE`. It reads the
+   record with `getInjectionContext().getEditorEntity()` (the whole record,
+   so it can compare two fields) and calls `setResult(true)` when the value
+   is fine, `setResult(false)` when not. An empty value is the mandatory
+   check's business: start with "my value is null → true".
+2. For your own message, use {ui}`Expression Type` `INJECTABLE_CLASS` and
+   override `getMessage()`; a snippet always shows {ui}`Invalid value`.
+3. Double-click the form element and choose the expression in
+   {ui}`Validity Expression (Boolean)`. Click {ui}`Save`.
+
+To remove the check, choose {ui}`(none — not checked)` and click {ui}`Save`.
+
+**What the user sees:** after changing the field and leaving it (a
+dropdown or radio button: at once), the field turns red and the message
+stands under it. Typing in the field hides the message until the field is
+left again. {ui}`Submit` checks every rule once more; while a message stands,
+nothing is saved. A stored record that breaks a rule shows its messages
+when it opens. The backend checks again when saving and refuses such a
+record whatever the browser did. A field that is hidden or locked is not
+checked. A value of the wrong kind, such as 19.5 in a whole-number field,
+gets the message {ui}`whole number expected` the same way.
+
+**Example:** the camera catalog has no validity rule yet. A rule "year
+between 1700 and 2100" as a class with its own message:
+
+```java
+private String message;
+@Override public void execute() {
+    CameraLensModel m = (CameraLensModel) getInjectionContext().getEditorEntity();
+    Integer y = m == null ? null : m.getYear();
+    message = "Year must be between 1700 and 2100.";
+    setResult(y == null || (y >= 1700 && y <= 2100));
+}
+@Override public String getMessage() { return message; }
+```
 
 ## Column settings
 

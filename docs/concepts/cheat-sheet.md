@@ -17,8 +17,8 @@ covers:
     - lib/app_config_editor/app_config_detail_panel.dart
     - lib/models/app_config_node.dart
 verified:
-  cyrodracs: c7f4d38
-  cyrodracs_frontend: bbc2740
+  cyrodracs: dda768e
+  cyrodracs_frontend: 36e54ed
 ---
 
 # Cheat sheet
@@ -113,6 +113,7 @@ and paging need no configuration.
 | I want to … | Element and field | In the config editor | Explained in |
 |---|---|---|---|
 | show a field only under a condition | {attribute}`visibilityRule <DataFormElement>` → {attribute}`expressionRef <VisibilityRule>`, a `BOOLEAN_VALUE` expression such as {cfg}`isCameraProducerSelected <Expression>` | {ui}`Visibility Expression (Boolean)` | {doc}`dynamic-forms` |
+| check a field's value, with a message under the field | {attribute}`validityRule <DataFormElement>` → {attribute}`expressionRef <ValidityRule>`, a `BOOLEAN_VALUE` expression | {ui}`Validity Expression (Boolean)` | [check a field's value](../admin/howtos.md#check-a-fields-value) |
 | reset a field and reload its choices when another field changes | {attribute}`reloadOnChangeOf <DataFormElement>`, the code of the other element | not in the editor yet | [dependent fields](../admin/howtos.md#dependent-fields) |
 | filter a selection list by what is in the form | {attribute}`filterInjectableRef <EntityProvider>`, a `FILTER` expression such as {cfg}`cameraMountFilter <Expression>` | {ui}`Filter Injectable (Expression)` | [filtered selection lists](../admin/howtos.md#filtered-selection-lists) |
 | take one filter value from an expression | {attribute}`expressionRef <FilterNode>` | not in the editor yet | [filtered selection lists](../admin/howtos.md#filtered-selection-lists) |

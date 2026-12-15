@@ -58,6 +58,11 @@ else initial evaluation
   ES --> DFQ : ElementState per element
   DFQ --> FR : visible, editable,\noptions or label, value
 end
+opt stored record (entityId set)
+  FR -> DFQ : query checkDataForm(values,\nentityId) : _check(showAll)
+  DFQ -> PS : check(data): checkRecord,\nmessages collected
+  DFQ --> FR : ValidityResult per element\n(message under the field)
+end
 
 == Edit a field ==
 User -> FR : change a field
@@ -69,6 +74,11 @@ opt another element lists this key in reloadOnChangeOf
   ES -> ES : resolveAffectedElements(form,\nchangedElement)
   ES --> FR : new visible / editable /\noptions / value\nfor the affected elements
 end
+opt picked value, or a changed text field is left\n(_onElementFocusChange), or the slider let go
+  FR -> DFQ : query checkDataForm : _check()
+  DFQ -> PS : check(data)
+  DFQ --> FR : messages (latest call only);\ntyping hid the field's own one
+end
 
 == Add a grid row ==
 User -> GF : click Add
@@ -76,6 +86,8 @@ GF -> FR : onAddRow()
 FR -> AV : onGridAction(targetDataFormRef:\n_rowForm(e), parentReference)
 AV -> AV : _pushEditor(...) for the child form\n(same as steps above); parentLink;\nelement bound to parentReference locked
 User -> FR : fill in child form, Submit
+FR -> DFQ : query checkDataForm (without the\nparent while it has no id)
+DFQ --> FR : a message blocks the Submit
 alt parent is new (no id yet)
   FR -> AV : onBeforeSave(values, displayValues)
   AV -> AV : _popEditor(saved: true)\nnew PendingChild(sourceElementCode)\non the parent frame
@@ -89,7 +101,11 @@ end
 
 == Save ==
 User -> FR : click Submit
-FR -> FR : _onSubmit()\n_persistEntity()
+FR -> FR : _onSubmit(): mandatory fields\nand formats in the form
+FR -> DFQ : query checkDataForm : _check(showAll)
+DFQ -> PS : check(data)
+DFQ --> FR : messages: shown, Save stops
+FR -> FR : no message (or the call failed):\n_persistEntity()
 FR -> DMC : mutation saveDataFormData(input:\ndataFormCode, entityId, values,\npendingChildren)
 DMC -> DSS : save(data)
 group read-only transaction

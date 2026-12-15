@@ -2,7 +2,7 @@
 area: forms
 status: done
 shipped: 2026-12-15
-status_note: "enum-bound SELECT and RADIO_GROUP offer the enum's constants (2026-12-15, topic CW51A W3)"
+status_note: "enum-bound SELECT and RADIO_GROUP offer the enum's constants (2026-12-15, topic CW51A W3); validity messages under the fields (2026-12-15, CW51A W5b)"
 topic: "DataForm elements, field types, form rendering"
 ---
 
@@ -92,6 +92,15 @@ Shipped 2026-12-15 (topic CW51A, phase W3; decided E1 and K4 A).
   `test-config.sql`, and the GraphQL field); UI `EnumOptionsTest`.
 
 ---
+
+## Validity messages in the form
+
+Every element of a form has a message place under it (always there, empty
+when fine). A `ValidityRule` (`validity.md`) that says no puts its message
+there with a red outline and label; the form checks a field when it is
+left after a change, a picked value at once, a stored record once on
+opening, and every rule again before Save, which a message blocks. Details,
+including row editors of an unsaved parent: `validity.md` VR7.
 
 ## DataFormData — Generic Frontend Data Structure
 

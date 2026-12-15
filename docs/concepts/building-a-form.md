@@ -14,8 +14,8 @@ covers:
     - lib/models/data_form_element.dart
     - lib/app_config_editor/app_config_detail_panel.dart
 verified:
-  cyrodracs: c7f4d38
-  cyrodracs_frontend: bbc2740
+  cyrodracs: dda768e
+  cyrodracs_frontend: 36e54ed
 ---
 
 # 3. Building a form
@@ -109,6 +109,16 @@ as not editable, so nothing becomes changeable by accident. Instead of the
 checkbox, an expression ({attribute}`editabilityRule <DataFormElement>`)
 can decide per record, like a visibility rule.
 
+**Valid: is the value fine?** An element can have a
+{attribute}`validityRule <DataFormElement>`: an expression with base class
+`BOOLEAN_VALUE` that answers true (fine) or false. With false the field
+gets a red outline and the expression's message (or {ui}`Invalid value`)
+under it, and the record is not saved. The form checks a field when the
+user leaves it after a change, a picked value at once, and everything
+again on {ui}`Submit`; the backend checks once more when saving. The camera
+catalog has no validity rule yet; see
+[Check a field's value](../admin/howtos.md#check-a-fields-value).
+
 **A value of a related record.** A binding can lead through a relation:
 `producer.company.foundedYear` shows the founding year of the company
 behind the camera's producer. Usually such a field is not editable: it then follows the
@@ -136,7 +146,9 @@ separate label text yet. Choose codes users can read.
    value is the record's id. A locked selection list is plain text and
    loads no choices: the backend renders the one record.
 3. **Submit.** The form first checks its mandatory fields; if one is empty,
-   it says so below the field and sends nothing. Then it sends one request
+   it says so below the field and sends nothing. Then it asks the backend to
+   check the validity rules; a message under a field stops the save too.
+   Then it sends one request
    with a value per editable element, keyed by element code. The backend ({cls}`DataFormPersistenceService`) loads the
    record (or creates a new one), sets each value through the bound
    attribute, converts it to the attribute's type (text, numbers, true/false,

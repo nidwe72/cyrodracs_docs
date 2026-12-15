@@ -26,8 +26,8 @@ covers:
   cyrodracs_frontend:
     - lib/basic/form_renderer_view.dart
 verified:
-  cyrodracs: c7f4d38
-  cyrodracs_frontend: bbc2740
+  cyrodracs: dda768e
+  cyrodracs_frontend: 36e54ed
 ---
 
 # 5. Dynamic forms
@@ -102,6 +102,14 @@ may change the field) or false (the field shows a lock). It decides per
 record; until its answer arrives, the field is locked. The camera catalog
 uses no editability rule yet.
 
+**Is the value fine? — the validity rule.** A third `BOOLEAN_VALUE` rule,
+{attribute}`validityRule <DataFormElement>`, answers whether the field's
+value is fine. It is not part of the evaluation above: the form sends the
+whole record to a separate check when a changed field is left, when a
+value is picked, when a stored record opens, and before saving; a false
+answer puts the expression's message under the field and blocks the save
+(see [Check a field's value](../admin/howtos.md#check-a-fields-value)).
+
 **A value that follows a selection.** An element that is not editable and
 whose data binding leads through a relation, such as
 `producer.company.foundedYear`, is evaluated like the others: when it lists the
@@ -140,7 +148,7 @@ extends one of four framework classes, all with the method `execute()` of
 
 | Base class | Extends | The result, set with `setResult(…)` | Used for |
 |---|---|---|---|
-| `BOOLEAN_VALUE` | {cls}`BooleanInjectable` | true or false | visibility rules, editability rules |
+| `BOOLEAN_VALUE` | {cls}`BooleanInjectable` | true or false | visibility rules, editability rules, validity rules |
 | `FILTER` | {cls}`FilterInjectable` | a filter; helpers `comparison`, `and`, `or`, `in`, `isNull`, `isNotNull` | a provider's {attribute}`filterInjectableRef <EntityProvider>` |
 | `SCALAR_VALUE` | {cls}`ScalarValueInjectable` | one value | a filter condition's value from an expression; not used in the configuration yet |
 | `LIST_VALUE` | {cls}`ListValueInjectable` | a list of values | not used in the configuration yet |

@@ -26,8 +26,8 @@ covers:
     - lib/models/app_config_node.dart
     - lib/app/app_view.dart
 verified:
-  cyrodracs: c7f4d38
-  cyrodracs_frontend: bbc2740
+  cyrodracs: dda768e
+  cyrodracs_frontend: 36e54ed
 ---
 
 # The AppConfig editor
@@ -168,7 +168,11 @@ record and the checkbox is disabled. If the data binding is a dotted path
 and the element is editable (by checkbox or expression), an orange warning
 says that an edit changes the related record. The add form for a new
 element shows the same {ui}`Editable` checkbox, unchecked by default.
-The visibility and editability dropdowns offer only expressions of base
+Next to {ui}`Visibility Expression (Boolean)` stands
+{ui}`Validity Expression (Boolean)` (`_validityExpressionRefDropdown`): the
+element's validity rule, saved as `ValidityRule/ValidityExpressionRef`;
+{ui}`(none — not checked)` removes it.
+The visibility, editability and validity dropdowns offer only expressions of base
 class `BOOLEAN_VALUE` (`_expressionCodes(baseClass: …)`).
 
 A `GRID` element shows the dropdowns {ui}`Entity Provider`,

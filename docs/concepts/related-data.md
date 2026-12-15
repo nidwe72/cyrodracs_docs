@@ -20,8 +20,8 @@ covers:
     - lib/widgets/filters/entity_ref_filter_input.dart
     - lib/app_config_editor/app_config_detail_panel.dart
 verified:
-  cyrodracs: c7f4d38
-  cyrodracs_frontend: bbc2740
+  cyrodracs: dda768e
+  cyrodracs_frontend: 36e54ed
 ---
 
 # 4. Related data
@@ -201,13 +201,17 @@ A new producer has no id, so a new row cannot point to it yet. The
 framework handles this case without extra configuration:
 
 1. In the row's form, the locked parent field shows {ui}`(will be assigned on save)`.
-2. {ui}`Submit` in the row's form does **not** save. The values are kept on
-   the producer's form as a **pending row** ({cls}`PendingChild`).
+2. {ui}`Submit` in the row's form does **not** save. It checks the row's
+   validity rules (without the producer, which does not exist yet), and
+   then keeps the values on the producer's form as a **pending row**
+   ({cls}`PendingChild`).
 3. The table shows pending rows in italics, the first with the badge
    {ui}`pending`, with a remove button {ui}`×` instead of edit and delete.
    An empty table of a new record says {ui}`No entries yet. Use + to add.`
 4. {ui}`Submit` on the producer sends the producer and all pending rows in
-   one request. The backend first checks the selected values of the
+   one request, after the form has checked them once more; a row that
+   breaks a rule now (with the producer) is named under the table, as in
+   {ui}`Row 1: field 'year': …`. The backend first checks the selected values of the
    producer and of every pending row against their filter expressions, then
    saves the producer, sets each row's parent reference
    ({attribute}`cameraProducer <CameraLensMount2CameraProducer>`) to it and

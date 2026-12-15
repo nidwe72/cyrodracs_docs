@@ -276,6 +276,12 @@ cameraLensMounts                                   → [CameraLensMount]
 compileCheckExpression(input: CompileCheckInput!)    → CompileCheckResult
 ```
 
+`checkDataForm` is the check of a form's values without saving
+(`validity.md` VR3.3); the form sends it as the named query
+`CheckDataForm` on leaving a changed field, on a picked value, on opening
+a stored record and before every save (VR7).
+
+
 ### Root Mutations
 
 #### Fine-grained (tree node level)

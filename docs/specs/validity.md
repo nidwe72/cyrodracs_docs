@@ -1,8 +1,8 @@
 ---
-status: partial
+status: done
 topic: "Validity rules of form elements: a true/false expression per field, its message, the check call and the server refusal"
 area: forms
-status_note: "Server part shipped (topic CW51A, phase W5a); the form's part (messages under the fields, when a field is checked) comes in phase W5b, VR7."
+status_note: "Server part (topic CW51A, phase W5a) and the form's part VR7 (phase W5b: messages under the fields, check on leaving / on a picked value, Save order, row editors, admin dropdown) shipped."
 shipped: 2026-12-15
 ---
 
@@ -221,33 +221,73 @@ rule on a field the user cannot change never blocks a save.
 - `INCOMPLETE_VALIDITY_RULE` (warning): the rule names no expression; it
   checks nothing.
 
-## VR7 The form (phase W5b, planned)
+## VR7 The form
 
-Built in phase W5b; decided in `fc1-design` §3 and §7 (K6 B, R3-2, R3-4,
-R3-5, R3-7, R3-10):
+Built in phase W5b (topic CW51A); decided in `fc1-design` §3 and §7 (K6 B,
+R3-2, R3-4, R3-5, R3-7, R3-10), look approved with the W4 mock-ups. Code:
+`FormRendererView` (`lib/basic/form_renderer_view.dart`, section
+"Validity"), `AppConfigService.checkDataForm`.
 
 ### VR7.1 When a field is checked
 
-A new record is not checked on opening; a stored record once. Then on
-leaving a field whose value changed since its last check (text, number,
-e-mail, password, long text, date, time, year–month), on change for picked
-values (dropdown, radio, checkbox, toggle, record select, multi-select),
-the slider on let-go. Focus moving inside one element is not leaving;
-typing hides the field's own message; messages show only under touched
-fields (Save shows all); calls are numbered and older answers dropped.
-If the check call fails (network), nothing is blocked.
+A new record is not checked on opening; a stored record once (also a
+stored row opened from a table), and its messages show at once. Then:
+
+- **on leaving** a text-like element (text, number, e-mail, password, long
+  text, date, time, date-time, date range, year–month): each element has
+  one focus wrapper (a `FocusNode` that cannot take the focus itself)
+  around all of it, so moving between its text and its own buttons is not
+  leaving. Leaving checks only when the value differs from the value the
+  last check was sent with ("changed since last check"); opening a picker
+  and closing it without a change sends nothing;
+- **on change** for picked values (dropdown, radio, checkbox, checkbox
+  group, toggle, rating, record select, multi-select);
+- the **slider on let-go** (`onChangeEnd`), not on every step. ▲▼ arrows
+  and the year picker come with phase W6.
+
+Typing in a field hides its own message until the focus leaves it.
+Messages show only under fields the user changed (plus all after the
+check on opening and on Save). Every call is numbered; an answer that is
+not the latest is not shown. If the call fails (network), nothing is
+blocked and nothing changes on the page.
+
+The check is the query `CheckDataForm` (VR3.3) with the same input as the
+save: the writable values by element code, `entityId`, the pending rows,
+and `parent` only when the table's record has an id.
 
 ### VR7.2 Where a message shows
 
-Under every field there is always a message place (empty when fine), so a
-message appearing does not rebuild the field. The page places a message by
-its element (VE2.3).
+Under every element there is always a message place (`_FieldMessage`,
+test ID `field.<form>.<element>.invalid`; empty when fine), so a message
+appearing or disappearing does not rebuild the field and the field keeps
+focus and cursor. Rows of elements and their columns are keyed by element
+code, so an element that appears or disappears (visibility) never rebuilds
+the others. With a message the field gets a red outline and a red label
+(the input decoration theme of that field) and the message stands under
+it in red, as in the W4 mock-up. The page places a message by its element
+(VE2.3): a message of a table (a pending row, VR3.2) stands under the
+table; a message of an element the page does not show is listed under
+Submit ("Not saved: …"). The mandatory message of Save uses the same place
+and goes as soon as the field has a value.
 
 ### VR7.3 Save and row editors
 
-Save: mandatory fields and formats, then a fresh check, then the save. The
-Submit of a row editor whose parent is not saved yet runs the check without
-the parent (VR2.3).
+Submit runs, in this order: the form's own checks (mandatory fields,
+number and year–month formats), a fresh check of every rule (all messages
+show), then the save; any message blocks it, a failed check call does
+not (the server checks again, VR3.4, and its refusal is shown under
+Submit, test ID `form.<form>.result`). Submit of a row editor whose parent
+is not saved yet runs the same check without the parent (VR2.3) before the
+row is kept as pending.
+
+### VR7.4 Administration
+
+The config editor's element panel has a dropdown "Validity Expression
+(Boolean)" next to the visibility one, listing the `BOOLEAN_VALUE`
+expressions; it saves `ValidityRule/ValidityExpressionRef` with
+`setAppConfigChildValues` ("(none — not checked)" deletes the rule). The
+tree query reads `validityRule { expressionRef }`
+(`AppConfigNode.validityExpressionRef`).
 
 ## VR8 Tests
 
@@ -262,6 +302,20 @@ and visibility rule block with "Could not be checked", pending row named,
 row without parent, the GraphQL query, integrity warnings.
 `BooleanInjectableExecutorTest` (`executeValidity`: snippet without
 message, class with message, no result), `ValueConverterTest` (field texts).
+A rule that reads the parent (`e2eYearInRange`: not before the
+producer's first year) passes without a parent and names the pending row
+with one.
+
+Frontend (VR7): widget tests `validity_test.dart` (leaving a changed field,
+focus and cursor kept, typing hides, picked value, touched fields only,
+Save blocked / going ahead / check call failing, opening check, row of an
+unsaved parent, table message) and `config_editor_save_test.dart` (the
+admin dropdown). UI test `ValidityRulesTest` on the lists E2E Validity and
+E2E Validity producers (test-config): message on leaving a field and on a
+picked value (kind OTHER), focus and cursor survive, Save blocked, a
+stored record's message on opening, 19.5 with the evaluation still
+working, the server's refusal when the check call fails, and a pending row
+that passes its Submit but is named on the producer's Save.
 
 ## VR9 Limits
 

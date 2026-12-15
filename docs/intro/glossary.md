@@ -15,8 +15,8 @@ covers:
     - lib/data_form_renderer/data_form_renderer_view.dart
     - lib/models/app_config_node.dart
 verified:
-  cyrodracs: c7f4d38
-  cyrodracs_frontend: bbc2740
+  cyrodracs: dda768e
+  cyrodracs_frontend: 36e54ed
 ---
 
 # Glossary
@@ -193,7 +193,9 @@ written: {doc}`/concepts/notation`.
 **Validity rule** ({cls}`ValidityRule`)
 : A `BOOLEAN_VALUE` expression that decides whether a form element's value
   is fine; when it gives false, the record is not saved and the field gets
-  the expression's message (or "Invalid value"); see {doc}`/dev/workflows/forms`.
+  the expression's message (or "Invalid value") under it; the form checks
+  a field when it is left after a change or a value is picked; see
+  {doc}`/dev/workflows/forms`.
 
 **View tree** ({attribute}`viewTree <AppConfig>`)
 : All view nodes together, shown on the left of the App tab.

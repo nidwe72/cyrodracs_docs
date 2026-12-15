@@ -28,8 +28,8 @@ covers:
     - lib/app_config_editor/app_config_service.dart
     - lib/models/app_config_node.dart
 verified:
-  cyrodracs: c7f4d38
-  cyrodracs_frontend: bbc2740
+  cyrodracs: dda768e
+  cyrodracs_frontend: 36e54ed
 ---
 
 # Opening, editing and saving a form
@@ -83,9 +83,14 @@ that is {cfg}`cameraProducer <DataForm>`.
    current values of read-only dotted fields.
 4. While the user edits, a change to a field that other elements depend on
    triggers a new evaluation for just those elements.
+   A stored record is checked once against its **validity rules** (query
+   `checkDataForm`); after that a changed field is checked when the user
+   leaves it, a picked value at once. A message stands under its field.
 5. Rows added to a grid while the parent entity is still new are kept in
    the browser as **pending children** ({cls}`PendingChild`).
-6. {ui}`Submit` sends one mutation `saveDataFormData` with the field values
+6. {ui}`Submit` checks mandatory fields and formats, then asks
+   `checkDataForm` again; a message stops it. Otherwise it sends one
+   mutation `saveDataFormData` with the field values
    and all pending children. The backend first checks filtered selects and
    editability rules in a read-only transaction, then saves parent and
    children in one database transaction, checking mandatory fields and
@@ -185,8 +190,23 @@ values from the database migration `V0001__editable_alignment.sql`.
 
 **Mandatory** elements get a {ui}`*` after the label and a check in the
 form: {ui}`Submit` with an empty mandatory field shows
-{ui}`<label> is mandatory` below it and sends nothing. The backend checks
-again (step 6).
+{ui}`<label> is mandatory` below it and sends nothing; the message goes
+when the field gets a value. The backend checks again (step 6).
+
+**The message place.** `_buildField` wraps every element the same way,
+whatever its state: a focus wrapper around the whole element (one
+`FocusNode` per element that cannot take the focus itself, so moving
+between a field's text and its own buttons does not count as leaving),
+the mandatory check, and a {cls}`_FieldMessage` under the field. That place
+is always there, empty when the value is fine (test ID
+`field.<form>.<element>.invalid`). A message gives the field a red outline
+and a red label (the field's input decoration theme) and stands in red
+under it. Because nothing else changes, a message appearing or
+disappearing never rebuilds the field: it keeps the focus and the cursor.
+Rows and columns are keyed by element code, so an element that a
+visibility rule shows or hides does not rebuild the others either. A
+message of a table (a pending row that breaks a rule) stands under the
+table.
 
 An element whose type the frontend does not know (or that has no type)
 shows a placeholder with the error {ui}`Unknown element type '…'` instead of
@@ -330,6 +350,11 @@ What happens on {ui}`Submit` in the child form depends on the parent:
 - **Parent already saved.** The child is saved at once with its own
   `saveDataFormData` (step 6), with the parent link as `parent`. The editor
   returns to the parent, whose grid reloads and shows the new row.
+In both cases {ui}`Submit` first checks the row like any form (step 6),
+without the parent while it has no id; a rule that needs the parent counts
+a missing one as fine, and the row is checked again with its parent on the
+parent's save, where a failing row is named.
+
 - **Parent is new (no id yet).** The locked field shows
   {ui}`(will be assigned on save)`. Instead of saving, `onBeforeSave` hands
   the values to `_popEditor`, which stores a {cls}`PendingChild` on the
@@ -344,7 +369,11 @@ What happens on {ui}`Submit` in the child form depends on the parent:
 
 ### 6. Saving
 
-{ui}`Submit` calls `_onSubmit` and then `_persistEntity`. It collects the
+{ui}`Submit` calls `_onSubmit`: first the form's own checks (mandatory
+fields, number and year–month formats), then a fresh `checkDataForm` (see
+"The same check without saving" below); any message stops it and shows
+under its field (a message of an element the page does not show is listed
+under {ui}`Submit`). Then `_persistEntity` collects the
 values of the form's own elements and all pending children of all grids
 and sends one mutation:
 
@@ -414,9 +443,27 @@ same input as the save and runs the same `checkRecord`
 (`DataFormPersistenceService.check`), but collects every problem instead
 of stopping: a list of {cls}`ValidityResult` (element, message), empty if
 the record would pass. A pending row's message belongs to its grid
-element and starts with the row (`Row 2: field '<element>': <message>`). The
-form does not call it yet; the server refuses a broken record on Save in
-any case.
+element and starts with the row (`Row 2: field '<element>': <message>`).
+
+The form calls it (`_check`, `AppConfigService.checkDataForm`, named
+query `CheckDataForm`) with the same input as the save; `parent` only
+while the table's record has an id, so the row editor of an unsaved parent
+checks without it:
+
+- once when a stored record opens (all its messages show);
+- when the focus leaves a text-like element (text, number, e-mail,
+  password, long text, date and time pickers, year–month) whose value
+  differs from the one the last check was sent with
+  (`_onElementFocusChange`);
+- at once for a picked value (dropdown, radio, checkbox, checkbox group,
+  toggle, rating, record select, multi-select), and for the slider when it
+  is let go;
+- on {ui}`Submit`, after the form's own checks and before the save.
+
+Typing in a field hides its own message until the field is left; messages
+show only under fields the user changed (and all after opening and on
+Submit). Each call has a number and only the latest answer is shown. If a
+call fails, nothing is blocked: Save goes on and the server checks anyway.
 
 **Write.** `DataFormSaveService` then calls
 `DataFormPersistenceService.saveWithChildren` if there are pending
@@ -509,8 +556,8 @@ and the list reloads.
 |---|---|
 | Edit/add click, editor stack, pending children | `cyrodracs_frontend/lib/app/app_view.dart` (`_editEntity`, `_addEntity`, `_pushEditor`, `_popEditor`, `_buildEditorView`, `_buildDataFormByCode`) |
 | Editor frames, {cls}`PendingChild` | `cyrodracs_frontend/lib/models/editor_stack.dart` |
-| Field widgets, evaluation, save request, grid | `cyrodracs_frontend/lib/basic/form_renderer_view.dart` (`_updateValue`, `_evaluateForm`, `_persistEntity`, `_buildField`, `_GridField`) |
-| `appConfig`, `evaluateDataForm`, `entitySelectOptions`, `entitySelectCandidates` requests | `cyrodracs_frontend/lib/app_config_editor/app_config_service.dart` |
+| Field widgets, evaluation, check, save request, grid | `cyrodracs_frontend/lib/basic/form_renderer_view.dart` (`_updateValue`, `_evaluateForm`, `_check`, `_onElementFocusChange`, `_onSubmit`, `_persistEntity`, `_buildField`, {cls}`_FieldMessage`, `_GridField`) |
+| `appConfig`, `evaluateDataForm`, `checkDataForm`, `entitySelectOptions`, `entitySelectCandidates` requests | `cyrodracs_frontend/lib/app_config_editor/app_config_service.dart` |
 | GraphQL entry points | {cls}`DataFormQueryController` (`dataFormData`, `evaluateDataForm`, `checkDataForm`, `entitySelectCandidates`), `ViewQueryController.gridData`, {cls}`DataMutationController` (`saveDataFormData`, `deleteGridEntity`) |
 | Check, then save | {cls}`DataFormSaveService` |
 | Loading and saving, all checks | {cls}`DataFormPersistenceService` (`load`, `checkBeforeSave`, `check`, `checkRecord`, `save`, `saveWithChildren`) |
