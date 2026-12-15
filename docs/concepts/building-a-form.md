@@ -116,8 +116,9 @@ gets a red outline and the expression's message (or {ui}`Invalid value`)
 under it, and the record is not saved. The form checks a field when the
 user leaves it after a change, a picked value at once (the arrows of a
 year field 300 ms after the last click), and everything again on
-{ui}`Submit`; the backend checks once more when saving. The camera
-catalog has no validity rule yet; see
+{ui}`Submit`; the backend checks once more when saving. In the camera
+catalog every editable year field has one (a year between 1700 and next
+year; a "to" year not before its "from" year); see
 [Check a field's value](../admin/howtos.md#check-a-fields-value).
 
 **A value of a related record.** A binding can lead through a relation:

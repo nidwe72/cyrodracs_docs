@@ -443,18 +443,35 @@ record whatever the browser did. A field that is hidden or locked is not
 checked. A value of the wrong kind, such as 19.5 in a whole-number field,
 gets the message {ui}`whole number expected` the same way.
 
-**Example:** the camera catalog has no validity rule yet. A rule "year
-between 1700 and 2100" as a class with its own message:
+**Example:** every editable year field of the camera catalog has such a
+rule, for example {cfg}`closedYear <DataFormElement>` of the form
+{cfg}`companyForm <DataForm>` with the expression
+{cfg}`companyClosedYearValid <Expression>`: a year between 1700 and next
+year (worked out when the rule runs), and not before the founding year,
+each with its own message:
 
 ```java
 private String message;
-@Override public void execute() {
-    CameraLensModel m = (CameraLensModel) getInjectionContext().getEditorEntity();
-    Integer y = m == null ? null : m.getYear();
-    message = "Year must be between 1700 and 2100.";
-    setResult(y == null || (y >= 1700 && y <= 2100));
+
+@Override
+public void execute() {
+    PhotoEquipmentCompany r = (PhotoEquipmentCompany) getInjectionContext().getEditorEntity();
+    Integer year = r == null ? null : r.getClosedYear();
+    if (year == null) { setResult(true); return; }
+    int y = year.intValue();
+    int last = Year.now().getValue() + 1;
+    if (y < 1700 || y > last) {
+        message = "Year must be between 1700 and " + last + ".";
+        setResult(false);
+        return;
+    }
+    Integer from = r.getFoundedYear();
+    message = "Must not be before foundedYear.";
+    setResult(from == null || y >= from.intValue());
 }
-@Override public String getMessage() { return message; }
+
+@Override
+public String getMessage() { return message; }
 ```
 
 ## Column settings

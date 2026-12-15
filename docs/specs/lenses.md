@@ -3,7 +3,7 @@ area: configuration-model
 status: done
 shipped: 2026-12-15
 topic: "Lenses: companies with roles and name history, lens models, one lens per mount, one-time migration"
-status_note: "step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); open points in L8"
+status_note: "step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); open points in L8"
 ---
 
 # Lenses Specification
@@ -225,6 +225,8 @@ sources know only years, so no months are invented. The existing
 `YearMonth` fields `foundationYear`/`shutdownYear` of `CameraProducer` are
 replaced by the company's `foundedYear`/`closedYear`. To check in step 1:
 `Integer` fields in list columns, filters and forms (`INPUT_NUMBER`).
+Since 2026-12-15 the editable year fields of the forms are year pickers
+with validity rules (L17.7).
 
 
 ### L3.9 Implementation notes (phase L1, 2026-12-14)
@@ -753,7 +755,7 @@ ways in:
 |---|---|---|---|
 | `model` | `model` | ENTITY_SELECT, `Mandatory` | opened from a model's lens table: locked, shown as text, set by the server (`gridElement.md` G9.6, `filteredEntitySelect.md` F8.1); opened from the `lenses` list: searchable (7,789 models, F9.1) |
 | `mount` | `mount` | ENTITY_SELECT | searchable (129 mounts, above the threshold of about 50) |
-| `fromYear`, `toYear` | | `INPUT_NUMBER` | empty in step 1; a pre-fill from the model's year is a later context-binding case (G9.6) |
+| `fromYear`, `toYear` | | `INPUT_NUMBER` (`YEAR_PICKER` since L17.7) | empty in step 1; a pre-fill from the model's year is a later context-binding case (G9.6) |
 
 No hidden number field, no `modelName` element, no `VisibilityRule`.
 
@@ -1085,3 +1087,32 @@ where they get a real model and an English translation.
   (kind and mount certainty chosen, saved, reopened, set back); the
   walk-through no longer lists them as known gaps and fills every enum
   choice field of a new record.
+
+### L17.7 Topic CW51A W7 (2026-12-15): year pickers with validity rules
+
+- `V0017__year_pickers_and_rules.py` (app script, dev DB and snapshot,
+  identical row ids 696–765): the 10 editable year elements
+  `companyForm.foundedYear/closedYear`, `companyNameForm.fromYear/toYear`,
+  `lensProducerForm.fromYear/toYear`, `lensForm.fromYear/toYear`,
+  `lensModelForm.year/yearTo` change from `INPUT_NUMBER` to `YEAR_PICKER`
+  (`dataForms.md`, "Year picker") and get a `ValidityRule`
+  (`<element>_validity`, `validity.md` VR1) with a generated
+  `INJECTABLE_CLASS` expression (`companyFoundedYearValid` …
+  `lensModelYearToValid`) that has its own message:
+  - every year: empty, or 1700 .. next year, the next year computed when
+    the rule runs: "Year must be between 1700 and 2027." (in 2026);
+  - a "to" year also: not before its "from" year of the same record:
+    "Must not be before foundedYear." (the label the form shows, which is
+    the element code).
+- Not changed: the two locked dotted years of the `cameraProducer` form
+  (`company.foundedYear/closedYear`) stay `INPUT_NUMBER` without rules,
+  and `camera.releaseYear` stays a year-month. Only rows are added, so the
+  element order (row id) is unchanged.
+- Tests: backend `YearRulesTest` (exactly these 10 year pickers, each with
+  a rule; the locked ones unchanged; **data fit**: every stored company,
+  name, lens producer, lens and lens model passes every rule of its form;
+  the messages and the refused save); UI `YearFieldsTest` (Leitz: ▲ steps,
+  1650 and a closed year before the founded year give their messages and
+  Save is refused; a lens model's year to picked in the grid before its
+  year); the walk-through's value hints give every year field a year that
+  passes (from 2000, to 2001).

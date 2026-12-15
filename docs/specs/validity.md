@@ -328,4 +328,6 @@ that passes its Submit but is named on the producer's Save.
 - The check runs before the entity is merged; there are no save hooks
   (entities hold no logic).
 - That the stored data passes every rule is checked by a data-fit test of
-  the application rules (topic CW51A, W7), not assumed.
+  the application rules, not assumed: `YearRulesTest` (topic CW51A, W7)
+  runs every validity rule of every app form on every stored record of
+  the form's entity (`lenses.md` L17.7).
