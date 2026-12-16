@@ -3,7 +3,7 @@ area: configuration-model
 status: done
 shipped: 2026-12-15
 topic: "Lenses: companies with roles and name history, lens models, one lens per mount, one-time migration"
-status_note: "step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
+status_note: "lens model update decided 2026-12-16, not built (L18; phase order decided, L18.19); step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
 ---
 
 # Lenses Specification
@@ -1218,3 +1218,3011 @@ where they get a real model and an English translation.
   wrong "to" year refused, a role 1930–1935 saved, shown in the table and
   deleted; the producer form shows the role years above the mount
   table); the walk-through has no known gaps left.
+
+## L18 Lens model update (decided, not built)
+
+### L18.1 Status and how it was decided
+
+- **Status:** decided, not built. Nothing of L18 exists in the code or
+  the databases yet. The phase plan and its order are decided (IO,
+  L18.19), no phase has started. Implementation starts only on the
+  user's explicit request (L9).
+- **Where:** parley topic `lens-model-update` (project cyrodracs),
+  state of round 108, 2026-12-17. The topic started from the
+  roadmap entry "Lens model update" in `specifications.md` (added
+  2026-12-15 during CW51A).
+- **Inputs:** the terms of the lens data-gathering project of the
+  photography Claude (knowhowAi), three rubber-duck reviews of the
+  model (missing features, the plan, the data readiness), the overall
+  UML picture of the topic, and an implementation review of the phase
+  plan against the real code and both databases (rounds 90–93), and
+  rounds 97–99: two more rubber-duck reviews (review 7 of the whole
+  section, review 8 of the phase plan against the code) and a third
+  data-readiness review of the export request R1; rounds 100–106: the
+  final reviews (review 9 of the domain model, review 10 of the phase
+  plan against the code, the fourth data-readiness review of R1);
+  round 108: the run layout and review 11 (a last rubber duck on L18
+  and the request R1).
+- **Decision IDs.** Every part below names the decision it comes from,
+  e.g. "(decision VK)". The later decision counts (decision CX):
+
+  | Decided | IDs |
+  |---|---|
+  | Lens model and lens | ID, VA, KF, VK, KN, LF, OD, MK, FK, ZK, VF, AA, EK, LV, VT, AN, MV, VNO, DS, DS2 |
+  | Mounts and fixed lenses | PM, FG, EC, NM, PJ, UA, UM, SM, UP (FX superseded by PM, PM refined by FG and UP; UC replaced by UA) |
+  | Cameras | CS, CM: the camera side is a later topic of its own |
+  | Shutters | SH (partly replaced per CX), US, SR, USP |
+  | Makers and brands | MB, WM, RK, PB |
+  | Construction and patents | LS, CT, SG, EG, PC, MP, NM (DE partly replaced per CX) |
+  | Names, lines, dating, evidence | ND, LM, SF, ML, DC, DF, MC, YL, YI, VL, SK, UM2, MDT, LKD (YR replaced by YI; LK dropped by LKD) |
+  | Collection, prices, later | IT, LF, MD, MU, MA, BY, LT (partly replaced per CX), SN, CI, IP |
+  | Data and process | DP, TD, SP, OR, DD, PR, KS, UR, UF |
+  | UI: how the model enters the screens (L18.25) | UV, UN, UD, UE, UL, UK, UO (and UP, above), IC, IL |
+  | Implementation (L18.19) | IO, IK, IU, IR, IB, EA, MCK, XM, VN, VY, ND2, FT, BK, XU, XT, VS, CO, AP, MKN, the run layout |
+  | Export format (L18.18) | XP, XI, XF, PL, LN |
+  | Open (L18.20) | NX (only the start, T0), Q2, the rest of RF11 and review 7's track B points listed there (the rest of RF10 is settled by UP) |
+
+  FK (focal kind on the lens) and US (option row to a shared unknown
+  shutter) were decided after round 67; ZK, ML, MP, MU, MA, VF, EC, BY
+  and NM in round 69 (list in L18.22); UC, AA, EK, PJ, UM, LV, YL, YI,
+  SR, VL and KS in rounds 72–75 (list in L18.23); CS, PB, SN, VT, AN,
+  CM, SM, LK, CI and SK in rounds 76–77 (list in L18.24); UV, UN, UD,
+  UA, UP and UM2 in rounds 79–86, after a review of how the model
+  enters the UI (list in L18.26); UE, UL, UR, UF, UK and UO in rounds
+  87–88 (list in L18.27; UR changes the import from repeated merges to
+  one import per area); IO, IK, IU, IR, IC, IL and IB in rounds 90–93,
+  after the implementation review (list in L18.28); EA, MCK, XM, VN,
+  VY, ND2, FT, BK, XU, XP, XI and XF in rounds 97–99, after reviews 7
+  and 8 and the third data-readiness review (list in L18.29); DS in
+  round 103 and MV, MDT, USP, VNO, DS2, PL, XT and VS in round 106,
+  after the final reviews 9, 10 and the fourth data-readiness review
+  (list in L18.30); CO, AP, LKD, MKN, IP, LN and the run layout in
+  round 108, after review 11 (list in L18.31). Each is worked into the
+  section it refines.
+
+- **Contradictions resolved (decision CX):** SG wins over DE
+  (constructions and patents now, not later); PM wins over SH (a barrel
+  lens is its own lens on the mount Barrel, there is no "without
+  shutter" option); LF wins over LT for the price when new (used-market
+  prices: decision MD).
+- **Order (decision OR):** the lens phases come first, the framework /
+  application separation later. This accepts more registration lines per
+  entity now and moving the lens scripts to `A*` later.
+- **Spec home (decision SP):** this section and the ones after it in
+  `lenses.md`.
+
+### L18.2 Overview picture
+
+State after round 77, with the version name (VN), the dropped focal
+text (FT) and the required lens fields (ND2) of round 99, and the dating
+field names (MDT), the model texts (DS, DS2), the version note (VNO),
+the relation kind SUCCESSOR (MV) and the company "unknown" for the
+unknown shutter (USP) of round 106. Green = new class, white = exists
+today, grey = later. In white classes, new fields are written in green.
+Every `Certainty` field is required with default UNKNOWN (L18.12).
+
+```{uml}
+@startuml
+hide circle
+hide methods
+skinparam backgroundColor #FFFFFF
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam class {
+  BackgroundColor #FFFFFF
+  BackgroundColor<<new>> #E8F5E9
+  BackgroundColor<<later>> #EEEEEE
+  BorderColor<<later>> #999999
+  FontColor<<later>> #777777
+}
+title Lens model update - decided target, L18 - green = new, white = exists, grey = later
+
+package "Companies and brands - WM MB RK PB" {
+  class PhotoEquipmentCompany {
+    name, fullName, founded / closed
+  }
+  class CompanyName {
+    name, from / to
+  }
+  class CompanyRelation <<new>> {
+    kind : TAKEOVER / MERGER / RENAME / CONTRACT\n DISTRIBUTION / SPIN_OFF / PARTNER
+    from / to, certainty
+  }
+  class Brand <<new>> {
+    name - only pure labels, PB
+  }
+  class BrandOwnership <<new>> {
+    kind : OWNER / LICENCE
+    from / to
+  }
+  class CameraLensProducer {
+    from / to
+  }
+  class CameraProducer {
+    from / to
+  }
+  class CameraLensShutterProducer <<new>>
+}
+
+package "Lens model, version, lens - VA VK KF MK VF ML MU AA YL VT AN" {
+  class CameraLensModel {
+    name - focal text dropped in A3c-1, FT
+    kind = lens type : NORMAL / WIDE / TELE / MACRO / ZOOM and others - ZK
+    <color:#2E7D32>fromEarliest, fromLatest, fromCirca</color>
+    <color:#2E7D32>toEarliest, toLatest, toOngoing</color>
+    <color:#2E7D32>datingCertainty, datingReason - MDT, L18.12</color>
+    <color:#2E7D32>years = span of its versions, later computed - YL</color>
+    <color:#2E7D32>summary - one English line, DS DS2</color>
+    <color:#2E7D32>description - English intro, long text, DS DS2</color>
+    <color:#2E7D32>format, imageCircleMm, converterFactor</color>
+    milestone, <color:#2E7D32>milestoneReason</color>, note
+  }
+  class CameraLensVersion <<new>> {
+    name - optional, English, e.g. "II", VN DS2
+    label = model name · name - computed, not stored, VN
+    dating fields as on the model - empty until the export, VY MDT
+    note - plain text, e.g. built-in hood, VNO
+    order codes = names of kind CODE - VT
+    weightG, diameterMm, lengthMm
+    minFocusM, maxMagnification
+    apertureBlades, roundedBlades
+    smallestAperture - AN
+    apertureScale - optional : F_NUMBER\n RELATIVE_EXPOSURE / other old scales - AN
+  }
+  class CameraLens {
+    <color:#2E7D32>focalMin / focalMax</color>
+    <color:#2E7D32>largestApertureWide / largestApertureTele - AN</color>
+    <color:#2E7D32>focalKind - FK</color>
+    <color:#2E7D32>applicationArea : CAMERA / ENLARGER / CINE / PROJECTION - AA</color>
+    <color:#2E7D32>  required, default CAMERA - ND2</color>
+    fromYear / toYear - exist, empty, swapped in B1
+    <color:#2E7D32>dating fields as on the model - B1, MDT</color>
+    mountCertainty <color:#2E7D32>: Certainty - required, default UNKNOWN, ND2</color>
+    <color:#2E7D32>nameAddition</color>
+    <color:#2E7D32>apertureMechanism, stabilised - VF</color>
+    <color:#2E7D32>oftenSoldAsKit</color>
+  }
+  class FilterSystem <<new>>
+  class LensHood <<new>> {
+    code - HN-1 and others
+  }
+  class FocusDrive <<new>>
+  class CameraLensPrice <<new>> {
+    price when new - LF
+    amount, currency, year, market, source : Source
+  }
+  class CameraLensMarketPrice <<new>> {
+    low, high, currency, date, source : Source - MU
+    versionText - optional
+  }
+  class CameraLensNote <<new>> {
+    kind : COATING / FINISH / EDITION
+    from / to, text
+  }
+  class CameraLensModelRelation <<new>> {
+    kind : LICENSED / UNLICENSED_COPY\n BRAND_ONLY / TAKEN_OVER / UNCLEAR\n SUCCESSOR - MV
+    from = the copy, licensee or successor
+    to = a model, or only a company - optional
+    certainty
+  }
+  class CameraLensModelBuilder <<new>> {
+    company or text - only when another\n company built it, PB
+    from / to, certainty
+  }
+  class CameraLensModelName <<new>> {
+    kind : ENGRAVED / CATALOGUE / REGIONAL / CODE / FORMER
+    from / to
+  }
+  class CameraLensLine <<new>> {
+    name, kind : SERIES / SYSTEM / GROUP - ML
+    from / to, note
+  }
+}
+
+package "Mounts, adapters, formats - PM MK LM OD EC PJ" {
+  class CameraLensMount {
+    kind : BAYONET / THREAD / BARREL / SHUTTER\n <color:#2E7D32>ATTACHMENT</color> / FIXED / <color:#2E7D32>UNKNOWN</color> / ADAPTER_SYSTEM
+    flangeMm, <color:#2E7D32>threadSize</color>
+    from / to
+  }
+  class CameraLensMountGeneration <<new>> {
+    name - Pre-AI, AI, AI-S, unknown
+    from / to
+  }
+  class CameraLensAdapter <<new>> {
+    from / to
+  }
+  class ImageFormat <<new>> {
+    name, widthMm / heightMm
+  }
+}
+
+package "Shutters - SH PM US" {
+  class CameraLensShutter <<new>> {
+    name, from / to
+    shared row unknown - US
+    of the company unknown - USP
+  }
+  class CameraLensShutterSize <<new>> {
+    size, cellThread
+  }
+  class CameraLensShutterOption <<new>> {
+    from / to, certainty
+  }
+}
+
+package "Construction and lens setup - LS CT SG MD MP" {
+  class CameraLensModelConstruction <<new>> {
+    kind : OWN_DESIGN / TYPE_EXAMPLE
+    certainty
+  }
+  class CameraLensConstruction <<new>> {
+    elementCount / groupCount
+    typeCertainty
+    designer - person or company, MD
+  }
+  class CameraLensConstructionPatent <<new>> {
+    exampleNumber - MP NM
+  }
+  class Patent <<new>> {
+    number, country, assignee
+    inventor, filed / granted, pdfLink
+  }
+  class CameraLensConstructionType <<new>> {
+    name - tree
+  }
+  class CameraLensFeature <<new>> {
+    name
+  }
+  class CameraLensSurface <<new>> {
+    index, radius, thickness
+    nd / vd, semiDiameter
+    stop, mirror, conic
+  }
+  class CameraLensAsphericCoefficient <<new>>
+  class CameraLensZoomPosition <<new>> {
+    focal, backFocus, fNumber
+  }
+  class CameraLensZoomGap <<new>>
+}
+
+package "Cameras - FG PM NM - camera side: later topic, CS CM" {
+  class Camera {
+    name, releaseYear
+    <color:#2E7D32>generic lens type, focal, aperture</color>
+  }
+  class CameraBuiltInLens <<new>> {
+    factoryOption - NM
+  }
+  class CameraLensMount2CameraProducer
+}
+
+package "Collection - IT BY MU SN CI" {
+  class CollectionItem <<new>> {
+    status : OWNED / WISHED / SOLD
+    serialNumber, engraving
+    built earliest / latest, certainty, source : Source - BY
+    condition, wishReason - CI
+    fittedWith - text until MA, CI
+  }
+  class SerialNumberRange <<new>> {
+    company - required, model or line - optional
+    method : TABLE / LINEAR - SN
+  }
+  class SerialNumberReferencePoint <<new>> {
+    serial, year, source : Source - SN
+  }
+  class User <<later>>
+  class ItemPrice <<later>>
+}
+
+package "Evidence - ND DC SK" {
+  enum Certainty <<new>> {
+    SURE / PROBABLE / GUESSED / UNKNOWN
+  }
+  class Source <<new>> {
+    title, author, link
+    kind : BOOK / ALMANAC / CATALOGUE / DEALER\n EXHIBITION / WEBSITE / DATABASE / OWN_OBSERVATION
+  }
+  class SourceClaim <<new>> {
+    any record + field
+    page, note
+  }
+}
+
+PhotoEquipmentCompany *-- CompanyName
+PhotoEquipmentCompany -- CompanyRelation
+Brand *-- BrandOwnership
+BrandOwnership --> PhotoEquipmentCompany
+PhotoEquipmentCompany -- CameraLensProducer
+PhotoEquipmentCompany -- CameraProducer
+PhotoEquipmentCompany -- CameraLensShutterProducer
+
+CameraLensModel --> Brand : soldUnder - optional
+CameraLensModel --> CameraLensProducer : producer
+CameraLensModel *-- CameraLensModelBuilder
+CameraLensModelBuilder --> PhotoEquipmentCompany
+CameraLensModel *-- CameraLensModelName
+CameraLensModel -- CameraLensModelRelation : from / to
+CameraLensModelRelation --> PhotoEquipmentCompany : toCompany - optional
+CameraLensLine --> CameraLensProducer
+CameraLensLine --> CameraLensLine : parent - a GROUP line
+CameraLensLine "*" -- "*" CameraLensModel : CameraLensLineMember
+CameraLensModel --> ImageFormat
+CameraLensModel *-- CameraLensModelConstruction
+CameraLensModelConstruction --> CameraLensConstruction
+CameraLensModel "1" *-- "1..*" CameraLensVersion
+CameraLensVersion "1" *-- "*" CameraLens
+CameraLensVersion "*" -- "*" FilterSystem : CameraLensVersionFilterSystem - VT
+CameraLensModelName --> CameraLensVersion : version - kind CODE, VT
+
+CameraLens --> CameraLensMount
+CameraLens --> CameraLensMountGeneration
+CameraLens *-- CameraLensNote
+CameraLens *-- CameraLensShutterOption : mount kind SHUTTER
+CameraLensVersion --> LensHood
+CameraLens --> FocusDrive
+CameraLensVersion *-- CameraLensPrice
+CameraLensModel *-- CameraLensMarketPrice
+CameraLensMount *-- CameraLensMountGeneration
+CameraLensMount --> ImageFormat : default
+CameraLensMount --> CameraProducer : producer - role link, SF
+CameraLensAdapter --> CameraLensMount : system
+CameraLensAdapter --> CameraLensMount : camera mount
+
+CameraLensShutterProducer *-- CameraLensShutter
+CameraLensShutter *-- CameraLensShutterSize
+CameraLensShutterOption --> CameraLensShutterSize
+
+CameraLensConstruction --> CameraLensConstructionType
+CameraLensConstructionType --> CameraLensConstructionType : parent
+CameraLensConstruction "*" -- "*" CameraLensFeature : CameraLensConstructionFeature
+CameraLensConstruction *-- CameraLensConstructionPatent
+CameraLensConstructionPatent --> Patent
+CameraLensConstruction *-- CameraLensSurface
+CameraLensSurface *-- CameraLensAsphericCoefficient
+CameraLensConstruction *-- CameraLensZoomPosition
+CameraLensZoomPosition *-- CameraLensZoomGap
+
+Camera --> CameraProducer
+Camera --> CameraLensMount2CameraProducer : mount via producer
+CameraLensMount2CameraProducer --> CameraLensMount
+CameraLensMount2CameraProducer --> CameraProducer
+Camera *-- CameraBuiltInLens
+CameraBuiltInLens --> CameraLens : on the shared mount Fixed
+Camera ..> CameraLens : usuallySoldWith - optional
+
+CollectionItem --> CameraLens
+CollectionItem --> Camera
+CollectionItem --> CameraLensModel
+CollectionItem --> CameraLensShutterSize : own shutter - optional, CI
+SerialNumberRange --> PhotoEquipmentCompany : company
+SerialNumberRange --> CameraLensModel : optional
+SerialNumberRange --> CameraLensLine : optional
+SerialNumberRange *-- SerialNumberReferencePoint
+CollectionItem ..> User
+CollectionItem .. ItemPrice
+
+Source *-- SourceClaim
+SourceClaim --> Patent : optional - SK
+@enduml
+```
+
+### L18.3 What changes against today's tables
+
+Today (L3, L17): `PhotoEquipmentCompany`, `CompanyName`,
+`CameraLensProducer`, `CameraProducer`, `CameraLensMount`,
+`CameraLensModel`, `CameraLens`, `Camera`,
+`CameraLensMount2CameraProducer`. In short:
+
+- **New level between model and lens:** `CameraLensVersion` (decision
+  VK). A lens belongs to a version, the version to the model. The lens
+  gets its version link in two steps (decision LV, L18.5).
+- **Focal and aperture move from the model to the lens** (decision KF).
+  The model's focal and aperture text columns are dropped too (decision
+  FT, phase A3c-1); the model name already holds the focal.
+- **Dating and certainty:** the model's `year`, `yearTo` and `doubtful`
+  become year ranges with a dating reason and a certainty; the lens's
+  `mountCertainty` uses the one certainty list (decisions DC, DF, MC).
+  `doubtful` is dropped after the migration.
+- **Mounts:** new kinds `ATTACHMENT` and `UNKNOWN`; the kinds
+  `ENLARGER`, `CINE` and `OTHER` go (decisions PM, MK). The mounts
+  "Enlarger", "Cine (small gauge)" and "Projection/lantern" are deleted
+  (decisions EC, PJ), "M39 enlarger" stays with kind THREAD (decision
+  EC). The hand-made mount "X-Mount" is deleted (decision XM). New:
+  mount generations, adapters, image formats.
+- **Lens:** new application area (decision MK, placed on the lens by
+  AA), required with default CAMERA (decision ND2); lens types `ZOOM`
+  and `ENLARGER` stay (decisions ZK, EK).
+- **Version:** most lens facts and the price when new sit on the new
+  version (decision VF, L18.14).
+- **Camera:** links to its built-in lens(es) through `CameraBuiltInLens`
+  and may store a generic lens (decisions FG, NM). The rest of the
+  camera side comes later in its own cameras topic (decisions CS, CM,
+  L18.7).
+- **40 new entities** (recounted in the picture of L18.2, round 106,
+  review 9): 37 new classes, plus the three join entities
+  `CameraLensVersionFilterSystem` (version–filter system),
+  `CameraLensLineMember` (line–model) and
+  `CameraLensConstructionFeature` (construction–feature), as the code
+  has no `@ManyToMany`; plus the enum `Certainty`. `ItemPrice` and
+  `User` come later. Each needs its registration lines (L7.1), entity,
+  repository, configuration rows and tests.
+- **Model texts** (decisions DS, DS2): the model gets an English
+  `summary` and `description` from the export (L18.4).
+
+### L18.4 The lens model
+
+- **Lens type and application area are two fields** (decision MK). The
+  lens type (`kind`, on the model) says what a lens is for: NORMAL, WIDE,
+  TELE, MACRO and the other existing values. The new **application
+  area** says where it is used: CAMERA, ENLARGER, CINE, PROJECTION. It
+  sits on the lens, not on the model (decision AA): each lens has its
+  use, and a model's areas are seen through its lenses (L18.5). `ZOOM`
+  stays a lens type: a zoom is a kind of lens; the focal kind VARIOFOCAL
+  on the lens stays as well (decision ZK). `ENLARGER` stays a lens type
+  too, like ZOOM; the application area adds where a lens is used
+  (decision EK). So the lens type list needs no CHECK change.
+- **Focal text:** the numbers live on the lens (decision KF). The
+  model's focal and aperture text columns (`focal`, `aperture`) are
+  dropped in phase A3c-1 (decision FT): they only repeat the name and
+  the numbers. Example: model 1491 "Vario-Sonnar T* 28–56 mm
+  f/3.5–6.5 (Contax TVS)" has the texts "28–56" and "3.5–6.5" next to
+  the numbers 28 and 56. The
+  computed range from the lenses is a parked framework concept (L18.21).
+- **Dating** on the model as ranges with reason and certainty; the
+  field names and rules are in the table of L18.12 (decision MDT).
+  The model years are the span of its versions (decision YL); stored
+  for now, later a computed field (L18.21).
+- **Summary and description** (decisions DS, round 103, and DS2, round
+  106): the model gets `summary` (one English line, at most about 120
+  characters) and `description` (English, a long text column, not
+  varchar(255)). The photography Claude writes both during the export
+  (`lens_model.yaml`, L18.18), pilot first. The summary is a new
+  one-liner, not a translation: it leaves out the facts photracs keeps
+  as fields (years, aperture, element and group counts, mount). The
+  description comes from the catalogue page intro; a placeholder intro
+  ("Objektiv von <Firma>.", 2,067 pages, count of the fourth
+  data-readiness review) or an intro
+  shared with other pages gives an empty description. Pages with
+  `overview: true` (143 family pages) are skipped. The German original
+  stays in knowhowAi and in the export snapshot in git. Both are free
+  texts, not facts: they need no certainty or sources. The model's
+  existing `note` (varchar(1000), used on 198 models) stays a short
+  free note next to them.
+- **Optical data** (decision OD): optional image format (master table
+  `ImageFormat`, name and width × height in mm) and image circle. When
+  the model has no format, it shows the mount's default format as "from
+  mount". Missing means unknown, never guessed. The angle of view is
+  computed (parked framework concept, L18.21).
+- **Converter factor** on the model (decision LF), for converters.
+- **Milestone:** the flag stays; a milestone reason is added (decision
+  MD, details come as a question).
+- **Same models, two apertures:** "Retina-Heligon C f/2 and f/2,8"
+  becomes two models (decision VK). The existing key stays on one of
+  them; the other gets a new `lens:<catalogue id>` key and
+  `split_from:` the old key in the export (L18.18).
+
+### L18.5 Versions and lenses
+
+- **A lens is what you buy** (decision VA): model + mount + coupling
+  generation + focal + years. A lens has no name of its own, only an
+  optional name addition.
+- **Application area on the lens** (decision AA): CAMERA, ENLARGER,
+  CINE or PROJECTION per lens. A model with a barrel lens and a cine lens
+  (e.g. 5476 "Kynor 1 : 3,5") has both areas, one per lens; the model
+  shows its areas through its lenses.
+- **Lens → version in two steps** (decision LV): first the lens gets its
+  version link and keeps its model link; one phase later the model link
+  goes and the stored paths `model.*` read lens → version → model
+  (`version.model.*`; 13 today, fewer by then: A3c-2 lists them by
+  code). This is only how it is built; the target is VK.
+- **Version** (decisions VK, VF): `CameraLensVersion` sits between model
+  and lens. It holds the years, the filters (a list), the order codes
+  (names of kind CODE, decision VT), the weight, the smallest aperture
+  (decision AN) and the other lens facts of one version (list in
+  L18.14) and the price when new (L18.16). A model with one version gets one version row. Example
+  (review 3): Leitz Elmarit-R 35 mm f/2.8 on Leica R had three versions,
+  1964–1974 (filter Series 6, 11101), 1974–1979 (E48/Series 7, 11201) and
+  1979–1996 (E55, built-in hood, 11231/11251). Version 2 has two filters
+  and version 3 two order codes: both are lists on the version (decision
+  VT). The built-in hood goes into the version's `note` (decisions XF,
+  P4, and VNO).
+- **Version note** (decision VNO, round 106): `CameraLensVersion` has a
+  plain `note` text field (optional). The lens keeps its dated
+  `CameraLensNote` rows (COATING / FINISH / EDITION).
+- **Version name** (decisions VN, DS2): the version has an optional
+  `name` (text, English). Phase A3a-1 leaves it empty; the export fills
+  it from the source in English (e.g. Elmarit-R 35: "I" / "II" / "III"
+  as thelensdb, for the source's "erste / zweite / dritte Fassung").
+  The label shown in selects and tables is computed, not stored: the
+  model name, plus " · " and the version name when the name is not
+  empty.
+- **Model names are not unique** (decision MV, round 106): 25 models
+  share name and producer with another model, in 12 groups (dev and
+  snapshot, 2026-12-17; 8 groups with 17 models are Leitz, a pilot
+  maker). Examples: 6296 / 6297 / 6298 "Summilux-R 50 mm f/1,4"
+  (1969–78, 1978–98, 1998–2009) and 2354 / 2355 "Elmarit-R 180 mm
+  f/2,8". The catalogue often has one record per version, so photracs
+  has one model per version there. A select or caption that shows only
+  "name · version" is therefore not unique; it needs the year or the
+  key as well.
+- **Models that are really versions** (decision MV): the photography
+  Claude decides per group in the export. Same optical design → one
+  model: the earliest model key survives; the other models become
+  versions `<surviving key>/v<n>` with `replaces:` their old model key;
+  their lenses (and collection items) move to that version, and phase
+  B3 deletes the extra models. A new design → it stays its own model,
+  linked by a `CameraLensModelRelation` of the new kind SUCCESSOR
+  (L18.11).
+- **Years on model, version and lens** (decision YL): version and lens
+  years are the facts; the model years are the span of its versions
+  (later computed, L18.21). In phase A3a each model gets one version;
+  its dating fields stay empty, and the model dating stays the one to
+  edit (decision VY, replaces the copy of YL). When the export brings
+  real versions with years (B3), the model years become their span
+  (YL). Lens years stay empty until the export gives them.
+- **Lens key** (decisions VK, KF, UA): version + mount + generation (VK),
+  with the focal of KF and the application area (UA, round 86). The
+  export key adds the area only when it is not CAMERA (decision XP,
+  L18.18). On the lens (decision VF): mount, generation,
+  the years on that mount, aperture mechanism, focus drive, stabiliser;
+  also focal and the largest aperture at the short and the long end,
+  `largestApertureWide` / `largestApertureTele` (decisions KF, AN). Example: a series model with separate focal
+  lengths has one lens per focal length.
+- **Unknown values are real rows** (decision KN): an `Unknown mount`
+  and, per mount, one generation "unknown". So the key has no empty
+  mount or generation. A uniqueness rule created by the migration (not
+  by Hibernate) treats an empty focal as one value. Reason: SQLite treats
+  NULLs as distinct in a unique index (review 4).
+- **Two lenses of one model on the Unknown mount** (decision UA,
+  replaces UC): the application area is part of the lens key, so the
+  lenses of one model that land on the Unknown mount stay apart, one
+  per application area; nothing is merged. Concerned: 2614
+  "Fernbildlinse f/5" (CINE + CAMERA), 5476 "Kynor 1 : 3,5" (CINE +
+  ENLARGER), 7438 "Wray Supar 1 : 3,5" (ENLARGER + PROJECTION). Of the
+  666 Unknown-mount lenses no two share model and area (dev and
+  snapshot). *Replaced by UA:* decision UC (rounds 72–75) had merged
+  these lenses into one, to be split by the export later; the review
+  of round 79 found that a merged lens keeps only one of its two
+  application areas.
+- **Small changes are dated notes on the lens** (decision VA):
+  `CameraLensNote` with kind COATING, FINISH or EDITION, from / to,
+  text. Example (data review): the Leica Noctilux-M 50 mm f/0.95 ASPH.
+  special editions are notes of kind EDITION, not new lenses.
+- **Focal kind on the lens** (decision FK): UNIFOCAL, VARIOFOCAL, RANGE,
+  UNKNOWN. An unsplit series lens is RANGE, so it is never shown as a
+  zoom; after the split by the export each lens is UNIFOCAL.
+- **Series models** ("Dogmar f/4.5", stored as 80–420 mm): in the end
+  one model with one lens per focal length. The split needs the list
+  from the export (decision DP) and comes later.
+
+### L18.6 Mounts, generations, adapters, formats
+
+- **Mount kinds** (decisions PM, MK): BAYONET, THREAD, BARREL, SHUTTER,
+  ATTACHMENT, FIXED, UNKNOWN, ADAPTER_SYSTEM. The mount kind only says
+  how a lens is attached. `OTHER`, `ENLARGER` and `CINE` disappear as
+  mount kinds; the use goes to the lens's application area (MK, AA).
+- **Former Enlarger and Cine mounts** (decision EC): "M39 enlarger"
+  stays a mount, kind THREAD. The lenses on "Enlarger" (55) and "Cine
+  (small gauge)" (34) go to the Unknown mount with application area
+  ENLARGER or CINE until the export gives the real mount; the two old
+  mounts are deleted.
+- **Enlarger lenses on other mounts** (decision EA): the application
+  area is ENLARGER also when the model's lens type is ENLARGER, and for
+  every lens on "M39 enlarger" (67); this rule only touches lenses that
+  are still CAMERA (review 10). The mount alone cannot tell camera
+  from enlarger: lens 3433 "EL-Nikkor 50 mm f/2.8 N" sits on the Leica
+  screw mount (LTM). The lenses on Cine and Projection keep CINE and
+  PROJECTION; one lens of lens type ENLARGER on Projection stays
+  PROJECTION.
+- **Former mount "Projection/lantern"** (decision PJ): treated like
+  Enlarger and Cine: its 4 lenses go to the Unknown mount with
+  application area PROJECTION, the mount is deleted.
+- **Certainty after a move to the Unknown mount** (decisions UM, IU):
+  all 666 lenses on the Unknown mount get mount certainty UNKNOWN, the
+  51 that are already on "Interchangeable (general)" included (IU);
+  what was known stays in the application area. A1a can only leave the
+  value empty, because UNKNOWN exists from A2a on; A2a maps empty to
+  UNKNOWN (review 8). Two lenses of one model that land
+  there stay apart by their application area (decision UA, L18.5;
+  replaces the merge of UC).
+- **Barrel and Shutter stay real mount kinds** (decision PM). A barrel
+  version and a shutter version are two lenses. The lens on Shutter has
+  shutter options (L18.8).
+- **Attachment** becomes kind ATTACHMENT (decision PM). Canon EX is
+  ATTACHMENT (decision MK). The front-element mounts of Contaflex-type
+  cameras are ATTACHMENT mounts (decision FG).
+- **Interchangeable (general)** is renamed **Unknown mount**, kind
+  UNKNOWN; its lenses move to their real mount where it is found
+  (decision PM). Lenses without a mount go to the Unknown mount too
+  (decision MK). Its source key becomes `mount:unknown`, set once in
+  A1a (decision XU).
+- **Former OTHER mounts:** Visoflex, Mamiya C and Ricoh GXR each get
+  their own mount of the right kind (decision MK); review 6 found they
+  already have their own mount rows, so only the kind changes. The
+  photography Claude sets the kind of Visoflex, Mamiya C and Ricoh GXR
+  in the mounts file of the export (decision SM, L18.18). Until then
+  Visoflex, Ricoh GXR and Mamiya C (75, 8 lenses, decision MCK) stay
+  **without a kind**: the new CHECK on the mount kind allows NULL
+  (decision IK, phase A1a). After B2 the kind is **NOT NULL**
+  (decision MKN, round 108): B2's script first asserts that no mount
+  is left without a kind and stops otherwise. Projection lenses get the application area
+  PROJECTION (decisions MK, PJ).
+- **X-Mount is deleted** (decision XM): mount 3 "X-Mount" was made by
+  hand; it has no source key, no lenses and no cameras. A1a deletes it
+  and its two mount–producer rows (6 → Fujifilm, 9 → the test producer
+  "testCP001"). The tests that use X-Mount as a fixture move to Pentax
+  in phase P1, before A1a (decision XT, L18.19). The source has two
+  Fuji X mounts, `fujica-x` (Fujica X)
+  and `fujifilm-x` (Fujifilm X, flange 17.7); they come with the export
+  (B2), together with the Fuji lenses (L5.6).
+- **Thread** stays a mount, with an optional thread size (decision SH;
+  this part is not replaced).
+- **Generations** (decision VA): a list per mount (e.g. Nikon F: Pre-AI,
+  AI, AI-S), always with one "unknown" (decision KN).
+- **Adapter systems** (decision LM): a lens keeps its mount = the
+  adapter system (e.g. T2). An adapter table links adapter system and
+  camera mount with years.
+- **Default image format** per mount (decision OD).
+- **Mount producer** (decision SF): the mount's producer is a producer
+  role link, like the other producers (today `CameraProducer`, L3).
+
+### L18.7 Fixed lenses and cameras
+
+Decision FG (round 66) refines PM and replaces FX. The camera side
+beyond this (which lens fits which body: a mount link with the accepted
+generations, image format, dated years, a generic built-in lens as
+factory alternative) and the question which cameras come into photracs
+are a later topic of its own (decisions CS, CM); the built-in lenses
+(track B11, L18.19) wait for it. Until then the camera part of the
+picture in L18.2 stays as it is.
+
+- **One shared mount Fixed (built in)**, kind FIXED. There is no mount
+  row per camera and no `CameraLensFitting`. Nothing is hidden in the
+  mount drop-down: Fixed (built in) and the Unknown mount are offered
+  like every other mount (decision UP, round 86; replaces the "FIXED
+  hidden in the pickers" part of PM, no framework change).
+- **The camera points to its built-in lens(es)**: normal `CameraLens`
+  rows on the shared Fixed mount, linked by `CameraBuiltInLens` (camera
+  → built-in lens, with factory option yes/no, decision NM). A factory
+  alternative is linked the same way and marked as option.
+- **Generic lenses:** a camera with only a generic lens (e.g. a
+  "Meniskus") stores lens type, focal and aperture itself; no
+  `CameraLens` is created.
+- **Contaflex-type cameras:** the built-in lens via the camera link,
+  the interchangeable front elements as lenses on their ATTACHMENT
+  mount.
+- **Kit lens** (decision PM): the camera has an optional link "usually
+  sold with" to a `CameraLens`; a `CameraLens` has a tick "often sold
+  as kit lens".
+
+### L18.8 Shutters
+
+- **Normalised** (decision SH): `CameraLensShutterProducer` (a company
+  role, like the camera and lens producer roles, decision WM) →
+  `CameraLensShutter` (Compur, Copal …) → `CameraLensShutterSize`
+  (size, cell thread).
+- **Shutter options** on a lens on the mount Shutter
+  (`CameraLensShutterOption`: shutter size, years, certainty).
+- **No "without shutter" option** (decision CX: PM over SH). A barrel
+  lens is its own lens on the mount Barrel.
+- **Unknown shutter** (decision US): one shared shutter row "unknown"
+  with one size "unknown"; a lens that has a shutter we do not know gets
+  one option row pointing to it. No option row means no shutter
+  information at all.
+- **Producer of the unknown shutter** (decision USP, round 106): a
+  shutter always belongs to a shutter producer, so phase A4a creates a
+  company "unknown" (`PhotoEquipmentCompany` with one company name)
+  with the shutter-producer role. It owns the shutter "unknown" with the
+  size "unknown" (unknown values are real rows, KN). The producer stays
+  required on `CameraLensShutter`. photracs then has 326 companies (325
+  today in dev and snapshot, re-checked 2026-12-17; R0 keeps company
+  324).
+- **Option rows for the unknown shutter** (decision SR, confirms US):
+  every lens on the mount Shutter without a named shutter gets one
+  option row pointing to the shared unknown shutter. No shutter is
+  named today, so phase A4a writes **625** rows (one per lens on the
+  mount Shutter, L18.18); "about 400" holds only after the export's
+  shutters (B4). The 625 rows get certainty UNKNOWN and empty years
+  (USP).
+
+### L18.9 Makers, brands, companies
+
+- **One rule for producer, brand and builder** (decision PB):
+  - **producer** = the company whose name is on the lens;
+  - **builder** only when someone else made it (Voigtländer is the
+    producer, Cosina the builder);
+  - **brand** only for pure labels, not for a company of its own;
+  - name periods of the form "brand at …" in the source (e.g.
+    Voigtländer "Marke bei Rollei und anderen" 1972–1999, "Marke bei
+    Cosina" 1999–) map to brand ownership (decision MB, L18.18).
+- **Who made a lens: one clear set** (decision WM, read with PB):
+  - the **lens producer role** stays (same role pattern as cameras and
+    shutters);
+  - a **Brand** is added and filled only for pure labels (decision PB);
+    the model points to it as "sold under", the brand has owners and
+    licensees over time (`BrandOwnership`, kind OWNER / LICENCE,
+    decision MB);
+  - the **builder** per lens model (`CameraLensModelBuilder`): company
+    or text, years, certainty (decisions MB, WM), only when it differs
+    from the producer (decision PB);
+  - **licence** only as brand licence (BrandOwnership) and design
+    licence (model relation, L18.11); company relations have no licence
+    kind.
+- **Company relations** (decisions MB, RK): `CompanyRelation` with kind,
+  years and certainty. Kinds: TAKEOVER, MERGER, RENAME, CONTRACT,
+  DISTRIBUTION, plus SPIN_OFF and PARTNER (new in RK). Mapping of the
+  source kinds: L18.18.
+- Decision MB also asked for "maker vs trade brand" to be computed (a
+  20 % rule); WM does not repeat it. It needs the parked computed field
+  (L18.21).
+
+### L18.10 Constructions and patents
+
+- **Construction apart from the model** (decision LS):
+  `CameraLensConstruction`, shared by many models. It holds element and
+  group counts, construction type with certainty, features, designer,
+  patents, and the lens setup: surfaces (radius, thickness, glass nd/vd,
+  semi-diameter, stop, mirror, conic), aspheric coefficients, zoom
+  positions and gaps. No calculation results.
+- **The shared construction is the truth for "same glass"** (decision
+  SG). Model to construction is a link table
+  (`CameraLensModelConstruction`, kind OWN_DESIGN / TYPE_EXAMPLE,
+  certainty).
+- **Patent** is its own entity (decisions SG, MP): number, country,
+  assignee, inventor, filed and granted dates, PDF link. A construction
+  can have several patents (decision MD): the link table
+  `CameraLensConstructionPatent` (decisions MP, NM) holds construction,
+  patent and the example number in the patent (such as "Fig. 9").
+  Example: the Cooke triplet with GB 22607/1893 and US 540,122.
+  The patent key and number rules are in L18.18 (decision XF, P5).
+  A patent is not a source of kind PATENT: a source claim can point to
+  the `Patent` (decision SK, L18.13).
+- **Designer** as person or company (decision MD; details come as a
+  question).
+- **Construction type** (decision CT): one self-referencing tree table
+  (no parent = main type, any depth), master data with list and form.
+- **Features** (decision CT): symmetric, air-spaced/dialytic, cemented,
+  convertible set, soft focus, aspherical, ED, internal focusing, with
+  the codes `SYMMETRIC`, `AIR_SPACED`, `CEMENTED`, `CONVERTIBLE_SET`,
+  `SOFT_FOCUS`, `ASPHERICAL`, `ED`, `INTERNAL_FOCUSING` (decision VL);
+  many-to-many with the construction (the join entity
+  `CameraLensConstructionFeature`, as the code has no `@ManyToMany`).
+- **Bare constructions** (decision EG): the migration creates a
+  construction with only element and group counts for every model that
+  has counts and no construction.
+- **Link certainty from the source** (decision PC): table in L18.18;
+  refuted links become a note on the model with their source.
+
+### L18.11 Names, lines and model relations
+
+- **Name list per model** (decision ND): `CameraLensModelName`, kind
+  ENGRAVED / CATALOGUE / REGIONAL / CODE / FORMER, with years. The order
+  codes of a version are a list on the version: names of kind CODE that
+  point to their version (decisions VK, VT).
+- **Lens line** (decisions LM, SF, ML): a product line of one producer
+  (name, producer, years, note) with stored membership of lens models.
+  Line kinds SERIES and SYSTEM (decision ML). A group (such as "F
+  Autofokus") is a line of kind GROUP, the parent of its lines (decision
+  ML). Construction-type lines of the source ("bauart") become the
+  construction type (decision CT) of their models, not lines (decision
+  ML). Review 3 found three kinds of "line" in the source (series 219,
+  bauart 212, system 143; L18.18 says series 218, see L18.20).
+- **Source lines of kind `system`** (decision XF, P3): the photography
+  Claude sorts each of the 143 into exactly one of: a mount, a mount
+  generation, or a line of kind SYSTEM. When it is unclear, it becomes a
+  line with a note. The export lists each with the target it chose
+  (the 25 of the pilot makers first, all 143 with the full run).
+- **Line rule kinds are not data** (decision LKD, round 108; drops
+  LK). In knowhowAi `lines/*.yaml` the kinds tele (20), enlarger (11),
+  special (7), converter (6), wide (1) and macro (1) appear only under
+  `rules:` (46 rules, e.g. `cooke.yaml:17 {line: Tele, kind: tele}`);
+  the `lines:` entries have only the kinds series, system and bauart.
+  Such a rule *selects* lenses whose kind already is tele
+  (`lens_lines.py:102`), and photracs' model lens type equals the
+  source kind on all 7,789 models (checked on both DBs, 2026-12-17).
+  So a rule kind can never give or change a lens type. LK and its
+  request row are dropped; B10 imports only lines (review 11 F2).
+  *Superseded:* LK's "their members get the matching lens type where
+  they have none" (review 9 had already found it never applies).
+- **Model to model relation** (decisions SG, WM, MV):
+  `CameraLensModelRelation`, kind LICENSED / UNLICENSED_COPY / BRAND_ONLY
+  / TAKEN_OVER / UNCLEAR / SUCCESSOR, with certainty. Only for rebadge,
+  licence, copy or succession, or when no construction is known
+  (otherwise the shared construction says "same glass"). SUCCESSOR
+  (decision MV, round 106) links a model to the earlier model with the
+  same name and producer that it follows with a new optical design
+  (L18.5).
+- **Direction and partner** (review 9): "from" is the copy, the
+  licensee, the rebadge or the successor; "to" is the original. The
+  source often names only the partner's maker (B7: `copy_kind` 125,
+  `design_from` 121), so the "to" side is a model **or** only a
+  company (`toCompany`); one of the two is required.
+- **Small rules** (decision SF):
+  - The app shows the model's name. Other names (catalogue, engraved,
+    codes) are in the name list; edition words ("Gold FM") are the
+    lens's name addition.
+  - A collection item has exactly one of lens / camera / model set,
+    never none and never two.
+  - Serial number ranges belong to a company, optionally narrowed to a
+    model or a line (decision SN replaces this rule of SF; L18.15).
+  - "Producer" stays the word for roles everywhere; the mount's producer
+    is such a role link too (L18.6).
+  - A lens line is not a mount system, not a coupling generation (AI,
+    AI-S are mount generations) and not a construction type.
+
+### L18.12 Dating and certainty
+
+- **One certainty list for the app** (decision DC): `Certainty` with
+  SURE, PROBABLE, GUESSED, UNKNOWN. It replaces `MountCertainty`
+  (decision MC) and the source's other scales.
+- **Every `Certainty` field is required** (review 9, as ND2 for the
+  lens): NOT NULL with default UNKNOWN, on every entity that has one
+  (model dating, lens, company relation, model builder, model
+  relation, model construction, shutter option, collection item, and
+  the others of L18.2). Free texts such as the model `summary` and
+  `description` have no certainty.
+- **Years as ranges** (decisions DC, ND): "from" as earliest / latest
+  plus circa; "to" as earliest / latest plus ongoing; a dating reason;
+  on the model and on the lens. The version has its own years (VK, VF),
+  the lens the years on its mount (VF). The fields are the same on all
+  three levels (decision MDT, table below). **Rule between the three
+  levels** (decision YL): version and lens years are the facts; the
+  model years are the span of its versions (later a computed field,
+  L18.21). In phase A3a-1 each model gets one version whose dating
+  fields stay empty; the model dating stays the one to edit (decision
+  VY). When the export brings real versions with years (B3), the model
+  years become their span. Lens years stay empty until the export, and
+  the lens dating fields themselves come in phase B1 (decision IB); B1
+  replaces the lens's existing, always empty `from_year` / `to_year`
+  columns by them (review 9).
+  The source's `year_min` / `year_max` map to from earliest / from
+  latest (IB, to be confirmed in the export request R1). The built year of a collection item is a
+  range in the same way (decision BY, L18.15).
+- **Dating fields** (decision MDT, round 106): the same eight fields on
+  the model (phase A2b), the version (A3a-1) and the lens (B1):
+
+  | Field | Column | Type | Null | Default | Meaning |
+  |---|---|---|---|---|---|
+  | `fromEarliest` | `from_earliest` | integer (year) | yes | – | earliest year of first appearance |
+  | `fromLatest` | `from_latest` | integer (year) | yes | – | latest year of first appearance |
+  | `fromCirca` | `from_circa` | boolean | no | false | the from years are approximate |
+  | `toEarliest` | `to_earliest` | integer (year) | yes | – | earliest end year |
+  | `toLatest` | `to_latest` | integer (year) | yes | – | latest end year |
+  | `toOngoing` | `to_ongoing` | boolean | no | false | still made or sold |
+  | `datingCertainty` | `dating_certainty` | `Certainty` | no | UNKNOWN | how sure the dating is (L18.12 meaning) |
+  | `datingReason` | `dating_reason` | text, up to 255 characters | yes | – | why these years (free text) |
+
+  Rules on save: fromEarliest ≤ fromLatest; toEarliest ≤ toLatest;
+  fromEarliest ≤ toLatest; toOngoing = true needs empty to years. An
+  exact year is earliest = latest. Example, model 2361 "Elmarit-R 35 mm
+  f/2,8" (year 1964, year_to 1996, not doubtful in both DBs): 1964 /
+  1964 / false / 1996 / 1996 / false / SURE / empty reason. A model
+  without `year_to` gets empty to years and toOngoing false.
+- **`doubtful` is removed** after the migration (decisions DC, DF),
+  together with the model's old `year` and `year_to`, in phase A2d
+  (decision IB). Mapping tables: L18.18.
+- **The 1,691 year ranges** are imported now, in track A (phase A2b),
+  with dating certainty GUESSED; the export later adds circa, reason and
+  a better certainty (decision YI, replaces YR; L18.18).
+- **What the certainty levels mean** (decision VL, as in the export
+  brief A5), the same everywhere (records, fields, links):
+
+  | Certainty | When |
+  |---|---|
+  | SURE | a primary source (maker catalogue, maker website, patent, price list of the time), or two independent secondary sources, or the source catalogue marks the entry as confirmed (UM2) |
+  | PROBABLE | one good secondary source (Wikipedia, camera-wiki, thelensdb, a collector site), or a primary source that does not quite fit (another version, another market) |
+  | GUESSED | an inference (from neighbouring models, serial prefixes, name tokens) |
+  | UNKNOWN | the thing exists, but nothing is known about the value |
+- **Migrated certainties** (decision UM2): "not doubtful" in the
+  source catalogue becomes SURE without an extra field (mapping in
+  L18.18); the last clause of SURE above covers it.
+- **Sources remain the evidence** (decision DC, L18.13).
+
+### L18.13 Sources and evidence
+
+- **Sources as master data** (decision ND): `Source` (title, author,
+  link, kind).
+- **Source kinds** (decision SK): BOOK, ALMANAC, CATALOGUE, DEALER,
+  EXHIBITION, WEBSITE, DATABASE, OWN_OBSERVATION. There is no kind
+  PATENT: a source claim can point to a `Patent` (L18.10) instead.
+- **Every source field is a link to `Source`** (decision SK): e.g. the
+  source of a used-market price (L18.16), of an item's built year
+  (L18.15) and of a serial reference point (L18.15).
+- **Source claims** (decision ND): `SourceClaim` points to any record,
+  optionally a field, with page and note. A generic record link is the
+  preferred way; it is a parked framework concept (L18.21).
+- **`Source` comes before the claims** (review 9): the `Source` entity
+  itself (without claims) is built in B0, so that the source links of
+  B5 (market prices) and later phases can be filled; only
+  `SourceClaim` waits for B12. A web source is one `Source` per URL,
+  key `url:<URL>` (KS): each of the market price entries keeps its own
+  thelensdb page.
+
+### L18.14 Lens facts
+
+Decision LF (all now), placed by VF (round 69, replaces LF's "on the
+lens"), with VK and MD:
+
+- **On the version** (decision VF): years, filters (a list, decision
+  VT), lens hood, weight, dimensions, minimum focus, maximum
+  magnification, aperture blades and rounded blades, order codes (names
+  of kind CODE, decision VT), price when new (L18.16); the smallest
+  aperture `smallestAperture` next to the blades, and an optional
+  aperture scale `apertureScale`: F_NUMBER, RELATIVE_EXPOSURE or another
+  old scale (decision AN; review 5 example: the Goerz Dagor ring with
+  relative exposure numbers 3 6 12 24 48 96 192).
+- **On the lens** (decision VF): mount, generation, the years on that
+  mount, aperture mechanism, focus drive, stabiliser; with KF and AN
+  also focal and the largest apertures `largestApertureWide` /
+  `largestApertureTele` (e.g. "1 Nikkor 11–27.5 mm f/3.5–5.6": 3.5 and
+  5.6).
+- Plain numbers as fields grouped in the form; own tables for what
+  repeats (form N1): filter system, lens hood (code, e.g. HN-1), focus
+  drive, prices (L18.16).
+- On the model: converter factor.
+- **Built-in lens hood** (decisions XF, P4, and VNO): text in the
+  version's `note`, not a hood code. The source mentions it 4 times.
+- **Model-wide values from the source** (decision UF, round 88): the
+  source sometimes gives one value for the whole model, with no version
+  named. It fills the version only when the model has one version; with
+  several versions it is not placed on any of them but stays in the
+  import review list (L18.18). The Elmarit-R 35 mm f/2.8 is **not** such
+  a case (fourth data-readiness review): the page's 310 g,
+  0.3 m and 6 blades come from thelensdb [I], so they belong to version
+  1; version 3 has 305 g and 1:6 (0.17). thelensdb [I] also gives 7/5
+  elements and groups against 7/6 on the page, a real conflict.
+- Smallest aperture (decision MD; review 3 example: f/16, f/22): on the
+  version (decision AN, above).
+
+### L18.15 Collection items
+
+- **Collection item** (decision IT): one physical piece (a lens, a
+  camera or only a model), status OWNED / WISHED / SOLD, serial number,
+  engraving, wish reason. The wear field is called `condition`
+  (decision CI).
+- **Inventory as it really is** (decision CI):
+  - an inventory row with a count n becomes n items (e.g. "Mamiya
+    M645" count 3), with the source keys `item:<inventory page
+    path>#1` … `#n` (decision XI); photracs gets no page field, the path
+    lives only in the source key;
+  - optional link to the piece's own shutter (`CameraLensShutterSize`,
+    L18.8);
+  - free text "fitted with" (`fittedWith`) until the "fitted on" links
+    of decision MA come (e.g. a camera with a non-original lens);
+  - no `usedOn` for now: the inventory's usage values A / D / DAdapted
+    stay in the inventory file.
+- **Built year** (decision BY): a range (earliest / latest) with
+  certainty and source (a link to `Source`, decision SK), like decision
+  DC. The source can be "serial number" (decision SN).
+- **Serial number ranges** (decisions IT, SN): a serial table
+  (`SerialNumberRange`) belongs to a company (required), optionally
+  narrowed to a model or a line. It holds reference points
+  (`SerialNumberReferencePoint`: serial, year, source) and a method
+  TABLE or LINEAR (interpolation between the points). Example (review
+  5): Goerz reference points 30,000 = 1896 and 100,000 = 1900, linear.
+  This replaces the per-model-or-line rule of SF (L18.11).
+- **Accessories** in the collection: later, with "fitted on" links
+  between items (decision MA, replaces "now" of MD). Review 3 example: a
+  loose Copal 3 shutter among the 19 accessories of the user's
+  inventory.
+- **Value of an own piece:** `ItemPrice` on the collection item
+  (decisions IT, MU), **later, in its own topic** (decision IP, round
+  108): the values are in the private inventory folder, and the
+  snapshot DB is versioned in git. Owner/login later, as a separate table pointing to
+  the item (decision IT).
+
+### L18.16 Prices
+
+- **Price when new** as a list on the version (`CameraLensPrice`,
+  decision VF; LF had it on the lens; LF wins over LT per CX). Fields
+  (review 9): amount, currency, year, market (country), source (a link
+  to `Source`).
+- **Used-market prices** (decisions MD, MU): `CameraLensMarketPrice` on
+  the model: low, high, currency, date, source, optional version text.
+  The source has 3,877 used-market price ranges from thelensdb, keyed by
+  model (data review). The source of each entry is its own thelensdb
+  page, one `Source` per URL (L18.13).
+- **Prices are read directly** (decision XF, P6): phase B5 reads
+  knowhowAi `_tools/maps/lens-prices/*.yaml` itself; there is no export
+  file for prices. All 3,877 entries come from thelensdb and have the
+  same fields (date, name, url, used_usd, variant) and one price
+  format. 110 entries whose model is not in photracs are listed and
+  skipped. The 278 entries with `variant: true` keep their name text as
+  a note (the price's optional `versionText`).
+- Value of the user's own pieces: `ItemPrice` on the collection item
+  (decisions IT, MU; L18.15), later in its own topic (decision IP,
+  round 108).
+
+### L18.17 Scope: decided now, details later, still later
+
+- **Decided "all now", details as single questions** (decision MD C):
+  line kind and group, several patents with filed / granted, designer as
+  person or company, smallest aperture, milestone reason, used-market
+  prices, collection accessories. Settled in round 69: line kind and
+  group (ML, L18.11), patents (MP, L18.10), used-market prices (MU,
+  L18.16), accessories moved to later (MA, L18.15). *Superseded
+  (review 11):* "still to come as a question: designer as person or
+  company, milestone reason"; the export request asks for both (the
+  construction's `designer` as a person or a company, the model's
+  `milestone_reason`). The smallest aperture is settled by AN (L18.14).
+- **Model texts now, in English** (decisions DS, DS2): the model's
+  `summary` and `description` come with the export, in English (L18.4).
+  This replaces the "German/English texts" part of LT for these two
+  fields. Texts in more than one language stay later.
+- **Still later** (decision LT, the parts not replaced by CX, DS and
+  DS2): images (first), adaptation chains, computed optics results,
+  texts in more than one language; plus collection accessories with
+  "fitted on" links (decision MA). Each is its own topic when the core
+  model stands.
+
+### L18.18 Data sources and migration
+
+Counts from the rubber-duck reviews 3 and 4 and the data review of
+2026-12-16 (dev DB unless marked; the snapshot has one row less where
+the dev test rows of decision DD sit).
+
+**Where the data comes from.** The lens data in photracs is not an
+independent source: it is a lossy copy of the photography Claude's lens
+catalogue (knowhowAi), imported on 2026-12-14 by V0009 from a snapshot
+of 12.12. The losses: 210 newer lenses (178 Fuji held back by L5.6, 32
+added since), the 1,691 year ranges, the source notes of 2,316 models
+(2,404 in the source; they come with the export, LN), 7 duplicate ids
+in the source. Real conflicts are inside knowhowAi (lens YAML against
+thelensdb, pages, inventory) and between photracs' own `camera` table
+and the knowhowAi camera catalogue (78 of 439 matched cameras differ in
+the year, e.g. Mamiya 645E 1994 against 2000). Those are checked, not
+overwritten ("check, don't sync").
+
+| Source | What it holds | Size |
+|---|---|---|
+| photracs lens tables | copy of the catalogue (V0009) | 7,790 models, 11,312 lenses, 129 mounts, 325 companies, 581 company names, 322 lens producers |
+| photracs `camera` | the user's own older list | 503 cameras (500 with a year, 2 with a mount) |
+| knowhowAi lens YAML | master catalogue, one record per model, German free text mixed with fields | 323 makers, 8,006 records |
+| knowhowAi patents DB | patents, designs, surfaces, aspherics, zoom data, model–design links | 1,637 patents, 1,755 designs, 37,105 surfaces, 11,561 aspheric coefficients, 2,906 zoom positions, 11,541 zoom gaps |
+| knowhowAi catalogue pages | one page per lens, a fact list (blades, min focus, filter, weight …) | 8,169 pages |
+| thelensdb scrape | specs with a match file | 8,759 records, 4,376 matched safely |
+| knowhowAi camera YAML | cameras with `fixed_lens` | 2,597 makers, 30,741 cameras, 9,589 fixed-lens entries |
+| knowhowAi maker YAML (gantt) | name segments, relations, trade-brand flag | 2,781 makers, 3,303 segments, 486 relations |
+| knowhowAi lines | lens lines with assignment rules | 104 makers, 573 lines (series 218, system 143, bauart 212); plus 46 assignment rules with kind tele 20, enlarger 11, special 7, converter 6, wide 1, macro 1, which only filter by the lens type a member already has: not lines, not data (LKD) |
+| knowhowAi inventory | the user's pieces and prices | 156 items (72 lenses, 65 cameras, 19 accessories) |
+| knowhowAi lens prices | used-market ranges from thelensdb | 3,877 lenses |
+
+**How the data gets in** (decision DP): a structured English export
+(YAML) from the photography Claude, one row per model + mount +
+generation (now also + version), with years, specs, shutter options,
+certainty and source. photracs imports it by source key in numbered
+migrations into both databases, each area once (decision UR, below).
+No export exists yet (review 6). The
+export brief (parley topic lens-model-update, section Data readiness 2)
+proposes what to ask for, in this order (rules: our value lists, not German words; every
+fact row with `certainty` and `sources`; missing = absent key, never
+guessed; the existing source keys as ids):
+
+1. `lens_model_dating.yaml` (the dating fields of MDT) and
+   `lens_model.yaml` (the rest): year and year-to as ranges with
+   reason, certainty, names, builder, brand, model relations (with
+   SUCCESSOR, MV), format, image circle, converter factor, and the
+   English `summary` and `description` (DS, DS2, L18.4); the merge of
+   models that are really versions (MV, L18.5); the source `note` of
+   2,316 models (decision LN, round 108): each part goes into its field
+   (`dating_reason`, `dating_certainty`, `sources`, relations such as
+   SUCCESSOR, version facts), the rest becomes the English model
+   `note`, pure editorial history ("Einzelmodell aus dem früheren
+   Sammeleintrag …"; 289 notes mention "Einzelmodell") is dropped;
+   example `apo-summicron-r-90mm-f2-2002`: "ersetzt das Summicron-R
+   90 mm f/2 (1969); Jahr 2002 nach en/de Wikipedia" is a SUCCESSOR
+   relation plus a dating reason;
+2. `lens.yaml`, one row per model × mount × generation (and version):
+   focal, aperture, years as ranges, name addition, the lens facts of
+   L18.14, filter systems and order codes as lists (VT), smallest
+   aperture and aperture scale (AN), hood code, price when new, notes,
+   shutter options; replaces the free-text `variants`. Since VF most facts, the
+   filter, the hood and the price when new belong to the version, which
+   gets the version key of decision KS (Keys, below); the version has
+   an English `name` (VN, DS2) and a plain `note` (VNO);
+3. `mounts.yaml` (kind, flange, thread size, years, default format,
+   generations with years; also the kinds of Visoflex, Mamiya C and
+   Ricoh GXR, decision SM; `fujica-x` and `fujifilm-x` with their kinds,
+   decision XM) and `adapters.yaml` (only if the source has adapter
+   data; it has no adapter table today); `image_formats.yaml` comes
+   with `mounts.yaml`, which names `format:<slug>` as default format
+   (review 11 F6);
+4. `companies.yaml` (relations with our kinds, years, certainty) and
+   `brands.yaml` (the 36 trade brands with ownerships; "brand at …"
+   name periods as brand ownerships, PB); producer, brand and builder
+   by the rule of PB (L18.9);
+5. `constructions.yaml` (one per real design, shared ones merged), model
+   links with kind and certainty, `construction_types.yaml` (also after
+   1900), `patents.yaml` with filed and granted dates, construction–patent
+   links with example number (MP, NM);
+6. `shutters.yaml` (producer → shutter → sizes);
+7. `fixed_lenses.yaml` per fixed-lens camera, plus camera mounts and kit
+   lenses; waits for the cameras topic (CS, CM);
+8. `lines.yaml` (lines of kind SERIES / SYSTEM / GROUP with the parent
+   group, stored members and years, ML); the rule kinds tele, wide,
+   macro, enlarger, converter and special are rule filters, not lines,
+   and give nothing (LKD); the 143 `system` lines sorted into
+   mount, mount generation or SYSTEM line (XF, P3, L18.11);
+9. `sources.yaml` (one row per distinct source with the kinds of SK,
+   claims per record, a claim may point to a patent);
+10. collection: inventory and wishlist with catalogue ids, serial,
+    engraving, status, condition; a row with count n as n items, own
+    shutter, "fitted with" text (CI); serial tables per company with
+    reference points and method (SN).
+
+Used-market prices are not exported: phase B5 reads
+`lens-prices/*.yaml` directly (decision XF, P6, L18.16). **Every
+import prints "in = stored + listed as skipped"** (decision XF), so no
+row is lost without a trace.
+
+The brief's own file list and order are in "Keys and file order"
+below (decision KS); the list above is the content view.
+
+**One import per area** (decision UR, round 88; replaces the earlier
+idea of repeated merges with a review list of conflicts):
+
+- Each area (one export file, or one file part in the file order below)
+  is imported **once**. Afterwards photracs is the master for that
+  area and everything is editable in photracs; nothing is read-only
+  because it was imported.
+- A later update from knowhowAi is not a routine re-run: it is a new,
+  deliberate decision (what to take over, how to treat what was edited
+  in photracs since).
+- Every export file is kept as a snapshot in git next to the importer
+  (the importer, phase B0, former R7, L18.19), so the import can be traced and
+  repeated on a fresh database copy.
+- The **review list** stays, for the one import itself: rows that match
+  nothing by source key, conflicts with photracs' own data ("check,
+  don't sync", e.g. the camera years), and model-wide values that cannot
+  be placed on one version (decision UF, L18.14).
+- The **source keys** stay: they match the export rows on the one
+  import and keep every row traceable to its source afterwards.
+
+**Keys and file order** (decision KS, as in the export brief A3 and
+A9). The keys photracs already stores stay unchanged:
+
+| Thing | Column | Format | Example |
+|---|---|---|---|
+| Company / maker | `photo_equipment_company.source_key` | `maker:<maker id>` | `maker:leitz` |
+| Mount | `camera_lens_mount.source_key` | `mount:<id>`; the Unknown mount (53) gets `mount:unknown` once in A1a (XU) | `mount:leica-r`, `mount:shutter` |
+| Lens model | `camera_lens_model.source_key` | `lens:<catalogue id>` | `lens:elmarit-r-35mm-f2-8-1964` |
+| Lens (today model × mount) | `camera_lens.source_key` | `lens:<catalogue id>@<mount id>`, `@none` without a mount; A1a does not change these keys (XP), so `…@interchangeable`, `@none`, `@cine`, `@enlarger` and `@projection` stay and are used only in `replaces:` | `lens:zoom-nikkor-28-45mm-f4.5-1975@nikon-f` |
+
+New keys:
+
+| Thing | Format | Example |
+|---|---|---|
+| Version | `<model key>/v<n>`, n = 1, 2, 3 in time order, never renumbered; a version found later gets the next free number; one version = `/v1`; a model merged into another (MV) becomes `<surviving model key>/v<n>` with `replaces: <its old model key>` | `lens:elmarit-r-35mm-f2-8-1964/v3`, `lens:summilux-r-50mm-f1-4-1969/v2` replaces `lens:summilux-r-50mm-f1-4-1978` (example of the form; the export decides) |
+| Lens (new) | `<version key>@<mount id>#<slug of the generation key>`, plus `~<focal>` only when a series is split, plus `+cine`, `+enlarger` or `+projection` only when the application area is not CAMERA (decision XP); the old lens key is kept as "replaces" (to match on the one import and for traceability, UR) | `lens:elmarit-r-35mm-f2-8-1964/v3@leica-r#3-cam`, `lens:el-nikkor-150mm-f5.6-1972/v1@unknown#unknown+enlarger` |
+| Mount generation | `<mount id>#<slug>`; every mount has `#unknown` | `nikon-f#ai-s`, `leica-r#unknown` |
+| Construction | `construction:<design id>`; `construction:bare:<catalogue id>` for counts only | `construction:fr1471493_example01p` |
+| Patent | `patent:<country><number>`, number without leading zeros; the kind code is a separate field (XF, P5, below) | `patent:DE74437` |
+| Construction type | `ctype:<slug>` | `ctype:cooke-triplet` |
+| Lens line | `line:<maker id>:<line slug>` | `line:nikon:series-e` |
+| Brand | `brand:<maker id>` or `brand:<slug>` | `brand:voigtlaender` |
+| Shutter / size | `shutter:<slug>`, `shutter:<slug>:<size>` | `shutter:copal:3` |
+| Image format | `format:<slug>` | `format:24x36` |
+| Source | `source:<id>`, or `url:<URL>` for web sources | `source:gb-1893-22607` |
+| Collection item | `item:<inventory page path>`; a row with count n gives `#1` … `#n` (XI; e.g. "Mamiya M645", count 3) | `item:lenses/nikon-nikkor-28-45mm-f4.5/index.md` |
+| Camera | `camera:<camera id>` | `camera:agfa-silette-1953` |
+
+- **`replaces` on lens rows** (fourth data-readiness review): exactly
+  one new lens row per old lens key carries `replaces: <old key>`: the
+  lens of the earliest version **that continues that old model** on
+  that mount, with the earliest generation (review 11 F5: for a merged
+  model, MV, that is its own version `/v<n>`, not `/v1`). All other
+  lens rows of the model have no `replaces`, and neither have the
+  lenses of new models.
+- **New models** (fourth data-readiness review): a model photracs does
+  not have yet (e.g. the 4 newer Voigtländer lenses on `fujifilm-x` in
+  the pilot) comes as a full record (name, producer, kind and dating)
+  in `lens_model_dating.yaml`, marked `new: true`; its lenses have no
+  `replaces`.
+- **Split models** (fourth data-readiness review; two-aperture models
+  of VK): the existing key stays on one of the two models; the other
+  gets a new `lens:<catalogue id>` key with `split_from: <old key>`.
+  Its model record comes in `lens_model_dating.yaml` (review 11 F5, as
+  for `new: true`). Its lenses carry `replaces:` only where they
+  continue an old lens key.
+- **Merged models** (MV; review 11 F4): an extra model that becomes a
+  version of another gets no record of its own in
+  `lens_model_dating.yaml` / `lens_model.yaml`. Its years become the
+  `from` / `to` of its version; its names, constructions and line
+  memberships go on the surviving model. B3 moves **all** its children
+  (L18.19).
+- **Patent numbers** (decision XF, P5): the key is the country plus the
+  number without leading zeros (`patent:DE74437`). The kind code is a
+  separate field, given only where the source has it: 862 of the 1,166
+  real numbers have none, and it is never guessed. The raw number is
+  kept. Japanese era numbers (JPS…, JPH…; 11, plus
+  `jp2016-045314_ml`) stay as written. The 92 pairs written twice (e.g.
+  DE00074437 and DE74437C) are merged. The 471 design-id rows
+  (`…_example…p`, e.g. `jp1950-003066_example01p`) hold a Japanese
+  publication number (year and serial); the proposed key is
+  `patent:JP1950-003066` with an empty kind code. If the photography
+  Claude finds the number unreliable, there is no patent record and the
+  example number goes into the construction's `note` (question Q7 of
+  the request).
+- **Camera key** (decision KS): the `camera` table gets a source key,
+  filled once by a name match against the knowhowAi cameras (about 439
+  of 503 match). Year conflicts (78 of the matched cameras) are checked
+  and listed, not overwritten.
+- **File order:** one file at a time, mounts first: `mounts.yaml` (with
+  generations) together with `image_formats.yaml` (review 11 F6),
+  `lens_model_dating.yaml` (dating fields only),
+  `lens.yaml`, `lens_model.yaml` (the rest), `companies.yaml` and
+  `brands.yaml`,
+  `constructions.yaml` / `construction_types.yaml` / `patents.yaml`,
+  `shutters.yaml`, `cameras.yaml`, `lines.yaml`,
+  `sources.yaml`, `collection.yaml`.
+- **Pilot** (decision PL, round 106): five makers first (leitz, nikon,
+  voigtlaender, goerz, agfa; 927 source records). The pilot import is a
+  **test** on a copy of the database only. The full export contains all
+  makers, the pilot makers included, and is imported once (UR).
+- **Hand-back:** each file is written into the export folder; the reply
+  names its path, the number of records, and the source records left
+  out, each with the reason (so "in = stored + skipped", XF, can be
+  checked).
+- Details not fixed here are settled in this spec as the export phases
+  come (decision KS).
+
+**Value lists for the export** (decision VL, as in the export brief
+A4): the export uses our values, never the source's German words. Model
+names, line names and the name list stay as written in the source;
+version names, `summary`, `description`, notes and reasons are English
+(DS2).
+Certainty SURE / PROBABLE / GUESSED / UNKNOWN with the meaning of
+L18.12; lens type the existing list (ZOOM and ENLARGER stay, ZK, EK);
+application area CAMERA / ENLARGER / CINE / PROJECTION on the lens
+(AA); focal kind UNIFOCAL / VARIOFOCAL / RANGE / UNKNOWN; mount kinds
+of L18.6; lens note kinds COATING / FINISH / EDITION; name kinds
+ENGRAVED / CATALOGUE / REGIONAL / CODE / FORMER; model relation kinds
+LICENSED / UNLICENSED_COPY / BRAND_ONLY / TAKEN_OVER / UNCLEAR /
+SUCCESSOR (MV); company
+relation kinds as in the mapping below; brand ownership OWNER /
+LICENCE; construction link kind OWN_DESIGN / TYPE_EXAMPLE; construction
+features `SYMMETRIC`, `AIR_SPACED`, `CEMENTED`, `CONVERTIBLE_SET`,
+`SOFT_FOCUS`, `ASPHERICAL`, `ED`, `INTERNAL_FOCUSING` (L18.10); line
+kinds SERIES / SYSTEM / GROUP; source kinds BOOK / ALMANAC / CATALOGUE /
+DEALER / EXHIBITION / WEBSITE / DATABASE / OWN_OBSERVATION (SK);
+aperture scale F_NUMBER / RELATIVE_EXPOSURE / other old scales (AN);
+serial method TABLE / LINEAR (SN); collection status OWNED / WISHED /
+SOLD. The lists for aperture
+mechanism, focus drive and filter system, and the names of the other
+old aperture scales, come with the first export sample.
+
+photracs can do itself: copy surfaces, aspherics and zoom data 1:1; map
+the value lists below; parse name tokens (ED, IF, ASPH, VR, AF-S) and
+the thelensdb numbers.
+
+**Not in any source** (data review): per-lens years (0 of 11,312), image
+circle, mount default format and thread size, adapter table, shutter
+master data and sizes per lens, lens dimensions (except 263 pages) and
+rounded blades (except 96), price when new (except about 220), names of
+kind ENGRAVED / REGIONAL / FORMER, certainty of relations, builders and
+model dates, patent filed / granted dates (343 of 1,755 designs have a
+year), construction
+type for modern lenses, serial number ranges, the partner model of
+licence/copy relations (the source names only the maker), end-year
+ranges.
+
+**Facts of today that the migrations must respect** (review 4):
+
+- Both databases have the ledger at V0021.
+- `camera_lens_mount.kind`, `camera_lens.mount_certainty`,
+  `camera_lens_model.kind` and `camera_lens_model.focal_kind` have
+  column CHECK constraints; no foreign keys are declared. Review 4
+  assumed new values need a table rebuild. Review 6 tested on a snapshot
+  copy that a column swap is enough (ADD COLUMN with the new CHECK →
+  UPDATE → DROP COLUMN → RENAME COLUMN; V0012 already used DROP COLUMN);
+  no migration so far has rebuilt a table.
+- `spring.jpa.hibernate.ddl-auto=update` creates tables and columns on
+  start: every script is PRAGMA-guarded, as V0018 is.
+- Stored configuration names fields that move: focal / aperture 67
+  objects, `fromYear` 57, `yearTo` 8, `doubtful` 6, `mountCertainty` 4.
+  Some are Janino sources that call `getFocalMin()`, `getFocalMax()`,
+  `getFocalKind()` on the model (`lensModelFocalFromValid`,
+  `lensModelFocalToValid`, `lensModelHasFocalRange`); a moved getter
+  breaks only when the form is opened.
+- Tests pin counts (`LensDataTest`, `LensListTest`,
+  `LensConfigurationTest`, `YearRulesTest`,
+  `LockedSelectEvaluationTest`; UI tests `LensModelFocalKindTest`,
+  `LensFormsTest`, `YearPickerTest`, `ValidityRulesTest`, review 6);
+  phases that add or remove rows update them on purpose.
+
+**Mapping: `doubtful` → dating certainty** (decision DF). Then the flag
+is dropped. `doubtful` is set on 5,128 models.
+
+| Today | Dating certainty | Models (review 4) |
+|---|---|---|
+| doubtful, with a year | PROBABLE | 3,401 |
+| doubtful, with a range | GUESSED | 1,691 (ranges imported now, YI) |
+| doubtful, no year | UNKNOWN | 36 |
+| not doubtful | SURE (UM2: the catalogue marks it as confirmed) | the rest |
+
+**Mapping: mount certainty → certainty** (decision MC). The field
+keeps its name `mountCertainty` (IB). Phase A2a runs after A1a, so the
+script maps the counts after A1a (after R0, the same in both DBs): A1a
+deletes 15 CERTAIN Rollei duplicates and sets the mount certainty of
+all 666 lenses on the Unknown mount to empty, among them all 72 UNCLEAR
+lenses (they had no mount). UNKNOWN cannot be stored before A2a (the
+CHECK and `MountCertainty` have no such value, review 8), so A2a maps
+empty → UNKNOWN (IU). Checked with sqlite3 on the dev DB, 2026-12-16,
+and again on both DBs on 2026-12-17 (same counts):
+
+| Today | Certainty | Lenses today (dev) | Lenses after R0 and A1a |
+|---|---|---|---|
+| CERTAIN | SURE | 10,401 | 10,255 |
+| PARTLY | PROBABLE | 389 | 375 |
+| UNCLEAR | GUESSED | 72 | 0 |
+| empty | UNKNOWN | 450 | 666 |
+
+**Year ranges** (decision YI, replaces YR): the 1,691 models whose
+source has only `year_min` / `year_max` (never imported) get them now,
+in track A (phase A2), with dating certainty GUESSED; they are already
+structured in the source, so they do not wait for the export. The
+export later adds circa, the dating reason and a better certainty where
+it can justify one. The models split cleanly: exact year 6,062, range
+only 1,691, nothing 36. (YR had said: the ranges come with the export.)
+
+**Mapping: construction links** (decision PC), source certainty of
+`lens_design` links (relation "eigen"; "bauart" links are all
+"unbekannt", 209):
+
+| Source | Certainty | Links |
+|---|---|---|
+| sicher | SURE | 742 |
+| wahrscheinlich | PROBABLE | 338 |
+| zweifel | GUESSED | 165 |
+| unbekannt | UNKNOWN | 116 |
+| widerlegt (refuted) | not imported as a link: a note on the model with its source | 56 |
+
+**Bare constructions** (decision EG): element/group counts exist on
+4,861 models, a design only on 1,309; every model with counts and no
+construction gets a bare construction.
+
+**Mapping: company relation kinds** (decision RK), 43 German kinds in
+the maker YAML (counts from the data review):
+
+| Source kind | Target |
+|---|---|
+| Übernahme (74) | TAKEOVER |
+| Fusion (49) | MERGER |
+| Zulieferung (67), Lieferant (43), Zulieferer (30), Auftragsfertigung (34) | CONTRACT |
+| Vertrieb (20) | DISTRIBUTION |
+| Lizenz (36), Handelsmarke (10) | Brand (decision WM), not a relation |
+| Ausgründung (13) | SPIN_OFF (new) |
+| Partner (57), Kooperation | PARTNER (new) |
+| rare kinds (e.g. "Heirat", "Patentstreit") | a note on the company, with a review list |
+| name segments "Marke bei …" (brand at …, e.g. Voigtländer at Rollei 1972–1999, at Cosina 1999–) | brand ownership (decisions PB, MB), not a company name |
+
+**Unknown values** (decision KN): an Unknown mount (the renamed
+Interchangeable (general)) and one generation "unknown" per mount are
+real rows; the 522 lenses without a mount go to the Unknown mount
+(decision MK). The uniqueness rule is created by the migration and
+treats an empty focal as one value (889 lenses have focal kind
+UNKNOWN after R0; 890 on dev before R0).
+
+**Mount moves** (decisions PM, MK, FG, EC, PJ, UA, UM), lenses per mount from reviews 4 and 6 (identical in both databases):
+
+| Mount today | Lenses | Target |
+|---|---|---|
+| Barrel | 943 | stays, kind BARREL |
+| Shutter (leaf shutter) | 625 | stays, kind SHUTTER, shutter options |
+| Fixed (built in) | 258 | stays as the one shared Fixed mount (FG); 15 of them are a parser artefact (Rollei SLX/6000, duplicates of lenses on mount 112) |
+| Interchangeable (general) | 51 | renamed Unknown mount, kind UNKNOWN, source key `mount:unknown` (XU); its 51 lenses (44 CERTAIN, 7 PARTLY today) get mount certainty UNKNOWN too (IU; empty in A1a, UNKNOWN from A2a); lenses move where the real mount is found |
+| (no mount) | 522 | Unknown mount |
+| Enlarger | 55 | Unknown mount, lens application area ENLARGER, mount certainty UNKNOWN (UM); mount deleted (EC) |
+| Cine (small gauge) | 34 | Unknown mount, lens application area CINE, mount certainty UNKNOWN (UM); mount deleted (EC) |
+| M39 enlarger | 14 | stays, kind THREAD (EC); its 14 lenses get application area ENLARGER (EA) |
+| Attachment/front element | 25 | kind ATTACHMENT |
+| Canon EX, Contaflex front, Retina front | 4, 9, 9 | kind ATTACHMENT |
+| Visoflex, Mamiya C (TLR), Ricoh GXR | 11, 8, 5 | own mount of the right kind (they already have own mount rows; only the kind changes, review 6); the kind comes from the export's mounts file (SM); until then without a kind (IK; Mamiya C too, MCK) |
+| Projection/lantern | 4 | Unknown mount, lens application area PROJECTION, mount certainty UNKNOWN (UM); mount deleted (PJ) |
+| X-Mount | 0 | deleted in A1a with its 2 mount–producer rows (XM); no source key, no lenses, no cameras; the export brings `fujica-x` and `fujifilm-x` (B2) |
+| any other mount | – | lenses of lens type ENLARGER get application area ENLARGER (EA): 39 lenses (Leica screw mount 18, Barrel 12, no mount 7, Exakta 2) |
+
+Two lenses of one model that land on the Unknown mount stay two
+lenses, kept apart by their application area (decision UA, replaces the
+merge of UC): 2614 "Fernbildlinse f/5" (Cine + Interchangeable), 5476
+"Kynor 1 : 3,5" (Cine + Enlarger), 7438 "Wray Supar 1 : 3,5" (Enlarger
++ Projection). The Unknown mount then holds 666 lenses. All 666 get
+mount certainty UNKNOWN, the 51 already there included (decisions UM,
+IU); A1a leaves it empty, A2a writes UNKNOWN.
+
+**Application areas after A1a** (decision EA; checked with sqlite3 on
+a simulation of A1a over both DBs, 2026-12-17, same counts; no two
+lenses share model, mount and area). Rule in this order: mount 31 →
+CINE, 104 → PROJECTION, 41 → ENLARGER; then, only on lenses that are
+still CAMERA, ENLARGER where the model's lens type is ENLARGER or the
+mount is 67 (review 10); all others CAMERA.
+
+| Area | All lenses | Of them on the Unknown mount |
+|---|---|---|
+| CAMERA | 11,150 | 566 |
+| ENLARGER | 108 (55 from Enlarger, 14 on M39 enlarger, 39 by lens type) | 62 (55 + 7 without a mount) |
+| CINE | 34 | 34 |
+| PROJECTION | 4 (one of them has lens type ENLARGER) | 4 |
+| Total | 11,296 | 666 |
+
+**Dev test rows** (decision DD): the dev DB holds four rows made by the
+user after V0021: model 7790 "TestLensModel", lens 11312, lens
+producer 322 and camera producer 14 (both on company 324 "testCP001",
+years 2026–2026). Phase R0 (V0022) removes them first (decision IR,
+reverses DD's "later todo"); company 324 stays. After R0 the frozen
+counts are the same in both DBs.
+
+### L18.19 Phase plan (decided order IO, phases not yet started)
+
+**Decided order** (decision IO, round 93), from the implementation
+review of 2026-12-16 (rubber duck on the real code and both databases;
+it replaces the track A plan of review 6, which was written on the
+state of round 69). **No phase has started.** Counts were re-run with
+sqlite3 on the dev DB and the snapshot; where they differ, dev comes
+first. Both ledgers end at V0021, the next script is V0022. Rounds
+97–99 worked in reviews 7 and 8 (rubber ducks on the whole section and
+on this plan against the code): decisions EA, MCK, XM, VN, VY, ND2, FT,
+BK and XU (L18.29) and the review 8 fixes (A0 test helper and group
+codes, empty certainty in A1a, missing pinned tests, area NOT NULL, P1
+gaps, A3a-2 steps, A3c split). Counts were re-run on both DBs on
+2026-12-17. Round 106 worked in the final reviews 9 and 10: decisions
+MDT (dating field names, A2b), XT (X-Mount tests move in P1), VS (no
+"+" on the `lenses` list after A3c-2), USP (company "unknown", A4a),
+MV (model merge in B3), PL (pilot as a test) and the review 10 fixes
+(pinned tests with corrected lines, schema-drift test against
+`sqlite_master`, script-side assertions in A1a, rollback, estimates;
+L18.30). Round 108 decided the **run layout** (end of this section):
+the touch point T0, Runs 1–5 for track A and B-Runs 1–4 for track B,
+the commit rule CO, A4a / A4b at the end of Run 5 (AP), and LKD, MKN,
+IP and LN; the review 11 fixes are applied (L18.31).
+
+**Order** (IO): R1 (export request) in parallel; then P1, A0, A1a,
+A1b, A2a–A2d, A3a-1, A3a-2, A3b-1, A3b-2, A3c-1, A3c-2, A4a, A4b. A4
+needs only A1a, A2a and A0; it runs at the end of Run 5 (decision AP,
+round 108), so V0036 / V0037 stay in number order. Mock-ups first before A2c (dating block) and A3a-2
+(model form with two tables). R0 goes first (IR). A5 is dropped: UN
+says no empty lists.
+
+**Total:** 17 build phases plus R1, about 29–30 h, about four days at
+the CW51A pace (one to two hours per phase). Round 99 added about 3 h:
+P1 +0.5 h, A1a +0.5 h (X-Mount test fixtures), A3a-2 +1 h, A3c split
++1 h (review 8). Round 106 added about 2.5 h (review 10): P1 +1.5 h
+(the X-Mount test move of XT, about 70 references in 7 classes, and the
+`sqlite_master` drift test); A1a keeps 2.5 h (its X-Mount half hour
+moves to P1, the script assertions and pinned tests take it); A2d and
+A3c-1 +0.5 h each (pinned compile fixes). One UI run takes about 5 min;
+the fixed steps of every phase take about 20–30 min. Review 6 had said
+"about 6 sessions" for track A; that did not count `test-config.sql`,
+the UI tests or the expand / contract splits.
+
+| # | Phase | Script | Visible result | Size | Depends on |
+|---|---|---|---|---|---|
+| R0 | Dev test rows removed (IR) | V0022 | – | 0.5 h | – |
+| R1 | Export request sent (text only) | – | – | 0.5 h | – |
+| P1 | Safety net: compile guard, rule run, schema-drift test, pinned-test list, count pattern; X-Mount tests move to Pentax (XT) | – | – | 3 h | – |
+| A0 | Menu groups for today's 10 lists (UN, IC) | V0023 | grouped menu | 1 h | P1 |
+| A1a | Mount kinds and application area: schema and data | V0024 | Unknown mount with 666 lenses, 125 mounts, 11,296 lenses | 2.5 h | P1 |
+| A1b | Mount and lens screens for A1 | V0025 | kind on the mount form and list; area on the lens form and list | 1.5 h | A1a |
+| A2a | One certainty list (`Certainty`) on the lens | V0026 | SURE / PROBABLE / GUESSED / UNKNOWN drop-down | 1 h | A1a |
+| A2b | Model dating: new fields and data (expand) | V0027 | – (data only) | 1.5 h | A2a |
+| A2c | Model dating on the form, list and rules | V0028 | dating group on the model form | 2 h | A2b, mock-up |
+| A2d | Contract: drop model `year`, `year_to`, `doubtful` | V0029 | Doubtful column gone | 1.5 h | A2c |
+| A3a-1 | Versions and generations: schema and data | V0030 | – | 2 h | A1a, A2d |
+| A3a-2 | Versions and generations on the screens (UV, UE) | V0031 | versions table, version form, generation select | 2.5–3 h | A3a-1, mock-up |
+| A3b-1 | Focal and aperture on the lens: data and key index | V0032 | – | 1.5 h | A3a-1, P1 |
+| A3b-2 | Focal and aperture: screens and rules move to the lens | V0033 | focal fields on the lens form and list | 2 h | A3b-1 |
+| A3c-1 | Contract: drop the model focal fields and focal / aperture text (FT) | V0034 | model form without focal | 1.5 h | A3b-2 |
+| A3c-2 | Contract: drop `lens.model_id` (IL) | V0035 | lenses read-only on the model form; no "+" on the `lenses` list (VS) | 2 h | A3c-1, A3a-2 |
+| A4a | Shutter tables, company "unknown", unknown shutter, 625 option rows (USP) | V0036 | – | 1.5 h | A1a, A2a |
+| A4b | Shutter screens: option table, shutters list | V0037 | option table on Shutter lenses | 1.5 h | A4a, A0 |
+
+**Every phase** also does these steps (not repeated below). **Step 0
+(decision BK):** stop the dev backend on port 8090 first (check with
+`pgrep -f CyrodracsApplication`). It runs with `spring-boot:run` and
+devtools, so `./mvnw test` recompiling `target/classes` would restart
+it, and old code would re-add dropped columns (review 8). Start it again
+only at the end, after both DBs are migrated. Then: run the
+script with `--dry-run`, then for real on **both** DBs (dev and
+snapshot, `tools/apply-migrations.sh`); `./mvnw test`, `flutter test`
+(only when Flutter changes), `photracs_tests_ui/run.sh`; the spec
+status here and `cyrodracs_docs/build.sh check`; the `snapshot.txt`
+line; a findings file. **One commit per phase and repo**, framework
+and app apart, the snapshot in `photracs_tests_ui`, only on command
+(IB): pressing Start for a run is the command for the commits of
+exactly that run's phases, and each phase commits only when all its
+checks are green; push is a separate word (decision CO, round 108;
+run layout below). Each script copies V0019's `Db` helper (with `Db.move`, because
+row id sets the order of elements, columns and menu nodes) instead of
+importing a shared helper, so the ledger checksum covers it. Scripts
+find config rows by code and parent, never by a fixed id: the ids of
+some rows differ between dev and snapshot (review 8). Java
+change, both DBs and the snapshot go together in one phase; the
+backend is never started in between (with `ddl-auto=update` old code
+re-adds dropped columns, and a removed enum constant still in a DB
+stops Hibernate). Backend and UI tests both run on a snapshot copy
+**plus `photracs_tests_ui/snapshot/test-config.sql`**, so every phase
+that moves a field also edits test-config. **Rollback** (review 10):
+`apply-migrations.sh` backs up each DB before its first pending script
+(`cyrodracs_db/backups/…_pre_V00NN.db`); a rollback restores both
+backups, runs `git restore` in each repo and keeps the backend
+stopped. A1a (deletes) and A2d, A3c-1, A3c-2 (drops) can be undone only
+this way. **No data edits in dev during track A**: the frozen dev counts
+fail otherwise (it happened once after V0021); each script prints the
+difference when a count does not match.
+
+**Preparation.**
+
+- **R0 Dev test rows removed — V0022** (decision IR; reverses DD's
+  "later todo").
+  - Goal: dev and snapshot hold the same rows, so no script needs a
+    "+1 on dev" offset. The user sees nothing.
+  - Steps: V0021's pattern (each row checked by id and values, children
+    first): lens 11312, model 7790 "TestLensModel", lens producer 322,
+    camera producer 14. Company 324 "testCP001" stays (in both DBs,
+    used by tests). Nothing to do on the snapshot.
+  - Tests: none change (tests run on the snapshot).
+  - Done when: dev counts = snapshot counts (7,789 models, 11,311
+    lenses, 321 lens producers, 13 camera producers); both ledgers hold
+    V0022.
+- **R1 Export request (no code).**
+  - Goal: start the longest lead time now, in parallel to track A.
+  - Steps: send the brief (five-maker pilot, file order KS, L18.18) with
+    the added questions: what the source's `year_min` / `year_max`
+    mean (IB maps them to from earliest / from latest, to be confirmed
+    here); the kinds of the small mounts Visoflex, Ricoh GXR and Mamiya
+    C (IK, SM, MCK), and that `fujica-x` and `fujifilm-x` come with
+    their kinds (XM). The key spelling (area suffix, Unknown mount key,
+    item keys, patent keys) is settled by us (XP, XU, XI, XF) and only
+    stated in the request; prices are not requested (XF, P6). Also in
+    the request (round 106): the English model `summary` and
+    `description` with their skip rules (DS, DS2); English version
+    names (DS2) and the version `note` (VNO); the merge-or-SUCCESSOR
+    rule for models that are really versions (MV); the dating fields
+    of MDT; the pilot as a test import (PL); the `replaces` rule, new
+    and split models, the file names `lens_model_dating.yaml` /
+    `lens_model.yaml` and the hand-back format (L18.18). Round 108
+    adds: the source notes into their fields (LN), what a merged
+    model's records hold and which file a split model's record comes
+    in (review 11 F4, F5); it drops `focal_text` (F1, FT) and the
+    line-kind row (LKD).
+  - When: at T0, before Run 1 (run layout below), so its lead time runs
+    parallel to all of track A.
+  - Done when: sent; the parley topic notes the date.
+- **P1 Safety net** (former R3, R5, R6; no script).
+  - Goal: a moved getter or binding fails a test, not a form the user
+    opens.
+  - Steps: new backend test `StoredExpressionsCompileTest`: every stored
+    `Expression` body through `CompileCheckService.check(...)`, the 23
+    of the app config (21 INJECTABLE_CLASS, 2 INJECTABLE_SNIPPET, same
+    in both DBs) **and** the 10 of `test-config.sql` (ids from 100000);
+    it also asserts that `ConfigIntegrityChecker` reports no issues for
+    any form, with an allow-list of exactly one known warning today
+    (LIST_VIEW_EXPRESSION_FILTER on the test view
+    `e2eExpressionProvider`, review 8). A compile check does not catch
+    a wrong entity cast (`(CameraLensModel) …getEditorEntity()` left on
+    `lensForm` compiles, then fails at runtime), so a second test runs
+    every validity and visibility rule of every app form once on one
+    stored record (it generalizes
+    `YearRulesTest.everyStoredRecordPassesEveryRuleOfItsForm`). A third,
+    schema-drift test (like `SeederTypesMatchSnapshotTest`) has two
+    parts: (a) it compares the tables and columns of the snapshot file
+    with the test copy after Spring has started, which catches a column
+    that `ddl-auto=update` added; (b) it compares the entity
+    annotations (`@Index` and `@UniqueConstraint`, names and columns)
+    with the indexes in `sqlite_master`, which catches an index the
+    entity declares but no script created. Hibernate does not add
+    unique constraints to existing SQLite tables
+    (`DataFormPersistenceService:607`), so a file compare alone sees
+    nothing (review 10). Today `CameraLensMount2CameraProducer`
+    declares a `@UniqueConstraint` (`CameraLensMount2CameraProducer.java:7`)
+    that neither DB has: it goes on the test's allow-list. A3b-1
+    adds `uk_camera_lens_key` to it: SQLite reports the expression
+    column `ifnull(focal_min,-1)` with cid −2 and no name
+    (`pragma_index_info`), so the entity's `focal_min` cannot match
+    (review 11 F7).
+    Frozen counts: a fixed dict per DB in each script (V0018
+    `EXPECTED`); with R0 there is no dev offset. The pinned tests per
+    phase are listed in the phase blocks below.
+  - **X-Mount test move** (decision XT, round 106): the tests that use
+    mount 3 "X-Mount" move to Pentax here, before A1a, as a tests-only
+    step that is green on today's data; A1a stays a pure data phase.
+    Pentax has the same shape as Fujifilm today: mapping 5 → its own
+    Pentax K (`mount:pentax-k`) and mapping 2 → M42 (invented by Zeiss
+    Ikon) (checked in both DBs, 2026-12-17). Where a test uses Pentax K
+    as the "foreign" mount today, it takes Nikon F (mount 4) instead.
+    Concerned (about 70 references in 7 classes, review 10):
+    `KnownRows.X_MOUNT_ID` (deleted), `GridDataEndToEndTest`,
+    `FilteredEntitySelectEndToEndTest` (e.g. `:157–159`),
+    `PickerCandidatesEndToEndTest` (the "invented by" sets at `:122`,
+    `:214`, `:233`, `:284`, `:316`, `:345`),
+    `PendingDotPathResolverServiceTest:154–173`,
+    `FujiLensMountInsertTest:29,42,49`, `SearchableSelectTest:111–115`
+    (Fujifilm's 2 mappings) and UI `ParentChildTest:76,91` ("Pentax K
+    (Pentax)").
+  - Done when: the test is green on today's data and turns red when a
+    body calls an unknown getter (checked once by hand); no test names
+    X-Mount or `X_MOUNT_ID`.
+- **R2, R4, R7.** R2 (decide the open points) is done by rounds 72–93.
+  R4 (shared column-swap helper) is replaced by a copy of the helper in
+  each script (ledger checksum, above). R7 (export importer) moves to
+  track B as **B0** (IB): it cannot be tested without the real sample.
+
+**Track A: today's data.**
+
+- **A0 Menu groups — V0023** (UN, IC).
+  - Goal: the menu shows groups before new lists arrive.
+  - User sees: today's 10 lists in groups: Lenses (lenses, lensModels),
+    Mounts and shutters (cameraLensMounts, lensMountMappings),
+    Companies (companies, cameraProducers), and the 8th group
+    **Cameras** (cameras, Nikon, Minolta, Chinon Cameras; IC).
+  - Steps: ViewNodes of ViewNodeType `GROUP` with a ViewNodeLabel under
+    the root, with the codes `grpLenses`, `grpMounts`, `grpCompanies`
+    and `grpCameras` (the codes `lenses`, `companies` and `cameras`
+    already exist, and view codes must be unique); re-parent the ten
+    list view nodes, found by code (today ids 21, 22, 35, 48, 61, 73,
+    103, 172, 211, 239 in both DBs). No `Db.move`: after A0
+    the root holds only the 4 groups (and `e2e` in tests), and the order
+    inside each group already follows the ids (review 8). No production
+    Java or Flutter change (GROUP already works, `app_view.dart`).
+  - Tests: backend `LensModelFormTest:85` reads
+    `getViewTree().get(code)`, which holds only root nodes; its helper
+    must search recursively, as `ViewNodeAllowAddTest:25` does (review
+    8). `AppLoadsTest:40–47` checks only root codes: it walks the
+    children too (review 10). UI `LensListTest:43` pins the first four menu codes and
+    changes; check that the testkit's `EntityList.open` still reaches
+    every node (the menu is a `ListView`, off-screen nodes may have no
+    semantics node).
+  - Done when: all UI tests are green and the walk-through reaches every
+    list.
+- **A1a Mount kinds and application area: schema and data — V0024**
+  (PM, MK, EC, FG, PJ, AA, UA, UM, IU, IK, EA, MCK, XM, XU, XP, ND2).
+  - Goal: every lens has a mount and an application area; the mount
+    kind only says how a lens attaches.
+  - User sees: mount 53 is "Unknown mount" with 666 lenses; 125 mounts
+    (X-Mount is gone); the 15 Rollei duplicates are gone; 7 mount
+    mappings instead of 9.
+  - Steps (one transaction): PRAGMA-guarded `application_area`
+    **NOT NULL DEFAULT 'CAMERA'** with CHECK (CAMERA, ENLARGER, CINE,
+    PROJECTION) (ND2; SQLite accepts it, existing rows get CAMERA and a
+    NULL insert is refused, review 8); areas in this order: mount 31 →
+    CINE (34), 104 → PROJECTION (4), 41 → ENLARGER (55); then, only
+    `WHERE application_area = 'CAMERA'`, ENLARGER for every lens on
+    mount 67 "M39 enlarger" (14) and every lens whose model has lens
+    type ENLARGER (39: Leica screw mount 18, Barrel 12, no mount 7,
+    Exakta 2; EA; the one ENLARGER-type lens on Projection stays
+    PROJECTION, review 10); all others CAMERA. Totals: CAMERA
+    11,150, ENLARGER 108, CINE 34, PROJECTION 4 (L18.18). Delete the 15
+    lenses on Fixed (43) whose model also has a lens on Rollei SLX/6000
+    (112), all CERTAIN; drop `uk_camera_lens_model_mount`; move the 522
+    mountless lenses and those of 31 / 41 / 104 to mount 53 (51 + 522 +
+    55 + 34 + 4 = 666); **set the mount certainty of all 666 to empty
+    (NULL)**, the 51 already there included: UNKNOWN cannot be stored
+    yet, A2a maps empty → UNKNOWN (IU, review 8); create
+    `uk_camera_lens_model_mount_area` (model, mount, area; no
+    duplicates, checked); column swap of `camera_lens_mount.kind` to
+    BAYONET, THREAD, BARREL, SHUTTER, ATTACHMENT, FIXED, UNKNOWN,
+    ADAPTER_SYSTEM, **NULL allowed** (IK); 13 / 25 / 33 / 107 →
+    ATTACHMENT, 67 M39 enlarger → THREAD, 53 → UNKNOWN; Visoflex (124),
+    Ricoh GXR (108) and Mamiya C (75, MCK) stay **without a kind** until
+    the export's mounts file (IK, SM); rename 53 to "Unknown mount" and
+    set its source key `mount:unknown` (XU); delete the two rows of
+    `camera_lens_mount_2_camera_producer` that point to mount 3 (ids 6
+    → Fujifilm, 9 → "testCP001"), then mount 3 "X-Mount" (XM); delete
+    mounts 31, 41, 104. The lens source keys are **not changed** (XP):
+    `@interchangeable`, `@none`, `@cine`, `@enlarger` and `@projection`
+    stay and serve only as `replaces:` of the export. **The script
+    asserts the removal itself** (review 10): it holds the frozen list
+    of the 15 deleted lens ids, checks before the delete that exactly
+    these 15 match the rule, and checks after it that the count went
+    from 11,311 to 11,296 and every other id is still there.
+  - Java: `CameraLensMountKind` + ATTACHMENT, UNKNOWN, − ENLARGER,
+    CINE, OTHER (only with both DBs migrated); new enum
+    `ApplicationArea`, field `CameraLens.applicationArea` (required,
+    default CAMERA, ND2); the entity's `@UniqueConstraint` follows the
+    new index. Docs: `domainEntities.md`, `framework-vs-app.md`,
+    regenerate the GraphQL schema (`build.sh schema`; `CameraLensMount`
+    is a GraphQL type).
+  - Tests: pinned `LensDataTest:40` (129 → 125 mounts), `:41` (128 →
+    125 mounts with a source key), `:43` (11,311 → 11,296 lenses), `:44`
+    (522 → 0 without a mount) and `:76–80` (Metrogon: now mount 53 with
+    an empty certainty, not "no mount" and UNCLEAR); `LensListTest:80–83`
+    expects 522 lenses without a mount and then reads `.get(0)`, so it
+    is rewritten, not only given a new number; `LensListTest:57,63–64`
+    (11,311 → 11,296); `LensConfigurationTest:137` and
+    `LockedSelectEvaluationTest:39` (129 → 125); `YearRulesTest:127`
+    (2 × 11,311 → 2 × 11,296); `LensConfigurationTest:161–169`
+    (`aLensWithoutMountRendersWithoutError`: the lens moves to "Unknown
+    mount", so the mount cell is no longer empty and the caption gains
+    " (Unknown mount)", review 10). The X-Mount test fixtures have
+    already moved to Pentax in P1 (XT). New tests (XP, review 8 and
+    10): (1) no lens has an empty application area; (2) the 15 deleted
+    ids are absent and the lens count is 11,296 (JUnit runs on the
+    migrated snapshot and cannot see "before": the "before" part is
+    asserted by the script, above). Also: kinds per mount; the 666
+    lenses on the Unknown mount all have an empty certainty; areas
+    11,150 / 108 / 34 / 4. UI `LensListTest:50` (11,311 → 11,296).
+  - Done when: both DBs report the frozen counts (lenses 11,296, mounts
+    125, mount mappings 7, Fixed 258 → 243, none without a mount, areas
+    as above); tests green; `apply-migrations.sh --check` shows nothing
+    pending.
+- **A1b Mount and lens screens — V0025.**
+  - Goal: what A1a changed can be seen and edited.
+  - User sees: kind, flange and years on the mount form and list;
+    application area on the lens form and list; mount required on the
+    lens form.
+  - Steps: the mount form `cameraLensMount` has only name and producer
+    today, so new SELECT `kind`, INPUT_NUMBER `flangeMm`, YEAR_PICKER
+    `fromYear` / `toYear` and their columns in `cameraLensMounts`; on
+    `lensForm` a SELECT `applicationArea` with a `Mandatory` row (ND2,
+    review 8), and a `Mandatory` row on
+    `mount` (else a UI-made lens without a mount slips past the unique
+    index, NULLs are distinct in SQLite); column `col_applicationArea`
+    in `lenses`. Labels stay element codes (form layout is CW51B).
+  - Tests: backend form tests for the options of `kind` and
+    `applicationArea`; UI `LensFormsTest` picks an area, the
+    walk-through fills the mandatory mount. If the new mount `fromYear`
+    / `toYear` pickers get year rules, `YearRulesTest:127–128` gains a
+    `cameraLensMount` entry (review 10).
+  - Done when: kind and area save from the forms; walk-through green.
+- **A2a One certainty list on the lens — V0026** (MC, UD).
+  - Goal: `Certainty` (SURE, PROBABLE, GUESSED, UNKNOWN) replaces
+    `MountCertainty`; the field keeps its name `mountCertainty` (IB).
+  - User sees: the lens form drop-down SURE / PROBABLE / GUESSED /
+    UNKNOWN.
+  - Steps: column swap of `camera_lens.mount_certainty` to **NOT NULL
+    DEFAULT 'UNKNOWN'** (ND2): CERTAIN → SURE, PARTLY → PROBABLE,
+    UNCLEAR → GUESSED, empty → UNKNOWN. Counts after A1a (with R0, same
+    in both DBs, re-checked 2026-12-17): SURE 10,255, PROBABLE 375,
+    GUESSED 0 (all 72 UNCLEAR lenses had no mount), UNKNOWN 666 (the
+    666 that A1a left empty).
+  - Java: enum `Certainty`; `CameraLens.mountCertainty` of type
+    `Certainty`, required, default UNKNOWN (ND2); `MountCertainty.java`
+    deleted; a `Mandatory` row on the lens form's certainty select.
+    Docs as A1a.
+  - Tests: pinned `LensConfigurationTest:260`, `EnumOptionsTest:37,61`,
+    `LensDataTest:52`, `LensDataTest:78` (Metrogon: empty after A1a,
+    UNKNOWN after A2a), `LensEntitiesRoundTripTest:77,85`
+    (`MountCertainty.PARTLY` does not compile once the enum is
+    deleted); UI `LensFormsTest:79–80,86`, `EnumOptionsTest:44–54`;
+    test-config form `e2eLensFields` (binds `mountCertainty`, line
+    260). Docs also: `docs/dev/workflows/forms.md:170` lists `CERTAIN`,
+    `PARTLY`, `UNCLEAR` (review 10).
+  - Done when: the counts match and the four option tests read
+    SURE…UNKNOWN.
+- **A2b Model dating: expand and data — V0027** (DC, DF, YI, UM2).
+  - Goal: model years become ranges with reason and certainty; the old
+    fields stay for one phase. The user sees nothing yet.
+  - Steps: PRAGMA-guarded model columns of decision MDT (table in
+    L18.12): `from_earliest`, `from_latest`, `from_circa` (NOT NULL
+    DEFAULT 0), `to_earliest`, `to_latest`, `to_ongoing` (NOT NULL
+    DEFAULT 0), `dating_certainty` (NOT NULL DEFAULT 'UNKNOWN', CHECK
+    over `Certainty`), `dating_reason` (varchar(255)). Exact year →
+    `from_earliest` = `from_latest` (6,062); `year_to` → `to_earliest`
+    = `to_latest` (1,639); the 1,691 ranges from
+    `tools/migrations/lenses/lenses.sqlite` (sha-pinned like V0009),
+    `year_min` / `year_max` → **`from_earliest` / `from_latest`** (IB,
+    asked in R1); the 13 models that also have a `year_to` (e.g. 5273)
+    are listed for review. Among them the two Rikenon-P zooms 5273
+    `rikenon-p-35-200mm-f4-5.6-1984u` and 5279
+    `rikenon-p-75-300mm-f4.5-5.8-1984u` (`year_min` 1984, `year_max`
+    1999, `year_to` 1987; the source's `dating` reads "… bis Ende der
+    Rikenon-P-Objektive um 1999", so here `year_max` is an end bound)
+    get from latest 1999 after to latest 1987. The MDT rules let this
+    pass; **no rule fromLatest ≤ toLatest is added** (A2b and
+    `YearRulesTest` would fail); R1 asks about them (Q1, review 11
+    F9). `from_circa` and `to_ongoing` stay false
+    for all (the export adds them, B1). Dating certainty: SURE 2,661,
+    PROBABLE 3,401, GUESSED 1,691, UNKNOWN 36. **Fallback** (review
+    10): A2b does not wait for the R1 answer; if R1 reads `year_min` /
+    `year_max` differently, a new script corrects the 1,691 rows (the
+    source file is pinned in git). **No lens dating fields here**: they
+    come in B1 (IB, UL).
+  - Java: the eight fields on `CameraLensModel` (`datingCertainty`
+    required, default UNKNOWN; the two booleans default false).
+  - Tests: counts per certainty; earliest = latest for exact years;
+    the save rules of MDT hold on every model;
+    `LensEntitiesRoundTripTest`.
+  - Done when: frozen counts match; every model has a dating
+    certainty.
+- **A2c Model dating on the form — V0028.** Mock-up first.
+  - Goal: the model form edits ranges, not `year` / `yearTo` /
+    `doubtful`.
+  - User sees: a dating block on the model form (8 fields, in mock-up
+    order); dating certainty instead of the Doubtful column.
+  - Steps: replace `lensModelForm` elements `year`, `yearTo`,
+    `doubtful` and the rules `lensModelYearValid` /
+    `lensModelYearToValid` (`Db.move` for the rest) by the save rules
+    of MDT (fromEarliest ≤ fromLatest, toEarliest ≤ toLatest,
+    fromEarliest ≤ toLatest, ongoing only with empty to years); swap
+    the columns
+    in `lensModels`; change `model.year` in `lenses`; the caption
+    `lensModelCaption` (template and sort field use `year`);
+    test-config e2eValidity (`year`, `yearTo` and their bodies) and
+    e2eYearPicker.
+  - Tests: pinned UI `BooleanCellsTest:37–39` (reads `doubtful`: move
+    to another boolean), `YearPickerTest`, `YearFieldsTest`,
+    `ValidityRulesTest`, `LensListTest:69` (caption with year),
+    `WalkThroughTest:52–53` (hints `lensModelForm.year` and `yearTo`);
+    backend `YearRulesTest`, `YearPickerTypeTest`, `ValidityRuleTest`,
+    `LensModelFormTest:75–77` (element list with year / yearTo /
+    doubtful), `:90–95` (Year and Doubtful headers), `:104–106` (year
+    pickers), `LensConfigurationTest:111–116` (sorts `lensModels` by
+    year; corrected from `:117–121`, review 10), `:142` (caption regex
+    `\(\d{4}\)`) and `:200–223` (`aNewModelIsSavedWithItsPendingLenses`
+    sends `"year"` and `"doubtful"` to `lensModelForm` and asserts
+    `getDoubtful()`), `LensListTest:61` (row key `model.year`);
+    `YearPickerTypeTest:91–98` and `ValidityRuleTest:69–70,135,155–156,181`
+    are rewritten here; P1 guard (review 8).
+  - Done when: no stored binding, column, template or body names the
+    model's `year`, `yearTo` or `doubtful` (grep both DBs and
+    test-config).
+- **A2d Contract: drop model `year`, `year_to`, `doubtful` — V0029**
+  (IB).
+  - Steps: DROP COLUMN × 3; the Java fields go in the same commit.
+    Nothing is lost (all 1,727 models without an exact year are
+    doubtful).
+  - Tests: pinned `LensDataTest:56`, `LensDataTest:80` (`getDoubtful`),
+    `LensEntitiesRoundTripTest:63–64,70,95,96,105`; and
+    `YearPickerTypeTest:91–98`, `ValidityRuleTest:69–70,135,155–156,181`
+    if A2c did not already rewrite them (compile failures once the Java
+    fields go, review 10).
+  - Done when: the columns are gone in both DBs; tests green.
+- **A3a-1 Versions and generations: schema and data — V0030** (VK, VA,
+  KN, YL, LV). The user sees nothing yet.
+  - Steps: tables `camera_lens_version` (with an optional `name`, VN,
+    an optional `note`, VNO, and the same eight dating columns as the
+    model, MDT, A2b),
+    `camera_lens_mount_generation` as Hibernate exports them (`IF NOT
+    EXISTS`, the V0007 way); version source key `<model key>/v1`,
+    **name empty** (VN) and **dating fields empty** (VY: the model
+    dating stays the one to edit); generation "unknown", key `<mount
+    id>#unknown` (every mount has a source key after A1a: X-Mount is
+    deleted, XM); lens gets `version_id`, `generation_id`,
+    `name_addition` (PRAGMA guard). Data: 7,789 versions, 125
+    generations, every lens → its model's version and its mount's
+    unknown generation; the lens keeps `model_id` (LV).
+  - Java: `CameraLensVersion` (with `name` and `note`, optional, VN,
+    VNO; the dating fields as on the model),
+    `CameraLensMountGeneration` and repositories; `CameraLens.version`
+    and `CameraLens.generation` stay **optional in Java** until A3a-2
+    (else `LensEntitiesRoundTripTest`, lenses made at `:75`, `:129`,
+    `:133`, breaks here, review 10); `DataFormEntityType` +2,
+    `_kEntityValues` +2, `descriptions.yaml` +2 (else `check` fails);
+    regenerate the GraphQL schema (`build.sh schema`:
+    `DataFormEntityType` is in `schema.graphqls`, review 10). No GraphQL
+    `addType`.
+  - Tests: every lens has a version of its own model and a generation
+    of its own mount.
+  - Done when: 0 lenses without a version or generation, 0 whose
+    version belongs to another model; all version names and version
+    dating fields empty.
+- **A3a-2 Versions and generations on the screens — V0031** (UV, UE).
+  Mock-up first.
+  - User sees: on the model form a versions table and the lens table
+    with a Version column; a version form; on the mount form a
+    generations table; on the lens form Version (filtered by model) and
+    Generation (filtered by mount), both required.
+  - Steps: new version DataForm and a generation DataForm (the "+" on
+    the GRID `generations` needs a row form, review 8); GRID `versions`
+    on `lensModelForm` before the lens grid (`Db.move`); GRID
+    `generations` on `cameraLensMount`; EntityRenderers for version and
+    generation; the version caption is the computed label: model name,
+    plus " · " and the version name when it is not empty (VN); filtered
+    ENTITY_SELECTs (`filteredEntitySelect.md`) with their FILTER
+    expressions and providers (pattern: ids 251 / 261); a new validity
+    expression "the version belongs to the lens's model"; `Mandatory`
+    on both selects: **version and generation are required on a new
+    lens** (IB). The version filter works with the lens's model link
+    only until A3c-2; after A3c-2 a lens is added only in its version's
+    lens table, where the version is the locked parent (decision VS,
+    round 106), so no version select is needed then. No automatic
+    "unknown" rows for new models or mounts (UK): the user adds them in
+    the tables; a backend test guards "every lens has both". No new
+    menu entry.
+  - Tests: backend filtered-select candidates; pinned
+    `LensModelFormTest:75` (the element list gets `versions`);
+    `LensConfigurationTest:182–196` (a lens saved through `lensForm`
+    with only model, mount and fromYear) and `:200–223` (`pendingLens`
+    sends only `mount`, `:226–231`): both now need version and
+    generation (review 10); UI
+    `LensListTest:66–80` (creates a lens, so it must now pick a version
+    and a generation); UI: add a lens with version and generation;
+    walk-through hints for the two selects.
+  - Done when: a new lens cannot be saved without version and
+    generation, and the version must belong to the model (validity
+    rule).
+- **A3b-1 Focal and aperture on the lens: data and key — V0032** (KF,
+  FK, AN). The riskiest data step; the user sees nothing yet.
+  - Steps: PRAGMA-guarded lens columns `focal_min`, `focal_max`,
+    `largest_aperture_wide`, `largest_aperture_tele`, `focal_kind`
+    (CHECK); copy from the model to 11,296 lenses (focal kinds UNIFOCAL
+    6,793, VARIOFOCAL 2,767, RANGE 847, UNKNOWN 889; the 15 deleted
+    Rollei lenses were all UNIFOCAL, re-checked 2026-12-17). Mapping
+    (review 9; the history is in L18.20 Q4): model `focal_min` /
+    `focal_max` → lens `focal_min` / `focal_max`, model `aperture_min`
+    → `largest_aperture_wide`, model `aperture_max` →
+    `largest_aperture_tele`, `focal_kind` → `focal_kind`. For UNIFOCAL
+    the model's `focal_max` and `aperture_max` are empty, and the lens's
+    `focal_max` and `largest_aperture_tele` stay empty too (not copied
+    from the min values). Drop the A1a index; create
+    `uk_camera_lens_key` on (version, mount, generation,
+    `ifnull(focal_min,-1)`, application area) (tested on a snapshot
+    copy) and put it on the P1 schema-drift test's allow-list (review
+    11 F7). The generation needs no `ifnull`: every lens has one after
+    A3a-1 (KN), and the A3a-2 mandatory rows and the backend test
+    guard it (review 9).
+  - Java (review 10): the entity's `@UniqueConstraint` changes from the
+    A1a index to (version, mount, generation, focal_min,
+    application area), so a form save checks the new key
+    (`DataFormPersistenceService:609–668`). An expression index cannot
+    be declared: with an empty focal the app check is skipped
+    (`allResolved`) and the user gets the raw SQLite error; a test shows
+    that.
+  - Tests: values before = after per lens; UNIFOCAL lenses have empty
+    `focal_max` and `largest_aperture_tele`; the key refuses a
+    duplicate; pinned `LensEntitiesRoundTripTest:122–142` (asserts the
+    message "camera_lens.model_id, camera_lens.mount_id"; rewritten for
+    the new key, review 10).
+  - Done when: every lens's focal values equal its model's (by the
+    mapping above).
+- **A3b-2 Focal and aperture: screens and rules — V0033.**
+  - User sees: focal kind, focal from / to and apertures on the lens
+    form and list; the model form loses them.
+  - Steps: move the focal expressions (bodies 769–789) from
+    `CameraLensModel` to `CameraLens`; the V0019 block on the lens
+    form; lens list columns `model.focal*` → own fields; **remove** the
+    elements focalKind … apertureTo from `lensModelForm` and the 4 focal
+    columns from `lensModels` here (the focal text columns go in A3c-1,
+    FT, so they cannot be kept; review 10); test-config e2eValidity
+    (`focalMin`, `focalMax`,
+    `apertureMax`, a body calling `getFocalMin()`) moves to a
+    CAMERA_LENS test form.
+  - Tests: UI `LensModelFocalKindTest` rewritten as a lens test,
+    `ValidityRulesTest` (focal part), `WalkThroughTest:56–57` (hints
+    `focalFrom`, `apertureFrom` move to `lensForm`, review 8); backend
+    `LensModelFormTest` (focal kind counts and getters; `:114–259` move
+    here), `LensConfigurationTest:207` (focalKind and focalFrom on
+    `lensModelForm`), `ValidityRuleTest:71–73,197,204,222` (model focal
+    getters, review 10); P1 guard.
+  - Done when: the guard is green; no stored config names a model
+    focal field.
+- **A3c-1 Contract: model focal fields — V0034** (KF, FT). Split from
+  the former A3c (review 8: too big for one phase).
+  - User sees: nothing new (the form elements and list columns already
+    went in A3b-2).
+  - Steps: only the DB columns and the Java fields. DROP model `focal_min`, `focal_max`, `aperture_min`,
+    `aperture_max`, `focal_kind`, and the text columns `focal` and
+    `aperture` (FT; the entity has not mapped them since L17.8). Model
+    1491 "Vario-Sonnar T* 28–56 mm f/3.5–6.5 (Contax TVS)" shows why:
+    the text "28–56" repeats the numbers 28 / 56 and the name.
+  - Java: the model's focal fields go in the same commit.
+  - Tests: no stored config names a model focal field (P1 guard);
+    pinned compile fixes (review 10): `LensDataTest:60–62`,
+    `LensEntitiesRoundTripTest:59–61,94,97–99`, and `ValidityRuleTest`
+    and `LensModelFormTest:114–259` if A3b-2 did not already rewrite
+    them.
+  - Done when: the seven columns are gone in both DBs; tests green.
+- **A3c-2 Contract: `lens.model_id` — V0035** (LV, IL).
+  - User sees: the model form shows its **versions (editable)** and a
+    **read-only overview of its lenses**; lenses are added and edited
+    in the **version form** (IL, UE); the `lenses` list has no "+" (a
+    new lens is added in its version's lens table, decision VS).
+  - Steps: for `camera_lens.model_id` first drop
+    `idx_camera_lens_model` (DROP COLUMN fails while an index holds it;
+    tested in review 8; the A1a unique index is already gone in A3b-1,
+    and `uk_camera_lens_key` has no `model_id`, review 10), then rewrite
+    all paths: the `model.*` columns (13 today: 9 column keys, 2 sort
+    fields, 2 renderer fields; fewer by then, after A2c and A3b-2, so
+    they are listed by code in this phase) plus the model form's lens grid
+    (read-only, through `version.model`; review 8 found that a dotted
+    parent reference without "+" is accepted, `ParentReferenceTest:162`,
+    so a provider filter may not be needed: settled in the phase),
+    DataBinding 532, renderer template 419 and test-config 100427; a
+    lens GRID with parent reference `version` on the version form;
+    remove the "+" (allow add) of the `lenses` list (VS).
+  - Java: remove the field `model` from `CameraLens` and the index
+    declarations on `model_id` (`CameraLens.java:11–15`) in the same
+    commit.
+  - Tests: pinned UI `LensListTest:51,66`, `LensFormsTest:82` and
+    `EnumOptionsTest:42` (filter on the column key `model.name`, through
+    test-config 100427); backend `LensModelFormTest:108–110` (parent
+    reference `model`, 4 columns) and `LensListTest:60–61` (keys
+    `model.*`); `getModel()` / `setModel()` in
+    `LensConfigurationTest:194,212`,
+    `LensEntitiesRoundTripTest:75,91,129,133`,
+    `LensDataTest:53,66–68,71,79–81` (`:71` is JPQL in a string,
+    `l.model.sourceKey` → `l.version.model.sourceKey`: no compile error,
+    it fails only at runtime, review 11 F8), backend `LensListTest:86–95` and
+    `LensConfigurationTest:132–145` (the lens form's `model` select),
+    `LensConfigurationTest:182–196` (saving a lens with parent
+    `lensModelForm/lenses`, which becomes read-only) (review 10);
+    walk-through opens every lens screen; UI test adds a lens in the
+    version form.
+  - Done when: `lens.model_id` is gone and every lens screen still
+    opens.
+- **A4a Shutters: schema and data — V0036** (SH, US, SR, USP).
+  - Steps: tables `camera_lens_shutter_producer` (role on company),
+    `camera_lens_shutter` (producer required),
+    `camera_lens_shutter_size`, `camera_lens_shutter_option` (lens,
+    size, years, certainty NOT NULL DEFAULT 'UNKNOWN'); a new company
+    "unknown" (`photo_equipment_company` plus one company name) with
+    the shutter-producer role (USP); it owns one shutter "unknown" with
+    one size "unknown"; **625** option rows, one per lens on mount 116
+    Shutter, with certainty UNKNOWN and empty years (no shutter is
+    named today; the "about 400" of SR holds only after B4).
+    Registration +4 as in A3a-1, and `build.sh schema` (review 10).
+  - Tests: pinned company counts (325 → 326, company names 581 →
+    582): `LensDataTest:37–38`, `LensConfigurationTest:122` and
+    `YearRulesTest:127` (`companyForm`, `companyNameForm`; found by grep,
+    2026-12-17).
+  - Done when: 625 rows, one per Shutter lens; 326 companies in both
+    DBs (325 today, re-checked 2026-12-17).
+- **A4b Shutter screens — V0037.**
+  - User sees: an option table on the lens form, only for mount kind
+    SHUTTER (visibility snippet on `mount.kind`); a Shutters list under
+    "Mounts and shutters" with a sizes table; the shutter-producer role
+    on the company form.
+  - Tests: visibility rule; UI test on a Shutter lens; walk-through.
+  - Done when: an option can be added on a Shutter lens; tests green.
+
+**Track B: waits for the export** (gate: R1 + export received and
+reviewed). Outline only; each B phase is probably one to three phases
+of the size above. Each imports its area once; afterwards photracs is
+the master and the data is edited there; a later update from knowhowAi
+is a new decision (UR, L18.18). Source counts from L18.18.
+
+| # | Phase (decisions) | Data | Depends on | Risk |
+|---|---|---|---|---|
+| B0 | Export importer (former R7, IB): YAML → match by source key → one import per area (UR) → review list of unmatched rows, conflicts with photracs' own data and model-wide values that fit no single version (UF); each export file kept as a snapshot in git next to the importer; every import prints "in = stored + listed as skipped" (XF); the `Source` entity without claims (review 9) | built and tested on the real pilot sample; the pilot import runs only on a DB copy (PL) | export sample | medium |
+| B1 | Dating details and new models (YI, YL, DC, IB, MDT, LN) | `fromCirca`, `toOngoing`, dating reasons (with the dating parts of the source notes, LN), better certainty from `lens_model_dating.yaml`; the new models (`new: true`) and split models (`split_from`) from that file; the **lens dating columns** of MDT (moved here from A2, IB), replacing the empty `from_year` / `to_year`; the lens years themselves come with the lens rows in B3 (review 11 F6) | B0, A2d, A3a-1 | low |
+| B2 | Real mounts, generations, adapters, formats (PM, VA, LM, OD, SM, IK, MKN) | the kinds of the small mounts (IK, MCK); the Fuji X mounts `fujica-x` and `fujifilm-x` (XM, L5.6); real generation lists; `mounts.yaml` with `image_formats.yaml`, `adapters.yaml`; ImageFormat and mount defaults; model format, image circle; check GraphQL for new mount fields; at the end `camera_lens_mount.kind` becomes NOT NULL by column swap, after the script asserts 0 mounts without a kind (MKN; after A1a only Mamiya C, Visoflex and Ricoh GXR, plus any mount made in the UI) | B0, A1a, A3a-1 | medium |
+| B3 | Versions, lenses, lens facts, series split (VK, VF, LF, FK, MD, VT, AN, LN) | real versions; the lens rows per version, mount and generation from `lens.yaml`, with the lens years (G10) and the real mounts of the 666 Unknown-mount lenses (review list for collisions; review 11 F6), the Fuji lenses on the new X mounts; facts per VF, also those from the source notes (LN); FilterSystem, LensHood, FocusDrive, `CameraLensNote`; smallest aperture and aperture scale on the version; converter factor; RANGE split (570 models / 847 lenses); two-aperture models split (`split_from`); models that are really versions merged by MV: the extra models become versions of the surviving model (`replaces:` their old model key), and **all** their children move (review 11 F4): lenses and collection items to that version; market prices of B5 to the surviving model, keeping the old name as `versionText` (23 of the 25 MV models have their own price entry); dating, names, model relations, construction links and line members of earlier B phases to the surviving model; then the extra models are deleted; version names in English (VN, DS2, e.g. thelensdb I / II / III); version years, and the model years become their span (VY, YL); "built-in lens hood" in the version `note` (XF P4, VNO) | B0, B1, B2, A3c-2 | high |
+| B4 | Shutter options (SH) | `shutters.yaml`; options replace "unknown" where known | A4a, B3 | low |
+| B5 | Market prices (MU, XF P6) | read directly from knowhowAi `lens-prices/*.yaml`, no export file: 3,877 entries, 110 whose model is not in photracs listed and skipped, 3,767 `CameraLensMarketPrice` on the model, each with its own `Source` per thelensdb URL (L18.13); 278 with `variant: true` keep their name text as note | B0, A2d | low; soonest visible after the export |
+| B6 | Companies, brands, builders (WM, MB, RK, PB) | 489 relations, 43 kinds (RK); 36 brands with ownerships | B0, A2d | medium |
+| B7 | Names, model texts and model relations (ND, SF, DS, DS2, MV, LN) | names; the model `summary` and `description` (English, from `lens_model.yaml`); the English model `note` from the rest of the source notes (LN); `copy_kind` 125, `design_from` 121, with a partner model or only a company; SUCCESSOR relations (MV, also from the source notes) | B0, A2d | low |
+| B8 | Constructions, types, features, patents (LS, SG, CT, PC, MP, NM, EG, XF P5) | 1,637 patents, 1,755 designs, links by PC, then bare constructions; patent keys by the rule of XF P5 (L18.18) | B0, A2d | medium |
+| B9 | Lens setup data (LS) | surfaces, aspherics, zoom data copied 1:1 | B8 | low |
+| B10 | Lens lines (LM, ML, LKD, XF P3) | 573 lines; bauart lines → construction types; only lines: the 46 rule kinds tele etc. give nothing (LKD); the 143 `system` lines as sorted by the export: mount, mount generation or SYSTEM line | B8 | low to medium |
+| B11 | Fixed lenses and cameras (FG, NM) | `CameraBuiltInLens` for the 243 fixed lenses | the later cameras topic (CS, CM) | high |
+| B12 | Sources and claims (ND, SK) | source entries, kinds of SK | framework generic record link (L18.21, CW51B I9) | medium |
+| B13 | Collection (IT, BY, MU, CI, SN, XI) | 156 inventory items, serial tables; item keys `item:<page path>#1 … #n` for a row with count n (XI); the 65 camera items need the camera source key of KS (name match, about 439 of 503), filled by a camera-key step in B13 or before B11 (review 11 F6); no `ItemPrice` (IP) | A3a-1, A4a, B3, B12, camera-key step | low |
+
+- **Order in track B** (corrected by review 11 F6): B0 first, then B5
+  (small, visible; reads the price files directly and needs no export
+  file, XF P6); with the full export B1, B2, B7 and B6; then B3 (needs
+  B1 for the new models and B2 for the mounts and generations its lens
+  keys name; it moves all children of merged models, also B5's
+  prices) and B4; then B8 → B9 / B10; B11 after the cameras topic, B12
+  after the framework concept, B13 after B3 and B12. The B-Runs below
+  group them. Decisions NX / OR: lens phases first, the separation
+  later.
+- **Soonest visible:** A0 (menu groups), then A1b (mount kinds, the
+  Unknown mount, the application area). After the export: B5.
+- **Counts:** R0, R1, P1; 15 phases on today's data (A0–A4b, with A3c
+  split into A3c-1 and A3c-2), 17 build phases with R0 and P1; 14
+  phases after the export (B0–B13).
+
+**Run layout** (decision Layout, round 108; parley topic
+`lens-model-update`, section "Implementation layout"). Every user
+action is pulled to a run boundary. Only four things can need the
+user: visual choices (two mock-ups), sending R1 and relaying the other
+Claude's answers, the commit and push words, and looking at visible
+results. The first two are moved in front of Run 1 or to its end, the
+commit word is given once per run up front (CO), and the looking is
+batched at the run end.
+
+- **T0, before Run 1** (one short session, no code): Claude finishes
+  the export request R1 (0.5 h, the R1 phase); the user reads it and
+  sends it to the photography Claude, and parley notes the date (R1
+  done). The user approves this layout and ticks Run 1 in the Work tab
+  (Start). The mock-ups are not made here: they come at the end of
+  Run 1, so T0 stays short.
+- **Every phase** does the fixed steps above (BK, dry run, both DBs,
+  `./mvnw test`, `flutter test` if Flutter changed, `run.sh`, docs
+  `build` and `check`, the snapshot line, findings, backend restart,
+  herald `info`). A run ends with herald `done`, "ready to look".
+
+| Run | Phases in order (h) | About | Stop points | The user looks at (end of run) |
+|---|---|---|---|---|
+| 1 Foundations | R0 (0.5), P1 (3), A0 (1), mock-ups without code: the A2c dating block and the A3a-2 model form with versions and lens tables, version form, generation table on the mount form; light and dark, one recommendation each (about 1) | 5.5 h | after R0, P1, A0 | T1: the **menu** with the four groups Lenses / Mounts and shutters / Companies / Cameras, every one of the 10 lists opens; **chooses both mock-ups** in parley; push word |
+| 2 Mounts, area, certainty | A1a (2.5), A1b (1.5), A2a (1) | 5 h | after A1a (largest risk done), A1b, A2a | T2: the **mounts list** with 125 rows, "Unknown mount" with 666 lenses, no X-Mount; the **mount form** with kind, flange, from and to years; the **lens form** with the application area select, mount required, certainty SURE / PROBABLE / GUESSED / UNKNOWN; push word |
+| 3 Model dating | pre-check of the R1 answer, then A2b (1.5), A2c (2, per chosen mock-up), A2d (1.5) | 5 h | after A2b, A2c | T3: the **model form dating block** (8 fields, mock-up order), the save rules (from earliest after to latest is refused), the **lensModels list** without the Doubtful column, the model caption; push word |
+| 4 Versions, generations, lens key | A3a-1 (2), A3a-2 (2.75, per chosen mock-up), A3b-1 (1.5) | 6.25 h | after A3a-1, A3a-2, A3b-1 | T4: the **model form** with the versions table before the lens table and a Version column; the **version form**; the **mount form** generations table; the **lens form** with Version (filtered by model) and Generation (filtered by mount), both required; saving a lens without them is refused; push word |
+| 5 Focal to the lens, contracts, shutters | A3b-2 (2), A3c-1 (1.5), A3c-2 (2), A4a (1.5), A4b (1.5) | 8.5 h | after A3b-2, A3c-1, A3c-2, A4a | T5: the **lens form and lenses list** with focal kind, focal from / to and apertures; the **model form** without focal fields, with a read-only lens overview; a lens added in a **version form**; the **lenses list** without "+"; a lens on mount "Shutter" with the **option table** and its "unknown" row; the **Shutters list** under Mounts and shutters with a sizes table; the **company form** with the shutter-producer role; push word. Track A done |
+
+- **Why this grouping:** Run 1 depends on nothing open (P1 must come
+  first, R0 makes the frozen counts equal in both DBs, A0 is the first
+  visible result), and the mock-up choice lands on its end instead of
+  blocking Runs 3 and 4. Run 2 is the lens-to-mount link (A2a turns
+  A1a's empty certainty into UNKNOWN). Run 3 is one expand / switch /
+  contract chain. Run 4 is one feature plus the invisible A3b-1. Run 5
+  holds the last move and the two drops, then the shutters (AP: A4
+  needs only A1a, A2a and A0; at the end, V0036 / V0037 are applied in
+  number order). Total about 30 h plus T0.
+- **Commits (decision CO, round 108):** the run's phases are ticked
+  with the commit rule "commits itself" (`parley.sh phase <id>
+  commit-rule self`, as for CW51A). Pressing Start for a run is the
+  user's word for the commits of exactly that run's phases. Each phase
+  commits locally, one commit per phase and repo (IB), only when all
+  its checks are green; a red check means no commit, and the run stops
+  at the previous safe point. **Push** stays a separate word, after
+  the user has looked at the run result. A problem found when looking
+  gets a fix phase on top (no history rewrite). Committing per phase is
+  needed because the snapshot DB changes in every phase: a run's
+  phases could not be split into separate commits afterwards.
+- **Safe stops:** a stop point is any phase boundary after the phase
+  has committed and the backend is restarted. Before each phase Claude
+  checks the usage and starts it only if the session has more left
+  than the phase needs plus a margin (rule of thumb: about 25 % left
+  for phases of 2 h or more, 15 % for smaller ones; never below the
+  10 % stop). It never stops inside a phase on purpose. Most critical
+  not to interrupt: A1a (deletes), A3b-1 (key swap), A2d, A3c-1 and
+  A3c-2 (drops). Resuming after a session or week limit needs only
+  Start on the still-ticked phases (or "continue" in the chat).
+- **Rollback:** if a limit still hits inside a phase, the rollback
+  above applies (restore both `_pre_V00NN` backups, `git restore` in
+  each repo, backend stays stopped); it is noted in the findings, and
+  the phase restarts cleanly in the next session.
+- **R1 and the wait:** R1 is sent at T0, so its lead time (about four
+  working days) runs parallel to all of track A; no run waits for it.
+  The user relays the answers into the parley topic whenever they
+  arrive (pilot sample first, then the full export). Claude reads the
+  topic at each run's pre-check. Before Run 3: if the `year_min` /
+  `year_max` answer is there, A2b maps it directly; if not, A2b uses
+  IB's mapping and the fallback correction script applies. The kinds
+  of the small mounts and the Fuji X mounts are not needed in track A
+  (B2).
+- **Track B runs** (after Run 5: the script numbers V0022–V0037 belong
+  to track A, and a B script in between would shift them; each B phase
+  is one to three phases of the size above, so a B-Run is about 1.5 to
+  6 h per phase; each B-Run has its own gate and end touch point):
+
+| B-Run | Phases | Gate (before the run) |
+|---|---|---|
+| 1 | B0 importer (built on the pilot; the pilot import only on a DB copy, PL), B5 market prices (read directly) | pilot sample received and reviewed in a parley round; review 7's B0 points decided (how B0 stores `replaces`, one import per area against the phases) |
+| 2 | B1 dating details and new models, B2 real mounts and generations (kind NOT NULL at its end, MKN), B7 names, texts and notes (LN), B6 companies and brands | full export received; brand rule for the 36 trade brands |
+| 3 | B3 versions, lenses, facts, splits and merges (MV; moves all children of merged models), B4 shutter options | RF11 lists (aperture mechanism, focus drive, filter system) |
+| 4 | B8 constructions and patents, B9 setup data, B10 lines (no LK, LKD) | Q2; values with no home (element / group counts next to bare constructions) |
+| later | B11 (after the cameras topic), B12 (after the framework record link), B13 (after B3 and B12, with the camera-key step) | other topics |
+
+- **Open points and when they are needed:** none blocks Runs 1–5. NX
+  is answered at T0 by the start; the two mock-up choices at T1; the
+  `year_min` / `year_max` meaning ideally before Run 3 (not blocking:
+  fallback); the B-Run gates above. `ItemPrice` is not in track B: it
+  is its own later topic (IP).
+
+### L18.20 Open points
+
+Open questions of the topic. Points marked **decided: ID** were
+answered in rounds 72–75 (L18.23), 76–77 (L18.24), 79–86 (L18.26),
+90–93 (L18.28), 97–99 (L18.29), 100–106 (L18.30) or 108 (L18.31) and are kept so
+that references stay readable; everything else is still open.
+
+**Still open:**
+
+- **NX** — next steps (below): since round 108 only the start (T0);
+- **Q2** — 219 or 218 series lines;
+- **the rest of RF11** — the real mount for the 666 Unknown-mount
+  lenses (export content) and the lists for aperture mechanism, focus
+  drive and filter system (with the first export sample, VL). Settled
+  in rounds 97–99: the area in the lens key (XP), the `system` lines
+  (XF P3), the patent keys (XF P5) and the market prices (XF P6, read
+  directly);
+- **version select after A3c-2** — **decided: VS** (round 106): no "+"
+  on the `lenses` list after A3c-2; a new lens is added in its
+  version's lens table. A version select with a computed caption may
+  come later with CW51B I4;
+- **smaller points of review 9** — **decided in round 108**
+  (L18.31):
+  - LK never applies as written → **decided: LKD** (LK dropped: the
+    line kinds are rule filters, not data; B10 imports only lines;
+    L18.11);
+  - whether the mount kind becomes NOT NULL after B2 → **decided: MKN**
+    (yes, at the end of B2, after an assert of 0 NULL kinds; L18.6);
+  - when `ItemPrice` is built → **decided: IP** (later, in its own
+    topic; L18.15, L18.16);
+  - where the source notes lost in V0009 go (2,316 models, not "about
+    2,200") → **decided: LN** (into their fields in the export, the
+    rest as the English model `note`; L18.18);
+- **review 7's track B points** — how B0 stores `replaces`, one import
+  per area against the phases (review 11 F6 corrected the order, the
+  run layout groups the phases), the brand rule for the 36 trade
+  brands, values with no home: each is a gate of its B-Run (L18.19,
+  run layout);
+- **NX — next steps.** This spec is the first step; the phase plan,
+  its order (IO) and the run layout (round 108) are decided (L18.19).
+  No phase has started; the start is T0.
+
+**Contradictions found, to be decided.** The spec gives two answers and
+no decision settles it (review 5):
+
+- **Q1 Serial number ranges: per maker or per model / line.** **Decided:
+  SN** (company required, model or line optional, reference points and
+  method TABLE / LINEAR; L18.11, L18.15). L18.11
+  (decision SF) says "belong to a model or a line, not to the whole
+  company"; L18.15 (decision IT) says "per maker"; the picture follows
+  IT (`SerialNumberRange --> PhotoEquipmentCompany`). Real data is
+  mostly company-wide with interpolation: knowhowAi `markings.yaml` has
+  17 serial datings from espensusort.no, one says "Goerz-Stützpunkte
+  30.000 = 1896, 100.000 = 1900, linear"; the Cooke Anastigmat 5.75 in
+  f/4.5 is dated from comparison numbers 104857, 112510 and 122831
+  ("Näherung"). Review 5 proposes: company required, model or line
+  optional, anchor points (serial → year, with a source) and a method
+  TABLE / LINEAR.
+- **Q2 Number of series lines: 219 or 218.** **Open.** L18.11 (review 3) says
+  "series 219", the source table in L18.18 says "series 218". Review 5
+  counted 219 (`grep "kind: series" _tools/maps/lines/*.yaml`).
+- **Q3 One order code, filter and hood per version, but the spec's own
+  example has two.** **Decided: VT** (order codes as names of kind CODE
+  on the version, the filter as a list; L18.5, L18.11, L18.14; VT does
+  not add a "built-in" hood choice). L18.5 and the picture give the version one
+  `orderCode`, one filter system and a hood as a code (e.g. HN-1). The
+  Elmarit-R 35 mm f/2.8 example in L18.5 has version 2 with "E48/Series
+  7" and version 3 with two order codes "11231/11251" and a "built-in
+  hood". Review 5 proposes several filter systems and order codes per
+  version and a "built-in" choice for the hood.
+- **Q4 Smallest aperture: lens or version.** **Decided: AN**
+  (`largestApertureWide` / `largestApertureTele` on the lens,
+  `smallestAperture` and an optional aperture scale on the version;
+  L18.5, L18.14). The question was also about the old names of the
+  aperture fields. VF lists the version and
+  lens facts but not the smallest aperture (MD); the picture had the
+  smallest aperture on the lens, next to the two largest apertures at
+  the short and long end (today's model columns, e.g. "1 Nikkor
+  11–27.5 mm f/3.5–5.6": `aperture_min` 3.5, `aperture_max` 5.6), with
+  names that read as opposites. Review 5 proposed clearer names and the
+  smallest aperture on the version.
+- **Q5 Years on three levels.** **Decided: YL** (L18.5, L18.12). The model (DC), the version (VK, VF)
+  and the lens ("years on that mount", VF) each have ranges, with no
+  rule which one is the truth or whether lens years are stored or
+  derived. The source has no per-lens years (0 of 11,312). Example:
+  Elmarit-R 35 mm f/2.8 has versions 1964–74, 1974–79, 1979–96 and cam
+  generations 1-cam 1964–68, 2-cam 1968–76, 3-cam 1976–88, R-cam only
+  1988–96, ROM from 1996: every lens year would be an intersection.
+  Review 5 proposes: lens years stored only when a source gives them,
+  otherwise shown as the overlap (computed field, L18.21); model years
+  = earliest / latest of its versions unless set.
+- **Q6 Line kinds without a target.** **Decided: LK** (not lines; their
+  members get the matching lens type where missing; L18.11, L18.18);
+  *superseded by LKD* (round 108: the kinds exist only as rule
+  filters, nothing is set).
+  ML maps the series, system and
+  bauart lines; the source also has lines of kind tele 20, enlarger 11,
+  special 7, converter 6, wide 1 and macro 1 (review 5).
+- **Q7 Year ranges now or with the export.** **Decided: YI** (phase
+  A2, L18.18). Decision YR says the 1,691
+  ranges come with the export; the export brief (parley topic
+  lens-model-update, section Data readiness 2) corrects that they are
+  already structured in the source (`year_min` / `year_max`) and could
+  be imported without the export (phase A2 instead of B1). YR is not
+  changed here.
+
+**New findings of review 6 that need a decision** (L18.19 refers to them
+as RFn):
+
+- **RF1 Key collisions on the Unknown mount.** **Decided: UC** (merge,
+  L18.5, L18.18), **replaced by UA** in round 86 (the application area
+  is part of the lens key, no merge). The unique index
+  (model, mount) breaks for models with two lenses that both land on the
+  Unknown mount: 2614 "Fernbildlinse f/5" (Cine + Interchangeable),
+  5476 "Kynor 1 : 3,5" (Cine + Enlarger), 7438 "Wray Supar 1 : 3,5"
+  (Enlarger + Projection; only if projection lenses move too). All three
+  are RANGE series models (100–800, 15–100, 51–127). Proposal: merge the
+  lenses (−2 or −3), the export splits them again.
+- **RF2 Application area: one value per model does not fit.**
+  **Decided: AA** (on the lens, L18.4, L18.5). 31 of 34
+  Cine models and 30 of 55 Enlarger models also have lenses on other
+  mounts (mostly Barrel); 5476 has Barrel + Cine + Enlarger. Single or
+  multiple values, on the model (MK) or on the lens?
+- **RF3 Lens type ENLARGER (72 models) against application area
+  ENLARGER.** **Decided: EK** (ENLARGER stays a lens type, L18.4). ZK keeps ZOOM, but L18.4 does not say which lens type an
+  enlarger lens gets. If ENLARGER leaves the lens type list, that is
+  another CHECK swap.
+- **RF4 Mount "Projection/lantern"** (4 lenses). **Decided: PJ**
+  (deleted, lenses to the Unknown mount, L18.6). The question was: keep it (which kind?)
+  or delete it and move the lenses to the Unknown mount like EC?
+- **RF5 Certainty of lenses moved to the Unknown mount.** **Decided:
+  UM** (UNKNOWN, L18.6). The 89
+  Enlarger / Cine lenses are CERTAIN today, which reads wrong on the
+  Unknown mount. Proposal: UNKNOWN.
+- **RF6 Lens → version only, or keep `model_id`?** **Decided: LV** (two
+  steps, L18.5, L18.19). Proposal:
+  expand-contract: add `version_id`, keep `model_id` for one phase, then
+  drop it and rewrite the 13 `model.*` paths to `version.model.*`.
+- **RF7 Years with one version per model.** **Decided: YL** (copied in
+  phase A3a, L18.5; *superseded by VY*: the version years stay empty in
+  A3a). The question was: are the model years copied
+  to the version, or do they stay only on the model until the export?
+- **RF8 Unknown shutter rows (US).** **Decided: SR** (about 400 rows,
+  L18.8; *corrected*: 625 rows in A4a, about 400 only after B4). Every lens on the mount Shutter
+  has a shutter by definition, so US means 625 option rows pointing to
+  "unknown". Confirm (review 4 had proposed no rows).
+- **RF9 Which cameras come in for FG.** **Decided: CM** (with CS:
+  cameras get their own later topic; track B11 waits for it; L18.7,
+  L18.19). `CameraBuiltInLens` needs
+  camera rows; photracs has 503 cameras of 9 producers (Nikon 351, Mamiya
+  76, Ernemann 55, …), knowhowAi 30,741 cameras with 9,589 fixed-lens
+  entries. Import only fixed-lens cameras, all, or none?
+- **RF10 Small.** **Decided: SM** for the kinds for Visoflex, Mamiya C,
+  Ricoh GXR and X-Mount (set by the photography Claude in the export's
+  mounts file; L18.6, L18.18; *superseded for X-Mount by XM*: it is
+  deleted). The rest (is UNKNOWN hidden in the
+  pickers like FIXED?) is **Decided: UP** (nothing hidden, round 86;
+  L18.7, L18.19).
+- **RF11 Export format details** needed before anything is imported: a
+  stable version source key (today only models and lenses have
+  `source_key`), the application area, the real mount for the 666
+  Unknown-mount lenses, camera keys in `fixed_lenses.yaml`, lines with
+  kinds SERIES / SYSTEM / GROUP (ML), construction–patent links with
+  example number and dates (MP, NM), market prices (MU). **Partly
+  decided:** the version key, the lens key and the camera key (KS), the
+  application area on the lens (AA, VL), the value lists (VL); keys and
+  file order in L18.18. **Decided in rounds 97–99:** the spelling of
+  the area in the lens key (XP), the Unknown mount key (XU), the item
+  keys (XI), the `system` lines, patent keys and market prices (XF).
+  **Still open:** the real mount for the Unknown-mount lenses (export
+  content) and the lists for aperture mechanism, focus drive and filter
+  system (with the first export sample, VL). The fields of `cameras.yaml` (depended on RF9)
+  move to the later cameras topic (CS, CM).
+
+**Gaps found by the implementation review** (2026-12-16, rounds 90–93).
+The review checked L18.19 against the real code and both databases;
+each gap is handled in the phase named (L18.19):
+
+- **Gap 1, small mount kinds:** Visoflex, Mamiya C and Ricoh GXR are
+  OTHER today, X-Mount NULL, so A1 could not finish on today's data.
+  Handled in A1a: without a kind until B2, the CHECK allows NULL (IK).
+- **Gap 2, certainty counts:** the mapping counts were from before A1.
+  Handled in A2a with the counts after A1a (L18.18, IU).
+- **Gap 3, mount form:** the "mount kind dropdown" assumed a field the
+  mount form does not have. Handled in A1b (new elements and columns).
+- **Gap 4, test-config:** `test-config.sql` binds model fields and calls
+  model getters, also for the backend tests. Handled in P1 (guard over
+  its expressions too) and in every A2 / A3 phase.
+- **Gap 5, pinned tests:** more tests pin the moving fields than L18.18
+  lists (menu order, `doubtful` column, caption with year, option
+  lists, focal getters). Handled per phase (tests in each block).
+- **Gap 6, model paths:** A3c has more `model` paths than the 13 (a
+  parent reference, a data binding, a template, test-config), and the
+  parent reference cannot become a path. Handled in A3c (IL; since
+  round 99 in A3c-2).
+- **Gap 7, model caption:** dropping the model's `year` breaks the
+  caption and its sort. Handled in A2c.
+- **Gap 8, index on `model_id`:** DROP COLUMN fails while an index holds
+  it. Handled in A3c (indexes first; since round 99 in A3c-2).
+- **Gap 9, entity constraint:** `CameraLens` still declares the old
+  unique constraint. Handled in A1a.
+- **Gap 10, NULLs in unique indexes:** a UI-made lens without mount,
+  area or generation bypasses the key. Handled in A1b and A3a-2
+  (mandatory rows), A3b-1 (`ifnull`) and A1a (Java default CAMERA).
+- **Gap 11, row order:** new elements in the middle need `Db.move`.
+  Handled in every script (copy of V0019's helper).
+- **Gap 12, camera lists in the menu:** UN's 7 groups had no place for
+  them. Handled in A0 (IC).
+- **Gap 13, GraphQL schema:** `CameraLensMount` is a GraphQL type.
+  Handled in A1a (regenerate) and B2 (check new mount fields).
+- **Gap 14, shared script helper:** outside the ledger checksum.
+  Handled by copying the helper into each script (replaces R4).
+- **Gap 15, shutter count:** 625 option rows, not "about 400". Handled
+  in A4a (L18.8 corrected).
+- **Gap 16, meaning of `year_min` / `year_max`:** handled in A2b (from
+  earliest / from latest, IB) and asked in R1.
+- **Gap 17, Java and DB order:** a removed enum constant or dropped
+  column must not meet old code. Handled in every phase (code, both
+  DBs and snapshot together).
+- **Gap 18, docs registrations:** `descriptions.yaml` and the enum lists
+  in two guide pages. Handled in each entity phase (A1a, A2a, A3a-1,
+  A4a).
+- **Gap 19, new records:** a new model, mount or lens has no version or
+  "unknown" generation. Handled in A3a-2 (required selects, IB).
+- **Gap 20, importer:** R7 cannot be tested without the sample. Handled
+  as B0 (IB).
+- **Gap 21, lens dating fields:** would stay empty in A2. Handled in B1
+  (IB).
+
+**Gaps found by reviews 7 and 8** (2026-12-16, rounds 97–99). Review 7
+read the whole of L18, review 8 checked L18.19 against the code, the
+test config and both databases. Each gap is handled where named:
+
+- **Enlarger lenses got CAMERA:** A1a set the area only from the mount.
+  Handled in A1a (EA).
+- **Mamiya C "if needed":** a script needs one answer. Handled in A1a
+  (MCK: no kind).
+- **X-Mount had no source key** for its generation key. Handled in A1a
+  (XM: deleted).
+- **Versions without a label:** handled by VN (optional name, computed
+  label) in A3a-1 and A3a-2.
+- **Two editable copies of the same years** on model and version:
+  handled by VY (version years empty in A3a).
+- **NULL certainty and area on new records:** handled by ND2 (A1a,
+  A1b, A2a).
+- **Model focal text, not mapped and not dropped:** handled by FT
+  (A3c-1).
+- **A running dev backend with devtools:** handled by BK (step 0 of
+  every phase).
+- **A3b-1 counts from before A1a** (UNIFOCAL 6,808 → 6,793): handled in
+  A3b-1.
+- **A0 test helper and group codes, Db.move not needed:** handled in A0.
+- **UNKNOWN certainty cannot be stored in A1a:** handled in A1a (empty)
+  and A2a.
+- **Pinned tests missing** in A1a, A2c, A3a-2, A3b-2 and A3c: added to
+  the phase blocks; A1a also moves the X-Mount test fixtures.
+- **A3c too big, Java steps missing:** split into A3c-1 and A3c-2.
+- **P1 safety net gaps** (a known warning, wrong entity casts,
+  `ddl-auto=update`): handled in P1 (allow-list, rule run, schema-drift
+  test).
+- **Still open:** review 7's track B points that round 106 did not
+  settle: how B0 stores `replaces`, one import per area against the
+  phases, the brand rule for the 36 trade brands, values with no home
+  (e.g. the model's element / group counts next to the bare
+  constructions); they are needed before their B phase. Settled in
+  round 106: the version select (VS), the meaning of `/v1` for merged
+  models (MV), the key of a split model (`split_from`, L18.18).
+
+**Gaps found by the final reviews 9 and 10** (2026-12-17, rounds
+100–106). Each is handled where named:
+
+- **Models that are really versions:** handled by MV (L18.5, B3).
+- **Dating fields without names:** handled by MDT (L18.12, A2b).
+- **The unknown shutter had no producer:** handled by USP (L18.8, A4a).
+- **Version note without a home:** handled by VNO (L18.5, A3a-1).
+- **Model texts:** handled by DS and DS2 (L18.4, L18.17, L18.18).
+- **X-Mount tests:** handled by XT (P1).
+- **Version select after A3c-2:** handled by VS (A3a-2, A3c-2).
+- **Pilot scope:** handled by PL (L18.18).
+- **Review fixes without a decision:** listed in L18.30.
+
+**Gaps found by review 11** (2026-12-17, round 108): the two that
+needed a decision are LKD and LN; the others are fixed where named
+(list in L18.31).
+
+### L18.21 Parked framework concepts
+
+Needed by the model, not built, each its own framework topic later:
+
+- **Computed field** (read-only, derived): the model's focal range from
+  its lenses (decision KF), the angle of view (decision OD), maker vs
+  trade brand (decision MB), the model years as the span of its
+  versions (decision YL).
+- **Dependent select and tree select / tree view** (decision CT): the
+  construction type tree is kept as a flat list with a parent until
+  then.
+- **Generic record link** (decision ND): a source claim points to any
+  record and field. JPA cannot express it as a foreign key (review 3);
+  phase B12 waits for it (L18.19).
+- These and the other framework features the UI needs are now
+  collected in the parley topic "CW51B: improvements" (L18.25).
+
+### L18.22 Decisions of round 69
+
+Decided in round 69, now worked into the sections they refine:
+
+- **ZK** (ZOOM stays a lens type): L18.3, L18.4, picture.
+- **ML** (line kinds SERIES / SYSTEM, a GROUP line as parent, bauart
+  lines → construction type): L18.11, picture.
+- **MP** (link table construction–patent with example number, filed and
+  granted dates): L18.10, picture.
+- **MU** (used-market prices on the model; `ItemPrice` on the item):
+  L18.15, L18.16, picture.
+- **MA** (collection accessories later, with "fitted on" links): L18.15,
+  L18.17.
+- **VF** (which facts sit on the version, which on the lens): L18.5,
+  L18.14, L18.16.
+- **EC** (former Enlarger and Cine mounts): L18.3, L18.6, L18.18.
+- **BY** (built year of a collection item as a range): L18.12, L18.15.
+- **NM** (link names `CameraBuiltInLens`, `CameraLensConstructionPatent`):
+  L18.7, L18.10, picture.
+
+### L18.23 Decisions of rounds 72–75
+
+Decided in rounds 72–75 (2026-12-16), now worked into the sections they
+refine; most answer open points of L18.20:
+
+- **UC** (two lenses of one model on the Unknown mount are merged, the
+  export splits them later; answers RF1): **replaced by UA** in round 86
+  (L18.26); L18.5, L18.6, L18.18, L18.19 now follow UA.
+- **AA** (application area on the lens, not the model; answers RF2):
+  L18.3, L18.4, L18.5, L18.6, L18.18, L18.19, picture.
+- **EK** (lens type ENLARGER stays, like ZOOM; answers RF3): L18.3,
+  L18.4, L18.19.
+- **PJ** (mount "Projection/lantern" deleted, its lenses to the Unknown
+  mount with application area PROJECTION; answers RF4): L18.3, L18.6,
+  L18.18, L18.19.
+- **UM** (lenses moved to the Unknown mount get mount certainty UNKNOWN;
+  answers RF5): L18.6, L18.18, L18.19.
+- **LV** (lens → version in two steps: version link first, model link
+  dropped one phase later; answers RF6): L18.3, L18.5, L18.19.
+- **YL** (version and lens years are the facts, model years the span of
+  its versions; one version per model with a copy of the model years,
+  *superseded by VY*: no copy; answers Q5 and RF7): L18.4, L18.5, L18.12, L18.19, picture.
+- **YI** (the 1,691 year ranges imported now in phase A2, GUESSED;
+  replaces YR; answers Q7): L18.12, L18.18, L18.19.
+- **SR** (one option row to the unknown shutter per Shutter-mount lens
+  without a named shutter, about 400, *corrected*: 625 in A4a; answers
+  RF8): L18.8, L18.19.
+- **VL** (value lists and certainty meaning as in the export brief A4 /
+  A5; three lists come with the first export sample): L18.10, L18.12,
+  L18.18; part of RF11.
+- **KS** (keys and file order as in the export brief A3 / A9, pilot with
+  five makers, camera source key by name match): L18.18, L18.19; part
+  of RF11.
+
+### L18.24 Decisions of rounds 76–77
+
+Decided in rounds 76–77 (2026-12-16), now worked into the sections they
+refine; most answer open points of L18.20 (background: review 5):
+
+- **CS** (the camera side: mount link with accepted generations, image
+  format, dated years, generic built-in lens; comes later in its own
+  cameras topic): L18.1, L18.3, L18.7, L18.18, L18.19, picture
+  (package label only; the camera part stays as it is).
+- **PB** (one rule: producer = the company whose name is on the lens;
+  builder only when someone else made it; brand only for pure labels;
+  "brand at …" name periods map to brand ownership): L18.9, L18.18,
+  L18.19, picture.
+- **SN** (a serial table belongs to a company, optionally narrowed to a
+  model or line, with reference points serial / year / source and a
+  method TABLE or LINEAR; the built year can name "serial number" as
+  source; answers Q1): L18.11, L18.15, L18.18, L18.19, picture.
+- **VT** (order codes are a list on the version, as names of kind CODE;
+  the filter is a list too; answers Q3): L18.5, L18.11, L18.14, L18.18,
+  L18.19, picture.
+- **AN** (`largestApertureWide` / `largestApertureTele` on the lens,
+  `smallestAperture` on the version next to the blades, optional
+  aperture scale; answers Q4): L18.5, L18.14, L18.17, L18.18, L18.19,
+  picture.
+- **CM** (cameras get their own later topic, with CS; the built-in
+  lenses, track B11, wait for it; answers RF9): L18.7, L18.18, L18.19,
+  L18.20.
+- **SM** (the photography Claude sets the kind of Visoflex, Mamiya C,
+  Ricoh GXR and X-Mount in the mounts file of the export, *X-Mount
+  superseded by XM*; answers the kinds part of RF10): L18.6, L18.18, L18.19.
+- **LK** (source lines of kind tele, wide, macro, enlarger, converter
+  and special are not lines; their members get the matching lens type
+  where missing; answers Q6): L18.11, L18.18, L18.19. *Dropped by LKD*
+  (round 108, L18.31).
+- **CI** (no `usedOn` for now; a row with count n becomes n items;
+  optional link to the piece's own shutter; free text "fitted with"
+  until MA; the wear field is called `condition`; changed in round
+  77): L18.15, L18.18, L18.19, picture.
+- **SK** (source kinds BOOK, ALMANAC, CATALOGUE, DEALER, EXHIBITION,
+  WEBSITE, DATABASE, OWN_OBSERVATION; no PATENT kind, a claim can point
+  to a `Patent`; every source field is a link to `Source`): L18.10,
+  L18.13, L18.15, L18.18, L18.19, picture.
+
+### L18.25 UI: how the model enters the screens
+
+Decided in rounds 79–86 after a UI review of the model (rubber-duck
+review with mock-ups, 2026-12-16). Today the photracs menu is flat:
+10 list entries, no groups.
+
+- **Menu** (decisions UN, IC): about 25 lists in 8 groups — Lenses,
+  Mounts and shutters, Companies, Construction, Collection, Sources,
+  Master data, and **Cameras** (decision IC, round 93: the camera lists
+  cameras, Nikon, Minolta, Chinon Cameras; the camera producers go
+  under Companies). The groups are GROUP view nodes: the framework has
+  them (up to 5 levels), photracs has never used them, so this is
+  configuration only (phase A0). Each list is added in the phase that
+  fills it with data, so there are no empty lists (the optional A5 is
+  dropped).
+- **Model, versions and lenses** (decision UV): in A3a flat tables
+  (on the model form a versions table and a lenses table with a version
+  column; versions are edited in their own version form, decision UE).
+  With one version per model nothing is lost. The tree grid (versions, under
+  each its lenses) is built before B3, when the real versions arrive.
+- **Model form after A3c-2** (decision IL, round 93): when the lens loses
+  its model link, the model form shows its versions (editable) and a
+  read-only overview of its lenses (a grid's parent reference must be
+  a direct reference, `gridElement.md` G9.3; review 8 found that a
+  dotted parent reference without "+" is accepted, settled in A3c-2);
+  lenses are added and
+  edited in the version form (UE). On a new lens, version and
+  generation are required (IB).
+- **Certainty and sources on a form** (decision UD): certainty is its
+  own attribute with its own form element (a drop-down next to the
+  values it rates); sources are own records in a child table
+  "Sources"; no extra certainty dot for now (a later CW51B item).
+- **Mount drop-down** (decision UP): nothing is hidden; Fixed (built
+  in) and the Unknown mount are offered like every other mount (L18.7).
+- **Four forms deep** (decision UE, round 87): up to four stacked forms
+  are accepted — model, version, lens, shutter option — and the
+  breadcrumb shows where you are.
+- **Years of a lens on its mount** (decision UL, round 88): no
+  calculated hint; the fields stay empty until a source gives them. A
+  grey hint (the overlap of version and generation years) can come
+  later with computed fields (CW51B I4).
+- **Unknown rows** (decision UK, round 88): the "unknown" rows (the
+  generation "unknown" per mount, the unknown shutter) look and behave
+  like any other row. A special look and a delete guard can come later
+  (CW51B I14).
+- **Imported data is editable** (decision UR, round 88): after its one
+  import (L18.18) photracs is the master; forms show imported values as
+  ordinary editable fields, no read-only marks for imported data.
+
+**Child tables and sections per form.** Proposal from the UI review,
+details decided per phase:
+
+| Form | Child tables and sections | Inline (besides today's fields) |
+|---|---|---|
+| Lens model | versions (flat in A3a, tree grid before B3), lenses (read-only from A3c-2, IL), names, constructions, line memberships, builders, model relations, market prices (editable, UR), sources | dating range, reason and certainty, summary and description (DS), image format, image circle, converter factor (only for lens type CONVERTER), milestone reason, sold under (brand) |
+| Version | filters, order codes (names of kind CODE), lenses (added and edited here, IL), prices when new | the version facts (L18.14), dating, lens hood, note (VNO) |
+| Lens | shutter options (only on the mount Shutter), notes, collection items of the lens (read-only) | mount and generation (generation filtered by mount), years on the mount, focal kind, focal and apertures, application area, mount certainty, aperture mechanism, focus drive, stabilised, kit tick |
+| Mount | generations, adapters, lenses on the mount (read-only) | kind, flange, thread size (only for THREAD), years, producer, default image format |
+| Shutter | sizes | — |
+| Company | + company relations, + shutter producer role (beside the camera and lens roles) | — |
+| Brand | ownerships | — |
+| Construction | features, patents (with example number), models using it (read-only), surfaces, aspherics, zoom positions and gaps (editable after the import, UR) | construction type |
+| Collection item | — (item prices later, own topic, IP) | lens, camera or only a model |
+| Serial table | reference points | — |
+
+Lists of their own (beside today's): lens lines, adapters, shutters,
+brands, constructions, construction types, patents, collection items,
+serial tables, sources, and the master data image formats, filter
+systems, lens hoods, focus drives, lens features. Picker only: the
+master data above, brand, patent, source, shutter size. Not shown:
+`CameraBuiltInLens` (waits for the cameras topic, B11).
+
+**Framework features the UI needs** are collected in the parley topic
+"CW51B: improvements" (items I1–I14), for example I1 form layout
+(labels, several fields per row), I2 tree grid before B3, I4 / I5
+computed field and computed column (model years as the span of its
+versions, counts), I9 generic record link (L18.21) before B12, I14 a
+special look for unknown rows. **Order** (decision UO, round 88): the
+lens phases come first and use today's forms; form layout (I1) and
+computed fields (I4, I5) improve the forms later, they are not
+prerequisites of A1 or A3a. "Lens model update" does not build them;
+its phases use what exists when they run.
+
+### L18.26 Decisions of rounds 79–86
+
+Decided in rounds 79–86 (2026-12-16) after the UI review, now worked
+into the sections they refine:
+
+- **UV** (flat tables for model, versions and lenses in A3a; the tree
+  grid, CW51B I2, before B3; round 81): L18.25.
+- **UN** (about 25 lists in 7 GROUP menu nodes, *8 since IC*, configuration only;
+  each list appears in the phase that fills it; round 81): L18.19,
+  L18.25.
+- **UD** (certainty as its own attribute and form element, sources as
+  own records in a child table "Sources", no dot for now; round 85):
+  L18.25.
+- **UA** (the application area is part of the lens key; the lenses of
+  2614, 5476 and 7438 stay apart on the Unknown mount, no merge;
+  replaces UC; round 86): L18.1, L18.5, L18.6, L18.18, L18.19, L18.20,
+  L18.23.
+- **UP** (nothing hidden in the mount drop-down, Fixed and Unknown
+  included, no framework change; refines PM and settles the rest of
+  RF10; round 86): L18.1, L18.7, L18.19, L18.20, L18.25.
+- **UM2** ("not doubtful" becomes SURE without an extra field; the
+  meaning of SURE gets "or the source catalogue marks the entry as
+  confirmed"; round 86): L18.12, L18.18.
+
+### L18.27 Decisions of rounds 87–88
+
+Decided in rounds 87–88 (2026-12-16), now worked into the sections they
+refine:
+
+- **UE** (versions are edited in their own version form; up to four
+  stacked forms — model, version, lens, shutter option — are accepted,
+  the breadcrumb shows where you are; round 87): L18.25.
+- **UL** (no calculated hint for the years of a lens on its mount; they
+  stay empty until a source gives them; a grey hint can come later with
+  computed fields, CW51B I4; round 88): L18.25.
+- **UR** (each area is imported once; afterwards photracs is the master
+  and everything is editable; a later update from knowhowAi is a new
+  deliberate decision; every export file is kept as a snapshot in git
+  next to the importer; the review list stays for the one import, the
+  source keys stay for matching and traceability; replaces the idea of
+  repeated merges; round 88): L18.1, L18.18, L18.19 (R7, track B gate),
+  L18.20 (RF11), L18.25.
+- **UF** (a model-wide value from the source fills the version only
+  when the model has one version; with several versions it stays in the
+  import review list; round 88): L18.14, L18.18, L18.19 (R7).
+- **UK** ("unknown" rows look and behave like any other row; special
+  look and no-delete later, CW51B I14; round 88): L18.25.
+- **UO** (lens phases first with today's forms; form layout, CW51B I1,
+  and computed fields, I4 / I5, improve the forms later; round 88):
+  L18.19, L18.25.
+
+### L18.28 Decisions of rounds 90–93
+
+Decided in rounds 90–93 (2026-12-16) on the implementation review of
+the phase plan, now worked into the sections they refine:
+
+- **IO** (order of track A: R1 in parallel; then P1, A0, A1a / A1b,
+  A2a–A2d, A3a, A3b, A3c, A4, A4 any time after A2a; mock-ups before
+  A2c and A3a-2): L18.1, L18.19, L18.20.
+- **IK** (Visoflex, Ricoh GXR and X-Mount, and Mamiya C if needed,
+  *superseded in part: X-Mount is deleted, XM; Mamiya C has no kind,
+  MCK*, stay without a mount kind until the export's mounts file fills it; the
+  CHECK allows NULL): L18.6, L18.18, L18.19 (A1a, B2), L18.20.
+- **IU** (all 666 lenses on the Unknown mount get mount certainty
+  UNKNOWN, the 51 already there included; refines UM): L18.6, L18.18,
+  L18.19 (A1a, A2a).
+- **IR** (phase R0, V0022, removes the dev test rows first; reverses
+  DD's later todo): L18.18, L18.19.
+- **IC** (an 8th menu group Cameras with cameras, Nikon, Minolta,
+  Chinon Cameras; camera producers under Companies; changed in round
+  93): L18.19 (A0), L18.20, L18.25.
+- **IL** (after A3c the model form shows its versions, editable, and a
+  read-only overview of its lenses; lenses are added and edited in the
+  version form, UE; changed in round 93): L18.19 (A3c), L18.20, L18.25.
+- **IB** (the smaller recommendations: `mountCertainty` keeps its name;
+  `year_min` / `year_max` map to from earliest / from latest, confirmed
+  in R1; lens dating fields in B1; the model's old `year`, `year_to`
+  and `doubtful` dropped in A2d; one commit per phase and repo, on
+  command; version and generation required on a new lens; the importer
+  R7 becomes B0): L18.12, L18.18, L18.19, L18.20, L18.25.
+
+### L18.29 Decisions of rounds 97–99
+
+Decided in rounds 97–99 (2026-12-16 and 2026-12-17) on review 7 (the
+whole of L18), review 8 (the phase plan against the code) and the third
+data-readiness review of the export request, now worked into the
+sections they refine:
+
+- **EA** (A1a sets application area ENLARGER also when the model's lens
+  type is ENLARGER, and for every lens on mount 67 "M39 enlarger"; the
+  mount alone cannot tell camera from enlarger, e.g. lens 3433
+  "EL-Nikkor 50 mm f/2.8 N" on the Leica screw mount; 48 lenses of lens
+  type ENLARGER are not on the Enlarger mount: Leica screw mount 18,
+  Barrel 12, M39 enlarger 8, no mount 7, Exakta 2, and 1 on Projection,
+  which stays PROJECTION (the round counted 47 without it); no collision
+  on model, mount and area; areas after A1a
+  CAMERA 11,150, ENLARGER 108, CINE 34, PROJECTION 4): L18.6, L18.18,
+  L18.19 (A1a).
+- **MCK** (mount 75 "Mamiya C (TLR)", kind OTHER today, 8 lenses, gets
+  no kind in A1a, like Visoflex and Ricoh GXR; the export decides):
+  L18.6, L18.18, L18.19 (A1a, B2).
+- **XM** (mount 3 "X-Mount", made by hand, no source key, no lenses, no
+  cameras, is deleted in A1a with its two mount–producer rows, 6 →
+  Fujifilm and 9 → "testCP001"; the source's `fujica-x` and
+  `fujifilm-x` come with the export, B2, with the Fuji lenses; 125
+  mounts after A1a): L18.3, L18.6, L18.18, L18.19 (A1a, A3a-1, R1, B2).
+- **VN** (`CameraLensVersion` gets an optional text `name`; A3a-1
+  leaves it empty, the export fills it from the source, e.g. Elmarit-R
+  35 "erste / zweite / dritte Fassung", thelensdb I / II / III
+  (*superseded in part by DS2*: version names are English, I / II /
+  III); the
+  label is computed, not stored: model name, plus " · " and the name
+  when it is not empty): L18.2 (picture), L18.5, L18.19 (A3a-1, A3a-2,
+  B3).
+- **VY** (in A3a the one version's dating fields stay empty; the model
+  dating stays the one to edit; when the export brings real versions
+  with years, B3, the model years become their span, YL; replaces the
+  copy of the model years of YL / RF7): L18.2 (picture), L18.5, L18.12,
+  L18.19 (A3a-1, B3).
+- **ND2** (lens certainty and application area are required, NOT NULL;
+  new records default to UNKNOWN and CAMERA; UNKNOWN exists only from
+  A2a, so A1a leaves the 666 empty; asked as "ND" in round 98, written
+  ND2 here because ND already names the name-list decision of L18.11):
+  L18.2 (picture), L18.3, L18.19 (A1a, A1b, A2a).
+- **FT** (the model's focal and aperture text columns are dropped in
+  A3c-1; e.g. model 1491 "Vario-Sonnar T* 28–56 mm f/3.5–6.5 (Contax
+  TVS)": the text "28–56" repeats the numbers 28 / 56): L18.2 (picture),
+  L18.3, L18.4, L18.19 (A3c-1).
+- **BK** (every phase first stops the dev backend on port 8090 and
+  restarts it at the end; `spring-boot:run` with devtools would re-add
+  dropped columns): L18.19 (every phase).
+- **XU** (the Unknown mount, id 53, former "Interchangeable (general)",
+  kind UNKNOWN, gets the source key `mount:unknown`, set once in A1a;
+  old lens keys `…@interchangeable` stay as they are, used only in
+  `replaces:`): L18.6, L18.18, L18.19 (A1a).
+- **XP** (we settle the export key spelling: area suffix `+cine`,
+  `+enlarger` or `+projection` only when the area is not CAMERA; A1a does
+  not change the existing lens source keys; A1a gets three tests: no
+  lens without an application area, lens count 11,311 → 11,296 with the
+  15 Rollei duplicates on Fixed (43) as the only removal, every lens id
+  from before still there or among those 15): L18.5, L18.18, L18.19
+  (A1a, R1), L18.20.
+- **XI** (collection item key `item:<inventory page path>#1` … `#n` for a
+  row with count n, e.g. Mamiya M645 count 3; no page field in
+  photracs, the path lives only in the source key): L18.15, L18.18,
+  L18.19 (B13).
+- **XF** (export format, checked against the data): L18.10, L18.11,
+  L18.14, L18.16, L18.18, L18.19 (B0, B3, B5, B8, B10), L18.20.
+  - P6: B5 reads `_tools/maps/lens-prices/*.yaml` directly (3,877
+    entries, all from thelensdb, all with the fields date, name, url,
+    used_usd, variant, one price format); 110 entries whose model is
+    not in photracs are listed and skipped; 278 with `variant: true`
+    keep their name text as note.
+  - P5: patent key = country + number without leading zeros
+    (`patent:DE74437`); the kind code is a separate field, only where
+    the source has it (862 of 1,166 real numbers have none: never
+    guessed); the raw number is kept; Japanese era numbers (JPS…,
+    JPH…, 12) stay as written; 92 pairs written twice (e.g. DE00074437
+    and DE74437C) merge; the 471 design ids (`…_example…p`) are marked
+    "number not known" (*superseded*: they hold Japanese publication
+    numbers, key `patent:JP1950-003066`, L18.18).
+  - P3: the photography Claude sorts the 143 source lines of kind
+    `system` into exactly one of mount, mount generation or line of kind
+    SYSTEM; unclear → a line with a note; the export lists all 143 with
+    their group (*superseded*: with the "target" it chose, the 25 of
+    the pilot makers first, L18.11).
+  - P4: "built-in lens hood" (4 mentions) is a version note.
+  - Every import prints "in = stored + listed as skipped".
+- **Review 8 fixes in the phase plan** (no decision ID): A0 test helper
+  searches the view tree recursively and the groups get their own codes
+  (`grpLenses` …), no `Db.move`; A1a leaves the certainty empty, adds
+  pinned tests and NOT NULL DEFAULT 'CAMERA'; pinned tests for A2c,
+  A3a-2 and A3b-2; P1 gets an allow-list, a rule run and a schema-drift
+  test; A3a-2 gets its missing steps (2.5–3 h); A3b-1 uses UNIFOCAL
+  6,793; A3c is split into A3c-1 and A3c-2: L18.19, L18.20.
+- **NX** (next steps) stays open (L18.20).
+
+### L18.30 Decisions of rounds 100–106 and final review fixes
+
+Decided in round 103 (DS) and round 106 (2026-12-17) on the final
+reviews: review 9 (the domain model), review 10 (the phase plan against
+the code) and the fourth data-readiness review (the export request R1).
+Now worked into the sections they refine:
+
+- **DS** (round 103: the model gets `summary`, one line, and
+  `description`, the page intro, both in English, written by the
+  photography Claude during the export, pilot first; the German
+  original stays in knowhowAi and in the export snapshot in git):
+  L18.2 (picture), L18.3, L18.4, L18.17, L18.18, L18.19 (R1, B7),
+  L18.25.
+- **MV** (models that are really versions, 25 models in 12 groups of
+  the same name and producer, e.g. 6296 / 6297 / 6298 Summilux-R 50 mm
+  f/1,4, 2354 / 2355 Elmarit-R 180: the photography Claude decides per
+  group. Same optical design → one model, the earliest key survives,
+  the others become versions `/v<n>` with `replaces:` the old model
+  key, their lenses and items move to that version, B3 deletes the
+  extra models. A new design → its own model, linked by a model
+  relation of the new kind SUCCESSOR. Model names are not unique):
+  L18.2 (picture), L18.5, L18.11, L18.18, L18.19 (R1, B3, B7).
+- **MDT** (dating fields on model, version and lens from B1:
+  `fromEarliest`, `fromLatest`, `fromCirca` (NOT NULL, default false),
+  `toEarliest`, `toLatest`, `toOngoing` (NOT NULL, default false),
+  `datingCertainty` (NOT NULL, default UNKNOWN), `datingReason` (free
+  text up to 255); save rules fromEarliest ≤ fromLatest, toEarliest ≤
+  toLatest, fromEarliest ≤ toLatest, ongoing only with empty to years;
+  example model 2361: 1964 / 1964 / false / 1996 / 1996 / false / SURE
+  / empty): L18.2 (picture), L18.4, L18.12 (table), L18.19 (A2b, A2c,
+  A3a-1, B1).
+- **USP** (A4a creates a company "unknown" with the shutter-producer
+  role; it owns the shutter "unknown" with size "unknown", KN; the 625
+  option rows get certainty UNKNOWN and empty years; 326 companies
+  afterwards, 325 today in both DBs): L18.2 (picture), L18.8, L18.19
+  (A4a).
+- **VNO** (`CameraLensVersion` gets a plain `note` text field; the
+  built-in hood goes there, XF P4): L18.2 (picture), L18.5, L18.14,
+  L18.18, L18.19 (A3a-1, B3), L18.25.
+- **DS2** (the English `summary` is a new one-liner without the facts
+  photracs keeps as fields: years, aperture, element and group counts,
+  mount; a placeholder intro "Objektiv von <Firma>." (2,067, count of
+  the fourth data-readiness review) or an intro shared with other pages
+  gives an empty `description`; pages with `overview: true` (143 family
+  pages) are skipped; version names in English, e.g. I, II as
+  thelensdb; the "German/English texts" of LT are updated): L18.4,
+  L18.5, L18.17, L18.18, L18.19 (R1, B3, B7).
+- **PL** (the pilot, 927 source records, is a test import on a copy
+  of the DB; the full export contains all makers, the pilot makers
+  included, and is imported once; fits UR): L18.18, L18.19 (B0).
+- **XT** (in P1, a tests-only step green on today's data, the tests
+  that use X-Mount move to Pentax: its own Pentax K, mapping 5, and M42
+  of Zeiss Ikon, mapping 2; about 70 references in 7 classes; A1a stays
+  a pure data phase; P1 grows by about 1–1.5 h): L18.6, L18.19 (P1,
+  A1a).
+- **VS** (after A3c-2 the `lenses` list has no "+"; a new lens is added
+  in its version's lens table, with the version as locked parent; a
+  version select with a computed caption may come later with CW51B
+  I4): L18.19 (A3a-2, A3c-2), L18.20.
+- **Review fixes without a decision ID** (applied in round 106):
+  - Review 9: F6 (relation direction; the "to" side is a model or only
+    a company, L18.11), F7 (`Source` built in B0 without claims, one
+    `Source` per URL, L18.13, L18.16), F8 (one dating field set on all
+    three levels; B1 replaces the lens's empty `from_year` /
+    `to_year`), F9 (aperture mapping in A3b-1), F11 (every `Certainty`
+    field NOT NULL with default UNKNOWN; aperture scale names with the
+    first export sample), F12 (named join entities, price-when-new
+    fields, 40 new entities recounted in L18.3), F13 (generation slug
+    in the lens key; no `ifnull` on the generation), F14 (old texts
+    marked superseded or corrected: RF7, RF8, RF10, RF11, YL, SR, SM,
+    UN, IK; the L18.25 table no longer marks imported data read-only).
+  - Review 10: F2 (pinned tests of A1a; the script asserts the 15
+    deleted ids and the counts before and after), F3 (schema-drift test
+    against `sqlite_master`), F4 (EA only on lenses still CAMERA), F5
+    and F16 (estimates: about 29–30 h), F6 (A2a pinned tests and
+    docs), F7 (A2c / A2d pinned tests, `LensConfigurationTest:111–116`
+    corrected), F8 (pinned tests A3a-1 to A3c-2; version and generation
+    optional in Java until A3a-2), F10 (A3b-1 Java step and test,
+    A3c-2 drops only `idx_camera_lens_model`, `model.*` columns listed
+    by code), F11 (A2b fallback), F12 (A0 by code, `AppLoadsTest`
+    walks children, A4b depends on A0), F13 (`build.sh schema` in
+    A3a-1 and A4a; `YearRulesTest:127–128` in A1b), F14 (A3b-2 removes
+    the model focal elements and columns, A3c-1 only drops), F15
+    (rollback; no dev data edits during track A).
+  - Fourth data-readiness review: F2 (the Elmarit-R 35 values 310 g,
+    0.3 m, 6 blades are version 1 facts from thelensdb [I]; L18.14 and
+    the request corrected), F3 (`replaces` rule), F4 (lens
+    `mount_certainty` against record `certainty`, in the request), F6
+    (new models with `new: true`), F7 (split models with
+    `split_from`), F8 (file names `lens_model_dating.yaml` and
+    `lens_model.yaml`), F9 (Q5 scope, "target" instead of "group"),
+    F10 (the 471 design-id rows hold JP publication numbers), F11
+    (names stay as in the source, version names and texts English),
+    F12 (`adapters.yaml` only with data), F13 (hand-back format), F14
+    (minors, in the request).
+- **NX** (next steps) stays open (L18.20).
+
+### L18.31 Decisions of round 108 and the run layout
+
+Decided in round 108 (2026-12-17) on the run layout (parley topic
+`lens-model-update`, section "Implementation layout") and review 11 (a
+last rubber duck on L18.1–L18.30 and the request R1, checked against
+both DBs, `lenses.sqlite` and the knowhowAi files). Now worked into the
+sections they refine:
+
+- **CO** (pressing Start for a run in the Work tab, with the run's
+  phases set to "commits itself", is the user's word for the commits of
+  exactly that run's phases; each phase commits only when all its
+  checks are green; push stays a separate word after the user has
+  looked at the result): L18.19 (every phase, run layout).
+- **AP** (A4a and A4b stay at the end of Run 5; the scripts V0036 /
+  V0037 are unchanged and applied in number order; Run 2 = A1a, A1b,
+  A2a, about 5 h; Run 5 = A3b-2, A3c-1, A3c-2, A4a, A4b, about 8.5 h):
+  L18.19 (order, run layout).
+- **LKD** (LK is dropped: the line kinds tele, wide, enlarger … exist
+  only as rule filters under `rules:` in knowhowAi `lines/*.yaml`, 46
+  rules, `lens_lines.py:102`; photracs' model lens type equals the
+  source kind on all 7,789 models; the request row is removed; B10
+  imports only lines): L18.11, L18.18, L18.19 (B10), L18.20, L18.24.
+- **MKN** (`camera_lens_mount.kind` becomes NOT NULL after B2; the B2
+  script first asserts 0 mounts without a kind; after A1a only Mamiya
+  C (8 lenses), Visoflex (11) and Ricoh GXR (5) have none): L18.6,
+  L18.19 (B2), L18.20.
+- **IP** (`ItemPrice` comes later, in its own topic: the values are in
+  the private inventory folder, and the snapshot DB is versioned in
+  git): L18.15, L18.16, L18.19 (B13), L18.20, L18.25.
+- **LN** (the export carries the source notes of 2,316 models: each
+  part into its field, `dating_reason`, `dating_certainty`, `sources`,
+  relations such as SUCCESSOR, version facts; the rest as the English
+  model `note`; pure editorial history, "Einzelmodell aus dem früheren
+  Sammeleintrag …", is dropped; example `apo-summicron-r-90mm-f2-2002`):
+  L18.18, L18.19 (R1, B1, B3, B7), L18.20.
+- **Layout** (the run layout: touch point T0 with R1 finished by
+  Claude and read and sent by the user, Runs 1–5 of track A with AP
+  applied, B-Runs 1–4 of track B after Run 5, each with a gate; safe
+  stops and rollback): L18.19 ("Run layout").
+- **Review 11 fixes without a decision ID** (applied in round 108):
+  - F1: the request no longer asks for `focal_text` (FT drops the
+    model's focal text in A3c-1).
+  - F2 and F3: decided as LKD and LN (above); the note count is 2,316
+    models (2,404 notes in the source), not "about 2,200".
+  - F4: B3 moves **all** children of a merged model (lenses, items,
+    the market prices of B5 with the old name as `versionText`, and
+    what earlier B phases hung on the model); 23 of the 25 MV models
+    have their own price entry; an extra model gets no record of its
+    own in `lens_model_dating.yaml` / `lens_model.yaml`, its years
+    become its version's `from` / `to`, its names, constructions and
+    line memberships go on the surviving model: L18.18, L18.19 (B3),
+    request 6.4.
+  - F5: a split model's record comes in `lens_model_dating.yaml` with
+    `split_from:`; the `replaces` rule reads "the earliest version that
+    continues that old model": L18.18, request section 4.
+  - F6: track B order: B3 depends on B1 and B2; the lens years and the
+    Unknown-mount moves are done by B3; B1 creates the new models; B13
+    depends on B3 and a camera-key step; `image_formats.yaml` comes
+    with `mounts.yaml`: L18.18, L18.19 (B table, order, B-Runs),
+    request section 6.
+  - F7: A3b-1 puts `uk_camera_lens_key` on the allow-list of P1's
+    schema-drift test (an expression column has no name in
+    `pragma_index_info`): L18.19 (P1, A3b-1).
+  - F8: A3c-2 pins `LensDataTest:71` (JPQL `l.model.sourceKey`, fails
+    only at runtime): L18.19 (A3c-2).
+  - F9: no rule fromLatest ≤ toLatest; the two Rikenon-P zooms 5273 and
+    5279 (`year_min` 1984, `year_max` 1999, `year_to` 1987) are named in
+    A2b's review list and are the example of request Q1: L18.19 (A2b),
+    request Q1.
+  - F10: superseded text marked: L18.5 (LV, the 13 paths), L18.17
+    (designer and milestone reason already asked), L18.29 (VN, XF P5,
+    XF P3).
+  - F11: request G4 says "no record-level certainty" (the version has
+    `datingCertainty`, the construction `typeCertainty`); the `/v3`
+    example gets `certainty: PROBABLE`: request only.
+- **NX** (next steps): only the start remains, at T0 (L18.20).

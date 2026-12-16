@@ -44,7 +44,9 @@ Generated from the `shipped` dates in the specs' front matter.
 7. Lens model update (added 2026-12-15, after CW51A): the lens domain
    model aligned with the terms of the lens data-gathering project
    (family, line/series, variant, adapter systems, milestone and dating
-   fields); see "Lens model update" below
+   fields); see "Lens model update" below (L18 decided, not built;
+   phase order decided in round 93, updated in round 106, run layout
+   decided in round 108, L18.19, no phase started)
 
 ### ✅ Human-facing documentation: Developer Guide + Administrator Guide
 
@@ -264,8 +266,8 @@ production.
   dropdowns, year fields as year pickers with validity rules, lens model
   focal kind with focal/aperture numbers, note and elements/groups, the
   Camera Role form with role years, dev test rows removed.
-- Still open from the topic: user question W9F (keep the comment field of
-  the mount assignment); the later topics below.
+- Decided after the build: the comment field of the mount assignment stays
+  (W9F A, 2026-12-16). Still open: the later topics below.
 
 ### 🔜 Form layout (CW51A subtopic, not started)
 
@@ -320,6 +322,62 @@ production.
 - CW51A keeps only the focal kind value `RANGE` (one model entry for one
   design in several focal lengths, the large-format case).
 - Discussion: parley topic `lens-model-update`.
+- **Status: L18 decided, not built** (2026-12-17, round 108; phase
+  plan and order decided, L18.19: R0, R1, P1, then A0–A4b with scripts
+  V0022–V0037, about 29–30 h, in Runs 1–5 after the touch point T0;
+  track B after the export, from the importer B0, in B-Runs 1–4; no
+  phase started). The decided
+  model is in `lenses.md` L18: a version level between model and lens,
+  focal and aperture on the lens, one certainty list and year ranges,
+  mount kinds cleaned up, one shared Fixed mount with camera links,
+  shutters, brands and builders, constructions and patents, lens facts,
+  collection items. The proposals above were replaced by it (lines with
+  kind and group instead of family/line, versions and dated notes
+  instead of variants). Rounds 72–75 answered most open points
+  (application area on the lens, keys and value lists for the export,
+  year ranges now; L18.23). Rounds 76–77 decided serial tables per
+  company, order codes and filters as lists, the aperture field names,
+  the small mount kinds, the source line kinds, collection items,
+  source kinds and one rule for producer, brand and builder; the camera
+  side goes to a later cameras topic (L18.24). Rounds 79–86, after a
+  UI review, decided how the model enters the screens (menu groups,
+  flat version tables in A3a, certainty as its own form element,
+  nothing hidden in the mount drop-down; L18.25), the application area
+  as part of the lens key instead of merging lenses (UA), and "not
+  doubtful" → SURE (L18.26); the framework features the UI needs are
+  collected in the parley topic "CW51B: improvements". Rounds 87–88
+  decided that each area of the export is imported once, after which
+  photracs is the master and everything is editable (UR; export files
+  kept as snapshots in git), that model-wide source values fill the
+  version only when there is one (UF), and that the lens phases run
+  with today's forms, with form layout and computed fields later (UO;
+  also UE, UL, UK; L18.27). Still open: NX,
+  Q2 and the rest of RF11 (L18.20). Rounds 90–93, after an
+  implementation review, decided the phase order (IO), the small mount
+  kinds without a kind until the export (IK), UNKNOWN for all 666
+  Unknown-mount lenses (IU), the clean-up phase R0 (IR), an 8th menu
+  group Cameras (IC), lenses edited in the version form after A3c (IL)
+  and the smaller recommendations (IB; L18.28). Rounds 97–99, after
+  reviews 7 and 8 and a third data-readiness review, decided the
+  enlarger area rule (EA), no kind for Mamiya C (MCK), deleting
+  X-Mount (XM), an optional version name with a computed label (VN),
+  empty version years in A3a (VY), required certainty and area (ND2),
+  dropping the model's focal text (FT), stopping the dev backend in
+  every phase (BK), the Unknown mount key `mount:unknown` (XU) and the
+  export keys and format (XP, XI, XF); A3c is split into A3c-1 and
+  A3c-2 (L18.29). Rounds 100–106, after the final reviews 9 and 10
+  and a fourth data-readiness review, decided English model summary
+  and description (DS, DS2), merging models that are really versions
+  or linking them as SUCCESSOR (MV), the dating field names (MDT), a
+  company "unknown" for the unknown shutter (USP), a version note
+  (VNO), the pilot as a test import (PL), moving the X-Mount tests in
+  P1 (XT) and no "+" on the lens list after A3c-2 (VS) (L18.30).
+  Round 108, after review 11, decided the run layout (T0, Runs 1–5,
+  B-Runs 1–4), that Start is the commit word for a run's phases (CO),
+  the shutter phases at the end of Run 5 (AP), dropping the line-kind
+  rule (LKD), the mount kind NOT NULL after B2 (MKN), `ItemPrice` as a
+  later topic (IP) and the source notes in the export (LN) (L18.31).
+  Lens phases before the separation.
 
 ### ✅ Fixed (framework phase B, 2026-12-14): delete removes referencing rows one level deep
 
