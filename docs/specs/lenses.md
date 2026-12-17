@@ -3,7 +3,7 @@ area: configuration-model
 status: done
 shipped: 2026-12-17
 topic: "Lenses: companies with roles and name history, lens models, one lens per mount, one-time migration"
-status_note: "lens model update decided 2026-12-16, being built (L18; phase plan L18.19): R0 dev test rows removed 2026-12-17 (V0022); P1 safety net tests 2026-12-17; A0 menu groups 2026-12-17 (V0023); A1a mount kinds and application area 2026-12-17 (V0024); A1b mount and lens screens 2026-12-17 (V0025); A2a one certainty list on the lens 2026-12-17 (V0026); A2b model dating fields and data 2026-12-17 (V0027, R1 answer Q1 applied); A2c model dating on the form, lists and caption 2026-12-17 (V0028); A2d model year, year_to and doubtful dropped 2026-12-17 (V0029); A3a-1 versions and generations, schema and data 2026-12-17 (V0030); A3a-2 versions and generations on the screens 2026-12-17 (V0031); A3b-1 focal and aperture on the lens, lens key on version, mount, generation, focal and area 2026-12-17 (V0032, FK2); A3b-2 focal and aperture on the lens form and list, gone from the model form and list 2026-12-17 (V0033); A3c-1 model focal fields and focal / aperture text dropped 2026-12-17 (V0034, FT); A3c-2 lens model link dropped, lenses added in the version form, read-only lens overview on the model form, no add button on the lenses list 2026-12-17 (V0035, IL, VS); A4a shutter tables, company unknown with the shutter-producer role, the unknown shutter and 625 option rows 2026-12-17 (V0036, USP, SR); A4b shutter screens (option table on Shutter lenses, Shutters list with sizes, shutter-producer role on the company form) 2026-12-17 (V0037), track A done; B0 export importer (tools/importer), Source and SourceKeyHistory (V0039, applied by the user with the backend stopped), pilot import clean on a DB copy 2026-12-17; step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
+status_note: "lens model update decided 2026-12-16, being built (L18; phase plan L18.19): R0 dev test rows removed 2026-12-17 (V0022); P1 safety net tests 2026-12-17; A0 menu groups 2026-12-17 (V0023); A1a mount kinds and application area 2026-12-17 (V0024); A1b mount and lens screens 2026-12-17 (V0025); A2a one certainty list on the lens 2026-12-17 (V0026); A2b model dating fields and data 2026-12-17 (V0027, R1 answer Q1 applied); A2c model dating on the form, lists and caption 2026-12-17 (V0028); A2d model year, year_to and doubtful dropped 2026-12-17 (V0029); A3a-1 versions and generations, schema and data 2026-12-17 (V0030); A3a-2 versions and generations on the screens 2026-12-17 (V0031); A3b-1 focal and aperture on the lens, lens key on version, mount, generation, focal and area 2026-12-17 (V0032, FK2); A3b-2 focal and aperture on the lens form and list, gone from the model form and list 2026-12-17 (V0033); A3c-1 model focal fields and focal / aperture text dropped 2026-12-17 (V0034, FT); A3c-2 lens model link dropped, lenses added in the version form, read-only lens overview on the model form, no add button on the lenses list 2026-12-17 (V0035, IL, VS); A4a shutter tables, company unknown with the shutter-producer role, the unknown shutter and 625 option rows 2026-12-17 (V0036, USP, SR); A4b shutter screens (option table on Shutter lenses, Shutters list with sizes, shutter-producer role on the company form) 2026-12-17 (V0037), track A done; B0 export importer (tools/importer), Source and SourceKeyHistory (V0039, applied by the user with the backend stopped), pilot import clean on a DB copy 2026-12-17; B5 market prices 2026-12-17 (V0040: 3,766 prices, 3,765 thelensdb sources, 111 skipped; V0041: price table on the model form, Sources list); step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
 ---
 
 # Lenses Specification
@@ -4039,7 +4039,7 @@ is a new decision (UR, L18.18). Source counts from L18.18.
     as on both DBs. The Java backend is not involved.
   - **Export snapshots** (UR): every delivered export is copied into
     `tools/importer/exports/<name>/` with `SHA256SUMS`; the pilot is
-    `exports/pilot-2026-12-17/` (14 files plus `DELIVERY.md`, 3.1 MB,
+    `exports/pilot-2026-12-17/` (14 files plus the delivery note, 3.1 MB,
     byte-identical to knowhowAi's folder). The importer prints the
     sha256 of every file it reads and warns when the folder is not under
     `exports/`.
@@ -4137,6 +4137,90 @@ is a new decision (UR, L18.18). Source counts from L18.18.
     rules, header, field map against the pilot, key history, hand edits,
     the B0 writer, skip reasons of a small export, the pilot run, dry
     run).
+- **B5 Done 2026-12-17** (B-Run 1; open details decided by Claude's
+  recommendation, AU = B, recorded here; the user can overrule them).
+  - **Read directly, from a snapshot** (XF P6, UR): knowhowAi
+    `_tools/maps/lens-prices/*.yaml` (174 files, 81 of them empty) is
+    copied byte-identical into `cyrodracs/tools/importer/exports/lens-prices-2026-12-17/`
+    with `SHA256SUMS` (byte order) and a delivery note. Why: knowhowAi is
+    not a git repository, so without the copy nothing records what was
+    imported; V0040 pins the sha256 of `SHA256SUMS` and refuses other
+    files, so the ledger checksum covers the data. The files are read as
+    they are, no export file (`lensimport.export.load_prices`, pseudo
+    file `lens-prices`, field map: all six fields to B5).
+  - **Importer** (B0 framework): writer B5 in `lensimport` (`phase_B5`,
+    `store.write_market_price`), CLI `lens_import.py <db> --prices <folder>
+    --phase B5 --write B5`. Match by the model key `lens:<id>`, old keys
+    through `source_key_history` (RP; none today); one `Source` per page
+    (`url:<URL>`, title = the thelensdb name, link, kind DATABASE; an
+    existing source is reused and never overwritten, a differing one is
+    listed as a conflict); "in = stored + skipped" (XF); a second run
+    stores nothing (a model's price from the same page is "already
+    there", UR). Price format: `$low–$high` or a single `$price`
+    (low = high), whole dollars, currency USD.
+  - **Numbers, checked against the files** (spec: 3,877 / 110 / 3,767 /
+    278): in 3,877 = stored **3,766** + skipped **111**: the 110 models
+    not in photracs (as expected) plus **one entry whose price is
+    not a price**: `mc-rf-rokkor-1600mm-f11-1974` (Minolta RF Rokkor
+    1600mm F/11) has `used_usd: $3,9955` (a typo in knowhowAi, probably
+    $3,995; never guessed, listed; to be fixed in knowhowAi and entered
+    by hand). Of the 278 `variant: true` entries 6 are among the 110
+    skipped, so **272** prices carry a version text. **3,765 sources**
+    for 3,766 prices: the page `kaleinar-5n-100mm-f28-mc` serves two
+    photracs models (677 and 3225), one `Source` per URL (L18.13).
+  - **Field types** (decided here): `low` / `high` Integer (thelensdb
+    gives whole dollars), `currency` text (ISO code), the spec's
+    "date" is `priceDate`, an ISO date as text `YYYY-MM-DD` (the SQLite
+    driver would store a `LocalDate` as epoch milliseconds, and the
+    import writes text; a rule checks it on the form), `versionText`
+    varchar(1000), `source` optional (a price typed by hand may have
+    none). Model, low, high and currency are NOT NULL.
+  - **V0040** `V0040__market_prices.py`: the table
+    `camera_lens_market_price` (indexes on model and source) and the
+    import through the importer's B5 writer, in one transaction with the
+    ledger row; it asserts the counts above, the skip reasons, no other
+    review entry, every source `url:https://thelensdb.com/…` of kind
+    DATABASE with a price, every price with model and source, low <= high,
+    USD, a date; refuses a price without model, low, high or currency
+    (rolled-back savepoints); foreign key and integrity checks clean.
+    Why a migration that calls the importer (B0's design: each phase's
+    writer in `lensimport/`, its data change a numbered migration): both
+    DBs get it the usual way (backups, dry run, ledger). Dry run, then
+    `tools/apply-migrations.sh` on both DBs with the backend stopped
+    (backups `cyrodracs_db/backups/*_20261217_07012*_pre_V0040.db`); same
+    output on both.
+  - **V0041** `V0041__market_price_screens.py` (Db helper copied): the
+    model form `lensModelForm` ends with the table `marketPrices` (Date,
+    Low, High, Currency, Version, Source; provider `marketPricesOfModel`
+    by date; row form `lensMarketPriceForm`: model locked from the table,
+    low / high INPUT_NUMBER mandatory with the rules
+    `marketPriceLowValid` (0 or more) and `marketPriceHighValid` (not
+    below low), currency mandatory, `priceDate` with
+    `marketPriceDateValid`, versionText, source as an optional select over
+    `allSources` / `sourceCaption`). **Sources list** (decision UN: a list
+    comes with the phase that fills it; B5 is the first to fill
+    `source`): menu group `grpSources` "Sources" with the list `sources`
+    (Title, Kind, Link) and the form `sourceForm` (title, author, link,
+    kind), placed before Cameras as in UN's group order; only the
+    group row `grpCameras` gets a new id, its lists keep theirs. 141 rows
+    inserted, the same on both DBs.
+  - Java: `CameraLensMarketPrice` and its repository,
+    `DataFormEntityType.CAMERA_LENS_MARKET_PRICE` (frontend
+    `_kEntityValues`, `descriptions.yaml`). Tests: importer 26 (new
+    `test_prices.py`: price format, the snapshot against its sums, the
+    full import on an emptied copy with all counts and a second run,
+    old key, variant, an existing source, CLI dry run and warning; the
+    pilot tests now see the 3,765 thelensdb sources: the pilot's B0 gives
+    1,064 stored + 558 skipped, 490 the same and 68 without a title in
+    the pilot); backend `LensMarketPricesTest` (data, round trip, NOT
+    NULLs, form and list configuration, the grid and the source caption,
+    a price added and the three rules), pinned `LensSourcesTest`,
+    `LensModelFormTest`, `LensVersionScreensTest`,
+    `StoredExpressionsCompileTest` (47 app expressions); UI
+    `MarketPricesTest` (the model's price, a price added and deleted, the
+    Sources list) and `LensListTest` (menu with Sources). Docs:
+    `domainEntities.md`, `domain-entities.puml`, the tutorial and
+    framework-vs-app entity lists.
 - **Order in track B** (corrected by review 11 F6): B0 first, then B5
   (small, visible; reads the price files directly and needs no export
   file, XF P6); with the full export B1, B2, B7 and B6; then B3 (needs

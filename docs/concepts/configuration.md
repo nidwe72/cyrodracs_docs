@@ -8,7 +8,7 @@ covers:
     - src/main/java/sciens/cyrodracs/appconfig/service/AppConfigMutationService.java
     - src/main/java/sciens/cyrodracs/appconfig/service/ViewDataService.java
 verified:
-  cyrodracs: 962603f
+  cyrodracs: bb5bbfe
 ---
 
 # 0. The configuration

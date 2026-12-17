@@ -135,6 +135,15 @@ class Source {
   kind : SourceKind
 }
 
+class CameraLensMarketPrice {
+  id : Long
+  low : Integer
+  high : Integer
+  currency : String
+  priceDate : String
+  versionText : String
+}
+
 class SourceKeyHistory {
   id : Long
   recordType : SourceKeyRecordType
@@ -169,6 +178,8 @@ CameraLensShutter "*" --> "1" CameraLensShutterProducer : producer
 CameraLensShutterSize "*" --> "1" CameraLensShutter : shutter
 CameraLensShutterOption "*" --> "1" CameraLens : lens\n(only on the mount Shutter)
 CameraLensShutterOption "*" --> "1" CameraLensShutterSize : size
+CameraLensMarketPrice "*" --> "1" CameraLensModel : model
+CameraLensMarketPrice "*" --> "0..1" Source : source\n(one per web page)
 Camera "*" --> "0..1" CameraLensMount2CameraProducer : cameraLensMount2CameraProducer
 Camera "*" --> "0..1" PhotoEquipmentMarketSegment : photoEquipmentMarketSegment
 
