@@ -3,7 +3,7 @@ area: configuration-model
 status: done
 shipped: 2026-12-17
 topic: "Lenses: companies with roles and name history, lens models, one lens per mount, one-time migration"
-status_note: "lens model update decided 2026-12-16, being built (L18; phase plan L18.19): R0 dev test rows removed 2026-12-17 (V0022); P1 safety net tests 2026-12-17; A0 menu groups 2026-12-17 (V0023); A1a mount kinds and application area 2026-12-17 (V0024); A1b mount and lens screens 2026-12-17 (V0025); step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
+status_note: "lens model update decided 2026-12-16, being built (L18; phase plan L18.19): R0 dev test rows removed 2026-12-17 (V0022); P1 safety net tests 2026-12-17; A0 menu groups 2026-12-17 (V0023); A1a mount kinds and application area 2026-12-17 (V0024); A1b mount and lens screens 2026-12-17 (V0025); A2a one certainty list on the lens 2026-12-17 (V0026); step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
 ---
 
 # Lenses Specification
@@ -3123,6 +3123,35 @@ difference when a count does not match.
     `PARTLY`, `UNCLEAR` (review 10).
   - Done when: the counts match and the four option tests read
     SURE…UNKNOWN.
+  - **Done 2026-12-17** (Run 2). `V0026__one_certainty_list.py` (copy
+    of V0019's `Db` helper) checks the frozen state first (11,296
+    lenses; CERTAIN 10,255, PARTLY 375, UNCLEAR 0, empty 666, all of
+    them on mount 53; no index on the column), then swaps the column in
+    one transaction: add `mount_certainty_new` NOT NULL DEFAULT
+    'UNKNOWN' with the CHECK over SURE, PROBABLE, GUESSED, UNKNOWN, copy
+    with the mapping, `DROP COLUMN`, `RENAME COLUMN` (the column is now
+    last in `camera_lens`). It checks the result (SURE 10,255, PROBABLE
+    375, UNKNOWN 666 = all of the Unknown mount) and, in savepoints that
+    are rolled back, that NULL and an old value are refused and a new
+    row gets UNKNOWN; then it adds the `Mandatory` row on `lensForm`'s
+    `mountCertainty` SELECT (found by code and parent; new row 1131 in
+    both DBs). Dry run, then `tools/apply-migrations.sh` on both DBs
+    (backups `cyrodracs_db/backups/*_20261217_022725_pre_V0026.db`);
+    same output on both. Java: new enum `Certainty`,
+    `CameraLens.mountCertainty` of type `Certainty` (`nullable = false`,
+    default UNKNOWN), `MountCertainty.java` deleted. `test-config.sql`
+    needs no change (`e2eLensFields` binds the field by its kept name).
+    Tests: the pinned ones as listed (`LensDataTest` Nikkor SURE,
+    Metrogon UNKNOWN, 666 UNKNOWN on the Unknown mount); new
+    `LensCertaintyTest` (the mapped counts, NOT NULL with default
+    'UNKNOWN', the mandatory dropdown with the four options, a chosen
+    certainty is saved, an empty one is refused, a lens saved without
+    one gets UNKNOWN). UI `LensFormsTest` and `EnumOptionsTest` read
+    SURE…UNKNOWN and save GUESSED / PROBABLE (set back to SURE);
+    `LensListTest`'s "+" lens chooses a certainty (a new form starts
+    empty, as for the area). Docs: `domainEntities.md` (CameraLens,
+    the enum), `domain-entities.puml`, `framework-vs-app.md`,
+    `dev/workflows/forms.md`.
 - **A2b Model dating: expand and data — V0027** (DC, DF, YI, UM2).
   - Goal: model years become ranges with reason and certainty; the old
     fields stay for one phase. The user sees nothing yet.

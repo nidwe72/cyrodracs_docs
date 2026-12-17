@@ -70,7 +70,7 @@ class CameraLens {
   id : Long
   fromYear : Integer
   toYear : Integer
-  mountCertainty : MountCertainty
+  mountCertainty : Certainty
   applicationArea : ApplicationArea
 }
 

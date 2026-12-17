@@ -167,7 +167,7 @@ among its options shows it as an extra, disabled entry.
 
 **Choices from an enum.** A `SELECT` or `RADIO_GROUP` bound to a Java enum
 attribute offers the enum's constants, in declaration order and shown as
-they are (`CERTAIN`, `PARTLY`, `UNCLEAR` for
+they are (`SURE`, `PROBABLE`, `GUESSED`, `UNKNOWN` for
 {attribute}`mountCertainty <CameraLens>`); the stored value is the
 constant's name. Nothing is configured for this: after every build of the
 configuration, `ConfigIntegrityChecker` resolves each element's binding and

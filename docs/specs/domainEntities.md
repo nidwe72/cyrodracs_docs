@@ -216,7 +216,7 @@ mount, 666 of them the "Unknown mount" (mount 53, kind `UNKNOWN`).
 | model          | CameraLensModel | model_id        | @ManyToOne, not null (index)                   |
 | mount          | CameraLensMount | mount_id        | @ManyToOne (index); "Unknown mount" when not known |
 | fromYear, toYear | Integer       | from_year, to_year | Period for this mount                       |
-| mountCertainty | MountCertainty  | mount_certainty | How sure the source is about the mount; empty on the Unknown mount |
+| mountCertainty | Certainty       | mount_certainty | How sure the sources are about the lens on this mount; NOT NULL, default `UNKNOWN` (the 666 lenses on the Unknown mount) |
 | applicationArea | ApplicationArea | application_area | What the lens is used for; NOT NULL, default `CAMERA` |
 | sourceKey      | String          | source_key      | `lens:<lens id>@<mount id>`, or `@none` (unique) |
 
@@ -296,11 +296,14 @@ L18.19 A1a, B2).
 What a lens is used for, on the lens (lenses.md L18.6, since V0024):
 `CAMERA` (default), `ENLARGER`, `CINE`, `PROJECTION`.
 
-### MountCertainty
+### Certainty
 
-How sure the source is that a lens existed for a mount (lenses.md L3.7,
-source `lens_mount.status`): `CERTAIN`, `PARTLY`, `UNCLEAR`; empty when
-the source says nothing.
+The one certainty list of the app (lenses.md L18.12, since V0026; it
+replaced `MountCertainty`): `SURE`, `PROBABLE`, `GUESSED`, `UNKNOWN`
+(default). On the lens it says how sure the sources are that the lens
+existed for its mount (`CameraLens.mountCertainty`; formerly `CERTAIN`,
+`PARTLY`, `UNCLEAR` from the source's `lens_mount.status`, empty when the
+source said nothing).
 
 ---
 
