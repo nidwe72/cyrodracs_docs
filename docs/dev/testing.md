@@ -21,9 +21,9 @@ covers:
     - testkit/src/main/java/cyrodracs/testkit
     - suite/src/test/java/photracs/tests/ui
 verified:
-  cyrodracs: 632dc39
+  cyrodracs: f91f4dd
   cyrodracs_frontend: fcda60f
-  photracs_tests_ui: df86864
+  photracs_tests_ui: b1c6474
 ---
 
 # Testing
@@ -193,6 +193,16 @@ helper.
   that comes less than 40 ms after the first. `FlutterUi.doubleTap` clicks
   twice, 100 ms apart. Elements without their own click handler are
   marked `pointer-events: none` in the hidden tree, so clicks are forced.
+- **A select's list must be fully closed before the next click.** While
+  its closing animation runs, the form ignores the scroll that a click on
+  a field below the window needs, and the click lands on whatever is drawn
+  at that place. `Field.choose` and `Field.chooseFirst` wait for the list
+  to go and a moment more; a radio button is clicked again until it is
+  checked.
+- **A number column is a poor way to find a new record.** Its filter is a
+  range, and "from 50" matches every larger value too, so the
+  walk-through finds a new record by a text column or by the name of a
+  chosen reference.
 - **Typing goes through the keyboard.** The test clicks the field, selects
   all and types. Setting the value of the hidden input directly does not
   always reach Flutter.
@@ -230,7 +240,9 @@ children by parent reference in `e2eParentForm`, `e2eMappingForm` and
 `e2eMountForm`, a radio group bound to an enum in `e2eLensFields`,
 validity rules on lens models in `e2eValidity`, with a table of such rows
 in `e2eValidityParent`; the lists {ui}`E2E Validity` and
-{ui}`E2E Validity producers` open them; two year pickers on lens models
+{ui}`E2E Validity producers` open them; the focal rules (a hidden and a
+locked field) on lenses in `e2eLensValidity`, opened by the list
+{ui}`E2E Lens validity`; two year pickers on lens models
 in `e2eYearPicker`, opened by the list {ui}`E2E Year picker`).
 `run.sh`
 applies it to the temporary copy before the backend starts; your

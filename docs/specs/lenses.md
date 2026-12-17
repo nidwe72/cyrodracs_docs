@@ -3,7 +3,7 @@ area: configuration-model
 status: done
 shipped: 2026-12-17
 topic: "Lenses: companies with roles and name history, lens models, one lens per mount, one-time migration"
-status_note: "lens model update decided 2026-12-16, being built (L18; phase plan L18.19): R0 dev test rows removed 2026-12-17 (V0022); P1 safety net tests 2026-12-17; A0 menu groups 2026-12-17 (V0023); A1a mount kinds and application area 2026-12-17 (V0024); A1b mount and lens screens 2026-12-17 (V0025); A2a one certainty list on the lens 2026-12-17 (V0026); A2b model dating fields and data 2026-12-17 (V0027, R1 answer Q1 applied); A2c model dating on the form, lists and caption 2026-12-17 (V0028); A2d model year, year_to and doubtful dropped 2026-12-17 (V0029); A3a-1 versions and generations, schema and data 2026-12-17 (V0030); A3a-2 versions and generations on the screens 2026-12-17 (V0031); A3b-1 focal and aperture on the lens, lens key on version, mount, generation, focal and area 2026-12-17 (V0032, FK2); step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
+status_note: "lens model update decided 2026-12-16, being built (L18; phase plan L18.19): R0 dev test rows removed 2026-12-17 (V0022); P1 safety net tests 2026-12-17; A0 menu groups 2026-12-17 (V0023); A1a mount kinds and application area 2026-12-17 (V0024); A1b mount and lens screens 2026-12-17 (V0025); A2a one certainty list on the lens 2026-12-17 (V0026); A2b model dating fields and data 2026-12-17 (V0027, R1 answer Q1 applied); A2c model dating on the form, lists and caption 2026-12-17 (V0028); A2d model year, year_to and doubtful dropped 2026-12-17 (V0029); A3a-1 versions and generations, schema and data 2026-12-17 (V0030); A3a-2 versions and generations on the screens 2026-12-17 (V0031); A3b-1 focal and aperture on the lens, lens key on version, mount, generation, focal and area 2026-12-17 (V0032, FK2); A3b-2 focal and aperture on the lens form and list, gone from the model form and list 2026-12-17 (V0033); step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
 ---
 
 # Lenses Specification
@@ -3622,6 +3622,77 @@ difference when a count does not match.
     getters, review 10); P1 guard.
   - Done when: the guard is green; no stored config names a model
     focal field.
+  - **Done 2026-12-17** (Run 5). `V0033__lens_focal_on_the_screens.py`
+    (copy of V0019's `Db` helper, with a subtree delete) checks the state
+    V0019 / V0028 / V0031 left (both forms' elements, the five focal
+    bindings, the chain `company` → `focalTo` / `apertureTo`, both lists'
+    columns and keys, the five expressions with their 6 references; found
+    by code and parent), then in one transaction: the five expressions
+    (bodies 769–789) are rewritten for `CameraLens` and renamed
+    `lensHasFocalRange`, `lensFocalFromValid`, `lensFocalToValid`,
+    `lensApertureFromValid`, `lensApertureToValid` (same rules and
+    messages; the references follow); the five elements focalKind …
+    apertureTo are re-parented to `lensForm` and moved as whole subtrees
+    (`Db.move`), the aperture bindings become `largestApertureWide` /
+    `largestApertureTele` (AN). The chain needs a read-only relay on the
+    lens form too (the frontend empties only direct dependents of a
+    changed field), so `lensForm` gets `company`
+    (`model.producer.company.name`, reloads on model and focalKind; it
+    becomes `version.model…` with A3c-2). Lens form order (no mock-up;
+    chosen by Claude: the focal block after the other parts of the lens
+    key, form layout is CW51B): model, company, version, mount,
+    generation, focalKind, focalFrom, focalTo, apertureFrom, apertureTo,
+    applicationArea, fromYear, toYear, mountCertainty. The focal kind stays
+    **mandatory** as in the V0019 block, so a new lens now needs one (every
+    stored lens has one). `lensModelForm` keeps `company`, without its
+    reload on focalKind; `lensModels` loses the four focal columns;
+    `lenses` gets a **Focal kind** column before Focal from, and its four
+    focal columns read `focalMin`, `focalMax`, `largestApertureWide`,
+    `largestApertureTele` instead of `model.*`. The script then asserts
+    the Done when: no binding of a CAMERA_LENS_MODEL form, no column of a
+    list on such a form names a model focal field, no dotted path,
+    caption, sort or search field names `model.focal*` /
+    `model.aperture*`, no expression body calls a focal getter of
+    `CameraLensModel`. Dry run, then `tools/apply-migrations.sh` on both
+    DBs (backups `cyrodracs_db/backups/*_20261217_040109_pre_V0033.db`);
+    same output on both (13 rows removed, 9 inserted, 104 moved, ids up
+    to 1647). Java: comments only (`CameraLens`, `CameraLensModel`); no
+    Flutter change. `test-config.sql`: the focal part of `e2eValidity`
+    (`e2eVFocalFrom`, `e2eVFocalTo`, `e2eVApertureTo`, the model-kind
+    snippet `e2eIsZoom`) moves to the new CAMERA_LENS test form
+    `e2eLensValidity` (ids 100860–100892) with `e2eVFocalKind` (SELECT),
+    `e2eVFromYear`, focal to visible by the new snippet `e2eHasFocalRange`
+    and reloading on the focal kind, `e2eFocalToNotBelowFrom` on
+    `CameraLens`, the locked `largestApertureTele`; list
+    `e2eLensValidityList` "E2E Lens validity" (100900–100908). Tests:
+    new backend `LensFocalFormTest` (`LensModelFormTest:114–259` moved
+    here: order, radio, bindings, the chain on lens 233, the messages on
+    lenses 233 / 89, a zoom and a prime saved, a zoom without focal to
+    and a lens without focal kind refused, a stored zoom switched to
+    UNIFOCAL loses its "to" values; data fit of the five focal elements
+    over all 11,296 lenses with the kind counts); `LensModelFormTest`
+    (order, headers and keys without focal; the count rules; model data
+    fit without focal), `ValidityRuleTest` (focal cases on
+    `e2eLensValidity`, lenses 1 / 2), `MountAndLensScreensTest` (lens form
+    order, list keys), `LensConfigurationTest` (no focal on the model
+    form) and the lens saves of `LensConfigurationTest`,
+    `LensCertaintyTest`, `LensVersionScreensTest`,
+    `MountAndLensScreensTest`, `LensFocalOnTheLensTest` send a focal kind.
+    UI: `LensModelFocalKindTest` → `LensFocalKindTest` (lens 233; a zoom
+    and a prime lens of the Telastan on M42 created and deleted),
+    `ValidityRulesTest` (decimal year and focal to on
+    `e2eLensValidity`), `WalkThroughTest` hints `lensForm.focalFrom` /
+    `apertureFrom`, `LensListTest` chooses a focal kind. Testkit (the lens
+    form now reaches below the window): `Field` waits after a plain
+    select's list closed until its closing animation is over (else the
+    form ignores the scroll of the next click and it hits the focal kind
+    radio instead of `fromYear`), and clicks a radio again when it did not
+    become checked; the walk-through no longer finds a new record by a
+    number column (a number filter is a range: "from 50" matched 6,113
+    lenses), it takes the chosen model's name (`testing.md` T10). Docs:
+    guide page `dev/testing.md` (the new test form). Found: the relay
+    `company` shows empty after a focal kind change (open point in
+    L18.20, not fixed here).
 - **A3c-1 Contract: model focal fields — V0034** (KF, FT). Split from
   the former A3c (review 8: too big for one phase).
   - User sees: nothing new (the form elements and list columns already
@@ -3853,6 +3924,16 @@ that references stay readable; everything else is still open.
   (`DataFormPersistenceService:609–668`). A3b-2's phase text does not
   cover the key check, so it stays open here; pinned by
   `LensFocalOnTheLensTest.anEditOntoTheKeyOfAnotherLensIsRefused`;
+- **the read-only relay `company` stays empty after a focal kind
+  change** (found in A3b-2, 2026-12-17; not new: the model form's chain
+  of V0019 works the same way): choosing another focal kind empties the
+  direct dependent `company`, the evaluation answers with its value
+  ("Sony" for lens 233, `hasValue` true, seen in the UI test's network
+  trace), yet the form keeps showing it empty until it is opened again
+  (`form_renderer_view.dart` `_updateValue` / `_evaluateForm`). The
+  "to" fields and their values are right; only the shown company is
+  missing. Not fixed in A3b-2 (bugs are explained first, the user
+  decides the fix);
 - **version select after A3c-2** — **decided: VS** (round 106): no "+"
   on the `lenses` list after A3c-2; a new lens is added in its
   version's lens table. A version select with a computed caption may
