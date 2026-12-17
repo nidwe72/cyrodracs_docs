@@ -3,7 +3,7 @@ area: configuration-model
 status: done
 shipped: 2026-12-17
 topic: "Lenses: companies with roles and name history, lens models, one lens per mount, one-time migration"
-status_note: "lens model update decided 2026-12-16, being built (L18; phase plan L18.19): R0 dev test rows removed 2026-12-17 (V0022); P1 safety net tests 2026-12-17; A0 menu groups 2026-12-17 (V0023); A1a mount kinds and application area 2026-12-17 (V0024); step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
+status_note: "lens model update decided 2026-12-16, being built (L18; phase plan L18.19): R0 dev test rows removed 2026-12-17 (V0022); P1 safety net tests 2026-12-17; A0 menu groups 2026-12-17 (V0023); A1a mount kinds and application area 2026-12-17 (V0024); A1b mount and lens screens 2026-12-17 (V0025); step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
 ---
 
 # Lenses Specification
@@ -3065,6 +3065,39 @@ difference when a count does not match.
     / `toYear` pickers get year rules, `YearRulesTest:127–128` gains a
     `cameraLensMount` entry (review 10).
   - Done when: kind and area save from the forms; walk-through green.
+  - **Done 2026-12-17** (Run 2). `V0025__mount_and_lens_screens.py`
+    (copy of V0019's `Db` helper with `move`) finds both forms and lists
+    by code, checks they are as V0019 / V0024 left them, and adds: on
+    `cameraLensMount` after producer the SELECT `kind` (not mandatory,
+    IK), INPUT_NUMBER `flangeMm`, YEAR_PICKER `fromYear` / `toYear`
+    with V0017's year rules as two new expressions `mountFromYearValid`
+    / `mountToYearValid` (all 125 stored mounts pass); on
+    `cameraLensMounts` the columns Kind, Flange (mm), From year, To year;
+    on `lensForm` a `Mandatory` row on `mount` and the mandatory SELECT
+    `applicationArea` right after `mount` (`fromYear`, `toYear`,
+    `mountCertainty` moved behind it with their rules); on `lenses` the
+    column `col_applicationArea` "Application area" right after Mount
+    (the seven columns behind it moved). 51 rows inserted, 37 moved,
+    same ids in both DBs. Dry run, then `tools/apply-migrations.sh` on
+    both DBs (backups `cyrodracs_db/backups/*_20261217_021128_pre_V0025.db`).
+    No Java or Flutter change (the entity fields exist since A1a; a new
+    lens without area gets the entity default CAMERA, so lens rows
+    added through the model's lens table save as before). Tests: new
+    backend `MountAndLensScreensTest` (element order, the options of
+    `kind` and `applicationArea`, mandatory flags, list columns; kind,
+    flange and year saved on M42, the kind can be emptied; a lens
+    without mount or area is refused, the area is saved);
+    `YearRulesTest` has 16 year pickers and the `cameraLensMount` entry
+    (2 × 125); `StoredExpressionsCompileTest` 25 app expressions (23
+    INJECTABLE_CLASS); `LensModelFormTest` lenses headers. UI
+    `LensFormsTest` picks an area on lens 66 and a kind on mount M42
+    (both set back); `LensListTest`'s "+" lens now chooses the area; the
+    walk-through fills the mandatory mount and area by itself and gets
+    year hints for the mount form. Seen: a new lens form starts with
+    the area empty ("(none)"), not CAMERA: the form does not show the
+    entity default, so the user picks the area (the mandatory row asks
+    for it); rows saved without the area value (model's lens table,
+    GraphQL) still get CAMERA.
 - **A2a One certainty list on the lens — V0026** (MC, UD).
   - Goal: `Certainty` (SURE, PROBABLE, GUESSED, UNKNOWN) replaces
     `MountCertainty`; the field keeps its name `mountCertainty` (IB).
