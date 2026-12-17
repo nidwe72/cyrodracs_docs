@@ -3,6 +3,9 @@ covers:
   cyrodracs:
     - src/test/java/sciens/cyrodracs/testsupport/TestDatabaseSession.java
     - src/test/java/sciens/cyrodracs/expression/ReadOnlyTx.java
+    - src/test/java/sciens/cyrodracs/expression/StoredExpressionsCompileTest.java
+    - src/test/java/sciens/cyrodracs/camera/FormRulesRunTest.java
+    - src/test/java/sciens/cyrodracs/migration/SchemaDriftTest.java
     - src/main/java/sciens/cyrodracs/expression/InjectableExecutor.java
   cyrodracs_frontend:
     - lib/widgets/test_id.dart
@@ -18,9 +21,9 @@ covers:
     - testkit/src/main/java/cyrodracs/testkit
     - suite/src/test/java/photracs/tests/ui
 verified:
-  cyrodracs: b0a3b0b
+  cyrodracs: d16cb27
   cyrodracs_frontend: 4d70955
-  photracs_tests_ui: 3e87f04
+  photracs_tests_ui: 8437da4
 ---
 
 # Testing
@@ -318,6 +321,27 @@ the framework code:
   `ReadOnlyTx.begin()` / `ReadOnlyTx.end()`
   (`src/test/java/sciens/cyrodracs/expression/ReadOnlyTx.java`), which
   marks the test thread as being inside a read-only transaction.
+
+### Tests that guard the stored configuration and the schema
+
+Expressions and the schema live in the database, so the Java compiler
+does not see when a change breaks them. Three backend tests do:
+
+- `StoredExpressionsCompileTest` compiles every stored injectable
+  expression body (the photo app's and those of `test-config.sql`) with
+  {cls}`CompileCheckService`, so a renamed or removed getter fails here.
+  It also compares the issues of {cls}`ConfigIntegrityChecker` with a
+  short allow-list (today one warning of a test view).
+- `FormRulesRunTest` runs every validity, visibility and editability
+  rule of every photo app form on one stored record. A body that casts
+  the record to the wrong entity class compiles; it fails only when it
+  runs.
+- `SchemaDriftTest` compares the tables and columns of the snapshot with
+  the test copy after the backend started (a column that
+  `ddl-auto=update` added means a migration script is missing), and checks
+  that every index and unique constraint the entities declare exists in
+  the snapshot. Declared constraints that are missing on purpose are on
+  its allow-list.
 
 ## Testing forms without a backend
 

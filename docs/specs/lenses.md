@@ -3,7 +3,7 @@ area: configuration-model
 status: done
 shipped: 2026-12-17
 topic: "Lenses: companies with roles and name history, lens models, one lens per mount, one-time migration"
-status_note: "lens model update decided 2026-12-16, being built (L18; phase plan L18.19): R0 dev test rows removed 2026-12-17 (V0022); step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
+status_note: "lens model update decided 2026-12-16, being built (L18; phase plan L18.19): R0 dev test rows removed 2026-12-17 (V0022); P1 safety net tests 2026-12-17; step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
 ---
 
 # Lenses Specification
@@ -2855,6 +2855,32 @@ difference when a count does not match.
   - Done when: the test is green on today's data and turns red when a
     body calls an unknown getter (checked once by hand); no test names
     X-Mount or `X_MOUNT_ID`.
+  - **Done 2026-12-17** (Run 1, tests only, no script, no data change).
+    Three new backend tests: `StoredExpressionsCompileTest` (all 33
+    injectable bodies through `CompileCheckService.check`, 21 + 2 of the
+    app, 10 of `test-config.sql`; the store's issues equal the allow-list
+    of one, LIST_VIEW_EXPRESSION_FILTER on node 100170
+    `e2eExpressionProvider`), `FormRulesRunTest` (every validity,
+    visibility and editability rule of every app form runs on the first
+    stored record of its entity and must decide), `SchemaDriftTest`
+    ((a) tables and columns of the snapshot file = test copy after the
+    start; (b) every `@Index`, `@UniqueConstraint` and
+    `@Column(unique = true)` of the entities exists with its columns in
+    the **snapshot file's** `sqlite_master`, not the copy's: Hibernate
+    re-creates a dropped `@Index` in the copy on start, found by the
+    hand check; allow-list: the unnamed mapping constraint
+    `camera_lens_mount_2_camera_producer (camera_lens_mount_id,
+    camera_producer_id)` and `uk_camera_lens_key` for A3b-1). Hand check
+    with a broken copy (`-Dtest.db.source`, `-Dtest.config.sql`): an
+    unknown getter, a wrong `(CameraLensModel)` cast on `lensFromYearValid`,
+    a dropped column and a dropped index each turned the matching test
+    red. XT: the X-Mount tests moved to Pentax (M42 + Pentax K, inventors
+    Zeiss Ikon + Pentax, typeahead "Pent" / "1919"; Nikon F as the
+    excluded mount), `KnownRows` deleted (it held only `X_MOUNT_ID`),
+    `FilteredEntitySelectEndToEndTest`'s Fuji options test merged into
+    its Pentax one; tests that use Fujifilm without X-Mount (e.g. a
+    Fuji camera with the Pentax K mapping refused) stay. UI
+    `ParentChildTest` picks "Pentax K (Pentax)".
 - **R2, R4, R7.** R2 (decide the open points) is done by rounds 72–93.
   R4 (shared column-swap helper) is replaced by a copy of the helper in
   each script (ledger checksum, above). R7 (export importer) moves to
