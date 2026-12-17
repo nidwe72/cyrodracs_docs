@@ -3,7 +3,7 @@ area: configuration-model
 status: done
 shipped: 2026-12-17
 topic: "Lenses: companies with roles and name history, lens models, one lens per mount, one-time migration"
-status_note: "lens model update decided 2026-12-16, being built (L18; phase plan L18.19): R0 dev test rows removed 2026-12-17 (V0022); P1 safety net tests 2026-12-17; A0 menu groups 2026-12-17 (V0023); A1a mount kinds and application area 2026-12-17 (V0024); A1b mount and lens screens 2026-12-17 (V0025); A2a one certainty list on the lens 2026-12-17 (V0026); A2b model dating fields and data 2026-12-17 (V0027, R1 answer Q1 applied); A2c model dating on the form, lists and caption 2026-12-17 (V0028); step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
+status_note: "lens model update decided 2026-12-16, being built (L18; phase plan L18.19): R0 dev test rows removed 2026-12-17 (V0022); P1 safety net tests 2026-12-17; A0 menu groups 2026-12-17 (V0023); A1a mount kinds and application area 2026-12-17 (V0024); A1b mount and lens screens 2026-12-17 (V0025); A2a one certainty list on the lens 2026-12-17 (V0026); A2b model dating fields and data 2026-12-17 (V0027, R1 answer Q1 applied); A2c model dating on the form, lists and caption 2026-12-17 (V0028); A2d model year, year_to and doubtful dropped 2026-12-17 (V0029); step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
 ---
 
 # Lenses Specification
@@ -3323,6 +3323,35 @@ difference when a count does not match.
     if A2c did not already rewrite them (compile failures once the Java
     fields go, review 10).
   - Done when: the columns are gone in both DBs; tests green.
+  - **Done 2026-12-17** (Run 3). `V0029__drop_model_year_and_doubtful.py`
+    (no config rows touched, so no `Db` helper, as V0024 / V0027) first
+    checks that nothing is lost, on the frozen state after V0028: 7,789
+    models; the 6,062 exact years are `from_earliest` = `from_latest` =
+    `year`, the 1,639 `year_to` are `to_earliest` = `to_latest`, no model
+    without `year_to` has to years; `doubtful` is never empty, not
+    doubtful (2,661) is exactly SURE, and all 1,727 models without an
+    exact year are doubtful; no index, view or trigger names the columns,
+    and no stored config row names the model's `year`, `yearTo` or
+    `doubtful` (V0028's Done-when check, copied). Then in one
+    transaction `ALTER TABLE camera_lens_model DROP COLUMN` `year`,
+    `year_to`, `doubtful`, and checks the result (columns gone, the
+    eight dating columns kept, same counts per dating certainty,
+    `foreign_key_check` / `integrity_check` clean). Dry run, then
+    `tools/apply-migrations.sh` on both DBs (backups
+    `cyrodracs_db/backups/*_20261217_030510_pre_V0029.db`); same output
+    on both. Java: `CameraLensModel` loses `year`, `yearTo`, `doubtful`
+    and their accessors (no main code used them since A2c). Tests: the
+    pinned ones (`LensDataTest` reads `fromEarliest` / `fromLatest` /
+    the dating certainty instead of `getYear()` / `getDoubtful()`,
+    `LensEntitiesRoundTripTest` without the three fields);
+    `YearPickerTypeTest` and `ValidityRuleTest` needed nothing (A2c had
+    rewritten them); `LensModelDatingTest` counted the copy against the
+    old columns and now counts it on the dating fields alone (6,062
+    SURE / PROBABLE with earliest = latest, 1,639 to years, 1,691
+    GUESSED ranges), plus a test that the three columns are gone (the
+    schema-drift test also fails if Hibernate re-adds them). No
+    Flutter, test-config or UI test change. Docs: `domainEntities.md`
+    and `domain-entities.puml` without the three fields.
 - **A3a-1 Versions and generations: schema and data — V0030** (VK, VA,
   KN, YL, LV). The user sees nothing yet.
   - Steps: tables `camera_lens_version` (with an optional `name`, VN,

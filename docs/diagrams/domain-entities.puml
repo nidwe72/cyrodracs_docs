@@ -57,13 +57,10 @@ class CameraLensModel {
   apertureMin : Double
   apertureMax : Double
   kind : CameraLensKind
-  year : Integer
-  yearTo : Integer
   elements : Integer
   groups : Integer
   design : String
   note : String
-  doubtful : Boolean
   fromEarliest : Integer
   fromLatest : Integer
   fromCirca : Boolean

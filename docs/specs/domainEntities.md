@@ -196,11 +196,9 @@ L3.6). 7,789 models from the source.
 | aperture       | String             | aperture        | Original text                                 |
 | apertureMin, apertureMax | Double   | aperture_min, aperture_max | Parsed f-numbers; min = largest opening |
 | kind           | CameraLensKind     | kind            | Kind of lens                                  |
-| year, yearTo   | Integer            | year, year_to   | First and last year known                     |
 | elementsGroups | String             | elements_groups | Original text, e.g. "4/3"                     |
 | milestone      | Boolean            | milestone       | A milestone in the source                     |
-| doubtful       | Boolean            | doubtful        | Some detail not confirmed (source `doubt`, L16) |
-| fromEarliest, fromLatest | Integer  | from_earliest, from_latest | Year of first appearance as a range; an exact year is earliest = latest (since V0027, lenses.md L18.12) |
+| fromEarliest, fromLatest | Integer  | from_earliest, from_latest | Year of first appearance as a range; an exact year is earliest = latest (since V0027, lenses.md L18.12; they replaced `year`, `yearTo` and `doubtful`, dropped in V0029) |
 | fromCirca      | Boolean            | from_circa      | The from years are approximate; NOT NULL, default false |
 | toEarliest, toLatest | Integer      | to_earliest, to_latest | End year as a range |
 | toOngoing      | Boolean            | to_ongoing      | Still made or sold (to years empty); NOT NULL, default false |
