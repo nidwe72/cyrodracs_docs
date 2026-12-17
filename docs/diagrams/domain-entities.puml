@@ -51,11 +51,6 @@ class CameraLensProducer {
 class CameraLensModel {
   id : Long
   name : String
-  focalKind : FocalKind
-  focalMin : Double
-  focalMax : Double
-  apertureMin : Double
-  apertureMax : Double
   kind : CameraLensKind
   elements : Integer
   groups : Integer

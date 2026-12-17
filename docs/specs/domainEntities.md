@@ -185,17 +185,16 @@ The role "makes lenses" of a company, with its period (lenses.md L3.4).
 ### CameraLensModel
 
 A lens design of a lens producer, independent of the mount (lenses.md
-L3.6). 7,789 models from the source.
+L3.6). 7,789 models from the source. Focal kind, focal and apertures
+are on the lens (`CameraLens` below); the model's fields and its focal /
+aperture text columns were dropped in V0034 (lenses.md L18.19 A3c-1,
+decision FT).
 
 | Field          | Type               | Column          | Description                                   |
 |----------------|--------------------|-----------------|-----------------------------------------------|
 | id             | Long               | id              | Primary key (auto-generated)                  |
 | producer       | CameraLensProducer | producer_id     | @ManyToOne (index)                            |
 | name           | String             | name            | Model name as in the source                   |
-| focal          | String             | focal           | Original text, e.g. "80–200"                  |
-| focalMin, focalMax | Double         | focal_min, focal_max | Parsed focal range in mm                 |
-| aperture       | String             | aperture        | Original text                                 |
-| apertureMin, apertureMax | Double   | aperture_min, aperture_max | Parsed f-numbers; min = largest opening |
 | kind           | CameraLensKind     | kind            | Kind of lens                                  |
 | elementsGroups | String             | elements_groups | Original text, e.g. "4/3"                     |
 | milestone      | Boolean            | milestone       | A milestone in the source                     |
@@ -263,8 +262,8 @@ mount, 666 of them the "Unknown mount" (mount 53, kind `UNKNOWN`).
 | focalKind      | FocalKind       | focal_kind      | UNIFOCAL, VARIOFOCAL, RANGE, UNKNOWN (V0032, copied from the model) |
 | focalMin       | Double          | focal_min       | Focal length, or the first one (mm); part of the lens key |
 | focalMax       | Double          | focal_max       | Last focal length: only for VARIOFOCAL and RANGE |
-| largestApertureWide | Double     | largest_aperture_wide | Largest aperture at the short end, or the only one (the model's `aperture_min`) |
-| largestApertureTele | Double     | largest_aperture_tele | Largest aperture at the long end: only for VARIOFOCAL and RANGE (the model's `aperture_max`) |
+| largestApertureWide | Double     | largest_aperture_wide | Largest aperture at the short end, or the only one (copied from the model's `aperture_min`, dropped in V0034) |
+| largestApertureTele | Double     | largest_aperture_tele | Largest aperture at the long end: only for VARIOFOCAL and RANGE (copied from the model's `aperture_max`, dropped in V0034) |
 | sourceKey      | String          | source_key      | `lens:<lens id>@<mount id>`, or `@none` (unique) |
 
 **Table:** `CAMERA_LENS`, lens key unique (`version_id`, `mount_id`,

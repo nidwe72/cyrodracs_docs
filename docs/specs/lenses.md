@@ -3,7 +3,7 @@ area: configuration-model
 status: done
 shipped: 2026-12-17
 topic: "Lenses: companies with roles and name history, lens models, one lens per mount, one-time migration"
-status_note: "lens model update decided 2026-12-16, being built (L18; phase plan L18.19): R0 dev test rows removed 2026-12-17 (V0022); P1 safety net tests 2026-12-17; A0 menu groups 2026-12-17 (V0023); A1a mount kinds and application area 2026-12-17 (V0024); A1b mount and lens screens 2026-12-17 (V0025); A2a one certainty list on the lens 2026-12-17 (V0026); A2b model dating fields and data 2026-12-17 (V0027, R1 answer Q1 applied); A2c model dating on the form, lists and caption 2026-12-17 (V0028); A2d model year, year_to and doubtful dropped 2026-12-17 (V0029); A3a-1 versions and generations, schema and data 2026-12-17 (V0030); A3a-2 versions and generations on the screens 2026-12-17 (V0031); A3b-1 focal and aperture on the lens, lens key on version, mount, generation, focal and area 2026-12-17 (V0032, FK2); A3b-2 focal and aperture on the lens form and list, gone from the model form and list 2026-12-17 (V0033); step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
+status_note: "lens model update decided 2026-12-16, being built (L18; phase plan L18.19): R0 dev test rows removed 2026-12-17 (V0022); P1 safety net tests 2026-12-17; A0 menu groups 2026-12-17 (V0023); A1a mount kinds and application area 2026-12-17 (V0024); A1b mount and lens screens 2026-12-17 (V0025); A2a one certainty list on the lens 2026-12-17 (V0026); A2b model dating fields and data 2026-12-17 (V0027, R1 answer Q1 applied); A2c model dating on the form, lists and caption 2026-12-17 (V0028); A2d model year, year_to and doubtful dropped 2026-12-17 (V0029); A3a-1 versions and generations, schema and data 2026-12-17 (V0030); A3a-2 versions and generations on the screens 2026-12-17 (V0031); A3b-1 focal and aperture on the lens, lens key on version, mount, generation, focal and area 2026-12-17 (V0032, FK2); A3b-2 focal and aperture on the lens form and list, gone from the model form and list 2026-12-17 (V0033); A3c-1 model focal fields and focal / aperture text dropped 2026-12-17 (V0034, FT); step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
 ---
 
 # Lenses Specification
@@ -3709,6 +3709,36 @@ difference when a count does not match.
     and `LensModelFormTest:114–259` if A3b-2 did not already rewrite
     them.
   - Done when: the seven columns are gone in both DBs; tests green.
+  - **Done 2026-12-17** (Run 5). `V0034__drop_model_focal_fields.py`
+    (no config rows touched, so no `Db` helper, as V0024 / V0029) first
+    checks that nothing is lost, on the frozen state after V0033 (same
+    in both DBs): 7,789 models, 11,296 lenses, every model has a lens,
+    every lens holds its model's five values by the review 9 mapping
+    (V0032), the texts counted (focal 7,165, aperture 7,338); no index,
+    view or trigger names the columns, and no stored config names a
+    model focal field (bindings of `lensModelForm`, column and sort keys
+    of `lensModels`, the parts of `lensModelCaption`, a dotted
+    `model.focal…` / `model.aperture…` anywhere, an expression body
+    calling a focal getter of `CameraLensModel`). Then DROP COLUMN
+    `focal_kind`, `focal_min`, `focal_max`, `aperture_min`,
+    `aperture_max`, `focal`, `aperture` (the column CHECK on
+    `focal_kind` goes with it), and checks the result: 18 columns left,
+    the lenses' focal kinds (6,793 / 2,767 / 847 / 889) and filled
+    values (focal_min 10,407, focal_max 3,614, largest_aperture_wide
+    10,781, largest_aperture_tele 3,569) unchanged, foreign key and
+    integrity checks clean. Dry run, then `tools/apply-migrations.sh` on
+    both DBs (backups `cyrodracs_db/backups/*_20261217_0437*_pre_V0034.db`);
+    same output on both. Java: the five focal fields and their getters
+    and setters leave `CameraLensModel` (comment points to the lens).
+    No Flutter change; `test-config.sql` unchanged (its focal rules are
+    on `CameraLens` since A3b-2). Tests: pinned `LensDataTest` (the
+    sample's focal is read from the lens), `LensEntitiesRoundTripTest`
+    (no model focal values); `LensFocalOnTheLensTest`: the mapping test
+    (it read the model columns) becomes pinned lens counts, and a new
+    test asserts the seven columns and the Java fields are gone;
+    `ValidityRuleTest` and `LensModelFormTest` were already rewritten in
+    A3b-2. Docs: `domainEntities.md` (CameraLensModel, CameraLens),
+    `domain-entities.puml`.
 - **A3c-2 Contract: `lens.model_id` — V0035** (LV, IL).
   - User sees: the model form shows its **versions (editable)** and a
     **read-only overview of its lenses**; lenses are added and edited
