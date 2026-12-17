@@ -3,7 +3,7 @@ area: configuration-model
 status: done
 shipped: 2026-12-17
 topic: "Lenses: companies with roles and name history, lens models, one lens per mount, one-time migration"
-status_note: "lens model update decided 2026-12-16, being built (L18; phase plan L18.19): R0 dev test rows removed 2026-12-17 (V0022); P1 safety net tests 2026-12-17; A0 menu groups 2026-12-17 (V0023); step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
+status_note: "lens model update decided 2026-12-16, being built (L18; phase plan L18.19): R0 dev test rows removed 2026-12-17 (V0022); P1 safety net tests 2026-12-17; A0 menu groups 2026-12-17 (V0023); A1a mount kinds and application area 2026-12-17 (V0024); step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
 ---
 
 # Lenses Specification
@@ -3009,6 +3009,43 @@ difference when a count does not match.
     125, mount mappings 7, Fixed 258 → 243, none without a mount, areas
     as above); tests green; `apply-migrations.sh --check` shows nothing
     pending.
+  - **Done 2026-12-17** (Run 2). `V0024__mount_kinds_and_application_area.py`
+    (no config rows, so no `Db` helper) does all steps in one
+    transaction. It first checks the frozen state (lenses 11,311, mounts
+    129 with 128 source keys, mappings 9, 522 without a mount; the 15
+    touched mounts by id, name, kind, source key and lens count; the
+    mapping rows 6 and 9 and that no camera uses them; that every other
+    mount's kind exists in the new list), and at the end the frozen
+    result (lenses 11,296 with every other id kept, mounts 125 all with
+    a source key, mappings 7, Fixed 243, none without a mount, 666 on
+    "Unknown mount" all with an empty certainty, areas 11,150 / 108 / 34
+    / 4 and 566 / 62 / 34 / 4 on the Unknown mount, kinds; exactly 75,
+    108, 124 without a kind). The kind swap is add `kind_new` with the
+    new CHECK, copy, `DROP COLUMN kind`, `RENAME COLUMN kind_new TO
+    kind` (SQLite rewrites the CHECK; the column is now last in
+    `camera_lens_mount`). Kinds after: BAYONET 97, THREAD 11,
+    ADAPTER_SYSTEM 6, ATTACHMENT 4, BARREL, SHUTTER, FIXED, UNKNOWN 1
+    each, none 3. Dry run on both DBs, then `tools/apply-migrations.sh`
+    (backups `cyrodracs_db/backups/*_20261217_020250_pre_V0024.db`);
+    same output on both. Java: `CameraLensMountKind` (+ ATTACHMENT,
+    UNKNOWN; − ENLARGER, CINE, OTHER), new `ApplicationArea`,
+    `CameraLens.applicationArea` (`nullable = false`, default CAMERA),
+    `@UniqueConstraint uk_camera_lens_model_mount_area`. Tests: the
+    pinned ones as listed (`aLensWithoutMount` →
+    `aLensWithoutMountIsOnTheUnknownMount`,
+    `lensesWithoutMountAreListedWithAnEmptyMount` →
+    `lensesWithoutAKnownMountAreListedOnTheUnknownMount`, filtered by
+    mount name, 666; `aLensWithoutMountRendersWithoutError` →
+    `aLensOnTheUnknownMountRendersWithoutError`, caption
+    "7Artisans MF 12 mm f/2,8 II (Unknown mount)"), the unique-index
+    message in `LensEntitiesRoundTripTest`; new in `LensDataTest`:
+    `everyLensHasAnApplicationArea`, `theApplicationAreasMatchTheSpec`,
+    `theRolleiDuplicatesOnFixedAreGone`,
+    `theUnknownMountHoldsTheLensesWithoutAKnownMount` (also no X-Mount,
+    Cine, Enlarger, Projection; 7 mappings), `theMountKinds`. UI
+    `LensListTest` 11,296. Docs: `domainEntities.md` (CameraLens,
+    the two enums), `domain-entities.puml`, `framework-vs-app.md`,
+    the overview count, the GraphQL schema snapshot.
 - **A1b Mount and lens screens — V0025.**
   - Goal: what A1a changed can be seen and edited.
   - User sees: kind, flange and years on the mount form and list;
@@ -3089,6 +3126,10 @@ difference when a count does not match.
   - Done when: frozen counts match; every model has a dating
     certainty.
 - **A2c Model dating on the form — V0028.** Mock-up first.
+  - Mock-up chosen 2026-12-17 (parley MA2C = A, pictures
+    `lens-model-update/blocks/ma2c-a-*.png`): field order from earliest,
+    from latest, circa, to earliest, to latest, still made, certainty,
+    reason; each tick right after its two years.
   - Goal: the model form edits ranges, not `year` / `yearTo` /
     `doubtful`.
   - User sees: a dating block on the model form (8 fields, in mock-up
@@ -3161,6 +3202,13 @@ difference when a count does not match.
     version belongs to another model; all version names and version
     dating fields empty.
 - **A3a-2 Versions and generations on the screens — V0031** (UV, UE).
+  - Mock-up chosen 2026-12-17 (parley MA3A = A, pictures
+    `lens-model-update/blocks/ma3a-*.png`): the versions table, then the
+    lens table, at the end of the model form after the fields; versions
+    table columns Name, From, To, Certainty, Note; lens table columns
+    Version, Mount, Generation, From, To, Certainty; version form: model
+    (locked), name, the 8 dating fields in the A2c order, note; mount form
+    generations table: name, from, to.
   Mock-up first.
   - User sees: on the model form a versions table and the lens table
     with a Version column; a version form; on the mount form a

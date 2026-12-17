@@ -206,19 +206,22 @@ L3.6). 7,789 models from the source.
 
 ### CameraLens
 
-A lens model for one mount: what a buyer gets (lenses.md L3.7). 11,311
-lenses; 522 have no mount (mount unknown).
+A lens model for one mount: what a buyer gets (lenses.md L3.7). 11,296
+lenses since V0024 (lenses.md L18.19 A1a); every stored lens has a
+mount, 666 of them the "Unknown mount" (mount 53, kind `UNKNOWN`).
 
 | Field          | Type            | Column          | Description                                    |
 |----------------|-----------------|-----------------|------------------------------------------------|
 | id             | Long            | id              | Primary key (auto-generated)                   |
 | model          | CameraLensModel | model_id        | @ManyToOne, not null (index)                   |
-| mount          | CameraLensMount | mount_id        | @ManyToOne (index); empty: mount unknown       |
+| mount          | CameraLensMount | mount_id        | @ManyToOne (index); "Unknown mount" when not known |
 | fromYear, toYear | Integer       | from_year, to_year | Period for this mount                       |
-| mountCertainty | MountCertainty  | mount_certainty | How sure the source is about the mount         |
+| mountCertainty | MountCertainty  | mount_certainty | How sure the source is about the mount; empty on the Unknown mount |
+| applicationArea | ApplicationArea | application_area | What the lens is used for; NOT NULL, default `CAMERA` |
 | sourceKey      | String          | source_key      | `lens:<lens id>@<mount id>`, or `@none` (unique) |
 
-**Table:** `CAMERA_LENS`, unique (`model_id`, `mount_id`). Deleting a
+**Table:** `CAMERA_LENS`, unique (`model_id`, `mount_id`,
+`application_area`) (`uk_camera_lens_model_mount_area`, V0024). Deleting a
 mount that lenses use is refused (`ReferenceGuard`), e.g. "Barrel" with
 943 lenses.
 
@@ -281,9 +284,17 @@ L3.6): `NORMAL`, `WIDE`, `TELE`, `ZOOM`, `MACRO`, `FISHEYE`, `MIRROR`,
 
 ### CameraLensMountKind
 
-How a lens attaches (lenses.md L3.5): `BARREL`, `SHUTTER`, `FIXED`,
-`THREAD` (M39, M42, T2), `BAYONET` (Nikon F, Canon EF), `ADAPTER_SYSTEM`
-(Adaptall), `ENLARGER`, `CINE`, `OTHER`.
+How a lens attaches (lenses.md L3.5, L18.6; since V0024): `BAYONET`
+(Nikon F, Canon EF), `THREAD` (M39, M42, T2), `BARREL`, `SHUTTER`,
+`ATTACHMENT` (front elements, Canon EX), `FIXED`, `UNKNOWN` (the one
+"Unknown mount"), `ADAPTER_SYSTEM` (Adaptall). Empty for Visoflex,
+Ricoh GXR and Mamiya C until the export gives their kind (lenses.md
+L18.19 A1a, B2).
+
+### ApplicationArea
+
+What a lens is used for, on the lens (lenses.md L18.6, since V0024):
+`CAMERA` (default), `ENLARGER`, `CINE`, `PROJECTION`.
 
 ### MountCertainty
 

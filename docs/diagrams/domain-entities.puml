@@ -71,6 +71,7 @@ class CameraLens {
   fromYear : Integer
   toYear : Integer
   mountCertainty : MountCertainty
+  applicationArea : ApplicationArea
 }
 
 enum PhotoEquipmentMarketSegment {
@@ -89,7 +90,7 @@ CompanyName "*" --> "1" PhotoEquipmentCompany : company
 CameraLensProducer "*" --> "1" PhotoEquipmentCompany : company
 CameraLensModel "*" --> "0..1" CameraLensProducer : producer
 CameraLens "*" --> "1" CameraLensModel : model
-CameraLens "*" --> "0..1" CameraLensMount : mount\n(empty: unknown)
+CameraLens "*" --> "0..1" CameraLensMount : mount\n("Unknown mount" when not known)
 Camera "*" --> "0..1" CameraLensMount2CameraProducer : cameraLensMount2CameraProducer
 Camera "*" --> "0..1" PhotoEquipmentMarketSegment : photoEquipmentMarketSegment
 

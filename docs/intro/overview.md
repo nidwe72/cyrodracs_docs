@@ -9,7 +9,7 @@ covers:
     - lib/home_page.dart
     - lib/admin/admin_tab.dart
 verified:
-  cyrodracs: cf3ff7c
+  cyrodracs: 3223972
   cyrodracs_frontend: 4d70955
 ---
 
@@ -35,7 +35,7 @@ cameras and lenses**: companies such as Leitz or Zeiss Ikon with their
 roles (camera producer, lens producer) and names over time, producers such
 as {rec}`Nikon <CameraProducer>` or {rec}`Minolta <CameraProducer>`, lens
 mounts, cameras with their producer, lens mount and release year, and
-11,311 lenses (7,789 lens models, each for one or more mounts). It exists
+11,296 lenses (7,789 lens models, each for one or more mounts). It exists
 to develop and demonstrate the framework; other application areas are
 planned. Its configuration contains, among others:
 

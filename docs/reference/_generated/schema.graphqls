@@ -102,15 +102,14 @@ enum PhotoEquipmentMarketSegment {
 }
 
 enum CameraLensMountKind {
+  BAYONET
+  THREAD
   BARREL
   SHUTTER
+  ATTACHMENT
   FIXED
-  THREAD
-  BAYONET
+  UNKNOWN
   ADAPTER_SYSTEM
-  ENLARGER
-  CINE
-  OTHER
 }
 
 type AppConfig {
