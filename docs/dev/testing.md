@@ -21,9 +21,9 @@ covers:
     - testkit/src/main/java/cyrodracs/testkit
     - suite/src/test/java/photracs/tests/ui
 verified:
-  cyrodracs: 491fbc6
-  cyrodracs_frontend: fcda60f
-  photracs_tests_ui: 2016a8f
+  cyrodracs: 8b3e028
+  cyrodracs_frontend: b1ee72d
+  photracs_tests_ui: e8d6b7a
 ---
 
 # Testing
@@ -84,7 +84,9 @@ Checks that are known to fail today are listed in
 a test runs its other steps and then counts as skipped, so the run stays
 green; a listed gap that no longer occurs fails, so the list is cleaned up
 with the fix. The views of `snapshot/test-config.sql` are walked like the
-app's own views; tables of forms that no list opens are not.
+app's own views; tables of forms that no list opens are not, and neither
+are tables a visibility rule may hide (the option table of the lens form
+shows only for a lens on a Shutter mount; `ShutterScreensTest` covers it).
 
 ### Running them
 

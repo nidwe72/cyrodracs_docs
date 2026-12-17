@@ -3,7 +3,7 @@ area: configuration-model
 status: done
 shipped: 2026-12-17
 topic: "Lenses: companies with roles and name history, lens models, one lens per mount, one-time migration"
-status_note: "lens model update decided 2026-12-16, being built (L18; phase plan L18.19): R0 dev test rows removed 2026-12-17 (V0022); P1 safety net tests 2026-12-17; A0 menu groups 2026-12-17 (V0023); A1a mount kinds and application area 2026-12-17 (V0024); A1b mount and lens screens 2026-12-17 (V0025); A2a one certainty list on the lens 2026-12-17 (V0026); A2b model dating fields and data 2026-12-17 (V0027, R1 answer Q1 applied); A2c model dating on the form, lists and caption 2026-12-17 (V0028); A2d model year, year_to and doubtful dropped 2026-12-17 (V0029); A3a-1 versions and generations, schema and data 2026-12-17 (V0030); A3a-2 versions and generations on the screens 2026-12-17 (V0031); A3b-1 focal and aperture on the lens, lens key on version, mount, generation, focal and area 2026-12-17 (V0032, FK2); A3b-2 focal and aperture on the lens form and list, gone from the model form and list 2026-12-17 (V0033); A3c-1 model focal fields and focal / aperture text dropped 2026-12-17 (V0034, FT); A3c-2 lens model link dropped, lenses added in the version form, read-only lens overview on the model form, no add button on the lenses list 2026-12-17 (V0035, IL, VS); A4a shutter tables, company unknown with the shutter-producer role, the unknown shutter and 625 option rows 2026-12-17 (V0036, USP, SR); step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
+status_note: "lens model update decided 2026-12-16, being built (L18; phase plan L18.19): R0 dev test rows removed 2026-12-17 (V0022); P1 safety net tests 2026-12-17; A0 menu groups 2026-12-17 (V0023); A1a mount kinds and application area 2026-12-17 (V0024); A1b mount and lens screens 2026-12-17 (V0025); A2a one certainty list on the lens 2026-12-17 (V0026); A2b model dating fields and data 2026-12-17 (V0027, R1 answer Q1 applied); A2c model dating on the form, lists and caption 2026-12-17 (V0028); A2d model year, year_to and doubtful dropped 2026-12-17 (V0029); A3a-1 versions and generations, schema and data 2026-12-17 (V0030); A3a-2 versions and generations on the screens 2026-12-17 (V0031); A3b-1 focal and aperture on the lens, lens key on version, mount, generation, focal and area 2026-12-17 (V0032, FK2); A3b-2 focal and aperture on the lens form and list, gone from the model form and list 2026-12-17 (V0033); A3c-1 model focal fields and focal / aperture text dropped 2026-12-17 (V0034, FT); A3c-2 lens model link dropped, lenses added in the version form, read-only lens overview on the model form, no add button on the lenses list 2026-12-17 (V0035, IL, VS); A4a shutter tables, company unknown with the shutter-producer role, the unknown shutter and 625 option rows 2026-12-17 (V0036, USP, SR); A4b shutter screens (option table on Shutter lenses, Shutters list with sizes, shutter-producer role on the company form) 2026-12-17 (V0037), track A done; step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
 ---
 
 # Lenses Specification
@@ -3909,6 +3909,56 @@ difference when a count does not match.
     on the company form.
   - Tests: visibility rule; UI test on a Shutter lens; walk-through.
   - Done when: an option can be added on a Shutter lens; tests green.
+  - **Done 2026-12-17** (Run 5, last phase of track A).
+    `V0037__shutter_screens.py` (V0019's `Db` helper copied, rows found
+    by code and parent; it checks the lens form, the company form and the
+    group `grpMounts` as V0023 / V0033 / V0035 left them, none of the new
+    codes, one mount of kind SHUTTER and V0036's 625 options) inserts 251
+    config rows: on `lensForm` the GRID `shutterOptions` at the end
+    (columns Shutter `size.shutter.name`, Size `size.size`, From, To,
+    Certainty; parent reference `lens`, row form `lensShutterOptionForm`)
+    with the visibility snippet `lensHasShutterMount` (`mount.kind ==
+    SHUTTER`) and a reload on `mount`, so choosing another mount shows or
+    hides it; the option form `lensShutterOptionForm` (`lens`, locked
+    from the table; `size` over every size, caption "shutter · size";
+    `fromYear`, `toYear`; `certainty`, mandatory); the list `lensShutters`
+    "Shutters" in "Mounts and shutters" after the mount assignments
+    (columns Producer, Name, From year, To year) with the form
+    `lensShutterForm` (`producer` over the shutter-producer roles,
+    mandatory, USP; `name`, mandatory; years; GRID `sizes` with Size and
+    Cell thread, row form `lensShutterSizeForm`: `shutter`, `size`
+    mandatory, `cellThread`); on `companyForm` the GRID `shutterRoles`
+    after `lensRoles` ("Shutters from", To; row form
+    `shutterProducerForm`: `company`, years). Every new year picker has
+    the V0017 year rule (six rules). Providers `allLensShutters`,
+    `allShutterSizes`, `allShutterProducers`, `shutterRolesOfCompany`;
+    renderers `lensShutterCaption`, `shutterSizeCaption`,
+    `shutterProducerCaption`. Labels stay element codes (CW51B). Dry run,
+    then `tools/apply-migrations.sh` on both DBs (backups
+    `cyrodracs_db/backups/*_20261217_052407_pre_V0037.db`); same output
+    on both. No Java, Flutter or `test-config.sql` change. Tests: new
+    `LensShutterScreensTest` (the configuration; the visibility on lens
+    535 on Shutter and 193 on M42 and on a change of mount; every lens
+    with an option shows the table; the unknown option row, the Shutters
+    list, the sizes and role tables; an option added on a Shutter lens
+    through the table, a "to" before "from" refused); pinned
+    `LensFocalFormTest`, `MountAndLensScreensTest` (lens form ends with
+    `shutterOptions`), `YearRulesTest` (30 year pickers, rule runs for
+    the three new forms), `StoredExpressionsCompileTest` (44 app
+    expressions, 3 snippets). UI: new `ShutterScreensTest` (option added
+    and deleted on lens 535, the table follows the mount, none on an M42
+    lens, the Shutters list with its size, the role of company
+    "unknown"); `LensListTest` menu with `lensShutters`, and its new
+    lens waits for the mount's evaluation (it failed twice in a row
+    without: focal kind ended as RANGE and the save hung; the mount's
+    evaluation now also decides the option table; cause not traced
+    further);
+    `WalkThroughTest` year hints for the new forms and no walk of tables
+    with a visibility rule (the first lens of the list is not on
+    Shutter). Seen in the code (not tried in the app): options added as
+    pending rows on a new lens are still saved when the mount is switched away from Shutter before the
+    save (a hidden GRID keeps its pending rows); harmless today, noted
+    for L18.20.
 
 **Track B: waits for the export** (gate: R1 + export received and
 reviewed). Outline only; each B phase is probably one to three phases
@@ -4079,6 +4129,12 @@ that references stay readable; everything else is still open.
   a lens can still be deleted from the model form. A read-only GRID
   setting is a framework question (`gridElement.md` G9), not decided
   here;
+- **pending rows of a hidden table** (seen in the code in A4b,
+  2026-12-17, not tried in the app): on a new lens, options added in `shutterOptions` before the first save
+  stay pending and are saved even when the mount is switched away from
+  Shutter before saving (the save empties hidden fields, a GRID has no
+  value of its own). Whether a hidden GRID drops its pending rows is a
+  framework question (`gridElement.md` G9), not decided here;
 - **version select after A3c-2** — **decided: VS** (round 106): no "+"
   on the `lenses` list after A3c-2; a new lens is added in its
   version's lens table. A version select with a computed caption may
