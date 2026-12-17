@@ -372,6 +372,16 @@ introduces no hard-coded heights of its own. The legacy
 `form_renderer_view.dart` ~ line 2032) is replaced with the computed
 height; that magic number disappears.
 
+**Fix 2026-12-17** (lens model update review fixes, `lenses.md` L18.19):
+Trina draws each row `rowHeight` + a 1 px line (`kTrinaCellBorderWidth`,
+its `rowTotalHeight`) and keeps the horizontal scrollbar's thickness
+(`kTrinaScrollbarThickness`, 8) at the bottom of the body even when no
+scrollbar shows. The body height is therefore `header + rowCount ×
+(rowHeight + 1) + 8`; with `rowCount × rowHeight` alone the grid
+scrolled inside and cut off its last row (four rows: 12 px). Both
+values are set explicitly in `trinaGridConfigForApp`, so they stay one
+source of truth.
+
 **`rowCount` is the count of effective rows on screen.** In code:
 `rowCount = _effectiveRows().length`. The `noRowsWidget` already only
 fires when `_effectiveRows()` is empty, so the same source of truth

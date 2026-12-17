@@ -3959,6 +3959,51 @@ difference when a count does not match.
     pending rows on a new lens are still saved when the mount is switched away from Shutter before the
     save (a hidden GRID keeps its pending rows); harmless today, noted
     for L18.20.
+- **Review fixes 2026-12-17** (after Run 5; Claude's own read-only
+  review of track A plus a visual walk through the screens, fixes agreed
+  in round 117 / 126, committed locally, not pushed):
+  - F2 (risk): `V0038__lens_key_not_null.py` makes `camera_lens.version_id`,
+    `generation_id` and `focal_kind` NOT NULL in the database (before only
+    in Java; an empty version or generation is distinct in
+    `uk_camera_lens_key`, so a row written outside Hibernate could pass
+    the key). SQLite cannot add NOT NULL to a column, so the table is
+    rebuilt with the same DDL plus NOT NULL (the CHECKs, defaults and the
+    VIRTUAL `focal_key` kept; no foreign key points to or from it, no view
+    or trigger), and its five indexes are created again with their stored
+    SQL (`uk_camera_lens_key` on `focal_key` included). The script asserts
+    0 NULLs before, the same DDL apart from the three NOT NULLs, the same
+    count and md5 over all rows after, and refuses an empty value in
+    rolled-back savepoints. Dry run, then `tools/apply-migrations.sh` on
+    both DBs (backups `cyrodracs_db/backups/*_20261217_055601_pre_V0038.db`);
+    same md5 on both. Java: `CameraLens.focalKind` `nullable = false`.
+    Tests: `LensFocalOnTheLensTest` pins the three NOT NULLs, the five
+    indexes and the raw NOT NULL error; `LensEntitiesRoundTripTest` sets a
+    focal kind on its lenses.
+  - Table header test IDs (frontend, all tables): on the model form's
+    versions table `grid.lensModelForm.versions.add` appeared twice and
+    `versions.clearFilters` not at all. Cause: the header buttons "+",
+    clear filters and reload had no key; when the row count badge and
+    clear filters appear after the first fetch, Flutter reuses the "+"
+    element for clear filters, and Flutter 3.41 sends no semantics update
+    when only the `identifier` changes (`_isDifferentFromCurrentSemanticAnnotation`
+    does not compare it), so the browser kept "add". `testId(…, keyed:
+    true)` keys the three buttons in the form tables and the lists. Test
+    `grid_header_test.dart`; the testkit's `FormGrid` finds "+" by its
+    test ID alone again (`testing.md` T10.4), so the UI run checks the fix
+    in the browser.
+  - Table height (frontend, all form tables, G1.6.8): a table of four
+    lenses cut off its fourth row. `computeGridBodyHeight` counted
+    44 px per row, but Trina draws a 1 px line under each row and keeps
+    8 px for the horizontal scrollbar, so the grid scrolled inside by
+    8 px + 1 px per row. No configuration sizes a table, so the fix is in
+    the code: the height counts both (`kTrinaCellBorderWidth`,
+    `kTrinaScrollbarThickness`, also set explicitly in
+    `trinaGridConfigForApp`). Test `grid_height_test.dart` (0, 1, 4, 12
+    rows: no inner scrolling, the last row inside).
+  - Version form helper text ("optional; empty until the export gives
+    I, II, …" under `name`, mock-up MA3A): **not done**; the framework
+    has no helper text for form fields (no config type, nothing in
+    `DataFormElement` or the form renderer).
 
 **Track B: waits for the export** (gate: R1 + export received and
 reviewed). Outline only; each B phase is probably one to three phases
@@ -4081,6 +4126,12 @@ batched at the run end.
 | 4 | B8 constructions and patents, B9 setup data, B10 lines (no LK, LKD) | Q2; values with no home (element / group counts next to bare constructions) |
 | later | B11 (after the cameras topic), B12 (after the framework record link), B13 (after B3 and B12, with the camera-key step) | other topics |
 
+- **Working on alone in track B** (decisions AU = B and PU = B, rounds
+  121 / 125, L18.32): Claude decides new questions by its
+  recommendation (recorded in this spec, the user can overrule them),
+  starts the full export of all makers by itself if the pilot import is
+  clean, and runs to the end of B-Run 4 under the usage rule. Push stays
+  on the user's word.
 - **Open points and when they are needed:** none blocks Runs 1–5. NX
   is answered at T0 by the start; the two mock-up choices at T1; the
   `year_min` / `year_max` meaning ideally before Run 3 (not blocking:
@@ -4091,7 +4142,8 @@ batched at the run end.
 
 Open questions of the topic. Points marked **decided: ID** were
 answered in rounds 72–75 (L18.23), 76–77 (L18.24), 79–86 (L18.26),
-90–93 (L18.28), 97–99 (L18.29), 100–106 (L18.30) or 108 (L18.31) and are kept so
+90–93 (L18.28), 97–99 (L18.29), 100–106 (L18.30), 108 (L18.31) or 119
+(L18.32) and are kept so
 that references stay readable; everything else is still open.
 
 **Still open:**
@@ -4378,11 +4430,11 @@ test config and both databases. Each gap is handled where named:
 - **P1 safety net gaps** (a known warning, wrong entity casts,
   `ddl-auto=update`): handled in P1 (allow-list, rule run, schema-drift
   test).
-- **Still open:** review 7's track B points that round 106 did not
-  settle: how B0 stores `replaces`, one import per area against the
-  phases, the brand rule for the 36 trade brands, values with no home
-  (e.g. the model's element / group counts next to the bare
-  constructions); they are needed before their B phase. Settled in
+- **decided: RP, IA, BR, NH** (round 119, L18.32): review 7's track B
+  points that round 106 did not settle: how B0 stores `replaces` (RP),
+  one import per area against the phases (IA), the brand rule for the 36
+  trade brands (BR), values with no home (e.g. the model's element /
+  group counts next to the bare constructions, NH). Settled in
   round 106: the version select (VS), the meaning of `/v1` for merged
   models (MV), the key of a split model (`split_from`, L18.18).
 
@@ -4950,3 +5002,73 @@ sections they refine:
     `datingCertainty`, the construction `typeCertainty`); the `/v3`
     example gets `certainty: PROBABLE`: request only.
 - **NX** (next steps): only the start remains, at T0 (L18.20).
+
+### L18.32 Decisions of round 119 (track B gates)
+
+Decided in round 119 (2026-12-17, parley topic `lens-model-update`):
+review 7's track B points that round 106 left open (L18.20), asked while
+track A ran so that track B can run without stops. Each answer is the
+recommended option; no notes were given.
+
+- **RP** (gate of B-Run 1, B0; review 7 finding 11): the old keys of
+  `replaces` go into **one small table `SourceKeyHistory`** (record
+  type, record id, old key, new key, phase). B0 writes one row for every
+  key it changes or retires: lens, version, model (also the key of a
+  model deleted by a merge, MV). Lens and version keep only their
+  current key in `source_key`; no new field on any form. The row that
+  carries `replaces` is the **old row updated in place**: it keeps its
+  id, so what hangs on it (version link, the shutter options of A4a,
+  the user's edits) stays; the other new lenses of the model are new
+  rows. A later import (B13, a future update) looks old knowhowAi ids up
+  there.
+- **IA** (gate of B-Run 1, B0; review 7 finding 12): **an area is a
+  phase**. B0 holds a fixed list "field → phase"; each phase imports
+  only its own fields from whatever export file holds them (e.g.
+  `lens_model.yaml` feeds B2, B3, B6, B7 and B8; `lens.yaml` feeds B3
+  and B4); every field is written by exactly one phase; "in = stored +
+  skipped" (XF) is counted per phase and file. The B table and its order
+  (after review 11 F6) stay. Values track A wrote from the old copy (the
+  years of V0009, the year ranges of A2b) are replaced by the export in
+  B1; a value changed by hand since then is not overwritten but put on
+  the review list, found by a diff against a backup taken at the end of
+  track A. The pilot import runs only on a copy (PL).
+- **BR** (gate of B-Run 2, B6; review 7 finding 15): the **36 trade
+  brands** (Vivitar, Soligor, Photo Porst, Foto-Quelle, Hanimex …;
+  733 models) **stay companies and producers, with no Brand row**
+  (rule PB read literally: the name on the lens is the producer). Who
+  really built a lens goes into the builder where the catalogue knows
+  it (130 of the 736 records); owners over time stay company names and
+  company relations (e.g. Vivitar's owners Ponder & Best … Sakar).
+  Brand and BrandOwnership are used only for the "brand at …" periods
+  (Voigtländer at Rollei 1972–1999 and at Cosina 1999–, Contax at
+  Yashica 1974–1983). The trade-brand flag is not stored; it stays in the
+  export snapshot (the parked computed "maker or trade brand" of MB,
+  L18.21, can show it later). **Consequence for B6:** the 36 trade-brand
+  records in `brands.yaml` are listed as skipped ("in = stored +
+  skipped", XF); the request's "36 trade brands with ownerships"
+  (L18.18, B6 row) is read this way.
+- **NH** (gate of B-Run 4, B8; review 7 finding 14): element and group
+  counts live **only on the construction**. Before the drop B8 compares
+  the model counts (4,861 models with elements, 4,796 with groups) with
+  its construction and lists every difference on the review list (e.g.
+  2361 "Elmarit-R 35 mm f/2,8": 7 / 6 on the model, 7 / 5 from
+  thelensdb); then a contract step removes `elements`, `groups` and
+  `design` from the model, and the model form shows the counts
+  read-only through its construction. Of the 227 design texts, "n/?"
+  (65) and "unknown" (69) go; the 93 real descriptions go into the
+  construction's note, or to the construction type where the export
+  gives one. The other values with no home, as proposed with NH: rare
+  company relation kinds (RK) become a plain note on the company,
+  added in B6 (the company table has no note column today); the
+  sources of imported fact rows stay in the export snapshot until B12
+  reads them by key (old keys via RP); the 56 refuted design links (PC)
+  and the "built-in hood" (VNO, XF P4) stay as decided.
+- **Finding** (checked for BR / NH on the knowhowAi gantt files): the
+  company relations there are today **489 in 40 kinds, not 43** as the
+  RK mapping (L18.18) and the B6 row say; B6 maps the kinds it finds and
+  lists any kind without a mapping.
+- **AU = B** and **PU = B** (rounds 121 / 125; L18.19, run layout):
+  Claude decides new questions by its recommendation (recorded in this
+  spec, overrulable), the full export of all makers starts by itself if
+  the pilot import is clean, and Claude runs to the end of B-Run 4 under
+  the usage rule; push stays on the user's word.

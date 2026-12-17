@@ -23,8 +23,8 @@ covers:
     - lib/app_config_editor/app_config_service.dart
     - lib/models/app_config_node.dart
 verified:
-  cyrodracs: dda768e
-  cyrodracs_frontend: 36e54ed
+  cyrodracs: edb9823
+  cyrodracs_frontend: 9b8b8c6
 ---
 
 # App start and configuration loading

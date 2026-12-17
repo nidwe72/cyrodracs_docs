@@ -476,6 +476,12 @@ artifacts.
   once the row count appears in the header, and keeps the old
   identifier. `FormGrid` therefore picks the "+" by its text ("Add ...").
   Reported as W0 finding; the frontend is not changed in W0.
+  **Fixed 2026-12-17** (lens model update review fixes, `lenses.md`
+  L18.19): the cause is in the framework, not the engine: the header
+  buttons had no key, Flutter reused the "+" element for clear filters,
+  and Flutter 3.41 sends no semantics update when only the identifier
+  changes. `testId(…, keyed: true)` keys the header buttons of lists and
+  form tables; `FormGrid` finds "+" by its test ID alone again.
 - The surefire report names invocations `method(Type)[n]`; the
   artifacts folder of a failed invocation is
   `Class.method[n_<display name>]`, and `run.sh` prints that folder.
