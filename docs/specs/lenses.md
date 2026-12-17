@@ -1,9 +1,9 @@
 ---
 area: configuration-model
 status: done
-shipped: 2026-12-15
+shipped: 2026-12-17
 topic: "Lenses: companies with roles and name history, lens models, one lens per mount, one-time migration"
-status_note: "lens model update decided 2026-12-16, not built (L18; phase order decided, L18.19); step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
+status_note: "lens model update decided 2026-12-16, being built (L18; phase plan L18.19): R0 dev test rows removed 2026-12-17 (V0022); step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
 ---
 
 # Lenses Specification
@@ -1223,9 +1223,10 @@ where they get a real model and an English translation.
 
 ### L18.1 Status and how it was decided
 
-- **Status:** decided, not built. Nothing of L18 exists in the code or
-  the databases yet. The phase plan and its order are decided (IO,
-  L18.19), no phase has started. Implementation starts only on the
+- **Status:** decided, being built. The phase plan and its order are
+  decided (IO, L18.19). Done: R0 (2026-12-17, V0022: the dev test rows
+  removed, no visible change). Nothing else of L18 exists in the code
+  or the databases yet. Implementation starts only on the
   user's explicit request (L9).
 - **Where:** parley topic `lens-model-update` (project cyrodracs),
   state of round 108, 2026-12-17. The topic started from the
@@ -2652,14 +2653,15 @@ user after V0021: model 7790 "TestLensModel", lens 11312, lens
 producer 322 and camera producer 14 (both on company 324 "testCP001",
 years 2026–2026). Phase R0 (V0022) removes them first (decision IR,
 reverses DD's "later todo"); company 324 stays. After R0 the frozen
-counts are the same in both DBs.
+counts are the same in both DBs. Done 2026-12-17 (R0 below).
 
 ### L18.19 Phase plan (decided order IO, phases not yet started)
 
 **Decided order** (decision IO, round 93), from the implementation
 review of 2026-12-16 (rubber duck on the real code and both databases;
 it replaces the track A plan of review 6, which was written on the
-state of round 69). **No phase has started.** Counts were re-run with
+state of round 69). **Started 2026-12-17: R0 done** (V0022; both
+ledgers end at V0022 since then). Counts were re-run with
 sqlite3 on the dev DB and the snapshot; where they differ, dev comes
 first. Both ledgers end at V0021, the next script is V0022. Rounds
 97–99 worked in reviews 7 and 8 (rubber ducks on the whole section and
@@ -2766,6 +2768,15 @@ difference when a count does not match.
   - Done when: dev counts = snapshot counts (7,789 models, 11,311
     lenses, 321 lens producers, 13 camera producers); both ledgers hold
     V0022.
+  - **Done 2026-12-17** (Run 1). `V0022__remove_dev_test_rows_2.py`
+    copies V0021 (each row checked by id and values, children first,
+    a still-pointing row stops it); it also checks
+    `camera_lens_mount.producer_id`, which V0021 did not. Dry run, then
+    `tools/apply-migrations.sh` on both DBs (backups
+    `cyrodracs_db/backups/*_20261217_011443_pre_V0022.db`): dev lost the
+    four rows, the snapshot only got its ledger row. Both DBs now hold
+    7,789 models, 11,311 lenses, 321 lens producers, 13 camera
+    producers and 325 companies (324 "testCP001" kept).
 - **R1 Export request (no code).**
   - Goal: start the longest lead time now, in parallel to track A.
   - Steps: send the brief (five-maker pilot, file order KS, L18.18) with
