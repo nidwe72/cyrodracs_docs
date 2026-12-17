@@ -88,9 +88,9 @@ a template; here it even reads the producer's company:
 
 Plain values like a name or a year need no renderer. A yes/no value shows
 as {ui}`✓` when it is true and as an empty cell when it is false, in every
-list and every table of a form: the column {ui}`Doubtful` of the list
-{cfg}`lensModels <ViewNode>` shows {attribute}`doubtful <CameraLensModel>`
-this way.
+list and every table of a form. The photo app's own lists have no yes/no
+column at the moment; the test list {ui}`E2E Year picker` of the UI tests
+shows {attribute}`milestone <CameraLensModel>` this way.
 
 ## One provider, many uses
 

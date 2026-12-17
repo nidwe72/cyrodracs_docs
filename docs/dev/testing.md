@@ -21,9 +21,9 @@ covers:
     - testkit/src/main/java/cyrodracs/testkit
     - suite/src/test/java/photracs/tests/ui
 verified:
-  cyrodracs: debe843
+  cyrodracs: a7329ef
   cyrodracs_frontend: 4d70955
-  photracs_tests_ui: cec641b
+  photracs_tests_ui: 35b1833
 ---
 
 # Testing
@@ -74,9 +74,9 @@ default (a unique text, the number 1, the current year typed into a year
 picker, the first option of a select, a
 searchable select or a radio group, chosen with `Field.chooseFirst`). An
 element type without a default fails the walk, so a new type is noticed.
-The photo app adds **hints** (`WalkThroughTest.HINTS`, e.g. year 2000 for
-`lensModelForm.year` and 2001 for `lensModelForm.yearTo`: values that pass
-the app's validity rules); a hinted field is filled even when optional, and
+The photo app adds **hints** (`WalkThroughTest.HINTS`, e.g. 2000 for
+`lensModelForm.fromEarliest` and 2001 for `lensModelForm.fromLatest`: values
+that pass the app's validity rules); a hinted field is filled even when optional, and
 so is every select or radio group bound to an enum (its first value).
 
 Checks that are known to fail today are listed in

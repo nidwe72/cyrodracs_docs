@@ -567,7 +567,10 @@ stays **empty** for `false`, like a null value; it never shows the words
 "true"/"false". This is a framework rule, not configured per column: it
 applies to every data column of an entity list (`app_view.dart`) and of
 a GRID element (`form_renderer_view.dart`), including pending rows. In
-the photo app the lens model list's column "Doubtful" is such a column.
+the photo app the lens model list's column "Doubtful" was such a column
+until lens model update A2c (`lenses.md` L18.19) replaced it by the dating
+certainty; since then the test list `e2eYearPickerList` (column Milestone)
+has one.
 
 - **One place.** Both hosts' cell renderers (and `defaultCellRenderer`)
   take their text from `cellDisplayText(value)` in
@@ -583,8 +586,10 @@ the photo app the lens model list's column "Doubtful" is such a column.
 
 **Tests.** Frontend `test/widgets/boolean_cells_test.dart` (the text
 function; a GRID with a true, a false and a null row). UI test
-`BooleanCellsTest` (photracs_tests_ui): in the list `lensModels`, model
-42 (doubtful) shows `✓` and model 43 (not doubtful) an empty cell. No
+`BooleanCellsTest` (photracs_tests_ui): in the test list
+`e2eYearPickerList`, model 261 (milestone) shows `✓` and model 260 (no
+milestone) an empty cell (until A2c: `lensModels`, Doubtful, models 42 and
+43). No
 form table of the photo app has a yes/no column.
 
 ---

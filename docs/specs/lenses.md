@@ -3,7 +3,7 @@ area: configuration-model
 status: done
 shipped: 2026-12-17
 topic: "Lenses: companies with roles and name history, lens models, one lens per mount, one-time migration"
-status_note: "lens model update decided 2026-12-16, being built (L18; phase plan L18.19): R0 dev test rows removed 2026-12-17 (V0022); P1 safety net tests 2026-12-17; A0 menu groups 2026-12-17 (V0023); A1a mount kinds and application area 2026-12-17 (V0024); A1b mount and lens screens 2026-12-17 (V0025); A2a one certainty list on the lens 2026-12-17 (V0026); A2b model dating fields and data 2026-12-17 (V0027, R1 answer Q1 applied); step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
+status_note: "lens model update decided 2026-12-16, being built (L18; phase plan L18.19): R0 dev test rows removed 2026-12-17 (V0022); P1 safety net tests 2026-12-17; A0 menu groups 2026-12-17 (V0023); A1a mount kinds and application area 2026-12-17 (V0024); A1b mount and lens screens 2026-12-17 (V0025); A2a one certainty list on the lens 2026-12-17 (V0026); A2b model dating fields and data 2026-12-17 (V0027, R1 answer Q1 applied); A2c model dating on the form, lists and caption 2026-12-17 (V0028); step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
 ---
 
 # Lenses Specification
@@ -3260,6 +3260,58 @@ difference when a count does not match.
   - Done when: no stored binding, column, template or body names the
     model's `year`, `yearTo` or `doubtful` (grep both DBs and
     test-config).
+  - **Done 2026-12-17** (Run 3). `V0028__model_dating_on_the_form.py`
+    (copy of V0019's `Db` helper, with a subtree delete) checks the
+    state V0019 / V0025 left (form elements, the two year rules used only
+    there, the list columns, the caption; found by code and parent),
+    then in one transaction: deletes `lensModelForm`'s `year`, `yearTo`,
+    `doubtful` with their subtrees and the expressions
+    `lensModelYearValid` / `lensModelYearToValid`; inserts after `kind`
+    the dating block in MA2C = A order: `fromEarliest`, `fromLatest`
+    (YEAR_PICKER), `fromCirca` (CHECKBOX), `toEarliest`, `toLatest`
+    (YEAR_PICKER), `toOngoing` (CHECKBOX), `datingCertainty` (SELECT,
+    **mandatory**: the column is NOT NULL), `datingReason` (INPUT_STRING);
+    `elements` … `lenses` move behind it (`Db.move`, 43 rows). The MDT
+    rules are five new validity expressions, one per element, each with
+    V0017's year range (1700 .. next year): `lensModelFromEarliestValid`,
+    `lensModelFromLatestValid` (not before fromEarliest),
+    `lensModelToEarliestValid`, `lensModelToLatestValid` (not before
+    toEarliest, not before fromEarliest), `lensModelToOngoingValid` (on
+    the tick: "Only with empty toEarliest and toLatest."); no rule
+    fromLatest ≤ toLatest (F9). Lists, changed in place: `lensModels`
+    Year → **From** (`fromEarliest`), Doubtful → **Dating certainty**
+    (`datingCertainty`); `lenses` Year (`model.year`) → **From**
+    (`model.fromEarliest`). Caption `lensModelCaption` (gap 7):
+    `{{name}}{{#fromEarliest}} ({{fromEarliest}}){{/fromEarliest}}`,
+    sorted by name, fromEarliest. The script then asserts that no
+    binding of a lens model form, list key, caption part or expression
+    body names the model's `year`, `yearTo` or `doubtful` (the Done-when
+    grep). Dry run, then `tools/apply-migrations.sh` on both DBs (backups
+    `cyrodracs_db/backups/*_20261217_024703_pre_V0028.db`); same output
+    on both (ids up to 1242). No Java change (the old fields go in A2d),
+    no Flutter change: the block is plain form fields with code labels;
+    the green frame of the mock-up only marked the new part (form layout
+    is CW51B). `test-config.sql`: `e2eValidity` and `e2eYearPicker` bind
+    `fromEarliest` / `toLatest` instead of `year` / `yearTo` (bodies
+    `getFromEarliest()` / `getToLatest()`), and the test list
+    `e2eYearPickerList` gets a Milestone column for `BooleanCellsTest`
+    (the app has no yes/no column any more). Tests: the pinned ones as
+    listed (`LensModelFormTest` order, headers, keys and the data fit
+    over the new bindings; `LensConfigurationTest` sorts by
+    `fromEarliest`, saves a new model with `fromEarliest`, `toOngoing`
+    and `datingCertainty`; `YearRulesTest` 18 year pickers, the lens
+    model's from pair; `ValidityRuleTest` / `YearPickerTypeTest` on
+    `fromEarliest` / `toLatest`; `StoredExpressionsCompileTest` 28 app
+    expressions); new `LensModelDatingFormTest` (block order and types,
+    the mandatory certainty with its four options, each MDT rule and
+    its message on model 2361, saving the dating fields, an empty
+    certainty refused, the list columns, the caption "Elmarit-R 35 mm
+    f/2,8 (1964)", nothing names the old fields). UI: `YearFieldsTest`
+    (toLatest before fromEarliest), `WalkThroughTest` hints for the four
+    years and the reason, `BooleanCellsTest` on `e2eYearPickerList`
+    (models 261 / 260), `LensModelFocalKindTest` chooses a dating
+    certainty for a new model (a new form starts empty). Docs: `gridElement.md` G1.6.11, guide pages
+    `concepts/showing-data.md` and `dev/testing.md`.
 - **A2d Contract: drop model `year`, `year_to`, `doubtful` — V0029**
   (IB).
   - Steps: DROP COLUMN × 3; the Java fields go in the same commit.
