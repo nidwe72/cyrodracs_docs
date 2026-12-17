@@ -21,9 +21,9 @@ covers:
     - testkit/src/main/java/cyrodracs/testkit
     - suite/src/test/java/photracs/tests/ui
 verified:
-  cyrodracs: f91f4dd
+  cyrodracs: 491fbc6
   cyrodracs_frontend: fcda60f
-  photracs_tests_ui: b1c6474
+  photracs_tests_ui: 2016a8f
 ---
 
 # Testing
@@ -304,7 +304,7 @@ the photo app; they work for any application built on cyrodracs:
 | `UiTest` | marks a test class: one browser per class, trace and screenshot kept only for failed tests |
 | `FlutterUi` | open the app, double tap, wait for a GraphQL operation (returns the response body), type, read text |
 | `EntityList` | an entity list: open, total, filter, sort, pages, reload, row IDs, cells, add, edit, delete, a refused delete (`deleteRefused`); `focusFilter` + `typeSlowly` type into a filter one key at a time and check after each key that the filter kept focus, text and cursor; `dragColumnBorder` and `columnWidth` resize a column and read its width (the same four on `FormGrid`) |
-| `EntityForm`, `Field`, `FormGrid` | an open form: field values (also of locked fields, `Field.isLocked`), typing, choosing in a select (in a searchable select `Field.choose` types the option text up to its first " (" as search term, or the term given, and chooses with the arrow keys and Enter: with semantics on, a click on a candidate would reopen the list), `Field.chooseFirst` picks the first option of any choice field, saving (`EntityForm.save` returns the response, with the new record's id); GRID elements: rows, pending rows, "+" (`FormGrid.add`; found by its text "Add ...", since the clear-filters button next to it can carry the same test ID once the table has rows), deleting a row, and keeping a child row as pending (`EntityForm.keepAsPending`); validity messages: `Field.message` (the text under a field), `Field.focusAndWaitForCheck` (leave the field that has the focus and wait for the check call `CheckDataForm`), `EntityForm.saveBlocked` (Submit that the check must stop), `EntityForm.result`, `EntityForm.discard` (back to the list, discarding changes) |
+| `EntityForm`, `Field`, `FormGrid` | an open form: field values (also of locked fields, `Field.isLocked`), typing, choosing in a select (in a searchable select `Field.choose` types the option text up to its first " (" as search term, or the term given, and chooses with the arrow keys and Enter: with semantics on, a click on a candidate would reopen the list), `Field.chooseFirst` picks the first option of any choice field, saving (`EntityForm.save` returns the response, with the new record's id); GRID elements: rows, opening a saved row in its form (`FormGrid.edit`), pending rows, "+" (`FormGrid.add`; found by its text "Add ...", since the clear-filters button next to it can carry the same test ID once the table has rows), deleting a row, and keeping a child row as pending (`EntityForm.keepAsPending`); validity messages: `Field.message` (the text under a field), `Field.focusAndWaitForCheck` (leave the field that has the focus and wait for the check call `CheckDataForm`), `EntityForm.saveBlocked` (Submit that the check must stop), `EntityForm.result`, `EntityForm.discard` (back to the list, discarding changes) |
 | `GraphQl` | expected values from the backend |
 | `ScreenConfig` | the views (all menu levels), forms, elements and table columns of the configuration, read through GraphQL |
 | `WalkThrough`, `FieldValues`, `KnownGaps` | the walk-through: its steps, the values it enters, and the application's known gaps (a test meeting one ends as skipped) |

@@ -116,7 +116,6 @@ CameraProducer "*" --> "0..1" PhotoEquipmentCompany : company\n(name and years)
 CompanyName "*" --> "1" PhotoEquipmentCompany : company
 CameraLensProducer "*" --> "1" PhotoEquipmentCompany : company
 CameraLensModel "*" --> "0..1" CameraLensProducer : producer
-CameraLens "*" --> "1" CameraLensModel : model
 CameraLens "*" --> "0..1" CameraLensMount : mount\n("Unknown mount" when not known)
 CameraLensVersion "*" --> "1" CameraLensModel : model
 CameraLens "*" --> "1" CameraLensVersion : version

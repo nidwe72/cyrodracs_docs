@@ -3,7 +3,7 @@ area: configuration-model
 status: done
 shipped: 2026-12-17
 topic: "Lenses: companies with roles and name history, lens models, one lens per mount, one-time migration"
-status_note: "lens model update decided 2026-12-16, being built (L18; phase plan L18.19): R0 dev test rows removed 2026-12-17 (V0022); P1 safety net tests 2026-12-17; A0 menu groups 2026-12-17 (V0023); A1a mount kinds and application area 2026-12-17 (V0024); A1b mount and lens screens 2026-12-17 (V0025); A2a one certainty list on the lens 2026-12-17 (V0026); A2b model dating fields and data 2026-12-17 (V0027, R1 answer Q1 applied); A2c model dating on the form, lists and caption 2026-12-17 (V0028); A2d model year, year_to and doubtful dropped 2026-12-17 (V0029); A3a-1 versions and generations, schema and data 2026-12-17 (V0030); A3a-2 versions and generations on the screens 2026-12-17 (V0031); A3b-1 focal and aperture on the lens, lens key on version, mount, generation, focal and area 2026-12-17 (V0032, FK2); A3b-2 focal and aperture on the lens form and list, gone from the model form and list 2026-12-17 (V0033); A3c-1 model focal fields and focal / aperture text dropped 2026-12-17 (V0034, FT); step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
+status_note: "lens model update decided 2026-12-16, being built (L18; phase plan L18.19): R0 dev test rows removed 2026-12-17 (V0022); P1 safety net tests 2026-12-17; A0 menu groups 2026-12-17 (V0023); A1a mount kinds and application area 2026-12-17 (V0024); A1b mount and lens screens 2026-12-17 (V0025); A2a one certainty list on the lens 2026-12-17 (V0026); A2b model dating fields and data 2026-12-17 (V0027, R1 answer Q1 applied); A2c model dating on the form, lists and caption 2026-12-17 (V0028); A2d model year, year_to and doubtful dropped 2026-12-17 (V0029); A3a-1 versions and generations, schema and data 2026-12-17 (V0030); A3a-2 versions and generations on the screens 2026-12-17 (V0031); A3b-1 focal and aperture on the lens, lens key on version, mount, generation, focal and area 2026-12-17 (V0032, FK2); A3b-2 focal and aperture on the lens form and list, gone from the model form and list 2026-12-17 (V0033); A3c-1 model focal fields and focal / aperture text dropped 2026-12-17 (V0034, FT); A3c-2 lens model link dropped, lenses added in the version form, read-only lens overview on the model form, no add button on the lenses list 2026-12-17 (V0035, IL, VS); step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
 ---
 
 # Lenses Specification
@@ -3777,6 +3777,71 @@ difference when a count does not match.
     version form.
   - Done when: `lens.model_id` is gone and every lens screen still
     opens.
+  - **Done 2026-12-17** (Run 5). `V0035__drop_lens_model_link.py`
+    (copy of V0019's `Db` helper; rows found by code and parent) checks
+    the frozen state (7,789 models, 7,789 versions, 11,296 lenses, every
+    lens on a version of its own model, `idx_camera_lens_model` the only
+    index naming `model_id`, no view, trigger or foreign key) and the
+    configuration as V0031 / V0033 left it, then in one transaction:
+    `lensForm.model` becomes read-only text (INPUT_STRING,
+    `version.model.name`, reloads on version; no provider, renderer or
+    Mandatory); the relay `company` reads
+    `version.model.producer.company.name` and reloads on version and
+    focalKind (same chain, same visible behaviour; the open point below
+    is unchanged); `version` no longer reloads on model, its rule
+    `lensVersionOfModel` and that expression are deleted (the lens has no
+    model to compare with), and its filter `lensVersionFilter` offers the
+    versions of the model of the lens's version (none without a version):
+    the version stays a select when a lens is opened from the list, but
+    only among its own model's versions; opened from a version's lens
+    table it is the locked parent (VS). `lensVersionForm` gets the GRID
+    `lenses` at the end (parent reference `version`, row form `lensForm`,
+    "+"; columns Mount, Generation, Focal from, Focal to, From, To,
+    Certainty; chosen by Claude, no mock-up, form layout is CW51B).
+    `lensModelForm.lenses` becomes the read-only overview (IL): parent
+    reference `version.model`, its row form removed (a dotted reference
+    is allowed only without "+", `gridElement.md` G9.6), provider
+    `lensesOfModel` kept. List `lenses`: `ViewNodeAllowAdd` false (VS),
+    its five `model.*` column keys read `version.model.*`; provider
+    `lensesByProducer` and renderer `lensCaption` (template 419, search
+    and sort field) likewise. The script asserts the Done when on the
+    configuration (no binding, reload, column key, sort or search field,
+    template, grid parent reference or grid column on a lens names
+    `model`, no expression body calls `getModel()` on a `CameraLens`),
+    then drops `idx_camera_lens_model` and `camera_lens.model_id` and
+    checks the result (16 columns, the lens count per model through the
+    version unchanged, foreign key and integrity checks clean). Dry run,
+    then `tools/apply-migrations.sh` on both DBs (backups
+    `cyrodracs_db/backups/*_20261217_045028_pre_V0035.db`); same output
+    on both (12 rows removed, 30 inserted, ids up to 1677). Java: field
+    `model` and the index `idx_camera_lens_model` leave `CameraLens`.
+    No Flutter change. `test-config.sql`: the column keys 100427 and
+    100907 read `version.model.name`. Tests: `LensConfigurationTest`
+    (mount select searchable, the model select now on the version form;
+    a new lens gets its version from the server through the version's
+    table, a forged one ignored, and shows in the model's overview; a new
+    model's lens added in its version's table; a new version saved with
+    its pending lens, one without generation refused),
+    `LensVersionScreensTest` (version form with its lens table, the
+    model's overview through `version.model` without row form and
+    without config issue, version select without reload or rule, filter
+    by the version's model), `LensListTest` (keys `version.model.*`, the
+    form's read-only model, version candidates), `MountAndLensScreensTest`
+    (keys, no "+"), `LensModelFormTest`, `LensFocalFormTest` (relay
+    binding and reloads), `LensDataTest` (`:71` JPQL
+    `l.version.model.sourceKey`, F8), `LensEntitiesRoundTripTest`,
+    `LensVersionsAndGenerationsTest`, `LensFocalOnTheLensTest`,
+    `LensCertaintyTest`, `LensModelDatingFormTest`,
+    `StoredExpressionsCompileTest` (−1 expression). UI: `LensListTest`
+    (no "+" on the list nor in the model's overview; a lens added in the
+    Telastan's version form with the version locked, model and company
+    shown through it, deleted again), `LensFocalKindTest` (new lenses
+    through the version form), `LensFormsTest`, `EnumOptionsTest`,
+    `ValidityRulesTest` (filter key `version.model.name`); testkit
+    `FormGrid.edit` (opens a row of a form's table). Found: the model's
+    lens overview still shows the delete icon per row (the framework has
+    no read-only GRID; delete is offered on every GRID), open point in
+    L18.20.
 - **A4a Shutters: schema and data — V0036** (SH, US, SR, USP).
   - Steps: tables `camera_lens_shutter_producer` (role on company),
     `camera_lens_shutter` (producer required),
@@ -3964,6 +4029,13 @@ that references stay readable; everything else is still open.
   "to" fields and their values are right; only the shown company is
   missing. Not fixed in A3b-2 (bugs are explained first, the user
   decides the fix);
+- **delete in the model's read-only lens overview** (found in A3c-2,
+  2026-12-17): `lensModelForm.lenses` has no "+" and no row form since
+  V0035, but every GRID offers the delete icon
+  (`form_renderer_view.dart`, `onDeleteAction` is set for every GRID), so
+  a lens can still be deleted from the model form. A read-only GRID
+  setting is a framework question (`gridElement.md` G9), not decided
+  here;
 - **version select after A3c-2** — **decided: VS** (round 106): no "+"
   on the `lenses` list after A3c-2; a new lens is added in its
   version's lens table. A version select with a computed caption may
