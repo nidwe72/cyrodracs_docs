@@ -15,7 +15,8 @@ The lens entities (`PhotoEquipmentCompany`, `CompanyName`,
 `CameraLensProducer`, `CameraLensModel`, `CameraLensVersion`, `CameraLens`,
 `CameraLensMountGeneration`, the shutter entities
 `CameraLensShutterProducer`, `CameraLensShutter`, `CameraLensShutterSize`,
-`CameraLensShutterOption`, and the company
+`CameraLensShutterOption`, the sources `Source` and `SourceKeyHistory`
+(phase B0, V0039), and the company
 reference of `CameraProducer`) are designed in `lenses.md` L3 and were
 added in the lens phases L1–L4b (2026-12-14); this page lists them as
 they are now.
@@ -341,6 +342,43 @@ with certainty `UNKNOWN` and empty years.
 
 **Table:** `CAMERA_LENS_SHUTTER_OPTION`
 
+### Source
+
+A source of facts: a book, a catalogue, a web page (lenses.md L18.13,
+decisions ND, SK; since V0039, phase B0, without claims). One `Source` per
+URL with the key `url:<URL>`; other sources `source:<id>`. Filled by the
+export importer (`cyrodracs/tools/importer`); empty in the databases until
+the full export is imported. No screen yet.
+
+| Field     | Type       | Column     | Description                  |
+|-----------|------------|------------|------------------------------|
+| id        | Long       | id         | Primary key (auto-generated) |
+| title, author | String | title, author | varchar(1000)             |
+| link      | String     | link       | URL, varchar(1000)           |
+| kind      | SourceKind | kind       | Optional; CHECK on the list  |
+| sourceKey | String     | source_key | `url:<URL>` / `source:<id>` (unique) |
+
+**Table:** `SOURCE`
+
+### SourceKeyHistory
+
+One source key an import changed or retired (lenses.md L18.32, decision
+RP; since V0039). The lens, version or model keeps its id and only its
+current key; a later import looks the old knowhowAi key up here. No
+foreign key: `recordType` names the table.
+
+| Field      | Type                | Column      | Description                          |
+|------------|---------------------|-------------|--------------------------------------|
+| id         | Long                | id          | Primary key (auto-generated)         |
+| recordType | SourceKeyRecordType | record_type | `LENS`, `VERSION`, `MODEL`; not null |
+| recordId   | Long                | record_id   | Id of that row; not null (index with record_type) |
+| oldKey     | String              | old_key     | Not null (index)                     |
+| newKey     | String              | new_key     | Empty when the key was retired (MV)  |
+| phase      | String              | phase       | Import phase, e.g. `B3`; not null    |
+| changedAt  | String              | changed_at  | UTC time                             |
+
+**Table:** `SOURCE_KEY_HISTORY`
+
 ---
 
 ## Enumerations
@@ -423,6 +461,17 @@ source said nothing). On the lens model it says how sure the dating is
 (`CameraLensModel.datingCertainty`, since V0027: not doubtful → `SURE`,
 doubtful with a year → `PROBABLE`, with a year range → `GUESSED`,
 without any year → `UNKNOWN`).
+
+### SourceKind
+
+Kind of a `Source` (lenses.md L18.13, decision SK, since V0039): `BOOK`,
+`ALMANAC`, `CATALOGUE`, `DEALER`, `EXHIBITION`, `WEBSITE`, `DATABASE`,
+`OWN_OBSERVATION`. No `PATENT`: a claim can point to a patent instead (B12).
+
+### SourceKeyRecordType
+
+The record a `SourceKeyHistory` row belongs to (decision RP, since V0039):
+`LENS`, `VERSION`, `MODEL`.
 
 ---
 

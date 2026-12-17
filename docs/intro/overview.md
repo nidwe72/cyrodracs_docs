@@ -9,8 +9,8 @@ covers:
     - lib/home_page.dart
     - lib/admin/admin_tab.dart
 verified:
-  cyrodracs: edb9823
-  cyrodracs_frontend: 9b8b8c6
+  cyrodracs: 962603f
+  cyrodracs_frontend: 9671f46
 ---
 
 # What is cyrodracs?

@@ -127,6 +127,23 @@ class CameraLensShutterOption {
   certainty : Certainty
 }
 
+class Source {
+  id : Long
+  title : String
+  author : String
+  link : String
+  kind : SourceKind
+}
+
+class SourceKeyHistory {
+  id : Long
+  recordType : SourceKeyRecordType
+  recordId : Long
+  oldKey : String
+  newKey : String
+  phase : String
+}
+
 enum PhotoEquipmentMarketSegment {
   ENTRY_LEVEL
   ENTHUSIAST
@@ -154,6 +171,11 @@ CameraLensShutterOption "*" --> "1" CameraLens : lens\n(only on the mount Shutte
 CameraLensShutterOption "*" --> "1" CameraLensShutterSize : size
 Camera "*" --> "0..1" CameraLensMount2CameraProducer : cameraLensMount2CameraProducer
 Camera "*" --> "0..1" PhotoEquipmentMarketSegment : photoEquipmentMarketSegment
+
+note bottom of SourceKeyHistory
+  old source keys of lenses, versions
+  and models (no link: recordType + recordId)
+end note
 
 note bottom of CameraLensMount2CameraProducer
   N:M mapping: which producers

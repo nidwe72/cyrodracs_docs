@@ -93,6 +93,7 @@ enums:
     CAMERA_LENS_SHUTTER: "`sciens.cyrodracs.camera.CameraLensShutter`"
     CAMERA_LENS_SHUTTER_SIZE: "`sciens.cyrodracs.camera.CameraLensShutterSize`"
     CAMERA_LENS_SHUTTER_OPTION: "`sciens.cyrodracs.camera.CameraLensShutterOption`"
+    SOURCE: "`sciens.cyrodracs.camera.Source`"
 
   # basic/form_renderer_view.dart (frontend) — the widget column is generated.
   DataFormElementType:

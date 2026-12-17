@@ -3,7 +3,7 @@ area: configuration-model
 status: done
 shipped: 2026-12-17
 topic: "Lenses: companies with roles and name history, lens models, one lens per mount, one-time migration"
-status_note: "lens model update decided 2026-12-16, being built (L18; phase plan L18.19): R0 dev test rows removed 2026-12-17 (V0022); P1 safety net tests 2026-12-17; A0 menu groups 2026-12-17 (V0023); A1a mount kinds and application area 2026-12-17 (V0024); A1b mount and lens screens 2026-12-17 (V0025); A2a one certainty list on the lens 2026-12-17 (V0026); A2b model dating fields and data 2026-12-17 (V0027, R1 answer Q1 applied); A2c model dating on the form, lists and caption 2026-12-17 (V0028); A2d model year, year_to and doubtful dropped 2026-12-17 (V0029); A3a-1 versions and generations, schema and data 2026-12-17 (V0030); A3a-2 versions and generations on the screens 2026-12-17 (V0031); A3b-1 focal and aperture on the lens, lens key on version, mount, generation, focal and area 2026-12-17 (V0032, FK2); A3b-2 focal and aperture on the lens form and list, gone from the model form and list 2026-12-17 (V0033); A3c-1 model focal fields and focal / aperture text dropped 2026-12-17 (V0034, FT); A3c-2 lens model link dropped, lenses added in the version form, read-only lens overview on the model form, no add button on the lenses list 2026-12-17 (V0035, IL, VS); A4a shutter tables, company unknown with the shutter-producer role, the unknown shutter and 625 option rows 2026-12-17 (V0036, USP, SR); A4b shutter screens (option table on Shutter lenses, Shutters list with sizes, shutter-producer role on the company form) 2026-12-17 (V0037), track A done; step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
+status_note: "lens model update decided 2026-12-16, being built (L18; phase plan L18.19): R0 dev test rows removed 2026-12-17 (V0022); P1 safety net tests 2026-12-17; A0 menu groups 2026-12-17 (V0023); A1a mount kinds and application area 2026-12-17 (V0024); A1b mount and lens screens 2026-12-17 (V0025); A2a one certainty list on the lens 2026-12-17 (V0026); A2b model dating fields and data 2026-12-17 (V0027, R1 answer Q1 applied); A2c model dating on the form, lists and caption 2026-12-17 (V0028); A2d model year, year_to and doubtful dropped 2026-12-17 (V0029); A3a-1 versions and generations, schema and data 2026-12-17 (V0030); A3a-2 versions and generations on the screens 2026-12-17 (V0031); A3b-1 focal and aperture on the lens, lens key on version, mount, generation, focal and area 2026-12-17 (V0032, FK2); A3b-2 focal and aperture on the lens form and list, gone from the model form and list 2026-12-17 (V0033); A3c-1 model focal fields and focal / aperture text dropped 2026-12-17 (V0034, FT); A3c-2 lens model link dropped, lenses added in the version form, read-only lens overview on the model form, no add button on the lenses list 2026-12-17 (V0035, IL, VS); A4a shutter tables, company unknown with the shutter-producer role, the unknown shutter and 625 option rows 2026-12-17 (V0036, USP, SR); A4b shutter screens (option table on Shutter lenses, Shutters list with sizes, shutter-producer role on the company form) 2026-12-17 (V0037), track A done; B0 export importer (tools/importer), Source and SourceKeyHistory (V0039, applied by the user with the backend stopped), pilot import clean on a DB copy 2026-12-17; step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
 ---
 
 # Lenses Specification
@@ -4028,6 +4028,115 @@ is a new decision (UR, L18.18). Source counts from L18.18.
 | B12 | Sources and claims (ND, SK) | source entries, kinds of SK | framework generic record link (L18.21, CW51B I9) | medium |
 | B13 | Collection (IT, BY, MU, CI, SN, XI) | 156 inventory items, serial tables; item keys `item:<page path>#1 … #n` for a row with count n (XI); the 65 camera items need the camera source key of KS (name match, about 439 of 503), filled by a camera-key step in B13 or before B11 (review 11 F6); no `ItemPrice` (IP) | A3a-1, A4a, B3, B12, camera-key step | low |
 
+- **B0 Done 2026-12-17** (B-Run 1; Claude decided the open details by
+  its recommendation, AU = B, recorded here; the user can overrule them).
+  - **Language and place:** Python 3 under `cyrodracs/tools/importer/`
+    (`lens_import.py`, package `lensimport/`, tests `tests/`, run with
+    `python3 -m unittest discover -s tools/importer/tests`). Why: the
+    migration scripts that will carry each phase's writes are Python
+    (V0021 onwards), PyYAML with libyaml is installed, and the importer
+    works on SQLite files without the backend running, on a copy as well
+    as on both DBs. The Java backend is not involved.
+  - **Export snapshots** (UR): every delivered export is copied into
+    `tools/importer/exports/<name>/` with `SHA256SUMS`; the pilot is
+    `exports/pilot-2026-12-17/` (14 files plus `DELIVERY.md`, 3.1 MB,
+    byte-identical to knowhowAi's folder). The importer prints the
+    sha256 of every file it reads and warns when the folder is not under
+    `exports/`.
+  - **Field → phase map** (IA, `lensimport/fieldmap.py`): every field of
+    every file and nested level (`lens.yaml` versions and `lenses`,
+    `mounts.yaml` `generations`, `shutters.yaml` `sizes`) belongs to
+    exactly one phase; `key` matches for all; `sources` and `claims` go
+    to B12; `conflicts` (G6) goes on the review list of the phase that
+    owns the named field; `unknown`, `check_status`,
+    `merged_design_ids` stay only in the snapshot. The record
+    `certainty` belongs to the file's main phase. Examples:
+    `lens_model.yaml` → B2 (`format`, `image_circle_mm`), B3
+    (`converter_factor`, `model_wide`), B6 (`producer`, `brand`,
+    `builders`), B7 (names, texts, `kind`, relations), B8
+    (`construction_type`, `refuted_constructions`); `lens.yaml` → B3,
+    with `shutter_options` → B4. A field the map does not know is listed
+    ("field with no phase"). A unit test checks that every field of the
+    pilot has a phase.
+  - **Counting** (XF): per phase and file part, "in" = the records that
+    carry at least one field of that phase; each is either stored (or,
+    for a phase whose writer is not built yet, "would store") or skipped
+    with its reason; a run whose counts do not balance stops with
+    nothing written. The exporter's own `skipped` lists go on the review
+    list, not into "in".
+  - **One import per phase:** `--phase` picks phases, `--write` the ones
+    that store; the others run as a plan (matching, value lists, the
+    dating save rules, references across files, uniqueness of the lens
+    key `uk_camera_lens_key`, `replaces` used once, coverage of the
+    photracs models and lenses of the export's makers). Writers built in
+    B0: B0 itself (`sources.yaml` → `source`; an existing key is never
+    overwritten: "already there" or a conflict). Each later phase adds
+    its writer to `lensimport/` and its data change as a numbered
+    migration that calls the importer, so both DBs get it the usual way.
+  - **Review list** (UR, UF, IA): skipped rows, unmatched keys and
+    references, conflicts with photracs' own data (model name, kind and
+    producer; mount name, kind, flange, years; company name and years;
+    model from range when it does not overlap the export's; a `replaces`
+    whose old lens is on another mount), the exporter's conflicts,
+    model-wide values with more than one version in the export (UF;
+    with one version they fill it), photracs records the export does not
+    cover, hand edits. Output: Markdown (`--review`) and TSV (`--tsv`).
+  - **Hand edits** (IA): `--baseline` attaches the end-of-track-A backup
+    read-only; before a phase writes a column of an existing row it
+    compares the row with the baseline and lists changed columns (and
+    rows added since) instead of overwriting them. The baseline is
+    `cyrodracs_db/backups/appConfig_20261217_064011_end_of_track_A.db`
+    (a `.backup` of the dev DB after V0038, taken at the start of B0;
+    V0038 applied, 11,296 lenses). Columns per phase:
+    `store.PHASE_COLUMNS`.
+  - **`SourceKeyHistory`** (RP): `store.change_key()` gives a lens,
+    version or model row its new key (or retires it with an empty new
+    key, MV), keeps the id and writes the history row;
+    `history_lookup()` follows old keys to the current one. B3 uses it
+    for every `replaces`.
+  - **Company relation years:** the pilot writes the start year as
+    `from` (and `to` is the target); from the full run on they are
+    `from_year` / `to_year`. The importer reads both (`to` that is not a
+    `maker:` key counts as a year).
+  - **V0039** `V0039__sources_and_key_history.py` (schema only, no rows):
+    `source` (title, author, link varchar(1000), kind with the SK CHECK,
+    nullable, `source_key` unique) and `source_key_history`
+    (`record_type` LENS / VERSION / MODEL with CHECK, `record_id`,
+    `old_key`, `new_key` (empty = retired), `phase`, `changed_at`;
+    indexes on `old_key` and on record type + id; no foreign key: one
+    column for three tables). The script checks the columns and indexes
+    and, in rolled-back savepoints, refuses an unknown kind, a duplicate
+    key, an unknown record type and a history row without record type,
+    id, old key or phase. Dry run and `apply-migrations.sh` tested on
+    copies of both DBs; **applied to the dev DB and the snapshot by the
+    user** with the backend stopped, after B0 (B0 itself did not touch
+    them, PL; until then `MigrationsAppliedTest` reports V0039
+    pending). Java: `Source`, `SourceKind`, `SourceKeyHistory`,
+    `SourceKeyRecordType` and their repositories; `DataFormEntityType`
+    `SOURCE` (`_kEntityValues`, `descriptions.yaml`; no screen yet),
+    GraphQL schema regenerated; `SourceKeyHistory` is not a form entity.
+    Test `LensSourcesTest` (both tables empty, round trip, the CHECKs);
+    the schema-drift test covers the new indexes. Backend tests green on
+    a snapshot copy with V0039 (`-Dtest.db.source=…`); on the snapshot
+    itself they need V0039 applied (`MigrationsAppliedTest`). Docs:
+    `domainEntities.md`, `domain-entities.puml`, `framework-vs-app.md`.
+  - **Pilot import** (PL): on a copy of the dev DB with V0039, all 14
+    files, `--write B0`: clean. Every part balances (sources 1,622
+    stored; lens.yaml 1,088 versions and 1,524 lenses would store; the
+    only skips are the 44 model-wide value sets, all of models with 2–4
+    versions, UF); `integrity_check` and `foreign_key_check` clean; all
+    923 photracs models of the five makers covered, 1,106 of their 1,110
+    lenses replaced and 4 in the exporter's `skipped` list; 8 mount
+    name conflicts, 678 exporter conflicts, 23 unmatched references
+    (7 Fuji X `replaces` of keys photracs never had, 13 patents cited as
+    sources but not in `patents.yaml`, 3 refuted design links). The
+    report (counts, the six pilot weaknesses as seen in the data, 12
+    corrections for the full run) goes to the parley topic
+    `lens-model-update`; the corrections are asked of knowhowAi before
+    the full export. Tests: 19 importer tests (years and the save
+    rules, header, field map against the pilot, key history, hand edits,
+    the B0 writer, skip reasons of a small export, the pilot run, dry
+    run).
 - **Order in track B** (corrected by review 11 F6): B0 first, then B5
   (small, visible; reads the price files directly and needs no export
   file, XF P6); with the full export B1, B2, B7 and B6; then B3 (needs
