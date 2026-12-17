@@ -3,7 +3,7 @@ area: configuration-model
 status: done
 shipped: 2026-12-17
 topic: "Lenses: companies with roles and name history, lens models, one lens per mount, one-time migration"
-status_note: "lens model update decided 2026-12-16, being built (L18; phase plan L18.19): R0 dev test rows removed 2026-12-17 (V0022); P1 safety net tests 2026-12-17; A0 menu groups 2026-12-17 (V0023); A1a mount kinds and application area 2026-12-17 (V0024); A1b mount and lens screens 2026-12-17 (V0025); A2a one certainty list on the lens 2026-12-17 (V0026); A2b model dating fields and data 2026-12-17 (V0027, R1 answer Q1 applied); A2c model dating on the form, lists and caption 2026-12-17 (V0028); A2d model year, year_to and doubtful dropped 2026-12-17 (V0029); A3a-1 versions and generations, schema and data 2026-12-17 (V0030); A3a-2 versions and generations on the screens 2026-12-17 (V0031); A3b-1 focal and aperture on the lens, lens key on version, mount, generation, focal and area 2026-12-17 (V0032, FK2); A3b-2 focal and aperture on the lens form and list, gone from the model form and list 2026-12-17 (V0033); A3c-1 model focal fields and focal / aperture text dropped 2026-12-17 (V0034, FT); A3c-2 lens model link dropped, lenses added in the version form, read-only lens overview on the model form, no add button on the lenses list 2026-12-17 (V0035, IL, VS); step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
+status_note: "lens model update decided 2026-12-16, being built (L18; phase plan L18.19): R0 dev test rows removed 2026-12-17 (V0022); P1 safety net tests 2026-12-17; A0 menu groups 2026-12-17 (V0023); A1a mount kinds and application area 2026-12-17 (V0024); A1b mount and lens screens 2026-12-17 (V0025); A2a one certainty list on the lens 2026-12-17 (V0026); A2b model dating fields and data 2026-12-17 (V0027, R1 answer Q1 applied); A2c model dating on the form, lists and caption 2026-12-17 (V0028); A2d model year, year_to and doubtful dropped 2026-12-17 (V0029); A3a-1 versions and generations, schema and data 2026-12-17 (V0030); A3a-2 versions and generations on the screens 2026-12-17 (V0031); A3b-1 focal and aperture on the lens, lens key on version, mount, generation, focal and area 2026-12-17 (V0032, FK2); A3b-2 focal and aperture on the lens form and list, gone from the model form and list 2026-12-17 (V0033); A3c-1 model focal fields and focal / aperture text dropped 2026-12-17 (V0034, FT); A3c-2 lens model link dropped, lenses added in the version form, read-only lens overview on the model form, no add button on the lenses list 2026-12-17 (V0035, IL, VS); A4a shutter tables, company unknown with the shutter-producer role, the unknown shutter and 625 option rows 2026-12-17 (V0036, USP, SR); step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
 ---
 
 # Lenses Specification
@@ -3859,6 +3859,49 @@ difference when a count does not match.
     2026-12-17).
   - Done when: 625 rows, one per Shutter lens; 326 companies in both
     DBs (325 today, re-checked 2026-12-17).
+  - **Done 2026-12-17** (Run 5). `V0036__shutters.py` (no config rows
+    touched, so no `Db` helper, as V0030) checks the frozen state (325
+    companies, 581 company names, no company "unknown" or key
+    `maker:unknown`, 11,296 lenses, the mount `mount:shutter` of kind
+    SHUTTER with 625 lenses, found by key), then in one transaction:
+    `CREATE TABLE IF NOT EXISTS` `camera_lens_shutter_producer`
+    (`company_id` NOT NULL, `from_year`, `to_year`: role years like the
+    camera and lens producer roles, WM), `camera_lens_shutter`
+    (`producer_id` NOT NULL, `name`, `from_year`, `to_year`,
+    `source_key`), `camera_lens_shutter_size` (`shutter_id` NOT NULL,
+    `size`, `cell_thread`, `source_key`) and `camera_lens_shutter_option`
+    (`lens_id`, `size_id` NOT NULL, `from_year`, `to_year`, `certainty`
+    NOT NULL DEFAULT 'UNKNOWN' with the `Certainty` CHECK), an index on
+    every parent column and unique source-key indexes on shutter and
+    size. Data: the company "unknown" (name and full name "unknown", key
+    `maker:unknown` like `mount:unknown`, XU; chosen by Claude, the spec
+    named no key), its one company name "unknown" and the
+    shutter-producer role, all without years; the shutter "unknown"
+    (`shutter:unknown`) with the size "unknown"
+    (`shutter:unknown:unknown`, key format L18.18); 625 options, one per
+    Shutter lens, to that size, certainty UNKNOWN, years empty. The
+    script checks the result (326 companies, 582 names, exactly one
+    option per Shutter lens and none on another lens, the indexes; in
+    rolled-back savepoints a role without company, a shutter without
+    producer, a duplicate shutter key, a size without shutter, an option
+    without lens or size and an old certainty value are refused and a
+    new option gets UNKNOWN; `foreign_key_check` / `integrity_check`
+    clean). Dry run, then `tools/apply-migrations.sh` on both DBs
+    (backups `cyrodracs_db/backups/*_20261217_051156_pre_V0036.db`);
+    same output on both (company id 326, mount id 116). Java:
+    `CameraLensShutterProducer`, `CameraLensShutter`,
+    `CameraLensShutterSize`, `CameraLensShutterOption` and their
+    repositories (no collections; the screens come in A4b);
+    `DataFormEntityType` +4, `_kEntityValues` +4, `descriptions.yaml`
+    +4, GraphQL schema regenerated (`build.sh schema`). No
+    `test-config.sql` or UI test change. Tests: pinned counts 325 → 326
+    and 581 → 582 in `LensDataTest`, `LensConfigurationTest`
+    (`theCompanyListIsSortedByName`) and `YearRulesTest`
+    (`companyForm`, `companyNameForm`); new `LensShuttersTest` (the
+    unknown chain company → role → shutter → size, one UNKNOWN option
+    per Shutter lens, a round trip of all four entities with the
+    certainty default); the schema-drift test covers the new tables and
+    indexes. Docs: `domainEntities.md`, `domain-entities.puml`.
 - **A4b Shutter screens — V0037.**
   - User sees: an option table on the lens form, only for mount kind
     SHUTTER (visibility snippet on `mount.kind`); a Shutters list under

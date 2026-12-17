@@ -14,8 +14,8 @@ covers:
     - lib/models/data_form_element.dart
     - lib/app_config_editor/app_config_detail_panel.dart
 verified:
-  cyrodracs: f962a87
-  cyrodracs_frontend: fcda60f
+  cyrodracs: 3d6024b
+  cyrodracs_frontend: b1ee72d
 ---
 
 # 3. Building a form

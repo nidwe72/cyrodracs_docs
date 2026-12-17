@@ -15,8 +15,8 @@ covers:
     - lib/data_form_renderer/data_form_renderer_view.dart
     - lib/models/app_config_node.dart
 verified:
-  cyrodracs: f962a87
-  cyrodracs_frontend: fcda60f
+  cyrodracs: 3d6024b
+  cyrodracs_frontend: b1ee72d
 ---
 
 # Glossary

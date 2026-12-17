@@ -13,7 +13,9 @@ All entities use `GenerationType.IDENTITY` for primary keys and reside in the `c
 
 The lens entities (`PhotoEquipmentCompany`, `CompanyName`,
 `CameraLensProducer`, `CameraLensModel`, `CameraLensVersion`, `CameraLens`,
-`CameraLensMountGeneration`, and the company
+`CameraLensMountGeneration`, the shutter entities
+`CameraLensShutterProducer`, `CameraLensShutter`, `CameraLensShutterSize`,
+`CameraLensShutterOption`, and the company
 reference of `CameraProducer`) are designed in `lenses.md` L3 and were
 added in the lens phases L1–L4b (2026-12-14); this page lists them as
 they are now.
@@ -274,6 +276,71 @@ a form save checks the key only when the focal is filled. Deleting a
 mount that lenses use is refused (`ReferenceGuard`), e.g. "Barrel" with
 943 lenses.
 
+### CameraLensShutterProducer
+
+The role "makes shutters" of a company, with its period, like
+`CameraLensProducer` (lenses.md L18.8, since V0036, decisions SH, WM).
+One row today: the company "unknown" (`maker:unknown`, decision USP).
+
+| Field    | Type                  | Column     | Description                  |
+|----------|-----------------------|------------|------------------------------|
+| id       | Long                  | id         | Primary key (auto-generated) |
+| company  | PhotoEquipmentCompany | company_id | @ManyToOne, not null (index) |
+| fromYear | Integer               | from_year  | Start of the role            |
+| toYear   | Integer               | to_year    | End; empty: ongoing          |
+
+**Table:** `CAMERA_LENS_SHUTTER_PRODUCER`
+
+### CameraLensShutter
+
+A leaf shutter type, e.g. Compur or Copal (lenses.md L18.8, since V0036).
+It always belongs to a shutter producer. One row today: the shared shutter
+"unknown" (`shutter:unknown`, decision US) of the company "unknown".
+
+| Field    | Type                      | Column      | Description                  |
+|----------|---------------------------|-------------|------------------------------|
+| id       | Long                      | id          | Primary key (auto-generated) |
+| producer | CameraLensShutterProducer | producer_id | @ManyToOne, not null (index) |
+| name     | String                    | name        | e.g. "Copal", "unknown"      |
+| fromYear, toYear | Integer           | from_year, to_year | Period of the shutter  |
+| sourceKey | String                   | source_key  | `shutter:<slug>` (unique)    |
+
+**Table:** `CAMERA_LENS_SHUTTER`
+
+### CameraLensShutterSize
+
+One size of a shutter, with its cell thread (lenses.md L18.8, since
+V0036). One row today: the size "unknown" of the shutter "unknown"
+(`shutter:unknown:unknown`).
+
+| Field      | Type              | Column      | Description                    |
+|------------|-------------------|-------------|--------------------------------|
+| id         | Long              | id          | Primary key (auto-generated)   |
+| shutter    | CameraLensShutter | shutter_id  | @ManyToOne, not null (index)   |
+| size       | String            | size        | e.g. "0", "3", "unknown"       |
+| cellThread | String            | cell_thread | Thread of the lens cells       |
+| sourceKey  | String            | source_key  | `shutter:<slug>:<size>` (unique) |
+
+**Table:** `CAMERA_LENS_SHUTTER_SIZE`
+
+### CameraLensShutterOption
+
+A shutter size a lens on the mount Shutter was sold in (lenses.md L18.8,
+since V0036, decisions SH, SR). A lens whose shutter is not known has one
+option to the size "unknown"; no option means no shutter information. 625
+rows today, one per lens on the mount Shutter, all to the size "unknown"
+with certainty `UNKNOWN` and empty years.
+
+| Field     | Type                  | Column    | Description                  |
+|-----------|-----------------------|-----------|------------------------------|
+| id        | Long                  | id        | Primary key (auto-generated) |
+| lens      | CameraLens            | lens_id   | @ManyToOne, not null (index) |
+| size      | CameraLensShutterSize | size_id   | @ManyToOne, not null (index) |
+| fromYear, toYear | Integer        | from_year, to_year | Period of this option |
+| certainty | Certainty             | certainty | How sure the sources are; NOT NULL, default `UNKNOWN` |
+
+**Table:** `CAMERA_LENS_SHUTTER_OPTION`
+
 ---
 
 ## Enumerations
@@ -389,6 +456,7 @@ PhotoEquipmentCompany
   |--- 1:N ---> CompanyName.company
   |--- 1:N ---> CameraProducer.company      (role: cameras)
   |--- 1:N ---> CameraLensProducer.company  (role: lenses)
+  |--- 1:N ---> CameraLensShutterProducer.company  (role: shutters)
 
 
 CameraLensProducer
@@ -418,6 +486,22 @@ CameraLens
   |--- N:0..1 -> CameraLensMount            (empty: mount unknown)
   |--- N:0..1 -> CameraLensVersion
   |--- N:0..1 -> CameraLensMountGeneration
+  |--- 1:N ---> CameraLensShutterOption.lens  (only on the mount Shutter)
+
+
+CameraLensShutterProducer
+  |
+  |--- 1:N ---> CameraLensShutter.producer
+
+
+CameraLensShutter
+  |
+  |--- 1:N ---> CameraLensShutterSize.shutter
+
+
+CameraLensShutterSize
+  |
+  |--- 1:N ---> CameraLensShutterOption.size
 ```
 
 ---

@@ -101,6 +101,32 @@ class CameraLens {
   largestApertureTele : Double
 }
 
+class CameraLensShutterProducer {
+  id : Long
+  fromYear : Integer
+  toYear : Integer
+}
+
+class CameraLensShutter {
+  id : Long
+  name : String
+  fromYear : Integer
+  toYear : Integer
+}
+
+class CameraLensShutterSize {
+  id : Long
+  size : String
+  cellThread : String
+}
+
+class CameraLensShutterOption {
+  id : Long
+  fromYear : Integer
+  toYear : Integer
+  certainty : Certainty
+}
+
 enum PhotoEquipmentMarketSegment {
   ENTRY_LEVEL
   ENTHUSIAST
@@ -121,6 +147,11 @@ CameraLensVersion "*" --> "1" CameraLensModel : model
 CameraLens "*" --> "1" CameraLensVersion : version
 CameraLensMountGeneration "*" --> "1" CameraLensMount : mount
 CameraLens "*" --> "1" CameraLensMountGeneration : generation\n("unknown" when not known)
+CameraLensShutterProducer "*" --> "1" PhotoEquipmentCompany : company
+CameraLensShutter "*" --> "1" CameraLensShutterProducer : producer
+CameraLensShutterSize "*" --> "1" CameraLensShutter : shutter
+CameraLensShutterOption "*" --> "1" CameraLens : lens\n(only on the mount Shutter)
+CameraLensShutterOption "*" --> "1" CameraLensShutterSize : size
 Camera "*" --> "0..1" CameraLensMount2CameraProducer : cameraLensMount2CameraProducer
 Camera "*" --> "0..1" PhotoEquipmentMarketSegment : photoEquipmentMarketSegment
 
