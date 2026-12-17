@@ -20,18 +20,25 @@
   <line x1="300" y1="75" x2="800" y2="75" stroke="#D0D7DE"/>
   <line x1="318" y1="75" x2="362" y2="75" stroke="#0969DA" stroke-width="3"/>
 
-  <!-- view tree -->
+  <!-- view tree: four groups with their lists indented (menu groups of V0023) -->
   <rect x="0" y="76" width="190" height="394" fill="#FBF8FF"/>
   <line x1="190" y1="76" x2="190" y2="470" stroke="#D0D7DE"/>
   <g font-size="13">
-    <text x="20" y="104">CameraProducers</text>
-    <text x="20" y="130">Cameras</text>
-    <rect x="8" y="140" width="174" height="24" rx="4" fill="#DDF4FF"/>
-    <text x="20" y="157" font-weight="bold">Nikon</text>
-    <text x="20" y="182">Minolta</text>
-    <text x="20" y="208">Camera Lens Mounts</text>
-    <text x="20" y="234">Lens Mount Assignm…</text>
-    <text x="20" y="260">Chinon Cameras</text>
+    <text x="20" y="98">Lenses</text>
+    <text x="36" y="124">Lenses</text>
+    <text x="36" y="150">Lens Models</text>
+    <text x="20" y="176">Mounts and shutters</text>
+    <text x="36" y="202">Camera Lens Mounts</text>
+    <text x="36" y="228">Lens Mount Assi…</text>
+    <text x="20" y="254">Companies</text>
+    <text x="36" y="280">Companies</text>
+    <text x="36" y="306">CameraProducers</text>
+    <text x="20" y="332">Cameras</text>
+    <text x="36" y="358">Cameras</text>
+    <rect x="8" y="367" width="174" height="24" rx="4" fill="#DDF4FF"/>
+    <text x="36" y="384" font-weight="bold">Nikon</text>
+    <text x="36" y="410">Minolta</text>
+    <text x="36" y="436">Chinon Cameras</text>
   </g>
 
   <!-- list header -->
@@ -67,7 +74,7 @@
   <text x="740" y="450" font-size="12">|‹   ‹   Page 1 of 36   ›   ›|</text>
 
   <!-- markers -->
-  <a href="#marker-1" class="cy-marker-link" aria-label="Marker 1, explained in row 1 of the table below"><g class="marker"><circle cx="160" cy="152" r="12"/><text x="160" y="152">1</text></g></a>
+  <a href="#marker-1" class="cy-marker-link" aria-label="Marker 1, explained in row 1 of the table below"><g class="marker"><circle cx="160" cy="379" r="12"/><text x="160" y="379">1</text></g></a>
   <a href="#marker-2" class="cy-marker-link" aria-label="Marker 2, explained in row 2 of the table below"><g class="marker"><circle cx="420" cy="232" r="12"/><text x="420" y="232">2</text></g></a>
   <a href="#marker-3" class="cy-marker-link" aria-label="Marker 3, explained in row 3 of the table below"><g class="marker"><circle cx="330" cy="126" r="12"/><text x="330" y="126">3</text></g></a>
   <a href="#marker-4" class="cy-marker-link" aria-label="Marker 4, explained in row 4 of the table below"><g class="marker"><circle cx="760" cy="226" r="12"/><text x="760" y="226">4</text></g></a>

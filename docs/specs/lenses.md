@@ -3,7 +3,7 @@ area: configuration-model
 status: done
 shipped: 2026-12-17
 topic: "Lenses: companies with roles and name history, lens models, one lens per mount, one-time migration"
-status_note: "lens model update decided 2026-12-16, being built (L18; phase plan L18.19): R0 dev test rows removed 2026-12-17 (V0022); P1 safety net tests 2026-12-17; step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
+status_note: "lens model update decided 2026-12-16, being built (L18; phase plan L18.19): R0 dev test rows removed 2026-12-17 (V0022); P1 safety net tests 2026-12-17; A0 menu groups 2026-12-17 (V0023); step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
 ---
 
 # Lenses Specification
@@ -2913,6 +2913,31 @@ difference when a count does not match.
     semantics node).
   - Done when: all UI tests are green and the walk-through reaches every
     list.
+  - **Done 2026-12-17** (Run 1). `V0023__menu_groups.py` (copy of
+    V0019's `Db` helper without `move`) finds the root and the ten list
+    views by code, stops unless the root holds exactly these ten and no
+    `grp*` view exists, adds the four GROUP view nodes with their
+    ViewNodeType and ViewNodeLabel (ids 1031, 1034, 1037, 1040 in both
+    DBs; labels "Lenses", "Mounts and shutters", "Companies",
+    "Cameras") and only changes the lists' parent. Dry run, then
+    `tools/apply-migrations.sh` on both DBs (backups
+    `cyrodracs_db/backups/*_20261217_013557_pre_V0023.db`). Tests:
+    `LensModelFormTest.view` searches the tree recursively;
+    UI `AppLoadsTest` walks the children (5 levels, test-config's `e2e`
+    group included); UI `LensListTest` now pins the first 14 menu
+    codes (4 groups and their lists, renamed
+    `theMenuShowsTheFourGroupsWithTheirLists`). `EntityList.open` reaches
+    every list (UI tests green; the 1600×1000 viewport shows the whole
+    menu). No production Java or Flutter change. Docs: the concept page
+    `concepts/screens-and-navigation.md` (view tree table with a group
+    column) and the two schematic menus (`screens-form-on-list.svg`,
+    `anatomy-list-view.svg`) show the groups; the docs extension
+    `configmap.py` read only the views under the root and now also takes
+    the views inside a GROUP as elements (`children = {…}`; `:per-view:`
+    skips groups), else the build fails on `:focus: ViewNode:Nikon`.
+    Seen once: the walk-through's grid row test on `e2eVPModels`
+    timed out waiting for the delete dialog (new row at the bottom edge
+    of the grid); green on the reruns, not related to the menu.
 - **A1a Mount kinds and application area: schema and data — V0024**
   (PM, MK, EC, FG, PJ, AA, UA, UM, IU, IK, EA, MCK, XM, XU, XP, ND2).
   - Goal: every lens has a mount and an application area; the mount

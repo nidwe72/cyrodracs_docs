@@ -34,7 +34,7 @@ number for a short explanation, click it to jump to its row below.*
 
 | # | On the screen | Comes from | In the example |
 |---|---|---|---|
-| <span id="marker-1">1</span> | the tree on the left | the **view tree**: every view node directly under the root, in the order they are stored | ten entries, all of type `ENTITY_LIST` (list icon) |
+| <span id="marker-1">1</span> | the tree on the left | the **view tree**: the view nodes under the root, and the entries of each `GROUP` indented below it, in the order they are stored | four groups (folder icon) with ten entries of type `ENTITY_LIST` (list icon) |
 | <span id="marker-2">2</span> | the text of an entry | the view node's {attribute}`label <ViewNode>`; without a label, its code | the view node {cfg}`lensMountMappings <ViewNode>` reads {ui}`Lens Mount Assignments` |
 | <span id="marker-3">3</span> | the highlighted entry | the view node that was double-clicked last | {cfg}`Nikon <ViewNode>`: a double-click opened its list |
 | <span id="marker-4">4</span> | {ui}`Nikon` at the top of the path | the list, still open below the form | a click on it closes the form and shows the list again |
@@ -72,25 +72,27 @@ The App tab receives five levels of the view tree. Entries nested deeper
 are not shown.
 ```
 
-The camera catalog uses only `ENTITY_LIST`. Its view tree is flat:
+The camera catalog puts its ten lists into four groups:
 
-| Code | Label in the tree | Provider | Form |
-|---|---|---|---|
-| {cfg}`lenses <ViewNode>` | {ui}`Lenses` | {cfg}`lensesByProducer <EntityProvider>` | {cfg}`lensForm <DataForm>` |
-| {cfg}`lensModels <ViewNode>` | {ui}`Lens Models` | {cfg}`lensModelsByProducer <EntityProvider>` | {cfg}`lensModelForm <DataForm>` |
-| {cfg}`companies <ViewNode>` | {ui}`Companies` | {cfg}`companiesByName <EntityProvider>` | {cfg}`companyForm <DataForm>` |
-| {cfg}`cameraProducers <ViewNode>` | {ui}`CameraProducers` | {cfg}`cameraProducers <EntityProvider>` | {cfg}`cameraProducer <DataForm>` |
-| {cfg}`cameras <ViewNode>` | {ui}`Cameras` | {cfg}`cameras <EntityProvider>` | {cfg}`camera <DataForm>` |
-| {cfg}`Nikon <ViewNode>` | {ui}`Nikon` | {cfg}`nikonCameras <EntityProvider>` | {cfg}`camera <DataForm>` |
-| {cfg}`Minolta <ViewNode>` | {ui}`Minolta` | {cfg}`minoltaCameras <EntityProvider>` | {cfg}`camera <DataForm>` |
-| {cfg}`cameraLensMounts <ViewNode>` | {ui}`Camera Lens Mounts` | {cfg}`allCameraLensMounts <EntityProvider>` | {cfg}`cameraLensMount <DataForm>` |
-| {cfg}`lensMountMappings <ViewNode>` | {ui}`Lens Mount Assignments` | {cfg}`allLensMountMappings <EntityProvider>` | {cfg}`lensMountMappingForm <DataForm>` |
-| {cfg}`chinonCameras <ViewNode>` | {ui}`Chinon Cameras` | {cfg}`chinonCameras <EntityProvider>` | {cfg}`camera <DataForm>` |
+| Group | Code | Label in the tree | Provider | Form |
+|---|---|---|---|---|
+| {cfg}`grpLenses <ViewNode>` {ui}`Lenses` | {cfg}`lenses <ViewNode>` | {ui}`Lenses` | {cfg}`lensesByProducer <EntityProvider>` | {cfg}`lensForm <DataForm>` |
+|   | {cfg}`lensModels <ViewNode>` | {ui}`Lens Models` | {cfg}`lensModelsByProducer <EntityProvider>` | {cfg}`lensModelForm <DataForm>` |
+| {cfg}`grpMounts <ViewNode>` {ui}`Mounts and shutters` | {cfg}`cameraLensMounts <ViewNode>` | {ui}`Camera Lens Mounts` | {cfg}`allCameraLensMounts <EntityProvider>` | {cfg}`cameraLensMount <DataForm>` |
+|   | {cfg}`lensMountMappings <ViewNode>` | {ui}`Lens Mount Assignments` | {cfg}`allLensMountMappings <EntityProvider>` | {cfg}`lensMountMappingForm <DataForm>` |
+| {cfg}`grpCompanies <ViewNode>` {ui}`Companies` | {cfg}`companies <ViewNode>` | {ui}`Companies` | {cfg}`companiesByName <EntityProvider>` | {cfg}`companyForm <DataForm>` |
+|   | {cfg}`cameraProducers <ViewNode>` | {ui}`CameraProducers` | {cfg}`cameraProducers <EntityProvider>` | {cfg}`cameraProducer <DataForm>` |
+| {cfg}`grpCameras <ViewNode>` {ui}`Cameras` | {cfg}`cameras <ViewNode>` | {ui}`Cameras` | {cfg}`cameras <EntityProvider>` | {cfg}`camera <DataForm>` |
+|   | {cfg}`Nikon <ViewNode>` | {ui}`Nikon` | {cfg}`nikonCameras <EntityProvider>` | {cfg}`camera <DataForm>` |
+|   | {cfg}`Minolta <ViewNode>` | {ui}`Minolta` | {cfg}`minoltaCameras <EntityProvider>` | {cfg}`camera <DataForm>` |
+|   | {cfg}`chinonCameras <ViewNode>` | {ui}`Chinon Cameras` | {cfg}`chinonCameras <EntityProvider>` | {cfg}`camera <DataForm>` |
 
 The code and the label can differ: {cfg}`cameras <ViewNode>` reads
 {ui}`Cameras`, {cfg}`Nikon <ViewNode>` reads {ui}`Nikon`. Four lists show
 different selections of cameras, and all four open the same form
 {cfg}`camera <DataForm>`.
+The group {cfg}`grpLenses <ViewNode>` reads {ui}`Lenses`, like the list
+{cfg}`lenses <ViewNode>` inside it: labels may repeat, codes may not.
 
 The {ui}`App` tab loads the view tree each time it is selected, so a view
 node added or changed in the config editor shows up when you return to it;

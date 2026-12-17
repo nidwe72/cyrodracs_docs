@@ -100,10 +100,18 @@ def load(db: Path) -> list[Element]:
         elif r.parent in rows:
             rows[r.parent].children.append(r)
     elements = []
+
+    def add(node: Row):
+        elements.append(_element(node))
+        # views inside a GROUP are elements of their own, like the views under the root
+        for c in node.children:
+            if node.type == "ViewNode" and c.type == "ViewNode":
+                add(c)
+
     for root in roots:
         for top in root.children:
             if top.type in KINDS:
-                elements.append(_element(top))
+                add(top)
     return elements
 
 
@@ -130,6 +138,9 @@ def _element(top: Row) -> Element:
         cols = [c.code for c in top.children if c.type == "TableColumn"]
         if cols:
             body.append("tableColumns = {" + ", ".join(cols) + "}")
+        kids = [c.code for c in top.children if c.type == "ViewNode"]
+        if kids:
+            body.append("children = {" + ", ".join(kids) + "}")
     for t in ENTITY_TYPE_FIELDS:
         c = top.child(t)
         if c:  # the Java field: DataForm.entity, EntityProvider/EntityRenderer.entityType
@@ -155,6 +166,8 @@ def _element(top: Row) -> Element:
 
     def walk(node: Row, via: str, el_type: str):
         for c in node.children:
+            if c.type == "ViewNode":  # a child view is its own element (GROUP)
+                continue
             v, et = via, el_type
             if c.type in ("DataFormElement", "TableColumn", "GridTableColumn"):
                 hdr = c.child("TableColumnHeader") or c.child("GridTableColumnHeader")
@@ -191,7 +204,7 @@ def select(elements: list[Element], focus: list[str], depth: int, exclude: set[s
 CFG, FRAMEWORK, APPLICATION = "#1A7F37", "#0550AE", "#B35900"
 LITERAL_BACK = "#DDE2E7"   # fixed values (enum constants), as in the text
 UI_FIELDS = ("label",)            # values shown as screen text
-SET_FIELDS = ("tableColumns",)    # a set of sub-elements, written {code, code}
+SET_FIELDS = ("tableColumns", "children")  # a set of sub-elements, written {code, code}
 FREE_FIELDS = ("template",)       # free text typed by the administrator
 _CONDITION = re.compile(r"(\S+) ([A-Z_]+) (.*?)(?= (?:AND|OR) |$)")
 
@@ -394,7 +407,8 @@ class ConfigMap(UmlDirective):
         self.arguments = []
         if per_view:
             out = []
-            views = [e for e in elements if e.kind == "ViewNode" and e.key not in exclude]
+            views = [e for e in elements if e.kind == "ViewNode" and e.key not in exclude
+                     and "type = GROUP" not in e.body]  # a group is no list
             for v in views:
                 label = next((b.split(" = ", 1)[1] for b in v.body if b.startswith("label = ")), v.code)
                 self.options.pop("caption", None)
