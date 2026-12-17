@@ -64,6 +64,14 @@ class CameraLensModel {
   design : String
   note : String
   doubtful : Boolean
+  fromEarliest : Integer
+  fromLatest : Integer
+  fromCirca : Boolean
+  toEarliest : Integer
+  toLatest : Integer
+  toOngoing : Boolean
+  datingCertainty : Certainty
+  datingReason : String
 }
 
 class CameraLens {

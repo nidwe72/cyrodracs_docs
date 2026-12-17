@@ -200,6 +200,12 @@ L3.6). 7,789 models from the source.
 | elementsGroups | String             | elements_groups | Original text, e.g. "4/3"                     |
 | milestone      | Boolean            | milestone       | A milestone in the source                     |
 | doubtful       | Boolean            | doubtful        | Some detail not confirmed (source `doubt`, L16) |
+| fromEarliest, fromLatest | Integer  | from_earliest, from_latest | Year of first appearance as a range; an exact year is earliest = latest (since V0027, lenses.md L18.12) |
+| fromCirca      | Boolean            | from_circa      | The from years are approximate; NOT NULL, default false |
+| toEarliest, toLatest | Integer      | to_earliest, to_latest | End year as a range |
+| toOngoing      | Boolean            | to_ongoing      | Still made or sold (to years empty); NOT NULL, default false |
+| datingCertainty | Certainty         | dating_certainty | How sure the dating is; NOT NULL, default `UNKNOWN` |
+| datingReason   | String             | dating_reason   | Why these years (free text, up to 255) |
 | sourceKey      | String             | source_key      | Source key (unique)                           |
 
 **Table:** `CAMERA_LENS_MODEL`
@@ -303,7 +309,10 @@ replaced `MountCertainty`): `SURE`, `PROBABLE`, `GUESSED`, `UNKNOWN`
 (default). On the lens it says how sure the sources are that the lens
 existed for its mount (`CameraLens.mountCertainty`; formerly `CERTAIN`,
 `PARTLY`, `UNCLEAR` from the source's `lens_mount.status`, empty when the
-source said nothing).
+source said nothing). On the lens model it says how sure the dating is
+(`CameraLensModel.datingCertainty`, since V0027: not doubtful → `SURE`,
+doubtful with a year → `PROBABLE`, with a year range → `GUESSED`,
+without any year → `UNKNOWN`).
 
 ---
 

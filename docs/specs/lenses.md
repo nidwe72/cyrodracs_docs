@@ -3,7 +3,7 @@ area: configuration-model
 status: done
 shipped: 2026-12-17
 topic: "Lenses: companies with roles and name history, lens models, one lens per mount, one-time migration"
-status_note: "lens model update decided 2026-12-16, being built (L18; phase plan L18.19): R0 dev test rows removed 2026-12-17 (V0022); P1 safety net tests 2026-12-17; A0 menu groups 2026-12-17 (V0023); A1a mount kinds and application area 2026-12-17 (V0024); A1b mount and lens screens 2026-12-17 (V0025); A2a one certainty list on the lens 2026-12-17 (V0026); step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
+status_note: "lens model update decided 2026-12-16, being built (L18; phase plan L18.19): R0 dev test rows removed 2026-12-17 (V0022); P1 safety net tests 2026-12-17; A0 menu groups 2026-12-17 (V0023); A1a mount kinds and application area 2026-12-17 (V0024); A1b mount and lens screens 2026-12-17 (V0025); A2a one certainty list on the lens 2026-12-17 (V0026); A2b model dating fields and data 2026-12-17 (V0027, R1 answer Q1 applied); step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
 ---
 
 # Lenses Specification
@@ -3187,6 +3187,43 @@ difference when a count does not match.
     `LensEntitiesRoundTripTest`.
   - Done when: frozen counts match; every model has a dating
     certainty.
+  - **Done 2026-12-17** (Run 3). **R1 answer applied** (knowhowAi
+    answer 1, Q1, received 2026-12-17): `year_min` / `year_max` bound
+    the year of first appearance → from earliest / from latest (IB
+    confirmed); with a sourced `to` (the 13 models with a `year_to`),
+    from latest = min(`year_max`, `to`). This changed **2 models**, the
+    Rikenon-P zooms 5273 and 5279: from 1984–1987, to 1987 (not from
+    latest 1999 as planned above); the other 11 already had `year_max` ≤
+    `year_to`, so no fallback script is needed. The answer's certainty
+    rule (GUESSED when the upper bound is only the end of a firm, brand,
+    mount or line, PROBABLE when it is dated evidence) is not applied
+    here: the pinned source has no field saying which kind of bound it
+    is, so all 1,691 ranges stay GUESSED as YI says; the export's
+    `lens_model_dating.yaml` brings the better certainty (B1).
+    `V0027__model_dating.py` (no config rows, so no `Db` helper, as
+    V0024) checks the frozen state (7,789 models; year 6,062, year_to
+    1,639, doubtful 5,128; every model found in the source by its key,
+    its year / year_to equal to the source's), adds the eight MDT
+    columns with a PRAGMA guard (an existing column must have the
+    intended NOT NULL and default), fills them in one transaction and
+    checks the result: SURE 2,661, PROBABLE 3,401, GUESSED 1,691,
+    UNKNOWN 36; earliest = latest for every exact year and `year_to`;
+    1,691 ranges from `lenses.sqlite` (sha-pinned; 5 with `year_min`
+    only, from latest empty; 11 with `year_min` = `year_max`); the MDT
+    save rules hold on every model; model 2361 is the L18.12 example;
+    NULL and an old certainty value are refused, a new row gets UNKNOWN,
+    false, false. Dry run, then `tools/apply-migrations.sh` on both DBs
+    (backups `cyrodracs_db/backups/*_20261217_023652_pre_V0027.db`); same
+    output on both. Java: the eight fields on `CameraLensModel`
+    (`datingCertainty` `nullable = false`, default UNKNOWN; `fromCirca`,
+    `toOngoing` `nullable = false`, default false). No form, list or
+    Flutter change (A2c); `test-config.sql` unchanged. Tests: new
+    `LensModelDatingTest` (counts per certainty, earliest = latest, the
+    MDT rules on every model, the Rikenon-P cap, model 2361, the column
+    defaults); `LensEntitiesRoundTripTest` round-trips the eight fields;
+    `LensConfigurationTest` checks that a model saved through
+    `lensModelForm` gets the defaults. Docs: `domainEntities.md`
+    (CameraLensModel, Certainty), `domain-entities.puml`.
 - **A2c Model dating on the form — V0028.** Mock-up first.
   - Mock-up chosen 2026-12-17 (parley MA2C = A, pictures
     `lens-model-update/blocks/ma2c-a-*.png`): field order from earliest,
