@@ -71,8 +71,30 @@ class CameraLensModel {
   datingReason : String
 }
 
+class CameraLensVersion {
+  id : Long
+  name : String
+  note : String
+  fromEarliest : Integer
+  fromLatest : Integer
+  fromCirca : Boolean
+  toEarliest : Integer
+  toLatest : Integer
+  toOngoing : Boolean
+  datingCertainty : Certainty
+  datingReason : String
+}
+
+class CameraLensMountGeneration {
+  id : Long
+  name : String
+  fromYear : Integer
+  toYear : Integer
+}
+
 class CameraLens {
   id : Long
+  nameAddition : String
   fromYear : Integer
   toYear : Integer
   mountCertainty : Certainty
@@ -96,6 +118,10 @@ CameraLensProducer "*" --> "1" PhotoEquipmentCompany : company
 CameraLensModel "*" --> "0..1" CameraLensProducer : producer
 CameraLens "*" --> "1" CameraLensModel : model
 CameraLens "*" --> "0..1" CameraLensMount : mount\n("Unknown mount" when not known)
+CameraLensVersion "*" --> "1" CameraLensModel : model
+CameraLens "*" --> "0..1" CameraLensVersion : version
+CameraLensMountGeneration "*" --> "1" CameraLensMount : mount
+CameraLens "*" --> "0..1" CameraLensMountGeneration : generation\n("unknown" when not known)
 Camera "*" --> "0..1" CameraLensMount2CameraProducer : cameraLensMount2CameraProducer
 Camera "*" --> "0..1" PhotoEquipmentMarketSegment : photoEquipmentMarketSegment
 

@@ -18,8 +18,8 @@ covers:
     - lib/app/app_view.dart
     - lib/basic/form_renderer_view.dart
 verified:
-  cyrodracs: dc771e6
-  cyrodracs_frontend: 4d70955
+  cyrodracs: f962a87
+  cyrodracs_frontend: fcda60f
 ---
 
 # Tutorial: build an application
@@ -45,7 +45,8 @@ backend. Today these are fixed in the enum {cls}`DataFormEntityType`: the
 camera entities `CAMERA`, `CAMERA_PRODUCER`, `CAMERA_LENS_MOUNT` and
 `CAMERA_LENS_MOUNT_2_CAMERA_PRODUCER`, and the lens entities
 `PHOTO_EQUIPMENT_COMPANY`, `COMPANY_NAME`, `CAMERA_LENS_PRODUCER`,
-`CAMERA_LENS_MODEL` and `CAMERA_LENS` (`lenses.md`). This tutorial uses
+`CAMERA_LENS_MODEL`, `CAMERA_LENS`, `CAMERA_LENS_VERSION` and
+`CAMERA_LENS_MOUNT_GENERATION` (`lenses.md`). This tutorial uses
 only the camera entities. A new kind of record (say, a book)
 needs Java code first; see {doc}`../dev/framework-vs-app`. Everything else
 in this tutorial (lists, forms, filters, renderers) is pure configuration.

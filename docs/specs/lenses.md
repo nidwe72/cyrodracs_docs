@@ -3,7 +3,7 @@ area: configuration-model
 status: done
 shipped: 2026-12-17
 topic: "Lenses: companies with roles and name history, lens models, one lens per mount, one-time migration"
-status_note: "lens model update decided 2026-12-16, being built (L18; phase plan L18.19): R0 dev test rows removed 2026-12-17 (V0022); P1 safety net tests 2026-12-17; A0 menu groups 2026-12-17 (V0023); A1a mount kinds and application area 2026-12-17 (V0024); A1b mount and lens screens 2026-12-17 (V0025); A2a one certainty list on the lens 2026-12-17 (V0026); A2b model dating fields and data 2026-12-17 (V0027, R1 answer Q1 applied); A2c model dating on the form, lists and caption 2026-12-17 (V0028); A2d model year, year_to and doubtful dropped 2026-12-17 (V0029); step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
+status_note: "lens model update decided 2026-12-16, being built (L18; phase plan L18.19): R0 dev test rows removed 2026-12-17 (V0022); P1 safety net tests 2026-12-17; A0 menu groups 2026-12-17 (V0023); A1a mount kinds and application area 2026-12-17 (V0024); A1b mount and lens screens 2026-12-17 (V0025); A2a one certainty list on the lens 2026-12-17 (V0026); A2b model dating fields and data 2026-12-17 (V0027, R1 answer Q1 applied); A2c model dating on the form, lists and caption 2026-12-17 (V0028); A2d model year, year_to and doubtful dropped 2026-12-17 (V0029); A3a-1 versions and generations, schema and data 2026-12-17 (V0030); step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
 ---
 
 # Lenses Specification
@@ -3381,6 +3381,55 @@ difference when a count does not match.
   - Done when: 0 lenses without a version or generation, 0 whose
     version belongs to another model; all version names and version
     dating fields empty.
+  - **Done 2026-12-17** (Run 4). `V0030__versions_and_generations.py`
+    (no config rows touched, so no `Db` helper, as V0024 / V0027 /
+    V0029) checks the frozen state (7,789 models with distinct `lens:`
+    keys, 125 mounts with distinct `mount:` keys, 11,296 lenses all with
+    a model and a mount), then in one transaction: `CREATE TABLE IF NOT
+    EXISTS` `camera_lens_version` (`model_id` NOT NULL, `name`, `note`
+    varchar(1000), the eight MDT columns with V0027's NOT NULL, defaults
+    and CHECK, `source_key`) and `camera_lens_mount_generation`
+    (`mount_id` NOT NULL, `name`, `from_year`, `to_year`, `source_key`),
+    each with an index on its parent column and a unique source-key
+    index (an existing table must be empty and have these columns);
+    PRAGMA-guarded `camera_lens.version_id`, `generation_id`,
+    `name_addition` with indexes `idx_camera_lens_version` /
+    `idx_camera_lens_generation`. Data: 7,789 versions `<model
+    key>/v1` (name, note and dating empty: circa / ongoing false,
+    certainty UNKNOWN by default, VY); 125 generations "unknown" with the
+    key `<mount id>#unknown`, the mount id taken from `mount:<id>` (the
+    Unknown mount gives `unknown#unknown`); every lens → its model's
+    version and its mount's generation, `model_id` kept (LV). The script
+    checks the result (one version per model and one generation per
+    mount, the keys, 0 lenses without version or generation, 0 whose
+    version is of another model or whose generation is of another mount,
+    `model_id` unchanged, the indexes; in rolled-back savepoints a
+    version without model, an old certainty value, a generation without
+    mount and a duplicate version key are refused and a new version
+    gets UNKNOWN / false / false; `foreign_key_check` /
+    `integrity_check` clean). Dry run, then `tools/apply-migrations.sh`
+    on both DBs (backups
+    `cyrodracs_db/backups/*_20261217_031514_pre_V0030.db`); same output
+    on both. Java: `CameraLensVersion`, `CameraLensMountGeneration` and
+    their repositories; `CameraLens.version`, `generation` (optional in
+    Java until A3a-2) and `nameAddition`; `DataFormEntityType` +2
+    (`CAMERA_LENS_VERSION`, `CAMERA_LENS_MOUNT_GENERATION`),
+    `_kEntityValues` +2, `descriptions.yaml` +2, GraphQL schema
+    regenerated (`build.sh schema`). No GraphQL `addType`, no
+    `test-config.sql` or UI test change. Tests: new
+    `LensVersionsAndGenerationsTest` (one version per model with its
+    key, empty names and dating, one "unknown" generation per mount,
+    every lens on its own model's version and its own mount's
+    generation, the Elmarit-R 35 lens read through its version, the
+    defaults); `LensEntitiesRoundTripTest` round-trips a version, a
+    generation and the name addition; the schema-drift test covers the
+    new indexes. Docs: `domainEntities.md`, `domain-entities.puml`.
+    The knowhowAi answer Q5 (R1 answer 1) names generations such as
+    `nikon-f#pre-ai`, `#ai`, `#ai-s`, `#af`, `#af-d`, `nikon-f#e`
+    (from 2008) and `leica-r#1-cam` / `#2-cam` / `#3-cam` / `#r-only` /
+    `#rom`: they fit the key format `<mount id>#<slug>`, and the mounts
+    `nikon-f` and `leica-r` exist with these ids; they are not imported
+    here (real generation lists come in B2).
 - **A3a-2 Versions and generations on the screens — V0031** (UV, UE).
   - Mock-up chosen 2026-12-17 (parley MA3A = A, pictures
     `lens-model-update/blocks/ma3a-*.png`): the versions table, then the

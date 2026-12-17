@@ -12,7 +12,8 @@ This specification documents the JPA domain model entities in the `sciens.cyrodr
 All entities use `GenerationType.IDENTITY` for primary keys and reside in the `camera` sub-package.
 
 The lens entities (`PhotoEquipmentCompany`, `CompanyName`,
-`CameraLensProducer`, `CameraLensModel`, `CameraLens`, and the company
+`CameraLensProducer`, `CameraLensModel`, `CameraLensVersion`, `CameraLens`,
+`CameraLensMountGeneration`, and the company
 reference of `CameraProducer`) are designed in `lenses.md` L3 and were
 added in the lens phases L1–L4b (2026-12-14); this page lists them as
 they are now.
@@ -208,6 +209,40 @@ L3.6). 7,789 models from the source.
 
 **Table:** `CAMERA_LENS_MODEL`
 
+### CameraLensVersion
+
+One version of a lens model, between model and lens (lenses.md L18.5,
+since V0030). Each model has one version `<model key>/v1` with an empty
+name and empty dating until the export brings the real versions; the
+model dating stays the one to edit. The label shown to the user is
+computed (model name, plus " · " and the name when it is not empty).
+
+| Field          | Type            | Column          | Description                                    |
+|----------------|-----------------|-----------------|------------------------------------------------|
+| id             | Long            | id              | Primary key (auto-generated)                   |
+| model          | CameraLensModel | model_id        | @ManyToOne, not null (index)                   |
+| name           | String          | name            | Optional, English, e.g. "II"                   |
+| note           | String          | note            | Plain text, e.g. a built-in hood (up to 1000)  |
+| fromEarliest … datingReason | | from_earliest … dating_reason | The eight dating fields as on `CameraLensModel` (same NOT NULL and defaults) |
+| sourceKey      | String          | source_key      | `<model key>/v<n>` (unique)                    |
+
+**Table:** `CAMERA_LENS_VERSION`
+
+### CameraLensMountGeneration
+
+A coupling generation of a mount, e.g. Nikon F Pre-AI, AI, AI-S
+(lenses.md L18.6, since V0030). Every mount has one generation "unknown".
+
+| Field          | Type            | Column          | Description                                    |
+|----------------|-----------------|-----------------|------------------------------------------------|
+| id             | Long            | id              | Primary key (auto-generated)                   |
+| mount          | CameraLensMount | mount_id        | @ManyToOne, not null (index)                   |
+| name           | String          | name            | e.g. "AI-S", "unknown"                         |
+| fromYear, toYear | Integer       | from_year, to_year | Period of the generation                    |
+| sourceKey      | String          | source_key      | `<mount id>#<slug>`, e.g. `nikon-f#unknown` (unique) |
+
+**Table:** `CAMERA_LENS_MOUNT_GENERATION`
+
 ### CameraLens
 
 A lens model for one mount: what a buyer gets (lenses.md L3.7). 11,296
@@ -219,6 +254,9 @@ mount, 666 of them the "Unknown mount" (mount 53, kind `UNKNOWN`).
 | id             | Long            | id              | Primary key (auto-generated)                   |
 | model          | CameraLensModel | model_id        | @ManyToOne, not null (index)                   |
 | mount          | CameraLensMount | mount_id        | @ManyToOne (index); "Unknown mount" when not known |
+| version        | CameraLensVersion | version_id    | @ManyToOne (index), the version of `model`; every stored lens has one (V0030), required on the form later |
+| generation     | CameraLensMountGeneration | generation_id | @ManyToOne (index), a generation of `mount`; "unknown" when not known |
+| nameAddition   | String          | name_addition   | Optional addition to the computed name         |
 | fromYear, toYear | Integer       | from_year, to_year | Period for this mount                       |
 | mountCertainty | Certainty       | mount_certainty | How sure the sources are about the lens on this mount; NOT NULL, default `UNKNOWN` (the 666 lenses on the Unknown mount) |
 | applicationArea | ApplicationArea | application_area | What the lens is used for; NOT NULL, default `CAMERA` |
@@ -353,13 +391,26 @@ CameraLensProducer
 
 CameraLensModel
   |
-  |--- 1:N ---> CameraLens.model
+  |--- 1:N ---> CameraLensVersion.model
+  |--- 1:N ---> CameraLens.model            (until the lens reads it via its version)
+
+
+CameraLensVersion
+  |
+  |--- 1:N ---> CameraLens.version
+
+
+CameraLensMount
+  |
+  |--- 1:N ---> CameraLensMountGeneration.mount
 
 
 CameraLens
   |
   |--- N:1 ---> CameraLensModel
   |--- N:0..1 -> CameraLensMount            (empty: mount unknown)
+  |--- N:0..1 -> CameraLensVersion
+  |--- N:0..1 -> CameraLensMountGeneration
 ```
 
 ---
