@@ -119,9 +119,9 @@ CameraLensModel "*" --> "0..1" CameraLensProducer : producer
 CameraLens "*" --> "1" CameraLensModel : model
 CameraLens "*" --> "0..1" CameraLensMount : mount\n("Unknown mount" when not known)
 CameraLensVersion "*" --> "1" CameraLensModel : model
-CameraLens "*" --> "0..1" CameraLensVersion : version
+CameraLens "*" --> "1" CameraLensVersion : version
 CameraLensMountGeneration "*" --> "1" CameraLensMount : mount
-CameraLens "*" --> "0..1" CameraLensMountGeneration : generation\n("unknown" when not known)
+CameraLens "*" --> "1" CameraLensMountGeneration : generation\n("unknown" when not known)
 Camera "*" --> "0..1" CameraLensMount2CameraProducer : cameraLensMount2CameraProducer
 Camera "*" --> "0..1" PhotoEquipmentMarketSegment : photoEquipmentMarketSegment
 

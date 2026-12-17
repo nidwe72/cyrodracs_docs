@@ -254,8 +254,8 @@ mount, 666 of them the "Unknown mount" (mount 53, kind `UNKNOWN`).
 | id             | Long            | id              | Primary key (auto-generated)                   |
 | model          | CameraLensModel | model_id        | @ManyToOne, not null (index)                   |
 | mount          | CameraLensMount | mount_id        | @ManyToOne (index); "Unknown mount" when not known |
-| version        | CameraLensVersion | version_id    | @ManyToOne (index), the version of `model`; every stored lens has one (V0030), required on the form later |
-| generation     | CameraLensMountGeneration | generation_id | @ManyToOne (index), a generation of `mount`; "unknown" when not known |
+| version        | CameraLensVersion | version_id    | @ManyToOne, not null (index), the version of `model` (required since V0031, A3a-2) |
+| generation     | CameraLensMountGeneration | generation_id | @ManyToOne, not null (index), a generation of `mount`; "unknown" when not known (required since V0031) |
 | nameAddition   | String          | name_addition   | Optional addition to the computed name         |
 | fromYear, toYear | Integer       | from_year, to_year | Period for this mount                       |
 | mountCertainty | Certainty       | mount_certainty | How sure the sources are about the lens on this mount; NOT NULL, default `UNKNOWN` (the 666 lenses on the Unknown mount) |

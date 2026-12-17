@@ -3,7 +3,7 @@ area: configuration-model
 status: done
 shipped: 2026-12-17
 topic: "Lenses: companies with roles and name history, lens models, one lens per mount, one-time migration"
-status_note: "lens model update decided 2026-12-16, being built (L18; phase plan L18.19): R0 dev test rows removed 2026-12-17 (V0022); P1 safety net tests 2026-12-17; A0 menu groups 2026-12-17 (V0023); A1a mount kinds and application area 2026-12-17 (V0024); A1b mount and lens screens 2026-12-17 (V0025); A2a one certainty list on the lens 2026-12-17 (V0026); A2b model dating fields and data 2026-12-17 (V0027, R1 answer Q1 applied); A2c model dating on the form, lists and caption 2026-12-17 (V0028); A2d model year, year_to and doubtful dropped 2026-12-17 (V0029); A3a-1 versions and generations, schema and data 2026-12-17 (V0030); step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
+status_note: "lens model update decided 2026-12-16, being built (L18; phase plan L18.19): R0 dev test rows removed 2026-12-17 (V0022); P1 safety net tests 2026-12-17; A0 menu groups 2026-12-17 (V0023); A1a mount kinds and application area 2026-12-17 (V0024); A1b mount and lens screens 2026-12-17 (V0025); A2a one certainty list on the lens 2026-12-17 (V0026); A2b model dating fields and data 2026-12-17 (V0027, R1 answer Q1 applied); A2c model dating on the form, lists and caption 2026-12-17 (V0028); A2d model year, year_to and doubtful dropped 2026-12-17 (V0029); A3a-1 versions and generations, schema and data 2026-12-17 (V0030); A3a-2 versions and generations on the screens 2026-12-17 (V0031); step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
 ---
 
 # Lenses Specification
@@ -3472,6 +3472,55 @@ difference when a count does not match.
   - Done when: a new lens cannot be saved without version and
     generation, and the version must belong to the model (validity
     rule).
+  - **Done 2026-12-17** (Run 4). `V0031__versions_and_generations_on_the_screens.py`
+    (copy of V0019's `Db` helper; rows found by code and parent; it checks
+    the forms as V0025 / V0028 left them and that none of the new codes
+    exists) builds the screens of mock-up MA3A = A: the version form
+    `lensVersionForm` (`model` locked when opened from the table, `name`
+    optional, the eight dating fields in the A2c order with the five MDT
+    rules of V0028 copied for the version, `note` as TEXTAREA) and the
+    generation form `lensGenerationForm` (`mount`, `name` mandatory because
+    the select shows only the name, `fromYear` / `toYear` with the year
+    rules); on `lensModelForm` the GRID `versions` (Name, From =
+    `fromEarliest`, To = `toLatest`, Certainty, Note; parent reference
+    `model`) right before `lenses` (`Db.move`), and the lens GRID columns
+    Version, Mount, Generation, From, To, Certainty; on `cameraLensMount`
+    the GRID `generations` (Name, From, To; parent reference `mount`) at the
+    end; on `lensForm` the mandatory ENTITY_SELECTs `version` after `model`
+    and `generation` after `mount` (the rest moves behind them), with the
+    providers `versionsForLens` / `generationsForLens`, the FILTERs
+    `lensVersionFilter` / `lensGenerationFilter` (pattern of ids 251 / 261;
+    without a model or mount they offer nothing, `isNull("id")`),
+    `ReloadOnChangeOf` model / mount, and the validity rule
+    `lensVersionOfModel` ("The version must belong to the lens's model.").
+    Renderers: `lensVersionCaption` `{{model.name}}{{#name}} ·
+    {{name}}{{/name}}` (VN), `lensGenerationCaption` `{{name}}`. The two
+    grids have no provider (rows by parent reference, sorted by id). Dry
+    run, then `tools/apply-migrations.sh` on both DBs (backups
+    `cyrodracs_db/backups/*_20261217_03271?_pre_V0031.db`); same output on
+    both (231 rows inserted, 61 moved). Java: `CameraLens.version` and
+    `generation` are now required (`optional = false`, `nullable =
+    false`); no DB change (SQLite keeps the V0030 columns, every lens has
+    both). Tests: new `LensVersionScreensTest` (forms and grids, the
+    computed caption, filtered candidates, a new lens refused without
+    version, without generation, with a version of another model, with a
+    generation of another mount, also when added in the model's table, a
+    version added in the versions table and its MDT rule); pinned
+    `LensModelFormTest` (element list with `versions`, 6 lens columns),
+    `LensConfigurationTest` (the parent-linked lens sends version and
+    generation; the pending-lens test became "a new model is saved with
+    its pending versions", then a lens with one of them, plus "a pending
+    lens without version is refused": a new model has no version a
+    pending lens could name), `LensEntitiesRoundTripTest` (the duplicate
+    lenses get a version and generation), `LensCertaintyTest`,
+    `MountAndLensScreensTest`, `YearRulesTest` (24 year pickers, rule
+    runs of the two new forms), `StoredExpressionsCompileTest` (+10
+    expressions). UI: `LensListTest` picks Version and Generation; the
+    walk-through adds and deletes rows in the two new tables and fills
+    the two selects with their first option (no hints needed: without a
+    model or mount they offer nothing, after it only the matching rows).
+    The first full UI run had one timeout in the test-config table
+    `e2eVPModels` (no lens or version involved); the rerun was green.
 - **A3b-1 Focal and aperture on the lens: data and key — V0032** (KF,
   FK, AN). The riskiest data step; the user sees nothing yet.
   - Steps: PRAGMA-guarded lens columns `focal_min`, `focal_max`,
