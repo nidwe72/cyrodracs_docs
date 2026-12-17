@@ -99,6 +99,11 @@ class CameraLens {
   toYear : Integer
   mountCertainty : Certainty
   applicationArea : ApplicationArea
+  focalKind : FocalKind
+  focalMin : Double
+  focalMax : Double
+  largestApertureWide : Double
+  largestApertureTele : Double
 }
 
 enum PhotoEquipmentMarketSegment {

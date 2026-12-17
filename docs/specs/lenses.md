@@ -3,7 +3,7 @@ area: configuration-model
 status: done
 shipped: 2026-12-17
 topic: "Lenses: companies with roles and name history, lens models, one lens per mount, one-time migration"
-status_note: "lens model update decided 2026-12-16, being built (L18; phase plan L18.19): R0 dev test rows removed 2026-12-17 (V0022); P1 safety net tests 2026-12-17; A0 menu groups 2026-12-17 (V0023); A1a mount kinds and application area 2026-12-17 (V0024); A1b mount and lens screens 2026-12-17 (V0025); A2a one certainty list on the lens 2026-12-17 (V0026); A2b model dating fields and data 2026-12-17 (V0027, R1 answer Q1 applied); A2c model dating on the form, lists and caption 2026-12-17 (V0028); A2d model year, year_to and doubtful dropped 2026-12-17 (V0029); A3a-1 versions and generations, schema and data 2026-12-17 (V0030); A3a-2 versions and generations on the screens 2026-12-17 (V0031); step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
+status_note: "lens model update decided 2026-12-16, being built (L18; phase plan L18.19): R0 dev test rows removed 2026-12-17 (V0022); P1 safety net tests 2026-12-17; A0 menu groups 2026-12-17 (V0023); A1a mount kinds and application area 2026-12-17 (V0024); A1b mount and lens screens 2026-12-17 (V0025); A2a one certainty list on the lens 2026-12-17 (V0026); A2b model dating fields and data 2026-12-17 (V0027, R1 answer Q1 applied); A2c model dating on the form, lists and caption 2026-12-17 (V0028); A2d model year, year_to and doubtful dropped 2026-12-17 (V0029); A3a-1 versions and generations, schema and data 2026-12-17 (V0030); A3a-2 versions and generations on the screens 2026-12-17 (V0031); A3b-1 focal and aperture on the lens, lens key on version, mount, generation, focal and area 2026-12-17 (V0032, FK2); step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
 ---
 
 # Lenses Specification
@@ -3555,6 +3555,52 @@ difference when a count does not match.
     the new key, review 10).
   - Done when: every lens's focal values equal its model's (by the
     mapping above).
+  - **FK2 — generated `focal_key` column** (decided 2026-12-17 by
+    Claude under AU; reason: SQLite reports expression index columns
+    without a name, Hibernate's schema update then fails). The planned
+    index on `ifnull(focal_min,-1)` stopped every Spring start
+    (`ddl-auto=update` reads the indexes of `camera_lens`: "null was
+    passed as an object name", `TableInformationImpl.getColumn`), the
+    dev backend included. Instead `camera_lens.focal_key` is a VIRTUAL
+    generated column `ifnull(focal_min,-1)` (not mapped in Java), and
+    `uk_camera_lens_key` is on (version_id, mount_id, generation_id,
+    focal_key, application_area): the same rule, an empty focal counts
+    as one value. The entity's `@UniqueConstraint` names `focal_min`,
+    so it stays on the schema-drift allow-list.
+  - **Done 2026-12-17** (Run 4). `V0032__lens_focal_and_aperture.py`
+    (no config rows, so no `Db` helper) checks the frozen state (11,296
+    lenses, 7,789 models, focal kinds of the lenses' models UNIFOCAL
+    6,793 / VARIOFOCAL 2,767 / RANGE 847 / UNKNOWN 889, no UNIFOCAL
+    model with a focal_max or aperture_max, every lens with version and
+    generation, no two lenses on the new key, the A1a index there), then
+    in one transaction: PRAGMA-guarded `focal_kind` (CHECK as on the
+    model), `focal_min`, `focal_max`, `largest_aperture_wide`,
+    `largest_aperture_tele` (float) and the generated `focal_key` (FK2);
+    the copy by the mapping above; `uk_camera_lens_model_mount_area`
+    dropped, `uk_camera_lens_key` created. It checks the result (every
+    lens's five values equal its model's, the kind counts, UNIFOCAL
+    lenses without focal_max / largest_aperture_tele, `focal_key` =
+    `ifnull(focal_min,-1)`, the index definition; in rolled-back
+    savepoints a second lens on the key of a lens with an empty focal and
+    with a focal is refused, another focal is accepted, a wrong focal
+    kind is refused; `foreign_key_check` / `integrity_check` clean). The
+    first try with the expression index was rolled back (FK2). Dry run,
+    then `tools/apply-migrations.sh` on both DBs (backups
+    `cyrodracs_db/backups/*_20261217_034942_pre_V0032.db`); same output
+    on both. Java: `CameraLens.focalKind`, `focalMin`, `focalMax`,
+    `largestApertureWide`, `largestApertureTele` (data only; the screens
+    still show the model's fields until A3b-2); `@UniqueConstraint
+    uk_camera_lens_key` (version_id, mount_id, generation_id, focal_min,
+    application_area). Tests: new `LensFocalOnTheLensTest` (values equal
+    the model's by the mapping, kind counts, UNIFOCAL without long end,
+    a zoom read through the entity, the index on `focal_key`, a form save
+    with an empty focal refused by the database index with the raw SQLite
+    error, an edit onto another lens's key refused by the database, see
+    the open point in L18.20, another area is another lens); pinned
+    `LensEntitiesRoundTripTest` (round trip of the five fields; the
+    unique test now checks the new key with an empty and a filled focal,
+    another focal and another area); `SchemaDriftTest` allow-list
+    comment (FK2).
 - **A3b-2 Focal and aperture: screens and rules — V0033.**
   - User sees: focal kind, focal from / to and apertures on the lens
     form and list; the model form loses them.
@@ -3799,6 +3845,14 @@ that references stay readable; everything else is still open.
   in rounds 97–99: the area in the lens key (XP), the `system` lines
   (XF P3), the patent keys (XF P5) and the market prices (XF P6, read
   directly);
+- **form key check on an edit** (found in A3b-1, 2026-12-17; not new,
+  the A1a key behaved the same): editing a lens onto the key of another
+  lens gives the raw SQLite error instead of "Duplicate: …", because
+  `DataFormPersistenceService` loads the edited entity as managed and
+  the key check's JPQL count flushes it first
+  (`DataFormPersistenceService:609–668`). A3b-2's phase text does not
+  cover the key check, so it stays open here; pinned by
+  `LensFocalOnTheLensTest.anEditOntoTheKeyOfAnotherLensIsRefused`;
 - **version select after A3c-2** — **decided: VS** (round 106): no "+"
   on the `lenses` list after A3c-2; a new lens is added in its
   version's lens table. A version select with a computed caption may

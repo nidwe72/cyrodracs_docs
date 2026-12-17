@@ -260,10 +260,19 @@ mount, 666 of them the "Unknown mount" (mount 53, kind `UNKNOWN`).
 | fromYear, toYear | Integer       | from_year, to_year | Period for this mount                       |
 | mountCertainty | Certainty       | mount_certainty | How sure the sources are about the lens on this mount; NOT NULL, default `UNKNOWN` (the 666 lenses on the Unknown mount) |
 | applicationArea | ApplicationArea | application_area | What the lens is used for; NOT NULL, default `CAMERA` |
+| focalKind      | FocalKind       | focal_kind      | UNIFOCAL, VARIOFOCAL, RANGE, UNKNOWN (V0032, copied from the model) |
+| focalMin       | Double          | focal_min       | Focal length, or the first one (mm); part of the lens key |
+| focalMax       | Double          | focal_max       | Last focal length: only for VARIOFOCAL and RANGE |
+| largestApertureWide | Double     | largest_aperture_wide | Largest aperture at the short end, or the only one (the model's `aperture_min`) |
+| largestApertureTele | Double     | largest_aperture_tele | Largest aperture at the long end: only for VARIOFOCAL and RANGE (the model's `aperture_max`) |
 | sourceKey      | String          | source_key      | `lens:<lens id>@<mount id>`, or `@none` (unique) |
 
-**Table:** `CAMERA_LENS`, unique (`model_id`, `mount_id`,
-`application_area`) (`uk_camera_lens_model_mount_area`, V0024). Deleting a
+**Table:** `CAMERA_LENS`, lens key unique (`version_id`, `mount_id`,
+`generation_id`, `focal_key`, `application_area`) (`uk_camera_lens_key`,
+V0032, lenses.md L18.19 A3b-1). `focal_key` is a VIRTUAL generated column
+`ifnull(focal_min,-1)`, not mapped in Java, so an empty focal counts as one
+value (decision FK2); the entity's `@UniqueConstraint` names `focal_min`, so
+a form save checks the key only when the focal is filled. Deleting a
 mount that lenses use is refused (`ReferenceGuard`), e.g. "Barrel" with
 943 lenses.
 
