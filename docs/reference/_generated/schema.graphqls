@@ -19,6 +19,8 @@ enum DataFormEntityType {
   CAMERA_LENS_SHUTTER_OPTION
   SOURCE
   CAMERA_LENS_MARKET_PRICE
+  IMAGE_FORMAT
+  CAMERA_LENS_ADAPTER
 }
 
 enum DataFormElementType {
@@ -364,13 +366,16 @@ type CameraProducer {
 }
 
 type CameraLensMount {
+  defaultFormat: ImageFormat
   flangeMm: Float
   fromYear: Int
   id: Int
   kind: CameraLensMountKind
   name: String
+  note: String
   producer: CameraProducer
   sourceKey: String
+  threadSize: String
   toYear: Int
 }
 
@@ -422,6 +427,15 @@ type PhotoEquipmentCompany {
   id: Int
   name: String
   sourceKey: String
+}
+
+type ImageFormat {
+  heightMm: Float
+  id: Int
+  name: String
+  note: String
+  sourceKey: String
+  widthMm: Float
 }
 
 type TypeContext {

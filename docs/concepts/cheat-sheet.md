@@ -17,8 +17,8 @@ covers:
     - lib/app_config_editor/app_config_detail_panel.dart
     - lib/models/app_config_node.dart
 verified:
-  cyrodracs: bb5bbfe
-  cyrodracs_frontend: 0ecd7a8
+  cyrodracs: 58990c5
+  cyrodracs_frontend: 2f61b53
 ---
 
 # Cheat sheet

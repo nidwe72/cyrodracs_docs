@@ -22,6 +22,25 @@ class CameraLensMount {
   name : String
   kind : CameraLensMountKind
   flangeMm : Double
+  threadSize : String
+  fromYear : Integer
+  toYear : Integer
+  note : String
+}
+
+class ImageFormat {
+  id : Long
+  name : String
+  widthMm : Double
+  heightMm : Double
+  note : String
+}
+
+class CameraLensAdapter {
+  id : Long
+  fromYear : Integer
+  toYear : Integer
+  note : String
 }
 
 class CameraLensMount2CameraProducer {
@@ -55,6 +74,7 @@ class CameraLensModel {
   elements : Integer
   groups : Integer
   design : String
+  imageCircleMm : Double
   note : String
   fromEarliest : Integer
   fromLatest : Integer
@@ -85,6 +105,7 @@ class CameraLensMountGeneration {
   name : String
   fromYear : Integer
   toYear : Integer
+  note : String
 }
 
 class CameraLens {
@@ -184,6 +205,10 @@ CameraLensShutter "*" --> "1" CameraLensShutterProducer : producer
 CameraLensShutterSize "*" --> "1" CameraLensShutter : shutter
 CameraLensShutterOption "*" --> "1" CameraLens : lens\n(only on the mount Shutter)
 CameraLensShutterOption "*" --> "1" CameraLensShutterSize : size
+CameraLensMount "*" --> "0..1" ImageFormat : defaultFormat
+CameraLensModel "*" --> "0..1" ImageFormat : format
+CameraLensAdapter "*" --> "1" CameraLensMount : system\n(an adapter system)
+CameraLensAdapter "*" --> "1" CameraLensMount : cameraMount
 CameraLensMarketPrice "*" --> "1" CameraLensModel : model
 CameraLensMarketPrice "*" --> "0..1" Source : source\n(one per web page)
 Camera "*" --> "0..1" CameraLensMount2CameraProducer : cameraLensMount2CameraProducer

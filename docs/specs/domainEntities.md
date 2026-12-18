@@ -17,7 +17,8 @@ The lens entities (`PhotoEquipmentCompany`, `CompanyName`,
 `CameraLensShutterProducer`, `CameraLensShutter`, `CameraLensShutterSize`,
 `CameraLensShutterOption`, the sources `Source` and `SourceKeyHistory`
 (phase B0, V0039), the used-market prices `CameraLensMarketPrice` (phase
-B5, V0040), and the company
+B5, V0040), the image formats `ImageFormat` and the adapters
+`CameraLensAdapter` (phase B2, V0045), and the company
 reference of `CameraProducer`) are designed in `lenses.md` L3 and were
 added in the lens phases L1–L4b (2026-12-14); this page lists them as
 they are now.
@@ -61,10 +62,13 @@ but may be adopted by other producers (see `CameraLensMount2CameraProducer`).
 |----------|-----------------|-------------|---------------------------------------------------|
 | id       | Long            | id          | Primary key (auto-generated)                      |
 | name     | String          | name        | Mount name (e.g. "M42", "Pentax K")               |
-| producer | CameraProducer  | producer_id | @ManyToOne -- the original creator of this mount; empty for the mounts from the lens source |
-| kind     | CameraLensMountKind | kind    | How the lens attaches (lenses.md L3.5)            |
+| producer | CameraProducer  | producer_id | @ManyToOne -- the original creator of this mount (a camera-producer role); filled from the export where known (B2, V0045) |
+| kind     | CameraLensMountKind | kind    | How the lens attaches (lenses.md L3.5, L18.6); NOT NULL, default `UNKNOWN` since V0045 |
 | flangeMm | Double          | flange_mm   | Flange distance in mm, only where known           |
+| threadSize | String        | thread_size | Thread of a `THREAD` mount, e.g. "M42×1" (since V0045) |
+| defaultFormat | ImageFormat | default_format_id | @ManyToOne, optional (index): the format a lens on this mount usually covers (since V0045) |
 | fromYear, toYear | Integer | from_year, to_year | Period of the mount                        |
+| note     | String          | note        | Free text, up to 1000 (since V0045)               |
 | sourceKey | String         | source_key  | `mount:<id>` for mounts from the lens source (unique) |
 
 **Table:** `CAMERA_LENS_MOUNT`
@@ -78,7 +82,6 @@ but may be adopted by other producers (see `CameraLensMount2CameraProducer`).
 |----|----------|-------------|
 | 1  | M42      | 6           |
 | 2  | Pentax K | 7           |
-| 3  | X-Mount  | 5           |
 
 **Example:** The CameraLensMount with name "M42" has the CameraProducer whose company is "Zeiss Ikon".
 
@@ -202,6 +205,8 @@ decision FT).
 | name           | String             | name            | Model name as in the source                   |
 | kind           | CameraLensKind     | kind            | Kind of lens                                  |
 | elementsGroups | String             | elements_groups | Original text, e.g. "4/3"                     |
+| format         | ImageFormat        | format_id       | @ManyToOne, optional (index): the format the lens covers; empty = the mount's default (since V0045) |
+| imageCircleMm  | Double             | image_circle_mm | Image circle in mm, only where known (since V0045) |
 | milestone      | Boolean            | milestone       | A milestone in the source                     |
 | fromEarliest, fromLatest | Integer  | from_earliest, from_latest | Year of first appearance as a range; an exact year is earliest = latest (since V0027, lenses.md L18.12; they replaced `year`, `yearTo` and `doubtful`, dropped in V0029) |
 | fromCirca      | Boolean            | from_circa      | The from years are approximate; NOT NULL, default false |
@@ -235,7 +240,8 @@ computed (model name, plus " · " and the name when it is not empty).
 ### CameraLensMountGeneration
 
 A coupling generation of a mount, e.g. Nikon F Pre-AI, AI, AI-S
-(lenses.md L18.6, since V0030). Every mount has one generation "unknown".
+(lenses.md L18.6, since V0030). Every mount has one generation "unknown";
+Leica R and Nikon F also have their real lists from the export (V0045).
 
 | Field          | Type            | Column          | Description                                    |
 |----------------|-----------------|-----------------|------------------------------------------------|
@@ -243,9 +249,48 @@ A coupling generation of a mount, e.g. Nikon F Pre-AI, AI, AI-S
 | mount          | CameraLensMount | mount_id        | @ManyToOne, not null (index)                   |
 | name           | String          | name            | e.g. "AI-S", "unknown"                         |
 | fromYear, toYear | Integer       | from_year, to_year | Period of the generation                    |
+| note           | String          | note            | Free text, up to 1000 (since V0045)            |
 | sourceKey      | String          | source_key      | `<mount id>#<slug>`, e.g. `nikon-f#unknown` (unique) |
 
 **Table:** `CAMERA_LENS_MOUNT_GENERATION`
+
+### ImageFormat
+
+An image format, e.g. 35 mm full frame 24 × 36 (lenses.md L18.4, decision
+OD; since V0045, phase B2): the master table for a mount's default format
+and a model's format. 34 rows from the export's `image_formats.yaml`.
+Edited in the list "Image Formats" (menu group Mounts and shutters, form
+`imageFormatForm`, V0046).
+
+| Field          | Type    | Column     | Description                                   |
+|----------------|---------|------------|-----------------------------------------------|
+| id             | Long    | id         | Primary key (auto-generated)                  |
+| name           | String  | name       | Not null, e.g. "APS-C (about 23.6×15.6)"      |
+| widthMm, heightMm | Double | width_mm, height_mm | Size in mm                         |
+| note           | String  | note       | Up to 1000                                    |
+| sourceKey      | String  | source_key | `format:<slug>`, e.g. `format:24x36` (unique) |
+
+**Table:** `IMAGE_FORMAT`
+
+### CameraLensAdapter
+
+Which camera mount an adapter system fits, with years (lenses.md L18.6,
+decision LM; since V0045). A lens keeps its mount = the adapter system
+(e.g. T2). No source has adapter data; rows are entered in the table
+`adapters` of the mount form, shown for a mount of kind `ADAPTER_SYSTEM`
+(row form `lensAdapterForm`, V0046).
+
+| Field          | Type            | Column          | Description                                 |
+|----------------|-----------------|-----------------|---------------------------------------------|
+| id             | Long            | id              | Primary key (auto-generated)                |
+| system         | CameraLensMount | system_id       | @ManyToOne, not null: the adapter system    |
+| cameraMount    | CameraLensMount | camera_mount_id | @ManyToOne, not null (index)                |
+| fromYear, toYear | Integer       | from_year, to_year | Period                                   |
+| note           | String          | note            | Up to 1000                                  |
+
+Unique on system + camera mount (`uk_camera_lens_adapter`).
+
+**Table:** `CAMERA_LENS_ADAPTER`
 
 ### CameraLens
 
@@ -350,7 +395,7 @@ A source of facts: a book, a catalogue, a web page (lenses.md L18.13,
 decisions ND, SK; since V0039, phase B0, without claims). One `Source` per
 URL with the key `url:<URL>`; other sources `source:<id>`. Filled by the
 export importer (`cyrodracs/tools/importer`): since V0040 (phase B5) the
-3,765 thelensdb pages of the market prices, kind `DATABASE`. Edited in the
+3,874 thelensdb pages of the market prices (3,765 of V0040, 109 of V0044), kind `DATABASE`. Edited in the
 list "Sources" (menu group Sources, form `sourceForm`, V0041).
 
 | Field     | Type       | Column     | Description                  |
@@ -366,7 +411,7 @@ list "Sources" (menu group Sources, form `sourceForm`, V0041).
 ### CameraLensMarketPrice
 
 A used-market price range of a lens model (lenses.md L18.16, decisions MD,
-MU; since V0040, phase B5). 3,766 rows from knowhowAi's thelensdb prices,
+MU; since V0040, phase B5). 3,875 rows from knowhowAi's thelensdb prices (V0040, and V0044 for the new models of B1),
 one per model, each with the `Source` of its thelensdb page; 272 with a
 version text (entries marked `variant`). Shown in the table `marketPrices`
 on the model form (row form `lensMarketPriceForm`, V0041).
@@ -464,9 +509,9 @@ L3.6): `NORMAL`, `WIDE`, `TELE`, `ZOOM`, `MACRO`, `FISHEYE`, `MIRROR`,
 How a lens attaches (lenses.md L3.5, L18.6; since V0024): `BAYONET`
 (Nikon F, Canon EF), `THREAD` (M39, M42, T2), `BARREL`, `SHUTTER`,
 `ATTACHMENT` (front elements, Canon EX), `FIXED`, `UNKNOWN` (the one
-"Unknown mount"), `ADAPTER_SYSTEM` (Adaptall). Empty for Visoflex,
-Ricoh GXR and Mamiya C until the export gives their kind (lenses.md
-L18.19 A1a, B2).
+"Unknown mount"), `ADAPTER_SYSTEM` (Adaptall, Visoflex). Visoflex, Ricoh
+GXR and Mamiya C were empty until the export gave their kind; since V0045
+(lenses.md L18.19 B2, decision MKN) the column is NOT NULL.
 
 ### ApplicationArea
 

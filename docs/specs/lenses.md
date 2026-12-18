@@ -3,7 +3,7 @@ area: configuration-model
 status: done
 shipped: 2026-12-18
 topic: "Lenses: companies with roles and name history, lens models, one lens per mount, one-time migration"
-status_note: "lens model update decided 2026-12-16, being built (L18; phase plan L18.19): R0 dev test rows removed 2026-12-17 (V0022); P1 safety net tests 2026-12-17; A0 menu groups 2026-12-17 (V0023); A1a mount kinds and application area 2026-12-17 (V0024); A1b mount and lens screens 2026-12-17 (V0025); A2a one certainty list on the lens 2026-12-17 (V0026); A2b model dating fields and data 2026-12-17 (V0027, R1 answer Q1 applied); A2c model dating on the form, lists and caption 2026-12-17 (V0028); A2d model year, year_to and doubtful dropped 2026-12-17 (V0029); A3a-1 versions and generations, schema and data 2026-12-17 (V0030); A3a-2 versions and generations on the screens 2026-12-17 (V0031); A3b-1 focal and aperture on the lens, lens key on version, mount, generation, focal and area 2026-12-17 (V0032, FK2); A3b-2 focal and aperture on the lens form and list, gone from the model form and list 2026-12-17 (V0033); A3c-1 model focal fields and focal / aperture text dropped 2026-12-17 (V0034, FT); A3c-2 lens model link dropped, lenses added in the version form, read-only lens overview on the model form, no add button on the lenses list 2026-12-17 (V0035, IL, VS); A4a shutter tables, company unknown with the shutter-producer role, the unknown shutter and 625 option rows 2026-12-17 (V0036, USP, SR); A4b shutter screens (option table on Shutter lenses, Shutters list with sizes, shutter-producer role on the company form) 2026-12-17 (V0037), track A done; B0 export importer (tools/importer), Source and SourceKeyHistory (V0039, applied by the user with the backend stopped), pilot import clean on a DB copy 2026-12-17; B5 market prices 2026-12-17 (V0040: 3,766 prices, 3,765 thelensdb sources, 111 skipped; V0041: price table on the model form, Sources list); B1 dating details and new models 2026-12-18 (full export snapshot; V0042: the export dating on all models, 210 new models with version /v1; V0043: the eight dating fields on the lens and its form instead of from_year / to_year); step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
+status_note: "lens model update decided 2026-12-16, being built (L18; phase plan L18.19): R0 dev test rows removed 2026-12-17 (V0022); P1 safety net tests 2026-12-17; A0 menu groups 2026-12-17 (V0023); A1a mount kinds and application area 2026-12-17 (V0024); A1b mount and lens screens 2026-12-17 (V0025); A2a one certainty list on the lens 2026-12-17 (V0026); A2b model dating fields and data 2026-12-17 (V0027, R1 answer Q1 applied); A2c model dating on the form, lists and caption 2026-12-17 (V0028); A2d model year, year_to and doubtful dropped 2026-12-17 (V0029); A3a-1 versions and generations, schema and data 2026-12-17 (V0030); A3a-2 versions and generations on the screens 2026-12-17 (V0031); A3b-1 focal and aperture on the lens, lens key on version, mount, generation, focal and area 2026-12-17 (V0032, FK2); A3b-2 focal and aperture on the lens form and list, gone from the model form and list 2026-12-17 (V0033); A3c-1 model focal fields and focal / aperture text dropped 2026-12-17 (V0034, FT); A3c-2 lens model link dropped, lenses added in the version form, read-only lens overview on the model form, no add button on the lenses list 2026-12-17 (V0035, IL, VS); A4a shutter tables, company unknown with the shutter-producer role, the unknown shutter and 625 option rows 2026-12-17 (V0036, USP, SR); A4b shutter screens (option table on Shutter lenses, Shutters list with sizes, shutter-producer role on the company form) 2026-12-17 (V0037), track A done; B0 export importer (tools/importer), Source and SourceKeyHistory (V0039, applied by the user with the backend stopped), pilot import clean on a DB copy 2026-12-17; B5 market prices 2026-12-17 (V0040: 3,766 prices, 3,765 thelensdb sources, 111 skipped; V0041: price table on the model form, Sources list); B1 dating details and new models 2026-12-18 (full export snapshot; V0042: the export dating on all models, 210 new models with version /v1; V0043: the eight dating fields on the lens and its form instead of from_year / to_year); B2 real mounts, generations, formats 2026-12-18 (V0044: 109 market prices of the new models; V0045: 34 image formats, 5 Fuji mounts, kinds of Visoflex, Mamiya C, Ricoh GXR, the generations of Leica R and Nikon F, adapter table, mount kind NOT NULL; V0046: thread size, default format, note and adapters on the mount form, format and image circle on the model form, Image Formats list); step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
 ---
 
 # Lenses Specification
@@ -4324,7 +4324,142 @@ is a new decision (UR, L18.18). Source counts from L18.18.
     these 109 (one entry, `handevision-ibelux-40mm-f0.85-2013`, stays
     without a model, plus the `$3,9955` typo). Recommendation: a small
     migration with the B5 writer after B1 (before B3, which moves prices
-    of merged models).
+    of merged models). **Done 2026-12-18 (V0044, decided by Claude under
+    AU = B; see the B2 note).**
+- **B2 Done 2026-12-18** (B-Run 2; open details decided by Claude's
+  recommendation, AU = B, recorded here; the user can overrule them).
+  - **Prices of the new models first — V0044**
+    `V0044__market_prices_of_new_models.py` (data only): the importer's B5
+    writer runs again on the price snapshot `exports/lens-prices-2026-12-17/`
+    (sha256 of its `SHA256SUMS` pinned, as V0040). It is idempotent (UR):
+    in 3,877 = stored **109** + skipped 3,768 (3,766 "already there", the
+    one model still not in photracs —
+    `lens:handevision-handevision-ibelux-40mm-f0.85-2013` in the price
+    files — and the entry `$3,9955`). Prices 3,766 → 3,875 (6 of the new
+    ones with a version text), sources 3,765 → 3,874; the V0040 rows are
+    unchanged (sha256 pinned); every new price is on a model of V0042.
+    Numbered before B2's scripts so the B5 data stays together.
+  - **Dry run** (copy of the dev DB with V0044 and V0045's schema,
+    `--baseline` end of track A; report in the B-Run findings): no
+    rejected record, no dangling reference, no hand edit since the end of
+    track A (the mount and generation rows are also pinned by sha256 in
+    V0045). `image_formats.yaml` in 34 = stored 34 + 0; `mounts.yaml` in
+    129 = stored 42 (5 new, 37 with empty columns filled) + skipped 87
+    ("already in photracs, the same"); generations in 140 = stored 16 +
+    skipped 124. `lens_model.yaml` carries **no** `format` or
+    `image_circle_mm` (0 records), and the export has **no**
+    `adapters.yaml` (no source has adapter data, L18.18, F12).
+  - **Names:** the exporter used photracs' mount names (its correction 9):
+    no name differs, so the review list has none. New from the export:
+    `fuji-gx680`, `fujica-g690`, `fujica-x`, `fujifilm-gfx`, `fujifilm-x`
+    (XM, L5.6; their Fuji lenses come in B3). C-Mount (photracs 20, no
+    lens) is not in the export: listed, kept.
+  - **Decided here:**
+    - only **empty** photracs columns are filled; a differing value is
+      listed and never overwritten (IA, UR). This keeps the ATTACHMENT
+      kind of Canon EX, Contaflex front and Retina front (MK, FG) where
+      the export says UNKNOWN (listed as conflicts), and photracs' own
+      years (e.g. Minolta SR to 1985, T2 from 1957) and producers (M42
+      Zeiss Ikon, Pentax K);
+    - the small mounts get the export's kinds (SM, IK, MCK): Visoflex
+      ADAPTER_SYSTEM, Mamiya C (TLR) BAYONET, Ricoh GXR FIXED (the export
+      explains both in the mount note; FIXED for GXR follows SM, although
+      FG has one shared Fixed mount: the GXR lenses sit on their units);
+    - `to: ongoing` on a mount (11) or generation leaves the year empty: a
+      mount has no ongoing flag (open = empty);
+    - the mount producer is a camera-producer role (SF): a company without
+      one gets a role with empty years, as B1 did for Fujifilm's lens role:
+      **Agfa** (Ambi-Silette) and **Voigtländer** (DKL, Icarex,
+      Prominent); 13 → 15 camera-producer roles;
+    - the record `certainty` of mounts (124 PROBABLE, 5 SURE),
+      generations and formats is not stored: the model has no field for
+      it (it stays in the snapshot); `sources` / `claims` are B12;
+    - the mount `note` (23 + 1 new) and generation `note` get columns
+      (B2 owns the field in the field map); the image format keeps its
+      `note` too;
+    - **adapters** (LM): the table and the screen are built although the
+      export has none, so adapter rows (e.g. T2 → camera mounts) can be
+      entered by hand: table `camera_lens_adapter` (system, camera mount,
+      years, note; unique system + camera mount), shown on the mount form
+      only for a mount of kind ADAPTER_SYSTEM. No adapters list in the
+      menu (UN: a list comes with data);
+    - `kind` NOT NULL (MKN) by column swap as V0026: SQLite needs a
+      default to add a NOT NULL column, so the column is `NOT NULL DEFAULT
+      'UNKNOWN'`, and `CameraLensMount.kind` defaults to UNKNOWN in Java
+      as well (a mount made by a form without a kind, e.g. a test form);
+      the mount form makes the kind mandatory.
+  - **Numbers** (both DBs): 130 mounts (kinds BAYONET 103, THREAD 11,
+    ADAPTER_SYSTEM 7, ATTACHMENT 4, FIXED 2, BARREL 1, SHUTTER 1, UNKNOWN
+    1; none without a kind), 141 generations (the real lists of Leica R:
+    1-cam, 2-cam, 3-cam, R-only, ROM; Nikon F: Pre-AI, AI, AI-S, AF, D, E;
+    all lenses stay on `#unknown` until B3), 34 image formats, 33 mounts
+    with a default format, filled: from year 15, to year 2, producer 15,
+    thread size 2, note 23, kind 3; 15 camera-producer roles; 0 adapters;
+    model format and image circle empty.
+  - **V0045** `V0045__mounts_formats_generations.py`: schema (tables
+    `image_format`, `camera_lens_adapter`; columns `thread_size`, `note`,
+    `default_format_id` on the mount, `note` on the generation, `format_id`
+    and `image_circle_mm` on the model; indexes), the importer's B2
+    writer on `image_formats.yaml` and `mounts.yaml` with the counts and
+    review entries above asserted, then MKN: asserts 0 mounts without a
+    kind and swaps the column. Checks: snapshot sums, state before
+    (counts, the three kindless mounts, sha256 of the mount and generation
+    rows), lenses per mount and generation unchanged, one `#unknown` per
+    mount, a mount without or with an unknown kind and an adapter twice
+    refused, foreign key and integrity checks.
+  - **V0046** `V0046__mount_format_adapter_screens.py` (Db helper copied):
+    mount form `cameraLensMount` name, producer, kind (now mandatory),
+    flangeMm, `threadSize` (shown only for THREAD, snippet
+    `mountIsThread`), `defaultFormat` (optional select `allImageFormats` /
+    `imageFormatCaption`), fromYear, toYear, `note`, generations (now with
+    a Note column), `adapters` (Camera mount, From, To, Note; row form
+    `lensAdapterForm`: system locked from the table, camera mount, years
+    with `adapterFromYearValid` / `adapterToYearValid`, note; shown only
+    for ADAPTER_SYSTEM, snippet `mountIsAdapterSystem`, reloaded on a
+    change of kind); `lensGenerationForm` + `note`; `lensModelForm` +
+    `format` and `imageCircleMm` after `design`; list `imageFormats`
+    "Image Formats" in "Mounts and shutters" with `imageFormatForm`. 153
+    rows inserted, 104 moved, the same on both DBs. The "from mount"
+    display of a model without format (OD) needs a computed field
+    (L18.21) and is not built.
+  - Dry runs, then `tools/apply-migrations.sh` on both DBs with the
+    backend stopped (backups `cyrodracs_db/backups/*_20261218_03412*_pre_V0044.db`);
+    same output on both.
+  - **GraphQL** (gap 13): `CameraLensMount` gains `threadSize`, `note`,
+    `defaultFormat` (type `ImageFormat`), the model `format` and
+    `imageCircleMm`; schema snapshot regenerated.
+  - Java: `ImageFormat`, `CameraLensAdapter` and repositories,
+    `DataFormEntityType` `IMAGE_FORMAT` and `CAMERA_LENS_ADAPTER` (frontend
+    `_kEntityValues`, `descriptions.yaml`), the new mount, generation and
+    model fields, `kind` not nullable. Importer: writer B2 (`phase_B2`,
+    `store.write_image_format`, `create_mount`, `fill_mount`,
+    `create_generation`, `camera_producer_of_company`), key kind `format`;
+    a photracs mount the export does not have is listed. Tests: importer
+    28 (new B2 writer test; the pilot's partial `mounts.yaml` lists the
+    other mounts); backend new `LensMountsAndFormatsTest` (data, kinds and
+    NOT NULL, filled vs kept values, generations, the screens, the
+    visibility of thread size and adapters, an adapter saved, twice
+    refused, the year rule), pinned counts and forms in `LensDataTest`,
+    `LensMarketPricesTest`, `LensSourcesTest`, `LensModelFormTest`,
+    `LensShutterScreensTest`, `LensVersionScreensTest`,
+    `LensVersionsAndGenerationsTest`, `MountAndLensScreensTest` (the kind
+    can no longer be emptied), `YearRulesTest`, `LensConfigurationTest`,
+    `LockedSelectEvaluationTest`, `SearchableSelectTest`,
+    `StoredExpressionsCompileTest` (54); `FormRulesRunTest` runs the rules
+    of a form whose table is empty on a new record. UI: new
+    `MountsAndFormatsTest` (Fujifilm X and Leica R mount forms, the Image
+    Formats list; with `B2_SCREENSHOTS=<folder>` it saves both forms),
+    `LensListTest` menu with Image Formats, `MarketPricesTest` 3,874
+    sources, `YearFieldsTest` focuses `design` (the model form is longer),
+    `FormGrid.deleteRow` scrolls a row's delete icon well into the window
+    first (`FlutterUi.scrollIntoWindow`: Flutter clips a node cut by the
+    window's edge, so the click missed the icon of a new generation row);
+    111 UI tests pass. Found: saving a mount as non-THREAD empties its
+    thread size (hidden by `mountIsThread`, VR5), as intended;
+    `MountAndLensScreensTest` asserts it and restores M42. The export
+    names no maker for the five Fuji mounts, so they have no producer.
+    Docs: `domainEntities.md`, `domain-entities.puml`, the tutorial and
+    framework-vs-app entity lists, `dev/testing.md`.
 - **Order in track B** (corrected by review 11 F6): B0 first, then B5
   (small, visible; reads the price files directly and needs no export
   file, XF P6); with the full export B1, B2, B7 and B6; then B3 (needs

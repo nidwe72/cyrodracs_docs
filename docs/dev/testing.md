@@ -21,9 +21,9 @@ covers:
     - testkit/src/main/java/cyrodracs/testkit
     - suite/src/test/java/photracs/tests/ui
 verified:
-  cyrodracs: f2ba0c3
-  cyrodracs_frontend: 0ecd7a8
-  photracs_tests_ui: 237969b
+  cyrodracs: 58990c5
+  cyrodracs_frontend: 2f61b53
+  photracs_tests_ui: b5b2115
 ---
 
 # Testing
@@ -208,6 +208,12 @@ helper.
   at that place. `Field.choose` and `Field.chooseFirst` wait for the list
   to go and a moment more; a radio button is clicked again until it is
   checked.
+- **An element cut by the window's lower edge reports only its visible
+  strip.** Flutter clips the hidden element to the window, so a click
+  "into view" can land beside the widget (the delete icon of a new row in
+  a table at the end of a long form). `FormGrid.deleteRow` first scrolls
+  the form with the mouse wheel until the icon sits well inside the
+  window (`FlutterUi.scrollIntoWindow`).
 - **A number column is a poor way to find a new record.** Its filter is a
   range, and "from 50" matches every larger value too, so the
   walk-through finds a new record by a text column or by the name of a
