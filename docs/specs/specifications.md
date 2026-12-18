@@ -267,7 +267,8 @@ parley `review-6-*.md`): list of 17 phases for A–F, 73–101 h,
   S4c2) get a screenshot check: the app is started headless, the
   screenshots are read and put in the phase report. The chain stops at
   the first red check or open question (that phase is undone, finished
-  phases stay committed) or at 76 % of the week limit.
+  phases stay committed) or at 83 % of the week limit (user raised the
+  week budget to 85 %, 2026-12-18).
 
 **Open:**
 
