@@ -3,7 +3,7 @@ area: configuration-model
 status: done
 shipped: 2026-12-18
 topic: "Lenses: companies with roles and name history, lens models, one lens per mount, one-time migration"
-status_note: "lens model update decided 2026-12-16, being built (L18; phase plan L18.19): R0 dev test rows removed 2026-12-17 (V0022); P1 safety net tests 2026-12-17; A0 menu groups 2026-12-17 (V0023); A1a mount kinds and application area 2026-12-17 (V0024); A1b mount and lens screens 2026-12-17 (V0025); A2a one certainty list on the lens 2026-12-17 (V0026); A2b model dating fields and data 2026-12-17 (V0027, R1 answer Q1 applied); A2c model dating on the form, lists and caption 2026-12-17 (V0028); A2d model year, year_to and doubtful dropped 2026-12-17 (V0029); A3a-1 versions and generations, schema and data 2026-12-17 (V0030); A3a-2 versions and generations on the screens 2026-12-17 (V0031); A3b-1 focal and aperture on the lens, lens key on version, mount, generation, focal and area 2026-12-17 (V0032, FK2); A3b-2 focal and aperture on the lens form and list, gone from the model form and list 2026-12-17 (V0033); A3c-1 model focal fields and focal / aperture text dropped 2026-12-17 (V0034, FT); A3c-2 lens model link dropped, lenses added in the version form, read-only lens overview on the model form, no add button on the lenses list 2026-12-17 (V0035, IL, VS); A4a shutter tables, company unknown with the shutter-producer role, the unknown shutter and 625 option rows 2026-12-17 (V0036, USP, SR); A4b shutter screens (option table on Shutter lenses, Shutters list with sizes, shutter-producer role on the company form) 2026-12-17 (V0037), track A done; B0 export importer (tools/importer), Source and SourceKeyHistory (V0039, applied by the user with the backend stopped), pilot import clean on a DB copy 2026-12-17; B5 market prices 2026-12-17 (V0040: 3,766 prices, 3,765 thelensdb sources, 111 skipped; V0041: price table on the model form, Sources list); B1 dating details and new models 2026-12-18 (full export snapshot; V0042: the export dating on all models, 210 new models with version /v1; V0043: the eight dating fields on the lens and its form instead of from_year / to_year); B2 real mounts, generations, formats 2026-12-18 (V0044: 109 market prices of the new models; V0045: 34 image formats, 5 Fuji mounts, kinds of Visoflex, Mamiya C, Ricoh GXR, the generations of Leica R and Nikon F, adapter table, mount kind NOT NULL; V0046: thread size, default format, note and adapters on the mount form, format and image circle on the model form, Image Formats list); B7 names, model texts and model relations 2026-12-18 (V0047: summary on all 7,999 models, description, the English note of the source notes, milestone reasons, 579 names, 419 model relations incl. 295 SUCCESSOR; V0048: texts, name and relation tables on the model form); B6 companies, brands, builders 2026-12-18 (V0049: 123 new companies, 312 company relations, rare relation kinds as company notes, the brand Voigtländer with 3 ownerships, 321 builders; V0050: note, relations both ways and brand ownerships on the company form, Brands list, sold under and builders on the model form), B-Run 2 done; B3 versions, lenses, lens facts 2026-12-18 (V0051: 9,252 versions, 14,049 lenses, 11,281 of them updated in place, no MV merge, 113 RANGE models split by the export, filter systems, hoods, focus drives, lens notes, order codes, prices when new; V0052: facts and tables on the version and lens forms, converter factor, Master data group); step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
+status_note: "lens model update decided 2026-12-16, being built (L18; phase plan L18.19): R0 dev test rows removed 2026-12-17 (V0022); P1 safety net tests 2026-12-17; A0 menu groups 2026-12-17 (V0023); A1a mount kinds and application area 2026-12-17 (V0024); A1b mount and lens screens 2026-12-17 (V0025); A2a one certainty list on the lens 2026-12-17 (V0026); A2b model dating fields and data 2026-12-17 (V0027, R1 answer Q1 applied); A2c model dating on the form, lists and caption 2026-12-17 (V0028); A2d model year, year_to and doubtful dropped 2026-12-17 (V0029); A3a-1 versions and generations, schema and data 2026-12-17 (V0030); A3a-2 versions and generations on the screens 2026-12-17 (V0031); A3b-1 focal and aperture on the lens, lens key on version, mount, generation, focal and area 2026-12-17 (V0032, FK2); A3b-2 focal and aperture on the lens form and list, gone from the model form and list 2026-12-17 (V0033); A3c-1 model focal fields and focal / aperture text dropped 2026-12-17 (V0034, FT); A3c-2 lens model link dropped, lenses added in the version form, read-only lens overview on the model form, no add button on the lenses list 2026-12-17 (V0035, IL, VS); A4a shutter tables, company unknown with the shutter-producer role, the unknown shutter and 625 option rows 2026-12-17 (V0036, USP, SR); A4b shutter screens (option table on Shutter lenses, Shutters list with sizes, shutter-producer role on the company form) 2026-12-17 (V0037), track A done; B0 export importer (tools/importer), Source and SourceKeyHistory (V0039, applied by the user with the backend stopped), pilot import clean on a DB copy 2026-12-17; B5 market prices 2026-12-17 (V0040: 3,766 prices, 3,765 thelensdb sources, 111 skipped; V0041: price table on the model form, Sources list); B1 dating details and new models 2026-12-18 (full export snapshot; V0042: the export dating on all models, 210 new models with version /v1; V0043: the eight dating fields on the lens and its form instead of from_year / to_year); B2 real mounts, generations, formats 2026-12-18 (V0044: 109 market prices of the new models; V0045: 34 image formats, 5 Fuji mounts, kinds of Visoflex, Mamiya C, Ricoh GXR, the generations of Leica R and Nikon F, adapter table, mount kind NOT NULL; V0046: thread size, default format, note and adapters on the mount form, format and image circle on the model form, Image Formats list); B7 names, model texts and model relations 2026-12-18 (V0047: summary on all 7,999 models, description, the English note of the source notes, milestone reasons, 579 names, 419 model relations incl. 295 SUCCESSOR; V0048: texts, name and relation tables on the model form); B6 companies, brands, builders 2026-12-18 (V0049: 123 new companies, 312 company relations, rare relation kinds as company notes, the brand Voigtländer with 3 ownerships, 321 builders; V0050: note, relations both ways and brand ownerships on the company form, Brands list, sold under and builders on the model form), B-Run 2 done; B3 versions, lenses, lens facts 2026-12-18 (V0051: 9,252 versions, 14,049 lenses, 11,281 of them updated in place, no MV merge, 113 RANGE models split by the export, filter systems, hoods, focus drives, lens notes, order codes, prices when new; V0052: facts and tables on the version and lens forms, converter factor, Master data group); B4 shutter options 2026-12-18 (V0053: 6 shutters of Deckel, Copal and Gauthier with 25 sizes, 99 lenses with a named shutter, 833 options); step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
 ---
 
 # Lenses Specification
@@ -1926,7 +1926,9 @@ picture in L18.2 stays as it is.
   named today, so phase A4a writes **625** rows (one per lens on the
   mount Shutter, L18.18); "about 400" holds only after the export's
   shutters (B4). The 625 rows get certainty UNKNOWN and empty years
-  (USP).
+  (USP). *Corrected by B4* (SHO, L18.33): the export names a shutter for
+  only 99 of the 826 Shutter lenses; 731 options stay on the unknown
+  size.
 
 ### L18.9 Makers, brands, companies
 
@@ -4500,7 +4502,7 @@ is a new decision (UR, L18.18). Source counts from L18.18.
     relations (SUCCESSOR 295, LICENSED 67, BRAND_ONLY 34, UNCLEAR 14,
     UNLICENSED_COPY 7, TAKEN_OVER 2; 313 to a model, 106 to only a company,
     the `copy_kind` / `design_from` cases that name only the maker).
-    **Found:** DELIVERY.md calls the 4 same-name groups (Meike 50/1.7,
+    **Found:** the delivery note calls the 4 same-name groups (Meike 50/1.7,
     Tamron 85–210 and 80–250, Yashica ML 50/2) SUCCESSOR "GUESSED", but
     their relations in `lens_model.yaml` are PROBABLE (imported as the
     file says); 13 SUCCESSORs link two models of the same name (these 4
@@ -4826,6 +4828,76 @@ is a new decision (UR, L18.18). Source counts from L18.18.
     version field; both fixed). Docs:
     `domainEntities.md`, `domain-entities.puml`, the tutorial and
     framework-vs-app entity lists.
+- **B4 Done 2026-12-18** (B-Run 3; open details decided by Claude's
+  recommendation, AU = B, recorded here and in L18.33; the user can
+  overrule them).
+  - **Dry run** (copies of the dev DB and the snapshot, the same output;
+    `--baseline` end of track A; report in the B-Run findings):
+    `shutters.yaml` in 6 = stored 6 + skipped 0, its sizes in 25 = stored
+    25 + skipped 0, `lens.yaml` lenses with `shutter_options` in 816 =
+    stored 212 + skipped 604 (they already hold what the export gives: the
+    unknown size, UNKNOWN). No rejected record, no dangling reference (every
+    size of every option is in `shutters.yaml`; the producers Deckel, Copal
+    and Gauthier are photracs companies since B6), no hand edit (the 625
+    options of the end of track A unchanged, the 201 of B3 the SO
+    placeholder). A second run stores nothing (UR).
+  - **Decided here** (details in L18.33, SHO):
+    - a lens whose options are still the one UNKNOWN option of A4a / B3
+      gets the export's options in their order, the first **in place of**
+      that row (its id stays), the others added; any other state is a hand
+      edit, listed and not overwritten (IA);
+    - `size: unknown` is the shared size `shutter:unknown:unknown` (US),
+      with the export's certainty (113 lenses: PROBABLE);
+    - every export shutter has a size "unknown" (`shutter:<slug>:unknown`);
+      these are imported as sizes: the collection names them (B13, its
+      sizes are not legible on the items);
+    - the three producers get the shutter-producer role without years (as
+      B1's lens-producer role for Fujifilm); the shutter record certainty
+      and note ("years, producer and sizes from general knowledge") are not
+      stored (no field, as B2, B3, B7);
+    - the 10 Shutter lenses of the exporter's skipped list (Hasselblad F,
+      Rollei SLX / PQ; B3) keep their unknown option (listed).
+  - **Against the spec:** SR's "about 400 after B4" does not hold: the
+    export names a shutter for only 99 of the 826 Shutter lenses; 731
+    options stay on the unknown size (614 UNKNOWN, 117 PROBABLE).
+  - **Numbers** (both DBs): 7 shutters (Compound 1902, Compur 1912,
+    Synchro-Compur 1951 of Friedrich Deckel; Copal of Copal; Ibso 1912,
+    Prontor-S 1951 of Alfred Gauthier; unknown), 4 shutter-producer roles,
+    26 sizes (3 Copal sizes with cell thread, 7 "unknown"); 833 options on
+    the 826 Shutter lenses (822 with one, 1 with two, 3 with three): Copal 0
+    45, Copal 3 27, Copal 1 23, Compound III 3, Synchro-Compur 1 3,
+    Synchro-Compur 0 1, unknown 731; no years (the export gives none).
+  - **V0053** `V0053__shutter_options.py` (data only, no `Db` helper, no
+    screen change: A4b's option table and Shutters list show the rows):
+    checks the snapshot sums, the state before (one role, shutter and size,
+    826 Shutter lenses each with only the UNKNOWN option, the three
+    producers without a role), runs the importer's B4 writer on
+    `shutters.yaml` and `lens.yaml` and asserts the counts, review kinds,
+    skip reasons and change summary above, the shutters with producer and
+    years, the sizes, the options by size and certainty, every Shutter lens
+    with an option and none on another lens, no size twice on a lens, the
+    CHECKs (rolled-back savepoints), foreign key and integrity checks. Dry
+    runs, then `tools/apply-migrations.sh` on both DBs with the backend
+    stopped (backups `cyrodracs_db/backups/*_20261218_06504*_pre_V0053.db`);
+    same output on both.
+  - Importer: writer B4 (`phase_B4`; store constants `SHUTTER_*_TABLE`,
+    `UNKNOWN_SHUTTER_SIZE`). No Java, Flutter or `test-config.sql` change.
+    Tests: importer 32 (new B4 writer test: a shutter with its producer
+    role and sizes, a shutter of an unknown company skipped, the unknown
+    option replaced in place plus a second one, a lens already the same, a
+    hand-edited lens not overwritten, an unknown size skipped, a second run
+    stores nothing); backend `LensShuttersTest` (the export shutters and
+    producers, the options by size and certainty, lens 2061),
+    `LensShutterScreensTest` (the Shutters list with 7 rows, lens 2061's
+    option table, the Copal sizes), pinned `YearRulesTest`; UI
+    `ShutterScreensTest` (the Shutters list with 7 rows; lens 2061
+    "Color-Heliar 105 mm f/3.5" with Synchro-Compur 0 and unknown, the Copal
+    sizes with cell thread; with `B4_SCREENSHOTS=<folder>` it saves both
+    forms). Checks: importer 32 tests, backend 398 (1 skipped), UI 132
+    passed and 5 failed in the first run: `ShutterScreensTest` chose the
+    size "unknown · unknown", which is below the window in the list of 26
+    sizes, and its open menu made the rest of the class fail; it now chooses
+    "Compur · 1", and the class passes (5); no Flutter change.
 - **Order in track B** (corrected by review 11 F6): B0 first, then B5
   (small, visible; reads the price files directly and needs no export
   file, XF P6); with the full export B1, B2, B7 and B6; then B3 (needs
@@ -5933,3 +6005,13 @@ overrule each one.
   VARIOFOCAL and RANGE lenses, as since A3b-1.
 - **MDG** (B3): the lists Filter Systems, Lens Hoods and Focus Drives go
   into a new menu group "Master data" before Cameras (UN).
+- **SHO** (B4, 2026-12-18): the export's shutter options replace the one
+  UNKNOWN option of a Shutter lens (A4a, SO), the first in place of that
+  row, the others added in the export's order; `size: unknown` is the
+  shared unknown size with the export's certainty; a lens whose options
+  are anything else is a hand edit (listed, not overwritten). The sizes
+  "unknown" of the six shutters are imported (the collection names them,
+  B13); the producers get the shutter-producer role without years; the
+  shutter record certainty and note are not stored. SR's "about 400" is
+  corrected: 731 options stay on the unknown size, 99 lenses get a named
+  shutter.
