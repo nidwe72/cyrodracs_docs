@@ -5,18 +5,14 @@ covers:
     - src/main/java/sciens/cyrodracs/appconfig/AppConfigStore.java
     - src/main/java/sciens/cyrodracs/appconfig/DataFormEntityType.java
     - src/main/java/sciens/cyrodracs/appconfig/service/ColumnRenderer.java
-    - src/main/java/sciens/cyrodracs/DataForm.java
-    - src/main/java/sciens/cyrodracs/DataFormElement.java
   cyrodracs_frontend:
     - lib/home_page.dart
     - lib/admin/admin_tab.dart
-    - lib/admin/config_view.dart
     - lib/basic/form_renderer_view.dart
-    - lib/data_form_renderer/data_form_renderer_view.dart
     - lib/models/app_config_node.dart
 verified:
-  cyrodracs: ab2b6a7
-  cyrodracs_frontend: 6668875
+  cyrodracs: 69019a5
+  cyrodracs_frontend: b3ac393
 ---
 
 # Glossary
@@ -212,9 +208,6 @@ written: {doc}`/concepts/notation`.
 | This … | is not … |
 |---|---|
 | {cls}`ColumnRenderer`: backend service that produces the text of every list cell | an {cls}`EntityRenderer`: configuration element with a template |
-| {cls}`DataForm` and {cls}`DataFormElement` in the package `sciens.cyrodracs.appconfig`: the configuration elements | the records of the same names in the root package `sciens.cyrodracs`: demo leftovers (that `DataFormElement` even has a `label`; the real one has none) |
-| the tab {ui}`Admin` → {ui}`Config editor`: edits the configuration, and {ui}`Admin` → {ui}`Config issues`: lists its problems | the tab {ui}`Admin` → {ui}`Config`: shows a generated test tree, unrelated to the configuration |
-| the tab {ui}`App`: renders every configured form with {cls}`FormRendererView` | the tab {ui}`Playground`: test pages from development, with their own {cls}`DataFormRendererView` |
 | {attribute}`label <ViewNode>`: text of a tree entry | {attribute}`header <TableColumn>`: title of a column; and a form field, which has no label and shows its element's **code** |
 | an element's **code**, e.g. the form element {cfg}`cameraProducer <DataFormElement>` in {cfg}`camera <DataForm>` | its **data binding**, the attribute {attribute}`producer <Camera>`; {attribute}`reloadOnChangeOf <DataFormElement>` and {attribute}`target <ContextBinding>` name element codes, not attributes |
 | a column's code, e.g. {cfg}`col_producer <TableColumn>` | its {attribute}`key <TableColumn>`, the attribute it shows ({attribute}`producer <Camera>`) |

@@ -25,8 +25,8 @@ covers:
     - lib/app_config_editor/app_config_service.dart
     - lib/admin/config_issues_view.dart
 verified:
-  cyrodracs: ab2b6a7
-  cyrodracs_frontend: 6668875
+  cyrodracs: 69019a5
+  cyrodracs_frontend: b3ac393
 ---
 
 # Architecture: the map
@@ -148,7 +148,7 @@ ideas; **supporting** ones do one specific job for a core class;
 | **Supporting** | {cls}`GridDataService`, {cls}`GridSurfaceResolver`, {cls}`GridRowCounter`, {cls}`ReferenceGuard`, {cls}`EntitySelectService`, {cls}`PickerCandidatesService`, {cls}`ColumnFilterMetadataService`, {cls}`UserFilterInputs`, {cls}`FilterProjector`, {cls}`EnumValuesService`, {cls}`DataBindingService`, {cls}`PendingDotPathResolverService`, {cls}`EditorEntityBuilder`, {cls}`ValueConverter`, {cls}`FormValues`, {cls}`InjectableSourceBuilder`, {cls}`CompileCheckService`, {cls}`ExpressionTypeResolver`, {cls}`AppConfigMutationService`, {cls}`ConfigIntegrityChecker`, {cls}`ConfigIssue`, {cls}`AppConfigTypeSeeder` | each serves one core class; {cls}`AppConfigTypeSeeder` is where a new configuration field is declared |
 | **Infrastructure** | {cls}`GraphQLSchemaConfig`, {cls}`JavaSchemaGenerator`, {cls}`GraphQlSourceConfig`, the controllers in `graphql/controller`, {cls}`ConfigChangeExceptionResolver`, {cls}`JsonScalar`, {cls}`YearMonthScalar`, {cls}`CorsConfig`, `appconfig/persistence/*`, `appconfig/web/*`, {cls}`BootstrapDataSourceConfig`, {cls}`MigrationLedger` and {cls}`MigrationStartupCheck` (database migrations) | controllers are thin: they only call services |
 | **Application** | package `camera` | the camera catalog's entity classes and repositories |
-| **Not used by the UI** | {cls}`HelloController`, {cls}`TestNode`, the root-package `DataForm` / `DataFormElement` records; package `user` (seeds a user table nothing reads yet) | leftovers from early development |
+| **Not used by the UI** | package `user` (seeds a user table nothing reads yet) | a leftover from early development |
 
 ### Frontend (`lib/`)
 
@@ -156,16 +156,13 @@ ideas; **supporting** ones do one specific job for a core class;
 |---|---|---|
 | **Core** | `app/app_view.dart`, `basic/form_renderer_view.dart`, `models/app_config_node.dart`, `models/data_form_element.dart`, `models/editor_stack.dart`, `app_config_editor/app_config_service.dart` | the App tab, the form renderer, the configuration model and its loading |
 | **Supporting** | `widgets/filters/*`, `widgets/grid/*`, `models/form_values.dart`, the rest of `app_config_editor/*`, `admin/config_issues_view.dart` | filter inputs, the table, comparing form values, the editor's panels, the {ui}`Config issues` list |
-| **Infrastructure** | `main.dart`, `home_page.dart`, `graphql_client.dart`, `theme/` | start-up, tabs, connection, look |
-| **Not used by the App tab** | `basic/basic_tab.dart`, `data_form_renderer/`, `admin/config_view.dart` | the *Playground* tab and a test tree view |
+| **Infrastructure** | `main.dart`, `home_page.dart`, `admin/admin_tab.dart`, `graphql_client.dart`, `theme/` | start-up, the app bar with the application's name (query `appInfo`), the tabs {ui}`App` and {ui}`Admin`, connection, look |
 
 ### Not to be confused with
 
 | Name | is not … |
 |---|---|
 | {cls}`ColumnRenderer` (backend service that produces cell text) | an {cls}`EntityRenderer` (configuration building block with a template) |
-| `sciens.cyrodracs.appconfig.DataForm` (the configuration building block) | `sciens.cyrodracs.DataForm` (a leftover demo record in the root package) |
-| `basic/form_renderer_view.dart` (renders every form in the App tab) | `data_form_renderer/` (used only by the Playground tab) |
 | "grid" as in `TrinaGrid` (the table widget of every list) | the `GRID` form element (an embedded table inside a form) |
 
 ## Details: the models

@@ -9,8 +9,8 @@ covers:
     - lib/home_page.dart
     - lib/admin/admin_tab.dart
 verified:
-  cyrodracs: a657873
-  cyrodracs_frontend: c35996f
+  cyrodracs: 69019a5
+  cyrodracs_frontend: b3ac393
 ---
 
 # What is cyrodracs?
@@ -68,7 +68,8 @@ list of entity types ({cls}`DataFormEntityType`).
 :alt: Overview: the user works in the Flutter web frontend (App tab and Config editor), which talks GraphQL to the Spring Boot backend; the backend keeps the configuration in memory, runs services and expressions and uses the application's entity classes; appConfig.db holds configuration rows and record tables; appConfigBootstrap.db points to that database.
 ```
 
-- **Frontend** (Flutter, runs in the browser). The tab {ui}`App` shows the
+- **Frontend** (Flutter, runs in the browser). The app bar shows the
+  application's name, a backend setting. The tab {ui}`App` shows the
   application: a tree of views on the left, lists and forms on the right. The
   {ui}`Config editor` (in the tab {ui}`Admin`) changes the configuration;
   {ui}`Config issues` next to it lists problems found in it.

@@ -2,8 +2,8 @@
 covers:
   cyrodracs:
     - src/main/java/sciens/cyrodracs/graphql
-    - src/main/java/sciens/cyrodracs/camera
     - src/main/java/sciens/cyrodracs/appconfig/AppConfig.java
+    - src/main/java/sciens/cyrodracs/appconfig/AppInfo.java
     - src/main/java/sciens/cyrodracs/appconfig/AppConfigStore.java
     - src/main/java/sciens/cyrodracs/appconfig/BindingCompletion.java
     - src/main/java/sciens/cyrodracs/appconfig/BindingProposalResponse.java
@@ -44,7 +44,7 @@ covers:
     - src/main/java/sciens/cyrodracs/appconfig/ViewNodeType.java
     - src/main/java/sciens/cyrodracs/appconfig/VisibilityRule.java
 verified:
-  cyrodracs: ab2b6a7
+  cyrodracs: 69019a5
 ---
 
 # GraphQL API

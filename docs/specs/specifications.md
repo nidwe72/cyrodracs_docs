@@ -382,6 +382,38 @@ ran green while the dev app was running, and the dev app kept serving.
 (`/api/hello` is still called by the frontend's demo button in
 `home_page.dart`; S4a removes it with `HelloController`.)
 
+**S4a — Done 2026-12-18.** Early clean-up and app title (Q4, QF2, PL).
+Backend: `HelloController` and the root `DataForm`, `DataFormElement`,
+`TestNode` deleted; `CameraQueryController` deleted and
+`GraphQLSchemaConfig` without the camera import, the four camera
+`addType` lines and the queries `cameras`, `cameraProducers`,
+`cameraLensMounts` (the schema snapshot loses 8 camera types);
+`YearMonthConverter` moved to `appconfig.value` (`Camera` imports it).
+QF2: setting `cyrodracs.app.name=photracs` (main and test
+`application.properties`), record `AppInfo(name)`, query `appInfo:
+AppInfo!` in `AppConfigQueryController` (default `cyrodracs`),
+`AppInfoQueryTest`. Frontend: `home_page.dart` without the demo code
+and the Playground tab (tabs App | Admin), app bar and browser tab from
+`appInfo` through `Title` (empty while loading, `cyrodracs` if the
+backend cannot be reached); `main.dart` and `web/index.html`,
+`web/manifest.json` neutral (`cyrodracs`); Admin without the sub-tab
+Config; deleted `basic/basic_tab.dart`, `data_form_renderer/`,
+`app/app_tab.dart`, `admin/config_view.dart`, `detail_panel.dart`,
+`tree_row.dart`, `models/test_node.dart` and the direct `http`
+dependency (still in the lock as a transitive one of `graphql`).
+UI tests: `AppLoadsTest.titleShowsTheAppName` (app bar text and page
+title equal `appInfo.name` = photracs), `NavigationTest.onlyTheAppAndAdminTabs`
+(no Playground, Admin has only Config editor | Config issues). Docs:
+`dev/framework-vs-app.md` (rows 2, 3, 6 and the demo section gone, rows
+renumbered 1–11), `dev/architecture.md`, `dev/howtos.md`,
+`intro/glossary.md`, `dev/workflows/app-start.md`,
+`dev/workflows/config-editor.md`, `admin/setup.md` (new section
+"Settings"), `intro/overview.md`, `dev/testing.md` (contract list: sub-tab
+names, app name), `reference/graphql.md`, schema snapshot. `gate.sh full
+--strict`: backend 423, flutter 93, importer 36, UI 172, all 0 failed, 0
+skipped (first run red only on this note's page names, fixed; docs check
+rerun green). Screenshots: parley `work/shots/S4a/`.
+
 ### ✅ UI tests (Playwright for Java)
 
 - **Done 2026-12-11** (`testing.md`): repo `photracs_tests_ui` with 17

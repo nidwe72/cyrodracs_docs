@@ -22,9 +22,9 @@ covers:
     - testkit/src/main/java/cyrodracs/testkit
     - suite/src/test/java/photracs/tests/ui
 verified:
-  cyrodracs: 843618e
-  cyrodracs_frontend: 6668875
-  photracs_tests_ui: 0deeba5
+  cyrodracs: 69019a5
+  cyrodracs_frontend: b3ac393
+  photracs_tests_ui: f1ba26d
 ---
 
 # Testing
@@ -114,7 +114,8 @@ place), and a suite that ran no tests counts as failed.
 The UI tests are a small **smoke set**: what a person would click through
 after a change to see that the app still works. Opening lists, filtering,
 sorting, paging, opening forms, creating, editing and deleting a camera,
-the admin view with its {ui}`Config issues` list, keeping open forms
+the application's name in the app bar, only the tabs {ui}`App` and
+{ui}`Admin`, the admin view with its {ui}`Config issues` list, keeping open forms
 across a tab switch or a configuration change, tables of children (rows
 added in a form, also before the parent is saved), and a delete that is
 refused because the record is still referenced. They run against the real backend and the real Flutter
@@ -439,7 +440,11 @@ breaks the tests, so treat them as an interface:
   `ViewData`, `LoadFormData`, `SaveFormData`, `CheckDataForm`, `Evaluate`,
   `GridData`, `DeleteViewEntity`, `DeleteGridEntity`, `ConfigIssues`, and
   any request containing `Candidates` (the options of a searchable select).
-- **Tab labels** {ui}`App` and {ui}`Admin`, found by their role and name.
+- **Tab labels** {ui}`App` and {ui}`Admin`, and inside {ui}`Admin`
+  {ui}`Config editor` and {ui}`Config issues`, found by their role and
+  exact name.
+- **The application's name** from the query `appInfo` as visible text in
+  the app bar and as the browser tab's title (`AppLoadsTest`).
 - **Test IDs** built from configuration codes, as in the table in "How the
   tests find widgets" above.
 

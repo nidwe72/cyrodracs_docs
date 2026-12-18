@@ -129,24 +129,6 @@ enum ColumnFilterType {
   UNSUPPORTED
 }
 
-enum PhotoEquipmentMarketSegment {
-  ENTRY_LEVEL
-  ENTHUSIAST
-  PROSUMER
-  PROFESSIONAL
-}
-
-enum CameraLensMountKind {
-  BAYONET
-  THREAD
-  BARREL
-  SHUTTER
-  ATTACHMENT
-  FIXED
-  UNKNOWN
-  ADAPTER_SYSTEM
-}
-
 type AppConfig {
   code: String
   dataForms: [DataForm]
@@ -374,41 +356,8 @@ type AppConfigTypeEntity {
   enumType: Boolean
 }
 
-type Camera {
-  cameraLensMount2CameraProducer: CameraLensMount2CameraProducer
-  id: Int
+type AppInfo {
   name: String
-  photoEquipmentMarketSegment: PhotoEquipmentMarketSegment
-  producer: CameraProducer
-  releaseYear: YearMonth
-}
-
-type CameraProducer {
-  company: PhotoEquipmentCompany
-  fromYear: Int
-  id: Int
-  toYear: Int
-}
-
-type CameraLensMount {
-  defaultFormat: ImageFormat
-  flangeMm: Float
-  fromYear: Int
-  id: Int
-  kind: CameraLensMountKind
-  name: String
-  note: String
-  producer: CameraProducer
-  sourceKey: String
-  threadSize: String
-  toYear: Int
-}
-
-type CameraLensMount2CameraProducer {
-  cameraLensMount: CameraLensMount
-  cameraProducer: CameraProducer
-  comment: String
-  id: Int
 }
 
 type MethodInfo {
@@ -445,31 +394,13 @@ type ValidityRule {
   id: Int
 }
 
-type PhotoEquipmentCompany {
-  closedYear: Int
-  foundedYear: Int
-  fullName: String
-  id: Int
-  name: String
-  note: String
-  sourceKey: String
-}
-
-type ImageFormat {
-  heightMm: Float
-  id: Int
-  name: String
-  note: String
-  sourceKey: String
-  widthMm: Float
-}
-
 type TypeContext {
   methods: [[MethodInfo]]
   variables: [String]
 }
 
 type Query {
+    appInfo: AppInfo!
     appConfig: AppConfig
     configIssues: [ConfigIssue]
     appConfigTypes: [AppConfigTypeEntity]
@@ -487,9 +418,6 @@ type Query {
     entityRefPickerCandidates(input: PickerCandidatesInput!): PickerCandidatesPagedResult!
     resolveDotPathValues(input: ResolveDotPathValuesInput!): [ResolvedDotPathValue!]!
     enumValuesForColumn(input: EnumValuesInput!): EnumValuesResult!
-    cameras: [Camera]
-    cameraProducers: [CameraProducer]
-    cameraLensMounts: [CameraLensMount]
     compileCheckExpression(input: CompileCheckInput!): CompileCheckResultView
 }
 

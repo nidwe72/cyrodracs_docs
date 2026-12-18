@@ -20,6 +20,7 @@ covers:
     - src/main/java/sciens/cyrodracs/appconfig/service/AppConfigMutationService.java
     - src/main/java/sciens/cyrodracs/appconfig/service/ConfigIntegrityChecker.java
     - src/main/java/sciens/cyrodracs/appconfig/value/ValueConverter.java
+    - src/main/java/sciens/cyrodracs/appconfig/value/YearMonthConverter.java
     - src/main/java/sciens/cyrodracs/appconfig/DataFormElement.java
     - src/main/java/sciens/cyrodracs/graphql/GraphQLSchemaConfig.java
     - src/main/java/sciens/cyrodracs/graphql/JavaSchemaGenerator.java
@@ -43,8 +44,8 @@ covers:
     - lib/app_config_editor/app_config_service.dart
     - lib/app_config_editor/expression_editor_dialog.dart
 verified:
-  cyrodracs: ab2b6a7
-  cyrodracs_frontend: 6668875
+  cyrodracs: 69019a5
+  cyrodracs_frontend: b3ac393
 ---
 
 # How-to guides
@@ -123,7 +124,8 @@ What the framework relies on:
   {attribute}`cameraLensMount.producer <CameraLensMount2CameraProducer>`
   (see {doc}`/concepts/related-data`).
 - **`YearMonth` fields** need `@Convert(converter = YearMonthConverter.class)`
-  (the converter currently lives in the `camera` package).
+  (the framework's converter {cls}`YearMonthConverter` in
+  `sciens.cyrodracs.appconfig.value` stores the month as `"yyyy-MM"` text).
 
 The table is created on the next backend start: Hibernate runs with
 `spring.jpa.hibernate.ddl-auto=update` against the active database. The
@@ -132,8 +134,7 @@ backend tests run on a fresh temporary copy of the UI-test snapshot
 is created in that copy on every test run; the snapshot stays unchanged.
 
 A Spring Data repository (like {cls}`CameraLensMountRepository`) is optional. The
-framework does not use repositories; only the camera-specific query
-endpoints ({cls}`CameraQueryController`) and the tests do.
+framework does not use repositories; only the tests do.
 
 ### 2. Register the class in `DataFormEntityType`
 

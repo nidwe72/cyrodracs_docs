@@ -26,8 +26,8 @@ covers:
     - lib/models/app_config_node.dart
     - lib/app/app_view.dart
 verified:
-  cyrodracs: ab2b6a7
-  cyrodracs_frontend: 6668875
+  cyrodracs: 69019a5
+  cyrodracs_frontend: b3ac393
 ---
 
 # The AppConfig editor
@@ -41,12 +41,12 @@ rest of the application.
 
 *The idea behind it, without code:* {doc}`/concepts/configuration`.
 
-**Where to find it.** The frontend has three top-level tabs ({cls}`HomePage`
-in `lib/home_page.dart`): {ui}`App`, {ui}`Admin` and {ui}`Playground`. The
-{ui}`Admin` tab ({cls}`AdminTab`) has three sub-tabs; the first one,
-{ui}`Config editor`, is {cls}`AppConfigEditorView`. The third,
-{ui}`Config issues` ({cls}`ConfigIssuesView`), lists the problems the
-backend found in the stored configuration (step 6).
+**Where to find it.** The frontend has two top-level tabs ({cls}`HomePage`
+in `lib/home_page.dart`): {ui}`App` and {ui}`Admin`. The {ui}`Admin` tab
+({cls}`AdminTab`) has two sub-tabs; the first one, {ui}`Config editor`, is
+{cls}`AppConfigEditorView`. The second, {ui}`Config issues`
+({cls}`ConfigIssuesView`), lists the problems the backend found in the
+stored configuration (step 6).
 
 **How the configuration is stored.** The backend keeps the configuration as
 rows in the table `app_config_object` (`id`, `code`, `enum_value`,

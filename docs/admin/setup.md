@@ -15,8 +15,8 @@ covers:
     - lib/graphql_client.dart
     - lib/home_page.dart
 verified:
-  cyrodracs: 843618e
-  cyrodracs_frontend: 6668875
+  cyrodracs: 69019a5
+  cyrodracs_frontend: b3ac393
 ---
 
 # Setup and operation
@@ -114,6 +114,19 @@ skipped and logged as a warning; the {ui}`Config issues` tab lists it.
 Only SQLite is used. A PostgreSQL driver is included, but the database
 dialect is set to SQLite in `application.properties`.
 
+## Settings
+
+Besides the database paths, `cyrodracs/src/main/resources/application.properties`
+holds the application's name:
+
+```properties
+cyrodracs.app.name=photracs
+```
+
+The web app shows this name in its app bar and browser tab (the backend
+serves it through the GraphQL query `appInfo`). Without the setting the name
+is `cyrodracs`. A change takes effect at the next backend start.
+
 ### Development and test databases
 
 There is one test database: the UI-test snapshot
@@ -162,13 +175,16 @@ For frontend work with hot reload, `cyrodracs_frontend/start-frontend.sh`
 (`flutter run -d chrome`) is still there; that build talks to
 `http://localhost:8080`, so it needs a backend on that port.
 
-The frontend has three tabs:
+The frontend has two tabs:
 
 | Tab | What it shows |
 |---|---|
 | {ui}`App` | the application itself: the view tree on the left, lists and forms on the right |
-| {ui}`Admin` | sub-tab {ui}`Config editor`: edit the configuration; sub-tab {ui}`Config issues`: problems and warnings found in the stored configuration. (The sub-tab {ui}`Config` only shows a generated test tree and is not related to the configuration.) |
-| {ui}`Playground` | test pages used during development |
+| {ui}`Admin` | sub-tab {ui}`Config editor`: edit the configuration; sub-tab {ui}`Config issues`: problems and warnings found in the stored configuration |
+
+The app bar and the browser tab show the application's name, which the
+backend takes from the setting `cyrodracs.app.name` (see
+[Settings](#settings) below).
 
 Changes saved in the config editor take effect at once, in the backend and
 in the {ui}`App` tab: it reads the view tree again each time it is selected.

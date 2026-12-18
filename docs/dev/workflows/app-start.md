@@ -13,6 +13,7 @@ covers:
     - src/main/java/sciens/cyrodracs/graphql/GraphQlSourceConfig.java
     - src/main/java/sciens/cyrodracs/graphql/JavaSchemaGenerator.java
     - src/main/java/sciens/cyrodracs/graphql/controller/AppConfigQueryController.java
+    - src/main/java/sciens/cyrodracs/appconfig/AppInfo.java
     - src/main/java/sciens/cyrodracs/graphql/controller/AppConfigSchemaController.java
     - src/main/java/sciens/cyrodracs/graphql/controller/AppConfigMutationController.java
     - src/main/java/sciens/cyrodracs/migration/MigrationStartupCheck.java
@@ -23,8 +24,8 @@ covers:
     - lib/app_config_editor/app_config_service.dart
     - lib/models/app_config_node.dart
 verified:
-  cyrodracs: edb9823
-  cyrodracs_frontend: 9b8b8c6
+  cyrodracs: 69019a5
+  cyrodracs_frontend: b3ac393
 ---
 
 # App start and configuration loading
@@ -222,8 +223,14 @@ When everything is ready, the backend answers GraphQL requests on
 `main()` in `lib/main.dart` starts {cls}`MyApp`, which shows {cls}`HomePage`.
 In a UI-test build (`--dart-define=E2E=true`) it first switches on Flutter's
 semantics tree, so the UI tests can find widgets in the page.
-The home page has three tabs: {ui}`App`, {ui}`Admin` and {ui}`Playground`. The
-{ui}`App` tab, open by default, is {cls}`AppView`.
+The home page has two tabs, {ui}`App` and {ui}`Admin`; the {ui}`App` tab,
+open by default, is {cls}`AppView`. The app bar shows the application's
+name: {cls}`HomePage` asks the backend once with `query AppInfo { appInfo
+{ name } }` and wraps the page in a `Title`, so the browser tab shows the
+name too. The backend answers with the setting `cyrodracs.app.name` from
+`application.properties` (`photracs` for the camera catalog; `cyrodracs` if
+the setting is missing). Until the answer arrives the app bar is empty; if
+the backend cannot be reached, it shows `cyrodracs`.
 
 `AppView.initState()` calls `_loadViewTree()`, which calls
 `AppConfigService.fetchTree()` (`lib/app_config_editor/app_config_service.dart`).
@@ -313,9 +320,9 @@ From here, a double-click on an entry opens the view, see
   or the value of `--dart-define=BACKEND_URL=...` when the app was built.
   {cls}`AppConfigService` still has its own GraphQL client next to the one
   in `lib/graphql_client.dart`.
-- **The schema is partly camera-specific.** {cls}`GraphQLSchemaConfig` registers
-  the camera entities and contains camera queries like `cameras`. A new
-  application currently has to change this class; see
+- **The schema still names the camera entities once.** {cls}`GraphQLSchemaConfig`
+  registers no camera classes and has no camera queries, but the enum
+  {cls}`DataFormEntityType` in the schema lists the camera entity types; see
   {doc}`../framework-vs-app`.
 
 ## Where to look in the code
