@@ -261,6 +261,13 @@ parley `review-6-*.md`): list of 17 phases for A–F, 73–101 h,
 - **FT** — until the playground topic, the framework on its own runs only
   its unit tests; its Spring tests run in the photracs part (all tests
   still run in every gate).
+- **RU** (2026-12-18, round 29) — blocks A–D run as one chain in phase
+  order. Each phase commits locally when all its checks are green (no
+  push). Phases with something to look at (S0c, S4a, S2b, S4b2, S4c1,
+  S4c2) get a screenshot check: the app is started headless, the
+  screenshots are read and put in the phase report. The chain stops at
+  the first red check or open question (that phase is undone, finished
+  phases stay committed) or at 76 % of the week limit.
 
 **Open:**
 
