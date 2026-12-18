@@ -207,7 +207,11 @@ decision FT).
 | elementsGroups | String             | elements_groups | Original text, e.g. "4/3"                     |
 | format         | ImageFormat        | format_id       | @ManyToOne, optional (index): the format the lens covers; empty = the mount's default (since V0045) |
 | imageCircleMm  | Double             | image_circle_mm | Image circle in mm, only where known (since V0045) |
-| milestone      | Boolean            | milestone       | A milestone in the source                     |
+| milestone      | Boolean            | milestone       | A milestone in the source (662 since V0047)   |
+| milestoneReason | String            | milestone_reason | Why it is a milestone, up to 1000 (611 models; since V0047, lens model update B7) |
+| summary        | String             | summary         | One English line without the facts kept as fields (all 7,999 models; since V0047, decisions DS, DS2) |
+| description    | String             | description     | The English page intro, up to 4000 (2,701 models; since V0047) |
+| note           | String             | note            | Free note up to 1000: the old focal / aperture text (V0018) and the English rest of the source notes (V0047, decision LN; 1,510 models) |
 | fromEarliest, fromLatest | Integer  | from_earliest, from_latest | Year of first appearance as a range; an exact year is earliest = latest (since V0027, lenses.md L18.12; they replaced `year`, `yearTo` and `doubtful`, dropped in V0029) |
 | fromCirca      | Boolean            | from_circa      | The from years are approximate; NOT NULL, default false |
 | toEarliest, toLatest | Integer      | to_earliest, to_latest | End year as a range |
@@ -217,6 +221,45 @@ decision FT).
 | sourceKey      | String             | source_key      | Source key (unique)                           |
 
 **Table:** `CAMERA_LENS_MODEL`
+
+### CameraLensModelName
+
+A further name of a lens model: its name list (lenses.md L18.11, decision
+ND; since V0047, lens model update B7: 579 names of 460 models). The
+model's own `name` is the one the app shows. Shown in the table `names` of
+the model form (row form `lensModelNameForm`, V0048).
+
+| Field          | Type            | Column          | Description                                 |
+|----------------|-----------------|-----------------|---------------------------------------------|
+| id             | Long            | id              | Primary key (auto-generated)                |
+| model          | CameraLensModel | model_id        | @ManyToOne, not null (index)                |
+| name           | String          | name            | Not null, as written in the source          |
+| kind           | CameraLensModelNameKind | kind    | Not null: ENGRAVED, CATALOGUE, REGIONAL, CODE, FORMER |
+| fromYear, toYear | Integer       | from_year, to_year | Years of the name                        |
+| note           | String          | note            | Up to 1000; e.g. "from c. 1976" when the source gives a range or circa |
+
+**Table:** `CAMERA_LENS_MODEL_NAME`
+
+### CameraLensModelRelation
+
+A relation of a lens model to another model or only to a company (lenses.md
+L18.11; decisions SG, WM, MV; since V0047: 419 relations). "From" is the
+copy, licensee, rebadge or successor, "to" the original model, or only its
+company when the source names no model; one of the two is required (table
+CHECK, form rule `modelRelationTargetValid`). Shown in the table
+`relations` of the model form (row form `lensModelRelationForm`, V0048).
+
+| Field          | Type            | Column          | Description                                 |
+|----------------|-----------------|-----------------|---------------------------------------------|
+| id             | Long            | id              | Primary key (auto-generated)                |
+| fromModel      | CameraLensModel | from_model_id   | @ManyToOne, not null (index)                |
+| kind           | CameraLensModelRelationKind | kind | Not null: LICENSED, UNLICENSED_COPY, BRAND_ONLY, TAKEN_OVER, UNCLEAR, SUCCESSOR |
+| toModel        | CameraLensModel | to_model_id     | @ManyToOne, optional (index)                |
+| toCompany      | PhotoEquipmentCompany | to_company_id | @ManyToOne, optional (index); only when no model is known |
+| certainty      | Certainty       | certainty       | NOT NULL, default `UNKNOWN`                 |
+| note           | String          | note            | Up to 1000                                  |
+
+**Table:** `CAMERA_LENS_MODEL_RELATION`
 
 ### CameraLensVersion
 

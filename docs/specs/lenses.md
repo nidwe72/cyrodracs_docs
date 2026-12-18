@@ -3,7 +3,7 @@ area: configuration-model
 status: done
 shipped: 2026-12-18
 topic: "Lenses: companies with roles and name history, lens models, one lens per mount, one-time migration"
-status_note: "lens model update decided 2026-12-16, being built (L18; phase plan L18.19): R0 dev test rows removed 2026-12-17 (V0022); P1 safety net tests 2026-12-17; A0 menu groups 2026-12-17 (V0023); A1a mount kinds and application area 2026-12-17 (V0024); A1b mount and lens screens 2026-12-17 (V0025); A2a one certainty list on the lens 2026-12-17 (V0026); A2b model dating fields and data 2026-12-17 (V0027, R1 answer Q1 applied); A2c model dating on the form, lists and caption 2026-12-17 (V0028); A2d model year, year_to and doubtful dropped 2026-12-17 (V0029); A3a-1 versions and generations, schema and data 2026-12-17 (V0030); A3a-2 versions and generations on the screens 2026-12-17 (V0031); A3b-1 focal and aperture on the lens, lens key on version, mount, generation, focal and area 2026-12-17 (V0032, FK2); A3b-2 focal and aperture on the lens form and list, gone from the model form and list 2026-12-17 (V0033); A3c-1 model focal fields and focal / aperture text dropped 2026-12-17 (V0034, FT); A3c-2 lens model link dropped, lenses added in the version form, read-only lens overview on the model form, no add button on the lenses list 2026-12-17 (V0035, IL, VS); A4a shutter tables, company unknown with the shutter-producer role, the unknown shutter and 625 option rows 2026-12-17 (V0036, USP, SR); A4b shutter screens (option table on Shutter lenses, Shutters list with sizes, shutter-producer role on the company form) 2026-12-17 (V0037), track A done; B0 export importer (tools/importer), Source and SourceKeyHistory (V0039, applied by the user with the backend stopped), pilot import clean on a DB copy 2026-12-17; B5 market prices 2026-12-17 (V0040: 3,766 prices, 3,765 thelensdb sources, 111 skipped; V0041: price table on the model form, Sources list); B1 dating details and new models 2026-12-18 (full export snapshot; V0042: the export dating on all models, 210 new models with version /v1; V0043: the eight dating fields on the lens and its form instead of from_year / to_year); B2 real mounts, generations, formats 2026-12-18 (V0044: 109 market prices of the new models; V0045: 34 image formats, 5 Fuji mounts, kinds of Visoflex, Mamiya C, Ricoh GXR, the generations of Leica R and Nikon F, adapter table, mount kind NOT NULL; V0046: thread size, default format, note and adapters on the mount form, format and image circle on the model form, Image Formats list); step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
+status_note: "lens model update decided 2026-12-16, being built (L18; phase plan L18.19): R0 dev test rows removed 2026-12-17 (V0022); P1 safety net tests 2026-12-17; A0 menu groups 2026-12-17 (V0023); A1a mount kinds and application area 2026-12-17 (V0024); A1b mount and lens screens 2026-12-17 (V0025); A2a one certainty list on the lens 2026-12-17 (V0026); A2b model dating fields and data 2026-12-17 (V0027, R1 answer Q1 applied); A2c model dating on the form, lists and caption 2026-12-17 (V0028); A2d model year, year_to and doubtful dropped 2026-12-17 (V0029); A3a-1 versions and generations, schema and data 2026-12-17 (V0030); A3a-2 versions and generations on the screens 2026-12-17 (V0031); A3b-1 focal and aperture on the lens, lens key on version, mount, generation, focal and area 2026-12-17 (V0032, FK2); A3b-2 focal and aperture on the lens form and list, gone from the model form and list 2026-12-17 (V0033); A3c-1 model focal fields and focal / aperture text dropped 2026-12-17 (V0034, FT); A3c-2 lens model link dropped, lenses added in the version form, read-only lens overview on the model form, no add button on the lenses list 2026-12-17 (V0035, IL, VS); A4a shutter tables, company unknown with the shutter-producer role, the unknown shutter and 625 option rows 2026-12-17 (V0036, USP, SR); A4b shutter screens (option table on Shutter lenses, Shutters list with sizes, shutter-producer role on the company form) 2026-12-17 (V0037), track A done; B0 export importer (tools/importer), Source and SourceKeyHistory (V0039, applied by the user with the backend stopped), pilot import clean on a DB copy 2026-12-17; B5 market prices 2026-12-17 (V0040: 3,766 prices, 3,765 thelensdb sources, 111 skipped; V0041: price table on the model form, Sources list); B1 dating details and new models 2026-12-18 (full export snapshot; V0042: the export dating on all models, 210 new models with version /v1; V0043: the eight dating fields on the lens and its form instead of from_year / to_year); B2 real mounts, generations, formats 2026-12-18 (V0044: 109 market prices of the new models; V0045: 34 image formats, 5 Fuji mounts, kinds of Visoflex, Mamiya C, Ricoh GXR, the generations of Leica R and Nikon F, adapter table, mount kind NOT NULL; V0046: thread size, default format, note and adapters on the mount form, format and image circle on the model form, Image Formats list); B7 names, model texts and model relations 2026-12-18 (V0047: summary on all 7,999 models, description, the English note of the source notes, milestone reasons, 579 names, 419 model relations incl. 295 SUCCESSOR; V0048: texts, name and relation tables on the model form); step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
 ---
 
 # Lenses Specification
@@ -4460,6 +4460,102 @@ is a new decision (UR, L18.18). Source counts from L18.18.
     names no maker for the five Fuji mounts, so they have no producer.
     Docs: `domainEntities.md`, `domain-entities.puml`, the tutorial and
     framework-vs-app entity lists, `dev/testing.md`.
+- **B7 Done 2026-12-18** (B-Run 2; open details decided by Claude's
+  recommendation, AU = B, recorded here; the user can overrule them).
+  - **Dry run** (copy of the dev DB, `--baseline` end of track A; report in
+    the B-Run findings): `lens_model.yaml` in 7,999 = stored 7,999 + skipped
+    0; no rejected record, no dangling reference, no hand edit (the B7
+    columns of the 7,789 old models are pinned by sha256 in V0047, the 210
+    new models of B1 are checked against what B1 wrote), no photracs model
+    without a record. **Names (ND):** the export uses photracs' model names
+    and kinds; none differs, so nothing is listed and nothing renamed. The
+    exporter's 389 conflicts of `lens_model.yaml` are all element / group
+    counts: they now go to B8's review list (`fieldmap.CONFLICT_FIELDS`).
+  - **Decided here:**
+    - the export `note` (LN) fills an empty model note; where photracs has
+      one (28 models, all the old focal text of V0018, "Focal: …") it is
+      **appended** after " · " instead of being listed: nothing is lost and
+      nothing overwritten;
+    - `milestone: true` sets the flag (9 new models of B1, which wrote false;
+      the 653 old milestones agree); `milestone_reason` gets a column (MD),
+      as the field map gives it to B7;
+    - a name whose `from` is a range or circa (6 names) keeps its earliest
+      year; the rest goes into the name's `note` ("from c. 1976"): the name
+      has plain years (L18.11);
+    - a relation with `to_model` and `to_maker` stores only the model when
+      the maker is the model's producer (all 29 cases); a relation without
+      certainty gets UNKNOWN (29); the relation `sources` (147) are B12's;
+      the record `certainty` of `lens_model.yaml` is not stored (no field,
+      as B2 for mounts);
+    - the summary is varchar(255) (11 summaries are 121–130 characters),
+      the description varchar(4000) (longest 554), relation and name notes
+      varchar(1000) (longest relation note 289);
+    - no list in the menu for names or relations (L18.25 names none); the
+      relations pointing **to** a model (its successors) are not shown on
+      that model yet (a second table with parent reference `toModel` is
+      left for later).
+  - **Numbers** (both DBs): summary 7,999, description 2,701, note 1,510
+    models (1,312 set, 28 appended), milestones 662, milestone reasons 611;
+    579 names (CATALOGUE 351, ENGRAVED 129, REGIONAL 57, FORMER 42); 419
+    relations (SUCCESSOR 295, LICENSED 67, BRAND_ONLY 34, UNCLEAR 14,
+    UNLICENSED_COPY 7, TAKEN_OVER 2; 313 to a model, 106 to only a company,
+    the `copy_kind` / `design_from` cases that name only the maker).
+    **Found:** DELIVERY.md calls the 4 same-name groups (Meike 50/1.7,
+    Tamron 85–210 and 80–250, Yashica ML 50/2) SUCCESSOR "GUESSED", but
+    their relations in `lens_model.yaml` are PROBABLE (imported as the
+    file says); 13 SUCCESSORs link two models of the same name (these 4
+    and 9 Leica R lenses, e.g. Summicron-R 50 1976 → 1964). LN's example
+    `apo-summicron-r-90mm-f2-2002` came without a SUCCESSOR relation, only
+    with the note "… replacing the Summicron-R 90 mm f/2 of 1969"; to be
+    added by hand or asked of knowhowAi.
+  - **V0047** `V0047__model_texts_names_relations.py`: schema (model
+    columns `summary`, `description`, `milestone_reason`; tables
+    `camera_lens_model_name` (kind CHECK, index on the model) and
+    `camera_lens_model_relation` (kind and certainty CHECKs, certainty NOT
+    NULL DEFAULT 'UNKNOWN', table CHECK "to model or to company", indexes on
+    from, to model, to company)) and the importer's B7 writer on
+    `lens_model.yaml` (with `lens_model_dating.yaml` for the new models);
+    asserts the snapshot sums, the state before, the counts and the change
+    summary above, names and kinds unchanged, every relation with a target
+    and none to its own model, the CHECKs (rolled-back savepoints), foreign
+    key and integrity checks.
+  - **V0048** `V0048__model_texts_names_relations_screens.py` (Db helper
+    copied): `lensModelForm` gets `summary` (INPUT_STRING) and
+    `description` (TEXTAREA) after `kind`, `milestoneReason` after
+    `milestone`, and after the lens table the tables `names` (Name, Kind,
+    From, To, Note; row form `lensModelNameForm`: model locked, name and
+    kind mandatory, years with `modelNameFromYearValid` /
+    `modelNameToYearValid`, note) and `relations` (Kind, To model, To
+    company, Certainty, Note; row form `lensModelRelationForm`: fromModel
+    locked, kind, toModel with the rule `modelRelationTargetValid` (a model
+    or at least a company, never the model itself), toCompany, certainty
+    mandatory, note), providers `namesOfModel`, `relationsOfModel`. 157 rows
+    inserted, 147 moved, the same on both DBs.
+  - Dry runs, then `tools/apply-migrations.sh` on both DBs with the
+    backend stopped (backups `cyrodracs_db/backups/*_20261218_04265*_pre_V0047.db`);
+    same output on both.
+  - Java: `CameraLensModelName`, `CameraLensModelRelation`, the enums
+    `CameraLensModelNameKind`, `CameraLensModelRelationKind`, their
+    repositories, `DataFormEntityType` `CAMERA_LENS_MODEL_NAME` and
+    `CAMERA_LENS_MODEL_RELATION` (frontend `_kEntityValues`,
+    `descriptions.yaml`, GraphQL schema regenerated), the model's
+    `summary`, `description`, `milestoneReason`. Importer: writer B7
+    (`phase_B7`, `store.set_model_columns`, `write_model_name`,
+    `write_model_relation`, `export.name_years`). Tests: importer 29 (new
+    B7 writer test: texts, the note appended, names with a range, relations
+    with and without a model, the company not repeated, a name never
+    overwritten, a second run stores nothing); backend new
+    `LensModelTextsAndRelationsTest` (data, the form, a name and a relation
+    saved, a relation without target or to itself refused), pinned
+    `LensModelFormTest`, `LensModelDatingFormTest`, `LensVersionScreensTest`,
+    `YearRulesTest`, `StoredExpressionsCompileTest` (57); UI new
+    `ModelTextsAndRelationsTest` (model 873 with its texts and names, model
+    6275 with its SUCCESSOR; with `B7_SCREENSHOTS=<folder>` it saves the
+    forms), walk-through hints for the relation form (a company, as the rule
+    asks for a target) and the name years; 115 UI tests pass (the first full
+    run had a timeout in `LensListTest` on the untouched lens form, green
+    alone and in the rerun). Docs: `domainEntities.md`, `domain-entities.puml`, the tutorial
+    and framework-vs-app entity lists.
 - **Order in track B** (corrected by review 11 F6): B0 first, then B5
   (small, visible; reads the price files directly and needs no export
   file, XF P6); with the full export B1, B2, B7 and B6; then B3 (needs

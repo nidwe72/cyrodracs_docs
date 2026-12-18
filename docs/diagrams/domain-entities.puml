@@ -75,6 +75,9 @@ class CameraLensModel {
   groups : Integer
   design : String
   imageCircleMm : Double
+  summary : String
+  description : String [4000]
+  milestoneReason : String [1000]
   note : String
   fromEarliest : Integer
   fromLatest : Integer
@@ -84,6 +87,22 @@ class CameraLensModel {
   toOngoing : Boolean
   datingCertainty : Certainty
   datingReason : String
+}
+
+class CameraLensModelName {
+  id : Long
+  name : String
+  kind : CameraLensModelNameKind
+  fromYear : Integer
+  toYear : Integer
+  note : String
+}
+
+class CameraLensModelRelation {
+  id : Long
+  kind : CameraLensModelRelationKind
+  certainty : Certainty
+  note : String [1000]
 }
 
 class CameraLensVersion {
@@ -209,6 +228,10 @@ CameraLensMount "*" --> "0..1" ImageFormat : defaultFormat
 CameraLensModel "*" --> "0..1" ImageFormat : format
 CameraLensAdapter "*" --> "1" CameraLensMount : system\n(an adapter system)
 CameraLensAdapter "*" --> "1" CameraLensMount : cameraMount
+CameraLensModelName "*" --> "1" CameraLensModel : model
+CameraLensModelRelation "*" --> "1" CameraLensModel : fromModel\n(copy, licensee, successor)
+CameraLensModelRelation "*" --> "0..1" CameraLensModel : toModel
+CameraLensModelRelation "*" --> "0..1" PhotoEquipmentCompany : toCompany\n(when no model is known)
 CameraLensMarketPrice "*" --> "1" CameraLensModel : model
 CameraLensMarketPrice "*" --> "0..1" Source : source\n(one per web page)
 Camera "*" --> "0..1" CameraLensMount2CameraProducer : cameraLensMount2CameraProducer
