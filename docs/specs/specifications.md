@@ -503,6 +503,49 @@ verified unchanged. `gate.sh full --strict`: backend 434, flutter 97,
 importer 36, UI 173, all 0 failed, 0 skipped. Screenshots: parley
 `work/shots/S2b/` (stored value, menu top, menu end with `SOURCE_KEY_HISTORY`).
 
+**S1 — Done 2026-12-19.** Script folders V/A (T3, D3, R5-Q1, R5-Q2, CQ,
+L1, L3; review 7 ledger findings 1–7). Move map: the historic app scripts
+(all but V0000–V0006 and V0016) plus V0065/V0066 (LB, `Side: app`) moved
+byte-identically with `git mv` to `db/migrations-app/A0007`–`A0066` (59
+files, sha256 unchanged; `db/migrations/` keeps V0000–V0006 and V0016);
+`db/migrations-app/README.md` holds the "old V → new A" mapping (OR) and
+"run only through `apply-migrations.sh`; A0009 checks its ledger row under
+its new name"; mapping note on top of `lenses.md`. `MigrationLedger`:
+`FILE` `([VA])\d{4}`, letter must match the folder, scans both folders,
+`scripts()` keyed by number and throwing on a number found twice,
+`LAST_LEGACY = 66`, `Script.ledgerNames()` (A up to LAST_LEGACY: A or V
+row), `problems()` reports two rows for one file and rows matching no
+file; `MigrationStartupCheck` logs a warning instead of failing on a
+duplicate. Runner (L3): new `tools/apply_migrations.py`, called by the
+now thin `tools/apply-migrations.sh`: same rule incl. `--check`; refuses
+before running anything (exit 4) on rows matching no file, two rows for
+one file, a wrong letter or a number twice; writes `V<n>` for legacy
+`.sql` files (L1); after a legacy `.py` accepts `V<n>` or `A<n>` and
+renames `A0009` → `V0009`; reads `LAST_LEGACY` from `MigrationLedger.java`.
+`MigrationsAppliedTest` (7 tests): letters per folder, no number twice,
+side marker within 3 lines above LAST_LEGACY (none yet), snapshot ledger
+rule (no A row ≤ LAST_LEGACY, every A file ≤ LAST_LEGACY has its V row, no
+V row above), runner prints the same LAST_LEGACY and finds the test DB
+with 0 pending. `__pycache__` (8 `.pyc`) deleted and excluded from the jar
+(`pom.xml` resources). Live references: importer tests (`helpers.py`,
+`test_import.py` paths; `'V0039'` stays), `run.sh` `max(substr(version, 2))`,
+`snapshot.txt`. No DB written: both DB sha256 equal the start record, `--check`
+0 pending on both. Proof (`./mvnw clean` first; a stale `V0007` in
+`target/classes` makes `MigrationsAppliedTest` fail with "found twice"):
+scratch copies of the dev backups `pre_V0009`, `pre_V0017`, `pre_V0051`
+replayed to head with the new runner: schema (122 statements), 49 tables,
+134,094 rows and the ledger (67 rows, all V names) identical to the dev DB,
+`source_key_history` equal without `changed_at`; the `pre_V0009` run
+renamed `A0009` → `V0009`. Negative cases on dev DB copies, all refused
+before running anything and the copies unchanged: N1 no legacy rule, N2 a
+stray row `V0099`, N3 rows `V0013` and `A0013`, N4 a stale `V0007` file next
+to `A0007`. Docs: `dev/howtos.md` (folders in use, runner section),
+`admin/setup.md` (backup names), `dev/testing.md` (run.sh line),
+`dev/workflows/app-start.md`, `testing.md`. `gate.sh full --strict`: backend 438, flutter 97,
+importer 36, UI 173, all 0 failed, 0 skipped; UI `backend.log` "up to
+date (67 scripts)". No screenshot
+(nothing visible changed).
+
 ### ✅ UI tests (Playwright for Java)
 
 - **Done 2026-12-11** (`testing.md`): repo `photracs_tests_ui` with 17

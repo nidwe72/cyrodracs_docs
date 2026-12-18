@@ -8,6 +8,16 @@ status_note: "lens model update decided 2026-12-16, being built (L18; phase plan
 
 # Lenses Specification
 
+```{note}
+**Script names (since separation phase S1, 2026-12-19):** the migration
+scripts named below as `V0007`–`V0066` (except the framework script `V0016`)
+are application scripts now: they moved unchanged to
+`cyrodracs/src/main/resources/db/migrations-app/` as `A0007`–`A0066`, same
+number, letter `A` instead of `V`. Their ledger rows keep the `V` names. The
+old names in this spec are history and stay; the folder's `README.md` maps
+each one.
+```
+
 ## L1 Goal and scope
 
 The photo app gets a list view **`lenses`** that shows all lenses with

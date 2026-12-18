@@ -244,8 +244,8 @@ FAIL CameraFormTest.opensStoredValues
 - **No refresh from the dev DB (2026-12-14, framework phase A0b):** the
   snapshot was first a copy of the dev DB (`snapshot.txt` records that
   origin). Since A0b both databases change only through the numbered
-  migration scripts (`cyrodracs/src/main/resources/db/migrations/`,
-  applied with `cyrodracs/tools/apply-migrations.sh` to dev and the
+  migration scripts (`cyrodracs/src/main/resources/db/migrations/` and,
+  since separation phase S1, `db/migrations-app/`, applied with `cyrodracs/tools/apply-migrations.sh` to dev and the
   snapshot); the ledger table `db_migration` records them, and
   `MigrationsAppliedTest` fails when the snapshot lags. `run.sh` prints
   the snapshot's migration head; `cyrodracs/tools/config-diff.sh`

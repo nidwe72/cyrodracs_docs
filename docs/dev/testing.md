@@ -23,9 +23,9 @@ covers:
     - testkit/src/main/java/cyrodracs/testkit
     - suite/src/test/java/photracs/tests/ui
 verified:
-  cyrodracs: a2990ac
+  cyrodracs: b253707
   cyrodracs_frontend: 08389b4
-  photracs_tests_ui: 6c683e5
+  photracs_tests_ui: c1ed66a
 ---
 
 # Testing
@@ -183,7 +183,7 @@ apply it to a copy of the snapshot, then run the tests against that copy.
 The output is a few lines:
 
 ```text
-UI tests  snapshot migrations V0006 (64fc663820a4)  backend 0d7e670  frontend b67c844
+UI tests  snapshot migrations 0066 (8bd0bb3e2666)  backend 0d7e670  frontend b67c844
 PASS 27  FAIL 0  SKIP 0   58 s
 ```
 

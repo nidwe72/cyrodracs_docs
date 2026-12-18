@@ -16,8 +16,8 @@ covers:
     - lib/graphql_client.dart
     - lib/home_page.dart
 verified:
-  cyrodracs: 6d52b02
-  cyrodracs_frontend: b3ac393
+  cyrodracs: b253707
+  cyrodracs_frontend: 08389b4
 ---
 
 # Setup and operation
@@ -244,7 +244,7 @@ tools/apply-migrations.sh ../cyrodracs_db/appConfig.db           # applies the p
 ```
 
 This works for every backup that has the ledger table `db_migration`
-(every backup the apply script made, `…_pre_V<nnnn>.db`, and every newer
+(every backup the apply script made, `…_pre_V<nnnn>.db` or `…_pre_A<nnnn>.db`, and every newer
 `backup.sh` copy). The older `appConfig_…` backups from before the ledger
 existed, and the `test_…` files, have no ledger and cannot be brought
 forward this way: the apply script would try to run every script from the

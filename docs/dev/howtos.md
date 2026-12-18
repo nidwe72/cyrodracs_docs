@@ -4,6 +4,7 @@ covers:
     - src/main/java/sciens/cyrodracs/migration/MigrationLedger.java
     - src/main/java/sciens/cyrodracs/migration/MigrationStartupCheck.java
     - tools/apply-migrations.sh
+    - tools/apply_migrations.py
     - tools/config-diff.sh
     - src/main/java/sciens/cyrodracs/camera/CameraLensMount.java
     - src/main/java/sciens/cyrodracs/camera/CameraLensMountRepository.java
@@ -45,7 +46,7 @@ covers:
     - lib/app_config_editor/app_config_service.dart
     - lib/app_config_editor/expression_editor_dialog.dart
 verified:
-  cyrodracs: a2990ac
+  cyrodracs: b253707
   cyrodracs_frontend: 08389b4
 ---
 
@@ -540,12 +541,16 @@ Scripts come in two sets that share **one number sequence**:
 - On a database that is behind, the scripts of both folders run **in
   number order**, mixed: a framework script runs between the application
   scripts before and after it.
-- Today all scripts are still in `db/migrations/` with a `V` name,
-  including the application scripts; the application folder
-  `db/migrations-app/` comes with the framework/application separation
-  (`specifications.md`, "Framework / application separation"). Until then
-  write every new script into `db/migrations/` as `V<nnnn>`, and follow the
-  rules below, so it can move without a change.
+- A file's letter must match its folder (`V` only in `db/migrations/`,
+  `A` only in `db/migrations-app/`). A number found twice, also a stale
+  copy in `target/classes` after a script was moved (run `./mvnw clean`),
+  stops the apply script and makes {cls}`MigrationLedger` fail.
+- The application scripts up to `0066` were written as `V` scripts and
+  later moved unchanged into `db/migrations-app/`; the folder's `README.md`
+  maps each old `V` name to its file. Run them only through the apply
+  script, never by hand: their own "already applied" checks look for the
+  old `V` names (and `A0009`, which takes its name from its file, for
+  `A0009`), while only the apply script knows both.
 
 ### Rules for a new script
 
@@ -612,13 +617,26 @@ Scripts come in two sets that share **one number sequence**:
    sqlite3 ../photracs_tests_ui/snapshot/photracs.db VACUUM   # keeps the committed file small
    ```
 
-   The script backs the database up first (`cyrodracs_db/backups/…_pre_V<nnnn>.db`),
-   runs every pending script in version order, records each in the ledger
+   The script backs the database up first (`cyrodracs_db/backups/…_pre_<V|A><nnnn>.db`),
+   runs every pending script of both folders in number order, records each in the ledger
    table `db_migration(version, name, sha256, applied_at)`, and stops when
    an applied script was edited. `--check` lists applied and pending
    scripts and changes no migration, but it does create the ledger table
    when the database has none; it exits with 0 also when scripts are
-   pending, so read its last line (`0 pending`).
+   pending, so read its last line (`0 pending`). A ledger row that matches
+   no script, or two rows that count for one script, stop it before it runs
+   anything (exit 4).
+
+   `tools/apply-migrations.sh` only checks that `sqlite3` and `python3`
+   are there and calls the helper `tools/apply_migrations.py`, which holds
+   the rule: it reads `LAST_LEGACY` from `MigrationLedger.java` (the test
+   `MigrationsAppliedTest` checks that both agree and that the helper finds
+   the test database up to date), runs a `.sql` script with
+   `sqlite3 -bail` in one transaction with its ledger row, runs a `.py`
+   script as `python3 <script> <db>` and checks that it wrote its row. For
+   a number up to `LAST_LEGACY` the row is always written as `V<nnnn>`; a
+   `.py` script that wrote `A<nnnn>` there gets its row renamed right
+   after.
 4. **Check:** `tools/config-diff.sh` (dev vs snapshot, report only) and
    `./mvnw test`: `MigrationsAppliedTest` fails when the snapshot
    lags behind the scripts or a script was edited. At startup the backend

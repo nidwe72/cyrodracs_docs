@@ -25,7 +25,7 @@ covers:
     - lib/app_config_editor/app_config_service.dart
     - lib/models/app_config_node.dart
 verified:
-  cyrodracs: a2990ac
+  cyrodracs: b253707
   cyrodracs_frontend: 08389b4
 ---
 
@@ -118,7 +118,8 @@ enum, and the Java type behind it.
   come from migration scripts (`V0001__editable_alignment.sql`; see
   {doc}`../howtos`, "Write and apply a database migration"). At the end of
   the start `MigrationStartupCheck` logs whether the database has every
-  script applied.
+  script of both script folders applied (or a warning, also when a script
+  number is found twice).
 - `seedDefaultRootIfAbsent()` creates a root node of type {cls}`AppConfig` with
   code `default` if `app_config_object` is completely empty.
 
