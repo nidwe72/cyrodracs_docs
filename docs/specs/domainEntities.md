@@ -156,7 +156,7 @@ its names over time are `CompanyName` rows, its relations to other
 companies `CompanyRelation` rows. 325 companies from the lens source (lens
 phase L2, migration V0009), the company "unknown" (V0036) and 123 companies
 of the full knowhowAi export that photracs did not have (V0049, lens model
-update B6; 449 in all). The company form shows the note, the name history,
+update B6) and 5 of its corrected v2 (V0054, B6b; 454 in all). The company form shows the note, the name history,
 the roles, the relations both ways and the brand ownerships (V0050).
 
 | Field       | Type    | Column       | Description                                          |
@@ -174,10 +174,11 @@ the roles, the relations both ways and the brand ownerships (V0050).
 ### CompanyRelation
 
 A relation between two companies (lenses.md L18.9; decisions MB, RK; since
-V0049, lens model update B6: 312 relations). `company` is the company whose
-source record carries the relation, `otherCompany` the one it names; who
-took over whom is said by the note (the source is not consistent there).
-The two differ (table CHECK, form rule `companyRelationOtherValid`). Shown
+V0049, lens model update B6; 313 relations since the export v2, V0054, B6b).
+When `directed` is true, `company` acts on `otherCompany` (TAKEOVER buyer →
+bought, SPIN_OFF parent → new firm, CONTRACT client → builder, DISTRIBUTION
+distributor → maker; decision RDR, L18.33); MERGER and PARTNER have no
+direction (`directed` false). The two differ (table CHECK, form rule `companyRelationOtherValid`). Shown
 in the tables `relations` (parent `company`) and `relationsTo` (parent
 `otherCompany`) of the company form (row form `companyRelationForm`, V0050).
 
@@ -190,13 +191,15 @@ in the tables `relations` (parent `company`) and `relationsTo` (parent
 | fromYear, toYear | Integer           | from_year, to_year | Years of the relation                     |
 | certainty    | Certainty             | certainty        | NOT NULL, default `UNKNOWN`                 |
 | note         | String                | note             | Up to 1000                                  |
+| directed     | Boolean               | directed         | NOT NULL, default false: `company` acts on `otherCompany` (V0054); checkbox on the form, column Directed in both tables (V0055) |
 
 **Table:** `COMPANY_RELATION`
 
 ### Brand
 
 A brand that is a pure label, not a company of its own (lenses.md L18.9;
-decisions WM, MB, PB, BR; since V0049: one brand, Voigtländer). Trade
+decisions WM, MB, PB, BR; since V0049: Voigtländer; since V0054, B6b:
+also Contax, Kodak, Miranda, Rollei). Trade
 brands such as Vivitar stay companies and producers (BR). Brands list
 `brands` in the menu group Companies, form `brandForm` with the table
 `ownerships` (V0050).

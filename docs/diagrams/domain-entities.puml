@@ -19,6 +19,7 @@ class CompanyRelation {
   toYear : Integer
   certainty : Certainty
   note : String [1000]
+  directed : Boolean
 }
 
 class Brand {

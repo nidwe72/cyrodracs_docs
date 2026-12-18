@@ -3,7 +3,7 @@ area: configuration-model
 status: done
 shipped: 2026-12-18
 topic: "Lenses: companies with roles and name history, lens models, one lens per mount, one-time migration"
-status_note: "lens model update decided 2026-12-16, being built (L18; phase plan L18.19): R0 dev test rows removed 2026-12-17 (V0022); P1 safety net tests 2026-12-17; A0 menu groups 2026-12-17 (V0023); A1a mount kinds and application area 2026-12-17 (V0024); A1b mount and lens screens 2026-12-17 (V0025); A2a one certainty list on the lens 2026-12-17 (V0026); A2b model dating fields and data 2026-12-17 (V0027, R1 answer Q1 applied); A2c model dating on the form, lists and caption 2026-12-17 (V0028); A2d model year, year_to and doubtful dropped 2026-12-17 (V0029); A3a-1 versions and generations, schema and data 2026-12-17 (V0030); A3a-2 versions and generations on the screens 2026-12-17 (V0031); A3b-1 focal and aperture on the lens, lens key on version, mount, generation, focal and area 2026-12-17 (V0032, FK2); A3b-2 focal and aperture on the lens form and list, gone from the model form and list 2026-12-17 (V0033); A3c-1 model focal fields and focal / aperture text dropped 2026-12-17 (V0034, FT); A3c-2 lens model link dropped, lenses added in the version form, read-only lens overview on the model form, no add button on the lenses list 2026-12-17 (V0035, IL, VS); A4a shutter tables, company unknown with the shutter-producer role, the unknown shutter and 625 option rows 2026-12-17 (V0036, USP, SR); A4b shutter screens (option table on Shutter lenses, Shutters list with sizes, shutter-producer role on the company form) 2026-12-17 (V0037), track A done; B0 export importer (tools/importer), Source and SourceKeyHistory (V0039, applied by the user with the backend stopped), pilot import clean on a DB copy 2026-12-17; B5 market prices 2026-12-17 (V0040: 3,766 prices, 3,765 thelensdb sources, 111 skipped; V0041: price table on the model form, Sources list); B1 dating details and new models 2026-12-18 (full export snapshot; V0042: the export dating on all models, 210 new models with version /v1; V0043: the eight dating fields on the lens and its form instead of from_year / to_year); B2 real mounts, generations, formats 2026-12-18 (V0044: 109 market prices of the new models; V0045: 34 image formats, 5 Fuji mounts, kinds of Visoflex, Mamiya C, Ricoh GXR, the generations of Leica R and Nikon F, adapter table, mount kind NOT NULL; V0046: thread size, default format, note and adapters on the mount form, format and image circle on the model form, Image Formats list); B7 names, model texts and model relations 2026-12-18 (V0047: summary on all 7,999 models, description, the English note of the source notes, milestone reasons, 579 names, 419 model relations incl. 295 SUCCESSOR; V0048: texts, name and relation tables on the model form); B6 companies, brands, builders 2026-12-18 (V0049: 123 new companies, 312 company relations, rare relation kinds as company notes, the brand Voigtländer with 3 ownerships, 321 builders; V0050: note, relations both ways and brand ownerships on the company form, Brands list, sold under and builders on the model form), B-Run 2 done; B3 versions, lenses, lens facts 2026-12-18 (V0051: 9,252 versions, 14,049 lenses, 11,281 of them updated in place, no MV merge, 113 RANGE models split by the export, filter systems, hoods, focus drives, lens notes, order codes, prices when new; V0052: facts and tables on the version and lens forms, converter factor, Master data group); B4 shutter options 2026-12-18 (V0053: 6 shutters of Deckel, Copal and Gauthier with 25 sizes, 99 lenses with a named shutter, 833 options); step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
+status_note: "lens model update decided 2026-12-16, being built (L18; phase plan L18.19): R0 dev test rows removed 2026-12-17 (V0022); P1 safety net tests 2026-12-17; A0 menu groups 2026-12-17 (V0023); A1a mount kinds and application area 2026-12-17 (V0024); A1b mount and lens screens 2026-12-17 (V0025); A2a one certainty list on the lens 2026-12-17 (V0026); A2b model dating fields and data 2026-12-17 (V0027, R1 answer Q1 applied); A2c model dating on the form, lists and caption 2026-12-17 (V0028); A2d model year, year_to and doubtful dropped 2026-12-17 (V0029); A3a-1 versions and generations, schema and data 2026-12-17 (V0030); A3a-2 versions and generations on the screens 2026-12-17 (V0031); A3b-1 focal and aperture on the lens, lens key on version, mount, generation, focal and area 2026-12-17 (V0032, FK2); A3b-2 focal and aperture on the lens form and list, gone from the model form and list 2026-12-17 (V0033); A3c-1 model focal fields and focal / aperture text dropped 2026-12-17 (V0034, FT); A3c-2 lens model link dropped, lenses added in the version form, read-only lens overview on the model form, no add button on the lenses list 2026-12-17 (V0035, IL, VS); A4a shutter tables, company unknown with the shutter-producer role, the unknown shutter and 625 option rows 2026-12-17 (V0036, USP, SR); A4b shutter screens (option table on Shutter lenses, Shutters list with sizes, shutter-producer role on the company form) 2026-12-17 (V0037), track A done; B0 export importer (tools/importer), Source and SourceKeyHistory (V0039, applied by the user with the backend stopped), pilot import clean on a DB copy 2026-12-17; B5 market prices 2026-12-17 (V0040: 3,766 prices, 3,765 thelensdb sources, 111 skipped; V0041: price table on the model form, Sources list); B1 dating details and new models 2026-12-18 (full export snapshot; V0042: the export dating on all models, 210 new models with version /v1; V0043: the eight dating fields on the lens and its form instead of from_year / to_year); B2 real mounts, generations, formats 2026-12-18 (V0044: 109 market prices of the new models; V0045: 34 image formats, 5 Fuji mounts, kinds of Visoflex, Mamiya C, Ricoh GXR, the generations of Leica R and Nikon F, adapter table, mount kind NOT NULL; V0046: thread size, default format, note and adapters on the mount form, format and image circle on the model form, Image Formats list); B7 names, model texts and model relations 2026-12-18 (V0047: summary on all 7,999 models, description, the English note of the source notes, milestone reasons, 579 names, 419 model relations incl. 295 SUCCESSOR; V0048: texts, name and relation tables on the model form); B6 companies, brands, builders 2026-12-18 (V0049: 123 new companies, 312 company relations, rare relation kinds as company notes, the brand Voigtländer with 3 ownerships, 321 builders; V0050: note, relations both ways and brand ownerships on the company form, Brands list, sold under and builders on the model form), B-Run 2 done; B3 versions, lenses, lens facts 2026-12-18 (V0051: 9,252 versions, 14,049 lenses, 11,281 of them updated in place, no MV merge, 113 RANGE models split by the export, filter systems, hoods, focus drives, lens notes, order codes, prices when new; V0052: facts and tables on the version and lens forms, converter factor, Master data group); B4 shutter options 2026-12-18 (V0053: 6 shutters of Deckel, Copal and Gauthier with 25 sizes, 99 lenses with a named shutter, 833 options); B6b companies and brands of the export v2 2026-12-18 (V0054: relation direction, 80 relations turned round, 6 rebadging relations, 5 new companies, the brands Contax, Kodak, Miranda, Rollei; V0055: Directed on the relation form and tables), B-Run 3 done; step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
 ---
 
 # Lenses Specification
@@ -1954,7 +1954,9 @@ picture in L18.2 stays as it is.
     licence (model relation, L18.11); company relations have no licence
     kind.
 - **Company relations** (decisions MB, RK): `CompanyRelation` with kind,
-  years and certainty. Kinds: TAKEOVER, MERGER, RENAME, CONTRACT,
+  years and certainty; since B6b (RDR, L18.33) with its direction: the
+  company acts on the other company when `directed` is set (TAKEOVER,
+  SPIN_OFF, CONTRACT, DISTRIBUTION), MERGER and PARTNER have none. Kinds: TAKEOVER, MERGER, RENAME, CONTRACT,
   DISTRIBUTION, plus SPIN_OFF and PARTNER (new in RK). Mapping of the
   source kinds: L18.18.
 - Decision MB also asked for "maker vs trade brand" to be computed (a
@@ -4898,6 +4900,120 @@ is a new decision (UR, L18.18). Source counts from L18.18.
     size "unknown · unknown", which is below the window in the list of 26
     sizes, and its open menu made the rest of the class fail; it now chooses
     "Compur · 1", and the class passes (5); no Flutter change.
+- **B6b Done 2026-12-18** (B-Run 3, after B4; corrected export files v2 of
+  `companies.yaml` and `brands.yaml`; open details decided by Claude's
+  recommendation, AU = B, recorded here and in L18.33; the user can
+  overrule them).
+  - **Export v2** (knowhowAi, 2026-12-18; DELIVERY-v2.md): only
+    `companies.yaml` and `brands.yaml` change (the other 12 files are v1's).
+    Copied byte-identical with the delivery note into
+    `cyrodracs/tools/importer/exports/full-2026-12-18-v2/` with its own
+    `SHA256SUMS` (the three lines of knowhowAi's); `full-2026-12-18/` keeps
+    the v1 files unchanged, so V0049's checksum check stays valid and no
+    applied script changes. New in v2: the top-level field
+    `relation_direction` (the record holding a relation is the acting
+    party: TAKEOVER buyer → bought, SPIN_OFF parent → new firm, CONTRACT
+    client → builder, DISTRIBUTION distributor → maker; MERGER and PARTNER
+    without direction), 85 relations turned round, identical duplicates
+    dropped, the 6 rebadging relations as CONTRACT client → builder, the
+    four brands v1 left out.
+  - **Dry run** (copies of the dev DB and the snapshot, the same output;
+    report in the B-Run findings): `companies.yaml` in 215 = stored 99 +
+    skipped 116 (12 records carry only sources), `brands.yaml` in 5 = stored
+    4 + skipped 1 (Voigtländer the same). No rejected record, no dangling
+    reference, no hand edit: companies, names, relations, brands and
+    ownerships are exactly as V0049 left them (pinned by sha256 in V0054;
+    against the end-of-track-A baseline the importer lists the 123
+    companies of V0049 as "new rows", which are B6's own imports).
+  - **Decided here** (RDR in L18.33):
+    - the direction is stored as the order of the two companies plus a flag
+      `company_relation.directed` (boolean, NOT NULL DEFAULT false):
+      true = `company` acts on `otherCompany`; false = no direction
+      (MERGER, PARTNER). The relation form has `directed` as a checkbox
+      after `otherCompany`, and both tables of the company form a column
+      Directed (✓): in `relations` the company acts, in `relationsTo` the
+      other company acts on it;
+    - a relation v2 holds the other way round than photracs is turned round
+      in place (company and other company swapped, id, note and years
+      kept); the flag is set by kind;
+    - 5 photracs relations are one relation that v1 held from both sides
+      (Agfa / Franka 1965, Agfa / Chinon 1980, Gundlach / Manhattan 1902,
+      Ricoh / Pentax 2011, Rollei / Voigtländer 1972; v2 dropped the
+      duplicate): the second row is removed, its note, where different
+      (3), appended to the one kept with " · ". These are import rows of
+      B6 (unchanged since V0049), not user data;
+    - v2 still holds 10 MERGER / PARTNER relations from both sides (e.g.
+      Konica / Minolta 2003, Olympus / Panasonic 2008), each side with its
+      own note: stored as the export gives them (no direction), to merge by
+      hand or in knowhowAi;
+    - the brand note (Miranda: "From 1985 the Miranda brand (then held by
+      the retailer Dixons) was used on cameras built by Cosina.") goes into
+      `brand.note` (the field map gets `note` on brands.yaml);
+    - `maker:emil-busch` has no record in v2 (its relation is now held by
+      Carl Zeiss Jena: Zeiss takes over Emil Busch 1927, turned round): the
+      company is a photracs company from before B6 (id 76, founded 1792),
+      not B6's; it stays (listed here).
+  - **Numbers** (both DBs): 454 companies (+5: Bell International Corp.,
+    JK Imaging, MiNT Camera, Pho-Tak Corp. / United States Camera Corp.
+    (`maker:usc`), Wittnauer), 867 company names (+6); 12 photracs companies
+    got a v2 record only to hold moved relations (e.g. Leitz, Sony,
+    Rodenstock); 313 relations (CONTRACT 138, TAKEOVER 58, PARTNER 52,
+    MERGER 38, DISTRIBUTION 16, SPIN_OFF 11): 227 the same way round (137
+    of them got the flag), 80 turned round, 6 new (Wittnauer → Braun 1957,
+    Sears → USC 1957, Kmart → Ricoh 1967, Kmart → Petri 1974, Bell
+    International → Kowa 1959, Promaster → Chinon 1978), 5 removed; 223
+    directed; 5 brands with 10 ownerships: Voigtländer (3, unchanged),
+    Contax (Carl Zeiss OWNER 1974–, Yashica LICENCE 1974–1983), Kodak
+    (Kodak OWNER 1892–, JK Imaging LICENCE 2013–), Miranda (Orion / Miranda
+    OWNER 1957–1976, the Dixons / Cosina use as note), Rollei (Rollei OWNER
+    1920–, MiNT LICENCE 2024–). The 10 brand licences B6 listed as missing
+    are now in: 4 as brands, 6 as rebadging relations.
+  - **V0054** `V0054__company_relation_direction_and_brands.py`: schema
+    (`company_relation.directed`) and the importer's B6 writer on the two
+    v2 files (export v2 mode); asserts the snapshot sums, the state before
+    (counts, three digests), the counts, review kinds, skip reasons and
+    change summary, the old companies unchanged, the new ones, relations by
+    kind and direction, only the 10 MERGER / PARTNER pairs held twice, the 6
+    rebadging relations, Zeiss Jena / Emil Busch and Rollei / Voigtländer
+    turned round, Emil Busch kept, the brands with their ownerships and
+    note, the NOT NULL (rolled-back savepoint), foreign key and integrity
+    checks.
+  - **V0055** `V0055__company_relation_direction_screens.py` (Db helper
+    copied): `companyRelationForm` gets `directed` (CHECKBOX) after
+    `otherCompany`; the tables `relations` and `relationsTo` of
+    `companyForm` get the column Directed after Other company / Company. 10
+    rows inserted, 45 moved, the same on both DBs.
+  - Dry runs, then `tools/apply-migrations.sh` on both DBs with the backend
+    stopped (backups `cyrodracs_db/backups/*_20261218_071304_pre_V0054.db`);
+    same output on both.
+  - Java: `CompanyRelation.directed` (GraphQL schema regenerated). Importer:
+    B6 writer in export v2 mode (`relation_direction` present):
+    `store.place_company_relation` (same / direction set / turned round /
+    stored), `DIRECTED_RELATION_KINDS`, `_relations_not_in_v2` (a relation
+    held from both sides removed with its note kept, any other listed and
+    kept), the brand note; field map: `relation_direction` (top level) and
+    the brand `note` to B6. Tests: importer 33 (new B6b test: a relation
+    turned round, one given its direction, a new one, a duplicate removed
+    with its note kept, an undirected pair kept, a new brand with its note,
+    a second run stores nothing); backend `LensCompaniesAndBrandsTest` (the
+    direction by kind, the rebadging relations, Rollei / Voigtländer once,
+    Emil Busch kept, the five brands, Contax's owners, the Directed column
+    and checkbox, a directed relation saved), pinned `LensDataTest`,
+    `LensConfigurationTest`, `YearRulesTest`; UI `CompaniesAndBrandsTest`
+    (Vivitar's CONTRACT with Tokina directed, Hanimex's takeover of Vivitar
+    in the "named by" table, 5 brands, Contax with Carl Zeiss and Yashica;
+    with `B6_SCREENSHOTS` also `b6b-*.png`), `BooleanCellsTest` comment.
+    Docs: `domainEntities.md`, `domain-entities.puml`. Checks: importer 33
+    tests, backend 400 (1 skipped), UI 137 passed (also the B4 test fix in
+    a full run); no Flutter change.
+  - **B-Run 3 end** (B3, B4, B6b, all 2026-12-18; V0051–V0055): the full
+    export is in for versions, lenses, lens facts, shutters and shutter
+    options, and the corrected companies and brands with directed
+    relations; open for the user: the 682 models whose dating is not the
+    span of their versions (YK), the 10 MERGER / PARTNER pairs held from both
+    sides, the `$3,9955` price and the Apo-Summicron-R 90 SUCCESSOR (B5, B7
+    notes); next is B-Run 4 (B8 constructions and patents, B9 setup data,
+    B10 lines).
 - **Order in track B** (corrected by review 11 F6): B0 first, then B5
   (small, visible; reads the price files directly and needs no export
   file, XF P6); with the full export B1, B2, B7 and B6; then B3 (needs
@@ -6015,3 +6131,16 @@ overrule each one.
   shutter record certainty and note are not stored. SR's "about 400" is
   corrected: 731 options stay on the unknown size, 99 lenses get a named
   shutter.
+- **RDR** (B6b, 2026-12-18): the direction of a company relation (export
+  v2, `relation_direction`) is stored as the order of the two companies
+  plus the flag `company_relation.directed` (true: `company` acts on
+  `otherCompany`; set for TAKEOVER, SPIN_OFF, CONTRACT, DISTRIBUTION, not
+  for MERGER and PARTNER), shown as a checkbox on the relation form and a
+  column Directed in both tables of the company form. A flag instead of a
+  rule by kind, so a relation entered by hand can say "direction not
+  known". Relations B6 stored the other way round are turned round in
+  place (id, years, note kept); a relation v1 held from both sides is kept
+  once, the other row's different note appended; the 10 MERGER / PARTNER
+  pairs v2 still holds from both sides are kept as the export gives them.
+  The v2 files are a snapshot of their own (`full-2026-12-18-v2/`), so the
+  v1 snapshot that V0049 checks stays as it was.

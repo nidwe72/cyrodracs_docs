@@ -9,7 +9,7 @@ covers:
     - lib/home_page.dart
     - lib/admin/admin_tab.dart
 verified:
-  cyrodracs: 078fdf6
+  cyrodracs: cb24c7f
   cyrodracs_frontend: 104b974
 ---
 
