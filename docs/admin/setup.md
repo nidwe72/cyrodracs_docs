@@ -3,6 +3,7 @@ covers:
   cyrodracs:
     - src/main/resources/application.properties
     - src/test/resources/application.properties
+    - src/main/java/sciens/cyrodracs/appconfig/EntityTypeRegistry.java
     - src/main/java/sciens/cyrodracs/bootstrap/BootstrapDataSourceConfig.java
     - src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTypeSeeder.java
     - src/main/java/sciens/cyrodracs/graphql/CorsConfig.java
@@ -15,7 +16,7 @@ covers:
     - lib/graphql_client.dart
     - lib/home_page.dart
 verified:
-  cyrodracs: 69019a5
+  cyrodracs: e54930d
   cyrodracs_frontend: b3ac393
 ---
 
@@ -117,15 +118,26 @@ dialect is set to SQLite in `application.properties`.
 ## Settings
 
 Besides the database paths, `cyrodracs/src/main/resources/application.properties`
-holds the application's name:
+holds the application's name and its model package:
 
 ```properties
 cyrodracs.app.name=photracs
+cyrodracs.app.model-package=sciens.cyrodracs.camera
 ```
 
-The web app shows this name in its app bar and browser tab (the backend
+The web app shows the name in its app bar and browser tab (the backend
 serves it through the GraphQL query `appInfo`). Without the setting the name
-is `cyrodracs`. A change takes effect at the next backend start.
+is `cyrodracs`.
+
+`cyrodracs.app.model-package` names the Java package (sub-packages included)
+whose JPA entities are the application's entity types. The backend does not
+start without it, or when the package holds no entity. Today the framework
+still takes the list of entity types from the enum {cls}`DataFormEntityType`; a
+test checks that both agree.
+
+The test settings `cyrodracs/src/test/resources/application.properties`
+repeat both lines: the backend tests read only that file. A change takes
+effect at the next backend start.
 
 ### Development and test databases
 

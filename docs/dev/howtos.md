@@ -8,6 +8,7 @@ covers:
     - src/main/java/sciens/cyrodracs/camera/CameraLensMount.java
     - src/main/java/sciens/cyrodracs/camera/CameraLensMountRepository.java
     - src/main/java/sciens/cyrodracs/appconfig/DataFormEntityType.java
+    - src/main/java/sciens/cyrodracs/appconfig/EntityTypeRegistry.java
     - src/main/java/sciens/cyrodracs/appconfig/DataFormElementType.java
     - src/main/java/sciens/cyrodracs/appconfig/InjectableBaseClass.java
     - src/main/java/sciens/cyrodracs/appconfig/EntityOption.java
@@ -44,7 +45,7 @@ covers:
     - lib/app_config_editor/app_config_service.dart
     - lib/app_config_editor/expression_editor_dialog.dart
 verified:
-  cyrodracs: 69019a5
+  cyrodracs: e54930d
   cyrodracs_frontend: b3ac393
 ---
 
@@ -156,6 +157,17 @@ Name the constant after the class's simple name in SCREAMING_SNAKE_CASE
 (`CameraLensMount2CameraProducer` → `CAMERA_LENS_MOUNT_2_CAMERA_PRODUCER`).
 `CompileCheckService.toPascalCase` turns the constant back into the class
 name when it checks expression code.
+
+The constant must also match the class's `@Table` name.
+{cls}`EntityTypeRegistry` finds every JPA entity in the package named by the
+setting `cyrodracs.app.model-package` (sub-packages included) and derives the
+same name from the class name: upper case, with an underscore between a
+lower-case letter or digit and an upper-case letter, and between a letter
+and a digit. `EntityTypeRegistryTest` fails until the enum and the entities
+of that package agree exactly, so an entity class there without a constant
+(or a constant without a class) is caught by the backend tests. Nothing else
+uses the registry yet; it is the first step towards finding entity classes
+without the enum.
 
 ### 3. Add the value to the configuration editor
 

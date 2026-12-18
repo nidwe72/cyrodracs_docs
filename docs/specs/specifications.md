@@ -414,6 +414,29 @@ names, app name), `reference/graphql.md`, schema snapshot. `gate.sh full
 skipped (first run red only on this note's page names, fixed; docs check
 rerun green). Screenshots: parley `work/shots/S4a/`.
 
+**S2a1 — Done 2026-12-18.** Entity-type registry beside the enum (T1,
+Q1, R5-QB, SK, EK). Backend: new `appconfig/EntityTypeRegistry`
+(`@Component`) built from `EntityManagerFactory.getMetamodel().getEntities()`,
+filtered by the setting `cyrodracs.app.model-package` (sub-packages
+included); name rule `nameFor` (underscore at lower/digit→upper and
+letter→digit); `names()` sorted, `classOf`, `nameOf`, `contains`,
+`modelPackage()`; fails at start on a duplicate name, an empty setting or a
+package without entities. Setting `cyrodracs.app.model-package=sciens.cyrodracs.camera`
+in main and test `application.properties`. EK: `SOURCE_KEY_HISTORY` added to
+`DataFormEntityType` (45 constants) and to `reference/descriptions.yaml`;
+the schema snapshot gains the enum value. `EntityTypeRegistryTest` (6
+tests): registry names = enum names (45), every constant maps to the same
+class both ways, derived name = `@Table` name for all 45, framework entities
+are not entity types, name rule. Nothing uses the registry yet (S2a2). The
+editor's `_kEntityValues` still lacks `SOURCE_KEY_HISTORY` until S2b.
+Docs: `admin/setup.md` (setting, test file repeats it),
+`dev/architecture.md` and `dev/framework-vs-app.md` name the registry,
+`dev/howtos.md` (constant must match `@Table`, the test catches a
+mismatch), `dev/workflows/app-start.md`, `admin/tutorial.md` (list of
+entity types); the other STALE pages re-read and verified unchanged.
+`gate.sh full --strict`: backend 429, flutter 93, importer 36, UI 172, all
+0 failed, 0 skipped. No screenshot (nothing visible changed).
+
 ### ✅ UI tests (Playwright for Java)
 
 - **Done 2026-12-11** (`testing.md`): repo `photracs_tests_ui` with 17

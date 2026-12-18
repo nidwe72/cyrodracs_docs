@@ -2,6 +2,7 @@
 covers:
   cyrodracs:
     - src/main/resources/application.properties
+    - src/main/java/sciens/cyrodracs/appconfig/EntityTypeRegistry.java
     - src/main/java/sciens/cyrodracs/bootstrap/BootstrapDataSourceConfig.java
     - src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTypeSeeder.java
     - src/main/java/sciens/cyrodracs/appconfig/AppConfigStore.java
@@ -24,7 +25,7 @@ covers:
     - lib/app_config_editor/app_config_service.dart
     - lib/models/app_config_node.dart
 verified:
-  cyrodracs: 69019a5
+  cyrodracs: e54930d
   cyrodracs_frontend: b3ac393
 ---
 
@@ -332,6 +333,7 @@ From here, a double-click on an entry opens the view, see
 | Path of the bootstrap database | `cyrodracs/src/main/resources/application.properties` (`app.bootstrap.path`, `app.default-db.url`) |
 | Bootstrap database, data source | `BootstrapDataSourceConfig.dataSource`, `ensureBootstrapDbExists` |
 | Configuration types, empty root | `AppConfigTypeSeeder.seedTypes`, `seedDefaultRootIfAbsent` |
+| Entity types of the application's model package (setting `cyrodracs.app.model-package`; built at start, the backend stops if the package is missing or empty; not used by the services yet) | {cls}`EntityTypeRegistry` |
 | Configuration in memory, reload | `AppConfigStore.load`, `reload`, `swap`, `getAppConfig`, `getIssues`, `getVersion` |
 | Rows → {cls}`AppConfig` objects, load problems | `AppConfigTreeBuilder.build` (`BuildContext`), {cls}`ConfigIssue` |
 | Integrity warnings | `ConfigIntegrityChecker.check` |
