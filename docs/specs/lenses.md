@@ -3,7 +3,7 @@ area: configuration-model
 status: done
 shipped: 2026-12-18
 topic: "Lenses: companies with roles and name history, lens models, one lens per mount, one-time migration"
-status_note: "lens model update decided 2026-12-16, being built (L18; phase plan L18.19): R0 dev test rows removed 2026-12-17 (V0022); P1 safety net tests 2026-12-17; A0 menu groups 2026-12-17 (V0023); A1a mount kinds and application area 2026-12-17 (V0024); A1b mount and lens screens 2026-12-17 (V0025); A2a one certainty list on the lens 2026-12-17 (V0026); A2b model dating fields and data 2026-12-17 (V0027, R1 answer Q1 applied); A2c model dating on the form, lists and caption 2026-12-17 (V0028); A2d model year, year_to and doubtful dropped 2026-12-17 (V0029); A3a-1 versions and generations, schema and data 2026-12-17 (V0030); A3a-2 versions and generations on the screens 2026-12-17 (V0031); A3b-1 focal and aperture on the lens, lens key on version, mount, generation, focal and area 2026-12-17 (V0032, FK2); A3b-2 focal and aperture on the lens form and list, gone from the model form and list 2026-12-17 (V0033); A3c-1 model focal fields and focal / aperture text dropped 2026-12-17 (V0034, FT); A3c-2 lens model link dropped, lenses added in the version form, read-only lens overview on the model form, no add button on the lenses list 2026-12-17 (V0035, IL, VS); A4a shutter tables, company unknown with the shutter-producer role, the unknown shutter and 625 option rows 2026-12-17 (V0036, USP, SR); A4b shutter screens (option table on Shutter lenses, Shutters list with sizes, shutter-producer role on the company form) 2026-12-17 (V0037), track A done; B0 export importer (tools/importer), Source and SourceKeyHistory (V0039, applied by the user with the backend stopped), pilot import clean on a DB copy 2026-12-17; B5 market prices 2026-12-17 (V0040: 3,766 prices, 3,765 thelensdb sources, 111 skipped; V0041: price table on the model form, Sources list); B1 dating details and new models 2026-12-18 (full export snapshot; V0042: the export dating on all models, 210 new models with version /v1; V0043: the eight dating fields on the lens and its form instead of from_year / to_year); B2 real mounts, generations, formats 2026-12-18 (V0044: 109 market prices of the new models; V0045: 34 image formats, 5 Fuji mounts, kinds of Visoflex, Mamiya C, Ricoh GXR, the generations of Leica R and Nikon F, adapter table, mount kind NOT NULL; V0046: thread size, default format, note and adapters on the mount form, format and image circle on the model form, Image Formats list); B7 names, model texts and model relations 2026-12-18 (V0047: summary on all 7,999 models, description, the English note of the source notes, milestone reasons, 579 names, 419 model relations incl. 295 SUCCESSOR; V0048: texts, name and relation tables on the model form); B6 companies, brands, builders 2026-12-18 (V0049: 123 new companies, 312 company relations, rare relation kinds as company notes, the brand Voigtländer with 3 ownerships, 321 builders; V0050: note, relations both ways and brand ownerships on the company form, Brands list, sold under and builders on the model form), B-Run 2 done; B3 versions, lenses, lens facts 2026-12-18 (V0051: 9,252 versions, 14,049 lenses, 11,281 of them updated in place, no MV merge, 113 RANGE models split by the export, filter systems, hoods, focus drives, lens notes, order codes, prices when new; V0052: facts and tables on the version and lens forms, converter factor, Master data group); B4 shutter options 2026-12-18 (V0053: 6 shutters of Deckel, Copal and Gauthier with 25 sizes, 99 lenses with a named shutter, 833 options); B6b companies and brands of the export v2 2026-12-18 (V0054: relation direction, 80 relations turned round, 6 rebadging relations, 5 new companies, the brands Contax, Kodak, Miranda, Rollei; V0055: Directed on the relation form and tables), B-Run 3 done; B8 constructions, types, features, patents 2026-12-18 (V0056: 53 construction types, 1,244 patents, 5,421 constructions with features, patent and model links, 145 bare ones for photracs models, design texts and differing counts kept in notes; V0057: Construction menu group, construction, type, patent and feature forms, the model's constructions table; V0058: model element / group counts and design text dropped, NH); B9 lens setup data 2026-12-18 (V0059: 28,733 surfaces, 9,391 aspheric coefficients, 2,356 zoom positions, 9,430 gaps of the 1,347 design constructions, copied 1:1 from the knowhowAi patents DB by design id, the export has none, SUD; V0060: surfaces and zoom positions on the construction form); step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
+status_note: "lens model update decided 2026-12-16, being built (L18; phase plan L18.19): R0 dev test rows removed 2026-12-17 (V0022); P1 safety net tests 2026-12-17; A0 menu groups 2026-12-17 (V0023); A1a mount kinds and application area 2026-12-17 (V0024); A1b mount and lens screens 2026-12-17 (V0025); A2a one certainty list on the lens 2026-12-17 (V0026); A2b model dating fields and data 2026-12-17 (V0027, R1 answer Q1 applied); A2c model dating on the form, lists and caption 2026-12-17 (V0028); A2d model year, year_to and doubtful dropped 2026-12-17 (V0029); A3a-1 versions and generations, schema and data 2026-12-17 (V0030); A3a-2 versions and generations on the screens 2026-12-17 (V0031); A3b-1 focal and aperture on the lens, lens key on version, mount, generation, focal and area 2026-12-17 (V0032, FK2); A3b-2 focal and aperture on the lens form and list, gone from the model form and list 2026-12-17 (V0033); A3c-1 model focal fields and focal / aperture text dropped 2026-12-17 (V0034, FT); A3c-2 lens model link dropped, lenses added in the version form, read-only lens overview on the model form, no add button on the lenses list 2026-12-17 (V0035, IL, VS); A4a shutter tables, company unknown with the shutter-producer role, the unknown shutter and 625 option rows 2026-12-17 (V0036, USP, SR); A4b shutter screens (option table on Shutter lenses, Shutters list with sizes, shutter-producer role on the company form) 2026-12-17 (V0037), track A done; B0 export importer (tools/importer), Source and SourceKeyHistory (V0039, applied by the user with the backend stopped), pilot import clean on a DB copy 2026-12-17; B5 market prices 2026-12-17 (V0040: 3,766 prices, 3,765 thelensdb sources, 111 skipped; V0041: price table on the model form, Sources list); B1 dating details and new models 2026-12-18 (full export snapshot; V0042: the export dating on all models, 210 new models with version /v1; V0043: the eight dating fields on the lens and its form instead of from_year / to_year); B2 real mounts, generations, formats 2026-12-18 (V0044: 109 market prices of the new models; V0045: 34 image formats, 5 Fuji mounts, kinds of Visoflex, Mamiya C, Ricoh GXR, the generations of Leica R and Nikon F, adapter table, mount kind NOT NULL; V0046: thread size, default format, note and adapters on the mount form, format and image circle on the model form, Image Formats list); B7 names, model texts and model relations 2026-12-18 (V0047: summary on all 7,999 models, description, the English note of the source notes, milestone reasons, 579 names, 419 model relations incl. 295 SUCCESSOR; V0048: texts, name and relation tables on the model form); B6 companies, brands, builders 2026-12-18 (V0049: 123 new companies, 312 company relations, rare relation kinds as company notes, the brand Voigtländer with 3 ownerships, 321 builders; V0050: note, relations both ways and brand ownerships on the company form, Brands list, sold under and builders on the model form), B-Run 2 done; B3 versions, lenses, lens facts 2026-12-18 (V0051: 9,252 versions, 14,049 lenses, 11,281 of them updated in place, no MV merge, 113 RANGE models split by the export, filter systems, hoods, focus drives, lens notes, order codes, prices when new; V0052: facts and tables on the version and lens forms, converter factor, Master data group); B4 shutter options 2026-12-18 (V0053: 6 shutters of Deckel, Copal and Gauthier with 25 sizes, 99 lenses with a named shutter, 833 options); B6b companies and brands of the export v2 2026-12-18 (V0054: relation direction, 80 relations turned round, 6 rebadging relations, 5 new companies, the brands Contax, Kodak, Miranda, Rollei; V0055: Directed on the relation form and tables), B-Run 3 done; B8 constructions, types, features, patents 2026-12-18 (V0056: 53 construction types, 1,244 patents, 5,421 constructions with features, patent and model links, 145 bare ones for photracs models, design texts and differing counts kept in notes; V0057: Construction menu group, construction, type, patent and feature forms, the model's constructions table; V0058: model element / group counts and design text dropped, NH); B9 lens setup data 2026-12-18 (V0059: 28,733 surfaces, 9,391 aspheric coefficients, 2,356 zoom positions, 9,430 gaps of the 1,347 design constructions, copied 1:1 from the knowhowAi patents DB by design id, the export has none, SUD; V0060: surfaces and zoom positions on the construction form); B10 lens lines 2026-12-18 (V0061: 382 lines, 224 SERIES, 130 GROUP, 28 SYSTEM, with 3,154 members, the 143 system lines placed as the export sorted them; V0062: Lens Lines list and form, the model's lines table), B-Run 4 done, track B built up to B10 (B11-B13 later topics); step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
 ---
 
 # Lenses Specification
@@ -1223,11 +1223,21 @@ where they get a real model and an English translation.
 
 ### L18.1 Status and how it was decided
 
-- **Status:** decided, being built. The phase plan and its order are
-  decided (IO, L18.19). Done: R0 (2026-12-17, V0022: the dev test rows
-  removed, no visible change). Nothing else of L18 exists in the code
-  or the databases yet. Implementation starts only on the
-  user's explicit request (L9).
+- **Status** (2026-12-18, end of B-Run 4): built up to B10. Done: R0, P1,
+  track A (A0–A4b, V0022–V0038) and track B B0–B10 (V0039–V0062): the
+  importer, market prices, dating and new models, mounts and formats,
+  names and texts, companies and brands, versions and lenses with their
+  facts, shutter options, constructions and patents, the lens setup data
+  and the lens lines; each phase has its "Done" note in L18.19. **Remains:**
+  B11 (fixed lenses and cameras: after the cameras topic, CS / CM), B12
+  (sources and claims: after the framework record link, L18.21 / CW51B
+  I9), B13 (collection: after B3 and B12, with the camera-key step), and
+  the open points of L18.20 (NX; the form key check on an edit; the empty
+  relay `company` after a focal kind change; delete in the read-only lens
+  overview; pending rows of a hidden table), plus the lists the B-Run
+  notes leave for the user (YK, the MERGER / PARTNER pairs, the NH
+  comparison, LNP). The decisions Claude took under AU are in L18.33;
+  push only on the user's word.
 - **Where:** parley topic `lens-model-update` (project cyrodracs),
   state of round 108, 2026-12-17. The topic started from the
   roadmap entry "Lens model update" in `specifications.md` (added
@@ -5209,6 +5219,83 @@ is a new decision (UR, L18.18). Source counts from L18.18.
     backend 409 (1 skipped), Flutter 89, UI 152 of 155 in the full run (the
     walk-through's three add / delete rows on the new tables, the third a
     follow-on timeout), after the hints `WalkThroughTest` 72 of 72.
+- **B10 Done 2026-12-18** (B-Run 4, its last phase and the end of the
+  autonomous run; open details decided by Claude's recommendation, AU = B,
+  recorded here and in L18.33 as LNP, LNS, LNB; Q2 applied).
+  - **Dry run** (copies of the dev DB and the snapshot, the same output;
+    report in the B-Run findings): `lines.yaml` in 382 = stored 382 + skipped
+    0 (Q2: what the file gives; the spec's 573 lines and 143 `system` lines
+    were counted in the sources before the export sorted them), `lines.yaml
+    system_lines` 143 = 143 placed + 0. No rejected record, no dangling
+    reference (every producer, parent, member and target exists). **Hand
+    edits:** none possible: the tables are new; the models (id, key,
+    producer) are as B8 left them (sha256 pinned, the same in dev and
+    snapshot), and no lens-producer role had to be created.
+  - **Decided here** (LNP, LNS, LNB in L18.33): a member whose model has
+    another producer than the line is stored and listed (6: five Olympus
+    M.Zuiko PRO models in OM Digital's line PRO, the Leitz Super-Angulon-R
+    21 mm in Schneider's line Kleinbild); the `system_lines` need no row of
+    their own: 34 are lines of the file (28 SYSTEM, 6 SERIES), 104 point to a
+    mount and 5 to a Nikon F generation (Pre-AI, AI, AI-S, AF, AF-D), whose
+    lenses are on them since B2 / B3 (XF P3); the 212 bauart lines are no
+    lines (ML): 104 gave their type to the constructions in B8 (correction
+    11), 108 mix several types and give nothing. The 46 line rules give
+    nothing (LKD; the export does not carry them). The line's record
+    certainty is not stored (as B8).
+  - **Numbers** (both DBs): 382 lines (224 SERIES, 130 GROUP, 28 SYSTEM) of
+    66 producers, 220 with a GROUP parent of the same producer (GROUP lines
+    have no parent and no members), 251 with a from year, none with a to
+    year; 3,154 members, 2,517 models in a line (340 in more than one).
+  - **V0061** `V0061__lens_lines.py`: schema (`camera_lens_line` with name,
+    producer, kind CHECK SERIES / SYSTEM / GROUP, parent, from_year,
+    to_year, note, source_key; `camera_lens_line_member` with the unique pair
+    line / model) and the importer's B10 writer on `lines.yaml` and
+    `construction_types.yaml`; asserts the snapshot sums, the models before,
+    the counts, review kinds and change summary, rows per table and per
+    kind, every parent a GROUP line of the same producer, no dangling row,
+    the CHECK and unique pair (rolled-back savepoints), foreign key and
+    integrity checks.
+  - **V0062** `V0062__lens_line_screens.py` (Db helper copied): list
+    `lensLines` "Lens Lines" in the group Lenses after Lens Models (Name,
+    Producer, Kind, Parent, From, To); form `lensLineForm` (producer, name,
+    kind, parent, fromYear / toYear with the rules lensLineFromYearValid /
+    lensLineToYearValid, note; tables `members` with row form
+    `lensLineMemberForm` and `lines`, the lines of a group, read-only); the
+    model form gets the table `lines` (Line, Kind, Parent) after
+    `constructions` (L18.25), builders, relations and market prices move
+    behind it. 162 rows inserted, 70 moved, the same on both DBs.
+  - Dry runs, then `tools/apply-migrations.sh` on both DBs with the backend
+    stopped (backups `cyrodracs_db/backups/*_20261218_0907*_pre_V0061.db`).
+  - Java: `CameraLensLine`, `CameraLensLineMember`, the enum
+    `CameraLensLineKind`, repositories and `DataFormEntityType` entries
+    (frontend `_kEntityValues`, `descriptions.yaml`, GraphQL schema
+    regenerated). Importer: writer B10 (`phase_B10`). Tests: importer 36 (new
+    B10 writer test: a group with a series and its members, a rule kind and
+    a member not in photracs refused, a member of another producer listed,
+    system lines placed or skipped, a second run stores nothing; the B9 test
+    builds its tables only when missing); backend new `LensLinesTest` (counts,
+    the AF-I line, list, forms, the model's lines table, a membership saved),
+    pinned `LensModelFormTest`, `LensVersionScreensTest`, `YearRulesTest`
+    (two year pickers, 764 rule runs), `StoredExpressionsCompileTest` (72);
+    UI new `LensLinesTest` (the AF-I line in the list and its six members,
+    the group "F autofocus" with its four lines, the model's lines table;
+    with `B10_SCREENSHOTS` also `b10-*.png`), `LensListTest` (menu, 29
+    nodes), `WalkThroughTest` (line year hints); testkit `FlutterUi.menuNode`
+    also scrolls up (the menu grew again: once scrolled to its end, Flutter
+    drops the nodes at the top, and opening Lens Models timed out).
+    Docs: `domainEntities.md`, `domain-entities.puml`, entity types in
+    `descriptions.yaml`, tutorial and framework-vs-app, `dev/testing.md`
+    (menuNode). Checks: importer 36, backend 412 (1 skipped), Flutter 89, UI
+    162 of 162 (the first full run had 160 of 162: the menu test's count and
+    the walk-through's Lens Models, fixed as above).
+  - **B-Run 4 end** (B8, B9, B10, all 2026-12-18; V0056–V0062): the full
+    export is in for constructions, types, features and patents, the lens
+    setup data (from the patents DB) and the lens lines; this ends the
+    autonomous run of track B (AU = B). Open for the user: the 22 differing
+    model counts (NH comparison), the 48 merged designs whose own setup is not
+    copied (SUM), the 6 members of another producer (LNP), and the earlier
+    lists (YK, the MERGER / PARTNER pairs); next are B11–B13 with their
+    topics (L18.1 status).
 - **Order in track B** (corrected by review 11 F6): B0 first, then B5
   (small, visible; reads the price files directly and needs no export
   file, XF P6); with the full export B1, B2, B7 and B6; then B3 (needs
@@ -6392,3 +6479,14 @@ overrule each one.
   aperture, field, back focus of the example, the conic convention, the
   German check notes) are not stored: the construction has no field for
   them and LS keeps no calculation results; they stay in `lenses.sqlite`.
+- **LNP** (B10, 2026-12-18): a line member whose model has another producer
+  than the line (6: five Olympus M.Zuiko PRO models in OM Digital's line PRO,
+  the Leitz Super-Angulon-R 21 mm in Schneider's line Kleinbild) is stored as
+  the export gives it and listed: a line may hold a model a partner made.
+- **LNS** (B10, XF P3): the export's `system_lines` need no row: 34 are lines
+  of `lines.yaml`, 104 point to a mount and 5 to a Nikon F generation, whose
+  lenses are on them since B2 / B3; each is counted as placed when its target
+  exists.
+- **LNB** (B10, ML): the 212 bauart lines are no lines: 104 gave their type to
+  the constructions in B8, 108 mix several types and give nothing (one entry
+  on the review list).

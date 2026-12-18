@@ -37,6 +37,19 @@ class BrandOwnership {
   note : String [1000]
 }
 
+class CameraLensLine {
+  id : Long
+  name : String
+  kind : CameraLensLineKind
+  fromYear : Integer
+  toYear : Integer
+  note : String
+}
+
+class CameraLensLineMember {
+  id : Long
+}
+
 class CameraLensModelBuilder {
   id : Long
   text : String
@@ -424,6 +437,10 @@ CameraLensAsphericCoefficient "*" --> "1" CameraLensSurface : surface
 CameraLensZoomPosition "*" --> "1" CameraLensConstruction : construction
 CameraLensZoomGap "*" --> "1" CameraLensZoomPosition : zoomPosition
 CameraLensModelConstruction "*" --> "1" CameraLensModel : model
+CameraLensLine "*" --> "1" CameraLensProducer : producer
+CameraLensLine "*" --> "0..1" CameraLensLine : parent
+CameraLensLineMember "*" --> "1" CameraLensLine : line
+CameraLensLineMember "*" --> "1" CameraLensModel : model
 CameraLensModelConstruction "*" --> "1" CameraLensConstruction : construction\n(counts, NH)
 CameraLensMarketPrice "*" --> "1" CameraLensModel : model
 CameraLensMarketPrice "*" --> "0..1" Source : source\n(one per web page)

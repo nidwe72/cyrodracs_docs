@@ -336,6 +336,35 @@ CHECK, form rule `modelRelationTargetValid`). Shown in the table
 
 **Table:** `CAMERA_LENS_MODEL_RELATION`
 
+### CameraLensLine
+
+A product line of one lens producer (lenses.md L18.11, decisions LM, ML;
+382 since V0061: 224 `SERIES`, 130 `GROUP`, 28 `SYSTEM`). A `GROUP` line is
+the parent of other lines of the same producer. List Lens Lines in the menu
+group Lenses, form `lensLineForm` (V0062).
+
+| Field     | Type               | Column      | Description |
+|-----------|--------------------|-------------|-------------|
+| id        | Long               | id          | Primary key |
+| name      | String             | name        | NOT NULL |
+| producer  | CameraLensProducer | producer_id | @ManyToOne (NOT NULL, index) |
+| kind      | CameraLensLineKind | kind        | `SERIES`, `SYSTEM` or `GROUP` (NOT NULL) |
+| parent    | CameraLensLine     | parent_id   | @ManyToOne (index): the GROUP line |
+| fromYear  | Integer            | from_year   | |
+| toYear    | Integer            | to_year     | |
+| note      | String             | note        | Up to 1000 |
+| sourceKey | String             | source_key  | `line:<maker>:<slug>` (unique) |
+
+**Table:** `CAMERA_LENS_LINE`
+
+### CameraLensLineMember
+
+A model in a line (3,154 since V0061, 2,517 models): `line` and `model`
+(@ManyToOne, NOT NULL; the pair is unique, index on the model). Tables
+`members` of the line form and `lines` of the model form.
+
+**Table:** `CAMERA_LENS_LINE_MEMBER`
+
 ### CameraLensModelBuilder
 
 Who really built a lens model when it is not its producer (lenses.md L18.9;
@@ -973,6 +1002,11 @@ COATING, FINISH, EDITION (lenses.md L18.5).
 `OWN_DESIGN` (the model's own construction), `TYPE_EXAMPLE` (the model is
 named as an example of the construction's type). Since V0056.
 
+### CameraLensLineKind
+
+Kind of a `CameraLensLine` (decision ML; since V0061): `SERIES`, `SYSTEM`,
+`GROUP`.
+
 ### BrandOwnershipKind
 
 Kind of a `BrandOwnership` (decision MB; since V0049): `OWNER`, `LICENCE`.
@@ -1066,6 +1100,13 @@ CameraLensModelConstruction  (kind OWN_DESIGN / TYPE_EXAMPLE)
                   |--- 1:N ---> CameraLensConstructionPatent  --- N:1 ---> Patent
                   |--- 1:N ---> CameraLensSurface --- 1:N ---> CameraLensAsphericCoefficient
                   |--- 1:N ---> CameraLensZoomPosition --- 1:N ---> CameraLensZoomGap
+
+
+CameraLensLine  (kind SERIES / SYSTEM / GROUP)
+  |
+  |--- N:1 ---> CameraLensProducer
+  |--- N:0..1 -> CameraLensLine            (parent: a GROUP line)
+  |--- 1:N ---> CameraLensLineMember --- N:1 ---> CameraLensModel
 
 
 CameraLensShutterProducer

@@ -120,6 +120,8 @@ enums:
     CAMERA_LENS_ASPHERIC_COEFFICIENT: "`sciens.cyrodracs.camera.CameraLensAsphericCoefficient`"
     CAMERA_LENS_ZOOM_POSITION: "`sciens.cyrodracs.camera.CameraLensZoomPosition`"
     CAMERA_LENS_ZOOM_GAP: "`sciens.cyrodracs.camera.CameraLensZoomGap`"
+    CAMERA_LENS_LINE: "`sciens.cyrodracs.camera.CameraLensLine`"
+    CAMERA_LENS_LINE_MEMBER: "`sciens.cyrodracs.camera.CameraLensLineMember`"
 
   # basic/form_renderer_view.dart (frontend) — the widget column is generated.
   DataFormElementType:
