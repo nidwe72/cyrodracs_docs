@@ -412,8 +412,8 @@ is a compact real example.
    `SchemaSnapshotTest`, writes `docs/reference/_generated/schema.graphqls`
    and marks {doc}`/reference/graphql` as verified. Commit the snapshot.
 
-GraphiQL at `http://localhost:8080/graphiql` shows the live schema while the
-backend is running.
+GraphiQL at `http://localhost:8090/graphiql` shows the live schema while the
+backend started with `dev-app.sh` is running.
 
 ## Add an expression base class
 

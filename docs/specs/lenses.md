@@ -2735,10 +2735,14 @@ estimated about 29–30 h for track A; it was built in Runs 1–5 on
 | A4b | Shutter screens: option table, shutters list | V0037 | option table on Shutter lenses | A4a, A0 |
 
 **Every phase** also does these steps (not repeated below). **Step 0
-(decision BK):** stop the dev backend on port 8090 first (check with
-`pgrep -f CyrodracsApplication`). It runs with `spring-boot:run` and
-devtools, so `./mvnw test` recompiling `target/classes` would restart
-it, and old code would re-add dropped columns (review 8). Start it again
+(decision BK):** stop the dev backend on port 8090 first (check the
+port: `cyrodracs/dev-app.sh status`, or `ss -ltnp 'sport = :8090'`; never
+`pgrep -f CyrodracsApplication`). It used to run with `spring-boot:run`
+and devtools, so `./mvnw test` recompiling `target/classes` would restart
+it, and old code would re-add dropped columns (review 8). Since separation
+phase S0c it runs from a jar copy (`dev-app.sh`), which builds no longer
+touch; it is still stopped before a migration so it does not write the DB
+while the script runs. Start it again
 only at the end, after both DBs are migrated. Then: run the
 script with `--dry-run`, then for real on **both** DBs (dev and
 snapshot, `tools/apply-migrations.sh`); `./mvnw test`, `flutter test`

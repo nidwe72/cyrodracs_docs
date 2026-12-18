@@ -6,7 +6,7 @@ covers:
     - src/main/java/sciens/cyrodracs/bootstrap/BootstrapDataSourceConfig.java
     - src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTypeSeeder.java
     - src/main/java/sciens/cyrodracs/graphql/CorsConfig.java
-    - start-backend.sh
+    - dev-app.sh
     - tools/apply-migrations.sh
     - pom.xml
   cyrodracs_frontend:
@@ -15,8 +15,8 @@ covers:
     - lib/graphql_client.dart
     - lib/home_page.dart
 verified:
-  cyrodracs: c7f4d38
-  cyrodracs_frontend: bbc2740
+  cyrodracs: 843618e
+  cyrodracs_frontend: 6668875
 ---
 
 # Setup and operation
@@ -29,16 +29,16 @@ how to back it up.
 cyrodracs currently runs as a **development setup** on one machine. There is
 no login, the backend accepts GraphQL requests from any web page
 (`allowedOrigins("*")`), and the frontend talks to `http://localhost:8080`
-(a build can be pointed at another address with
-`--dart-define=BACKEND_URL=...`; the UI tests do that). Do not expose it on a
-network.
+unless a build is pointed at another address with
+`--dart-define=BACKEND_URL=...` (`dev-app.sh` and the UI tests do that).
+Do not expose it on a network.
 ```
 
 ## The parts
 
 | Part | Folder | What it is |
 |---|---|---|
-| Backend | `cyrodracs/` | Java application (Spring Boot). Holds the data and the configuration, and answers GraphQL requests on port 8080. |
+| Backend | `cyrodracs/` | Java application (Spring Boot). Holds the data and the configuration, and answers GraphQL requests (port 8090 when started with `dev-app.sh`; Spring's default 8080 otherwise). |
 | Frontend | `cyrodracs_frontend/` | Flutter web application, runs in Chrome. Shows the application and the config editor. |
 | Databases | `cyrodracs_db/` | SQLite files: the data and configuration, plus a small "bootstrap" file that says which database to use. |
 
@@ -128,13 +128,39 @@ database structure goes into both.
 
 ## Starting
 
-1. **Backend:** `cyrodracs/start-backend.sh` (runs `./mvnw spring-boot:run`).
-   It is ready when the log shows `Started CyrodracsApplication`. GraphQL is
-   then available at `http://localhost:8080/graphql`, and an interactive
-   query browser at `http://localhost:8080/graphiql`.
-2. **Frontend:** `cyrodracs_frontend/start-frontend.sh` (runs
-   `flutter pub get` and `flutter run -d chrome`). Chrome opens with the
-   application. Start it after the backend.
+One command starts the whole application for daily work:
+
+```bash
+cyrodracs/dev-app.sh start     # backend on port 8090, web app on port 8383
+cyrodracs/dev-app.sh status    # what runs on 8090 and 8383; does the backend answer?
+cyrodracs/dev-app.sh stop      # stop both
+```
+
+Then open `http://localhost:8383` in the browser. `start` does, in order:
+
+1. stops whatever listens on port 8090 or 8383 (an earlier start);
+2. backs up the development databases with `cyrodracs_db/backup.sh`;
+3. builds the backend jar and the web app, each only when its code changed
+   since the last build (otherwise a start takes a few seconds). The web app
+   is built with `BACKEND_URL=http://localhost:8090` into
+   `cyrodracs/.cache/dev-web`;
+4. runs the backend from its own copy of the jar,
+   `cyrodracs/.cache/dev-backend.jar`, on port 8090, logging to
+   `cyrodracs/backend.log`. Tests and builds (`./mvnw test`, the UI tests,
+   `tools/gate.sh`) rebuild `cyrodracs/target/` but never this copy, so they
+   can run while the application runs;
+5. waits until the backend answers a GraphQL request on
+   `http://localhost:8090/graphql` (that, not a log line, is the ready
+   check), then serves the web app on `127.0.0.1:8383`.
+
+The backend has no hot reload: after a code change run
+`dev-app.sh start` again. `status` and `stop` find both processes by their
+port, never by a process or class name. GraphiQL, an interactive query
+browser, is at `http://localhost:8090/graphiql` while the backend runs.
+
+For frontend work with hot reload, `cyrodracs_frontend/start-frontend.sh`
+(`flutter run -d chrome`) is still there; that build talks to
+`http://localhost:8080`, so it needs a backend on that port.
 
 The frontend has three tabs:
 
@@ -152,8 +178,7 @@ opened before a configuration change shows the notice
 
 ## Stopping
 
-Press `Ctrl+C` in the terminal of the backend and of the frontend (or `q` in
-the Flutter terminal). Data is written to the database as soon as it is saved,
+`cyrodracs/dev-app.sh stop` stops the backend and the web server. Data is written to the database as soon as it is saved,
 so nothing is lost when stopping.
 
 ## Backup and restore
@@ -205,4 +230,4 @@ only the database path and need none. Check a backup first with
 |---|---|
 | The application starts, but all lists are empty and the view tree shows nothing | wrong path in `application.properties` or in the bootstrap file: a new empty database was created (see the warning above) |
 | `No active row found in APP_CONFIG_DATABASE` at startup | the bootstrap file exists, but no row has `active = 1` |
-| The frontend shows network errors | the backend is not running, or not on port 8080 |
+| The frontend shows network errors | the backend is not running (`dev-app.sh status`), or not on the port the web app was built for (8090 for `dev-app.sh`) |

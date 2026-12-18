@@ -56,7 +56,8 @@ record with a **type code** and a **code** (the value itself) or an **enum
 value**. The backend's GraphQL API can add such a record directly, and the
 backend ships with GraphiQL, a query page in the browser.
 
-1. Open `http://localhost:8080/graphiql` while the backend runs.
+1. Open `http://localhost:8090/graphiql` while the backend runs (started
+   with `cyrodracs/dev-app.sh start`).
 2. Find the id of the element that gets the field. For form elements:
 
    ```graphql

@@ -22,7 +22,7 @@ covers:
     - testkit/src/main/java/cyrodracs/testkit
     - suite/src/test/java/photracs/tests/ui
 verified:
-  cyrodracs: aab429c
+  cyrodracs: 843618e
   cyrodracs_frontend: 6668875
   photracs_tests_ui: 0deeba5
 ---
@@ -60,7 +60,8 @@ cyrodracs/tools/gate.sh start <name>    # at the start of a piece of work
 1. **Dev backend check.** If a backend listens on port 8090 and runs from
    `target/classes` (started with `spring-boot:run`), the gate refuses:
    its own build would change the classes under the running backend. A
-   backend started from a jar is fine. The gate finds it by the port, not
+   backend started from a jar is fine, so the gate runs while
+   `cyrodracs/dev-app.sh` serves the application. The gate finds it by the port, not
    by the process name.
 2. **Backend tests** (`./mvnw test`). The same run writes the GraphQL schema
    to a scratch file (step 9).

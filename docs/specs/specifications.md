@@ -363,6 +363,25 @@ makes `gate.sh fast` red (1 pending, ledger differs). `gate.sh full
 --strict` green: backend 422, flutter 93, importer 36, UI 170, all 0
 failed, 0 skipped.
 
+**S0c — Done 2026-12-18.** `cyrodracs/dev-app.sh start|status|stop`
+(QF3, PL, J): `start` stops what listens on 8090/8383, runs
+`cyrodracs_db/backup.sh` (R5-Q4), builds the backend jar and the web app
+(`BACKEND_URL=http://localhost:8090`, into `cyrodracs/.cache/dev-web`) only
+when their code key (as `run.sh`) changed, runs the backend from the copy
+`cyrodracs/.cache/dev-backend.jar` on 8090 (log `cyrodracs/backend.log`),
+waits on `POST /graphql {__typename}`, serves the web app with
+`python3 -m http.server 8383 --bind 127.0.0.1` and registers both with
+`parley.sh service`; `status` and `stop` work by port only (BK). A start
+without code change takes about 7 s (no rebuild). `start.sh` and
+`start-backend.sh` deleted; `gate.sh` accepted the jar on 8090 and its
+refusal message points to `dev-app.sh`. Docs: `admin/setup.md` "Starting"
+and "Stopping" (8090/8383 as the dev standard, ready check by GraphQL
+answer), GraphiQL address in the how-tos, BK text in `lenses.md` (check
+the port, never `pgrep`), workspace `CLAUDE.md`. `gate.sh full --strict`
+ran green while the dev app was running, and the dev app kept serving.
+(`/api/hello` is still called by the frontend's demo button in
+`home_page.dart`; S4a removes it with `HelloController`.)
+
 ### ✅ UI tests (Playwright for Java)
 
 - **Done 2026-12-11** (`testing.md`): repo `photracs_tests_ui` with 17
