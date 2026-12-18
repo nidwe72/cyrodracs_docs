@@ -26,8 +26,8 @@ covers:
     - lib/app_config_editor/app_config_service.dart
     - lib/admin/config_issues_view.dart
 verified:
-  cyrodracs: 6d52b02
-  cyrodracs_frontend: b3ac393
+  cyrodracs: a2990ac
+  cyrodracs_frontend: 08389b4
 ---
 
 # Architecture: the map
@@ -56,7 +56,7 @@ colours below are used throughout this page:
 ```
 
 The red arrows are honest about the current state: the list of entity types
-and the GraphQL setup still name the camera classes directly, so a new
+and the expression imports still name the camera classes directly, so a new
 application needs code changes there. All such places are listed in
 {doc}`framework-vs-app`.
 

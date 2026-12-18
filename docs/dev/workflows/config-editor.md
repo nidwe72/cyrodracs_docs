@@ -15,6 +15,7 @@ covers:
     - src/main/java/sciens/cyrodracs/appconfig/AppConfigStore.java
     - src/main/java/sciens/cyrodracs/appconfig/service/ConfigIntegrityChecker.java
     - src/main/java/sciens/cyrodracs/appconfig/web/ChildValue.java
+    - src/main/java/sciens/cyrodracs/appconfig/EntityTypeRegistry.java
   cyrodracs_frontend:
     - lib/home_page.dart
     - lib/admin/admin_tab.dart
@@ -26,8 +27,8 @@ covers:
     - lib/models/app_config_node.dart
     - lib/app/app_view.dart
 verified:
-  cyrodracs: 6d52b02
-  cyrodracs_frontend: b3ac393
+  cyrodracs: a2990ac
+  cyrodracs_frontend: 08389b4
 ---
 
 # The AppConfig editor
@@ -132,9 +133,21 @@ not read from the backend:
   fragments, so `ViewNodeFields` and `FilterFields` in
   `app_config_service.dart` spell the levels out.
 - The values of the enum dropdowns are constant lists at the top of
-  `app_config_detail_panel.dart` (`_kTypeValues`, `_kEntityValues`,
-  `_kViewNodeTypes`, `_kFilterOperators`, …). They mirror the Java enums
-  such as {cls}`DataFormElementType`.
+  `app_config_detail_panel.dart` (`_kTypeValues`, `_kViewNodeTypes`,
+  `_kFilterOperators`, …). They mirror the Java enums such as
+  {cls}`DataFormElementType`.
+- The one exception is the dropdown {ui}`Entity` (`_entityDropdown`, on a
+  data form, an entity provider and an entity renderer, and in the add form
+  of the provider and renderer collections). Its names are the
+  application's entity types, which the backend's {cls}`EntityTypeRegistry`
+  finds in the model package; the editor asks for them with the query
+  `entityTypeNames` (`AppConfigService.fetchEntityTypeNames`) and gets them
+  in alphabetical order. The answer is kept for the rest of the app run,
+  so the query runs once. Until it arrives the dropdown is disabled and
+  says {ui}`loading…`; if it fails, the dropdown stays disabled, shows the
+  stored value and the message {ui}`Entity types not loaded: …`. A stored
+  name that the backend does not list is still shown and offered, so it
+  is never silently replaced by {ui}`(none)`.
 - Reference dropdowns (entity provider, entity renderer, data form,
   expression) list the codes found in the loaded tree. The provider dropdown
   of an `ENTITY_LIST` view leaves out providers that filter by an expression
@@ -368,15 +381,17 @@ a notice that the configuration changed, with {ui}`Reload form`.
   children, enum values and which fields a node has are hard-coded in
   `app_config_node.dart` and `app_config_detail_panel.dart`. A new config
   type, field or enum value in the backend needs a matching change in the
-  editor. The backend queries `appConfigTypes` and
+  editor. Only the entity type names come from the backend (query
+  `entityTypeNames`). The backend queries `appConfigTypes` and
   `appConfigTypeEnumValues` exist but are not used by the frontend.
 - **Some fields are still missing in the editor.** It has no input for
   {attribute}`reloadOnChangeOf <DataFormElement>` and none for a renderer's search and sort fields or a
   filter's expression and value list.
-- **Entity types are camera-specific.** The editor's entity dropdown
-  (`_kEntityValues`) lists the camera entities, and binding proposals work
-  only for entities in the enum {cls}`DataFormEntityType`. See
-  {doc}`../framework-vs-app`.
+- **Entity types still pass through an enum.** The editor's entity
+  dropdown lists what the backend's registry finds, but the backend still
+  reads a stored entity type through the enum {cls}`DataFormEntityType`,
+  so binding proposals and the configuration tree know only its
+  constants. See {doc}`../framework-vs-app`.
 - **The backend URL is set at build time.** {cls}`AppConfigService` talks to
   `backendUrl` from `lib/backend_url.dart` (default `http://localhost:8080`,
   changed with `--dart-define=BACKEND_URL=...`).
@@ -396,4 +411,5 @@ a notice that the configuration changed, with {ui}`Reload form`.
 | Binding proposals | `EntityQueryController.bindingProposals`, `DataBindingService.getProposals` |
 | One change: write, build, check, swap | `AppConfigChangeService.apply`, {cls}`ConfigChangeExceptionResolver` |
 | Rows → in-memory configuration | `AppConfigTreeBuilder.build`, {cls}`AppConfigStore` (`swap`, `getIssues`, `getVersion`) |
+| Entity type names for the dropdown {ui}`Entity` | `AppConfigQueryController.entityTypeNames`, {cls}`EntityTypeRegistry`, `AppConfigService.fetchEntityTypeNames` |
 | Type queries (unused by the editor) | `AppConfigQueryController.appConfigTypes`, `appConfigTypeEnumValues` |

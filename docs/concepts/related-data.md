@@ -20,8 +20,8 @@ covers:
     - lib/widgets/filters/entity_ref_filter_input.dart
     - lib/app_config_editor/app_config_detail_panel.dart
 verified:
-  cyrodracs: 6d52b02
-  cyrodracs_frontend: b3ac393
+  cyrodracs: a2990ac
+  cyrodracs_frontend: 08389b4
 ---
 
 # 4. Related data

@@ -471,6 +471,38 @@ STALE pages re-read and verified unchanged. `gate.sh full --strict`:
 backend 431, flutter 93, importer 36, UI 172, all 0 failed, 0 skipped. No
 screenshot (nothing visible changed).
 
+**S2b — Done 2026-12-18.** Config editor loads the entity list from the
+backend (R5-QB, UC, review 6b F9). Backend: query `entityTypeNames:
+[String!]!` in `QUERY_SDL`, answered by `AppConfigQueryController.entityTypeNames`
+from `EntityTypeRegistry.names()`; `EntityTypeNamesQueryTest` (3 tests:
+alphabetical, equals the enum, contains `SOURCE_KEY_HISTORY`); schema
+snapshot. Frontend: `AppConfigService.fetchEntityTypeNames()` (static cache of
+the pending request, dropped on failure and whenever `clientOverride` is
+set); `_kEntityValues` deleted; `_entityDropdown` (both call sites, add form
+of providers/renderers and edit form of forms/providers/renderers) lists the
+fetched names; disabled with "loading…" until they arrive, disabled with the
+stored value and "Entity types not loaded: …" on failure; a stored name not
+in the list stays shown and offered. Test IDs `configEditor.entity` and
+`configTree.node.<code>` (`app_config_tree_row.dart`; not unique). Widget
+tests: fake handlers of `config_editor_save_test.dart` and
+`config_editor_grid_test.dart` answer `EntityTypeNames`; new
+`config_editor_entity_list_test.dart` (4 tests: loading then list in order,
+failing answer, unknown stored name, one request shared). UI test
+`ConfigEditorEntityListTest`: opens the form `camera` in the tree (chevron
+click; a click on a tree row arrives as a semantics tap, so no double tap:
+select + Enter), stored value `CAMERA` shown, menu opens with `(none)` first,
+visible rows sorted, all rows collected by wheel scrolling equal the
+`entityTypeNames` answer; `TestIds.configTreeNode`, `CONFIG_EDITOR_ENTITY`.
+Docs: `dev/workflows/config-editor.md`, `dev/framework-vs-app.md` (frontend
+row 6 gone, rows renumbered 1–10), `dev/howtos.md` (step 3 "offers it by
+itself"), `admin/tutorial.md`, `dev/testing.md` (IDs, operation name),
+`testing.md` T4.2; `dev/architecture.md` and its layer diagram: the red arrow
+"camera queries registered here" (out of date since S4a) replaced by
+"expressions import the camera package"; the other STALE pages re-read and
+verified unchanged. `gate.sh full --strict`: backend 434, flutter 97,
+importer 36, UI 173, all 0 failed, 0 skipped. Screenshots: parley
+`work/shots/S2b/` (stored value, menu top, menu end with `SOURCE_KEY_HISTORY`).
+
 ### ✅ UI tests (Playwright for Java)
 
 - **Done 2026-12-11** (`testing.md`): repo `photracs_tests_ui` with 17

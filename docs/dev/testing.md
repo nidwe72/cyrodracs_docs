@@ -23,9 +23,9 @@ covers:
     - testkit/src/main/java/cyrodracs/testkit
     - suite/src/test/java/photracs/tests/ui
 verified:
-  cyrodracs: 6d52b02
-  cyrodracs_frontend: b3ac393
-  photracs_tests_ui: f1ba26d
+  cyrodracs: a2990ac
+  cyrodracs_frontend: 08389b4
+  photracs_tests_ui: 6c683e5
 ---
 
 # Testing
@@ -254,6 +254,8 @@ by it. The IDs are built from **configuration codes**:
 | `list.deleteError`, `dialog.close` | the dialog when a list refused a delete (row still referenced), and its {ui}`OK` button |
 | `field.<form>.<element>.brokenBinding` | a field whose data binding names no attribute |
 | `configEditor.editable`, `.editableDottedWarning`, `.add.editable`, `.allowAdd`, `.gridDataForm`, `.gridAllowAdd`, `.contextBinding.target`, `.contextBinding.source`, `.parentReference` | inputs of the config editor for editability, a list view's {ui}`Allow add`, a grid's {ui}`Data Form` and {ui}`Allow add`, context bindings and a grid's parent reference |
+| `configEditor.entity` | the config editor's dropdown {ui}`Entity` (data form, entity provider, entity renderer) |
+| `configTree.node.<code>` | a row of the config editor's tree, by the node's code (a collection by its name, e.g. `dataForms`); codes repeat across forms, so the ID is not unique (testkit `TestIds.configTreeNode`) |
 
 Because the IDs come from configuration codes, renaming a code breaks the
 tests that use it. That is intended: the codes are part of the app's
@@ -439,7 +441,8 @@ breaks the tests, so treat them as an interface:
 - **GraphQL operation names** the testkit and the tests wait for
   (`FlutterUi.waitForGraphQl`, `waitForGraphQlContaining`):
   `ViewData`, `LoadFormData`, `SaveFormData`, `CheckDataForm`, `Evaluate`,
-  `GridData`, `DeleteViewEntity`, `DeleteGridEntity`, `ConfigIssues`, and
+  `GridData`, `DeleteViewEntity`, `DeleteGridEntity`, `ConfigIssues`,
+  `EntityTypeNames` (the config editor's entity types), and
   any request containing `Candidates` (the options of a searchable select).
 - **Tab labels** {ui}`App` and {ui}`Admin`, and inside {ui}`Admin`
   {ui}`Config editor` and {ui}`Config issues`, found by their role and

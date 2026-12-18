@@ -402,6 +402,7 @@ type TypeContext {
 
 type Query {
     appInfo: AppInfo!
+    entityTypeNames: [String!]!
     appConfig: AppConfig
     configIssues: [ConfigIssue]
     appConfigTypes: [AppConfigTypeEntity]

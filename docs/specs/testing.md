@@ -142,6 +142,8 @@ purpose.
 | `field.<form>.<element>.brokenBinding` | a field whose data binding names no attribute | fixed suffix |
 | `field.<form>.<element>.up`, `.down`, `.pick`; `.years` with `.prev`, `.next`, `.decade`, `.year.<yyyy>` | a year picker's ▲ ▼ 📅 and its open grid of years (CW51A W6). The year cells are keyed by year: the web page keeps a semantics node's test ID when only the ID changes | fixed suffixes, the year |
 | `configEditor.editable`, `.editableDottedWarning`, `.add.editable`, `.addAction.target`, `.addAction.label`, `.contextBinding.target`, `.contextBinding.source` | config editor inputs | fixed names |
+| `configEditor.entity` | the config editor's Entity drop-down (separation S2b) | fixed name |
+| `configTree.node.<code>` | a row of the config editor's tree (separation S2b); not unique, codes repeat across forms | node code; collections: their name (`dataForms`) |
 
 Buttons are scoped to their grid or form (not global `action.*` names,
 as first planned), because a form can contain a GRID element with its

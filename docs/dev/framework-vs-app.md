@@ -21,8 +21,8 @@ covers:
     - lib/app_config_editor/expression_editor_dialog.dart
     - lib/app/app_view.dart
 verified:
-  cyrodracs: 6d52b02
-  cyrodracs_frontend: b3ac393
+  cyrodracs: a2990ac
+  cyrodracs_frontend: 08389b4
 ---
 
 # Framework vs. application
@@ -51,8 +51,9 @@ starting point for separating the two.
   services turn such a name into the entity class through
   {cls}`EntityTypeRegistry`, which finds the entity classes from the setting
   `cyrodracs.app.model-package`; no service loads a class by its name. Around
-  the enum are a few further hard-coded spots: the Java imports for
-  expressions and a copy of the enum values in the configuration editor.
+  the enum are a few further hard-coded spots, above all the Java imports
+  for expressions. The configuration editor gets the entity type names from
+  the registry (query `entityTypeNames`), not from a list of its own.
   The backend test `FrameworkBoundaryTest` keeps new references to the
   camera package out of framework code: only {cls}`DataFormEntityType`,
   {cls}`ExpressionTypeResolver` and {cls}`InjectableSourceBuilder` may name it,
@@ -117,17 +118,16 @@ Comments in framework code also use camera examples (for example
 
 | # | Place | Why it is camera-specific | What a new application has to do |
 |---|---|---|---|
-| 6 | `lib/app_config_editor/app_config_detail_panel.dart:33-81` — `_kEntityValues` (`'CAMERA_PRODUCER'`, `'CAMERA_LENS_MOUNT'`, … `'CAMERA_LENS_LINE_MEMBER'`, one per constant of the enum except `SOURCE_KEY_HISTORY`), used by `_entityDropdown` (`:1704`), which is shown when adding an entity provider or renderer (`:852`) and when editing a data form, provider or renderer (`:1231`) | A copy of the backend enum of row 1. The configuration editor offers only these values in the dropdown {ui}`Entity`. An existing value that is not in the list shows as empty in the dropdown | Keep the list in sync with {cls}`DataFormEntityType`. (The backend already offers the values generically through the query `appConfigTypeEnumValues`, which the editor does not use.) |
-| 7 | `lib/app_config_editor/expression_editor_dialog.dart:12-17` — `_kImports` with `import sciens.cyrodracs.camera.*;` | The import block shown above the code in the expression editor; a copy of `IMPORTS_DISPLAY` (row 2) | Change it together with row 2. It is display only; the backend adds the real imports |
-| 8 | `lib/app/app_view.dart:655` — `_confirmDelete(id, entity?['name'])` | Not camera code, but a soft assumption all camera list views happen to meet: the delete confirmation shows the row's `name` column and falls back to the id | Nothing required; give list views a column with the {attribute}`key <TableColumn>` `name` to get a readable confirmation |
+| 6 | `lib/app_config_editor/expression_editor_dialog.dart:12-17` — `_kImports` with `import sciens.cyrodracs.camera.*;` | The import block shown above the code in the expression editor; a copy of `IMPORTS_DISPLAY` (row 2) | Change it together with row 2. It is display only; the backend adds the real imports |
+| 7 | `lib/app/app_view.dart:655` — `_confirmDelete(id, entity?['name'])` | Not camera code, but a soft assumption all camera list views happen to meet: the delete confirmation shows the row's `name` column and falls back to the id | Nothing required; give list views a column with the {attribute}`key <TableColumn>` `name` to get a readable confirmation |
 
 ### Outside the code
 
 | # | Place | What a new application has to do |
 |---|---|---|
-| 9 | `cyrodracs_db/appConfig.db` and the test database `photracs_tests_ui/snapshot/photracs.db` | Contain the camera tables and the camera configuration. A new application starts with its own database (selected in `appConfigBootstrap.db`); the configuration types are created on startup by {cls}`AppConfigTypeSeeder` |
-| 10 | Backend tests in `src/test/java/sciens/cyrodracs/camera/` and `src/test/java/sciens/cyrodracs/appconfig/` | Most framework tests use camera entities and camera configuration. Separating framework and application needs test entities of its own for the framework tests |
-| 11 | `cyrodracs_docs/docs/reference/descriptions.yaml` (block `DataFormEntityType`) and `cyrodracs_docs/docs/diagrams/domain-entities.puml` | Describe the camera entities; a new application adds its own entries (the build reports values without an entry as missing) |
+| 8 | `cyrodracs_db/appConfig.db` and the test database `photracs_tests_ui/snapshot/photracs.db` | Contain the camera tables and the camera configuration. A new application starts with its own database (selected in `appConfigBootstrap.db`); the configuration types are created on startup by {cls}`AppConfigTypeSeeder` |
+| 9 | Backend tests in `src/test/java/sciens/cyrodracs/camera/` and `src/test/java/sciens/cyrodracs/appconfig/` | Most framework tests use camera entities and camera configuration. Separating framework and application needs test entities of its own for the framework tests |
+| 10 | `cyrodracs_docs/docs/reference/descriptions.yaml` (block `DataFormEntityType`) and `cyrodracs_docs/docs/diagrams/domain-entities.puml` | Describe the camera entities; a new application adds its own entries (the build reports values without an entry as missing) |
 
 ## Good to know
 
@@ -136,12 +136,14 @@ Comments in framework code also use camera examples (for example
   through `deleteViewEntity` and `deleteGridEntity`, which refuse a row
   that other rows still reference ({cls}`ReferenceGuard`);
   `deleteGridEntity` also refuses every row of a read-only table.
-- **The configuration editor hard-codes all enum values**, not only the
-  entity types: element types (`_kTypeValues`), view node types, filter
-  operators, expression types and injectable base classes are copied from
-  the backend enums into `app_config_detail_panel.dart:9-110`. Only
-  `_kEntityValues` is application-specific, but all of them must be kept in
-  sync by hand.
+- **The configuration editor hard-codes the framework's enum values**:
+  element types (`_kTypeValues`), view node types, filter operators,
+  expression types and injectable base classes are copied from the backend
+  enums into the top of `app_config_detail_panel.dart` and must be kept in
+  sync by hand. The entity types are not among them: the dropdown
+  {ui}`Entity` lists the names the backend's {cls}`EntityTypeRegistry`
+  finds (query `entityTypeNames`, alphabetical), so the frontend names no
+  application entity.
 
 ## Related pages
 

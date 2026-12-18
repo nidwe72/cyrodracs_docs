@@ -41,7 +41,7 @@ ent --> tables
 store --> cfg
 
 store ..> ent : <color:#CF222E>entity types fixed\n<color:#CF222E>to camera classes
-gql ..> ent : <color:#CF222E>camera queries\n<color:#CF222E>registered here
+expr ..> ent : <color:#CF222E>imports the\n<color:#CF222E>camera package
 
 legend right
   |<#DDF4FF> framework code |

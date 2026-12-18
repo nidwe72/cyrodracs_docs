@@ -45,8 +45,8 @@ covers:
     - lib/app_config_editor/app_config_service.dart
     - lib/app_config_editor/expression_editor_dialog.dart
 verified:
-  cyrodracs: 6d52b02
-  cyrodracs_frontend: b3ac393
+  cyrodracs: a2990ac
+  cyrodracs_frontend: 08389b4
 ---
 
 # How-to guides
@@ -170,12 +170,12 @@ of that package agree exactly, so an entity class there without a constant
 class outside that package is unknown to the registry, and forms, lists and
 tables of its entity type fail with "Unknown entity type".
 
-### 3. Add the value to the configuration editor
+### 3. The configuration editor offers it by itself
 
-The frontend keeps its own copy of the enum values:
-`_kEntityValues` in `lib/app_config_editor/app_config_detail_panel.dart`.
-Add the same constant there, otherwise the editor's dropdown {ui}`Entity`
-does not offer it.
+Nothing to do in the frontend: the editor's dropdown {ui}`Entity` asks the
+backend for the entity type names (query `entityTypeNames`, answered by
+{cls}`EntityTypeRegistry`, alphabetical) and lists the new entity type after
+the next backend start and a reload of the web app.
 
 ### 4. If the entity is in a new package: expression imports
 
@@ -642,12 +642,13 @@ new ones with the rule above.
 
 ## Good to know
 
-- **The configuration editor copies all enums by hand.** Element types,
-  entity types, base classes, view node types, filter operators and
+- **The configuration editor copies the framework's enums by hand.**
+  Element types, base classes, view node types, filter operators and
   expression types are constant lists at the top of
   `app_config_detail_panel.dart`. Nothing checks that they match the
   backend. The backend could deliver them (query `appConfigTypeEnumValues`),
-  but the editor does not use it.
+  but the editor does not use it. Only the entity types come from the
+  backend (query `entityTypeNames`).
 - **Slider and rating limits are not configurable.** The Flutter
   `DataFormElement` has `min`, `max` and `options`, but the configuration has
   no fields for them, and `_buildDataFormByCode` does not set them; the
