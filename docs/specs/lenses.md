@@ -1,9 +1,9 @@
 ---
 area: configuration-model
 status: done
-shipped: 2026-12-17
+shipped: 2026-12-18
 topic: "Lenses: companies with roles and name history, lens models, one lens per mount, one-time migration"
-status_note: "lens model update decided 2026-12-16, being built (L18; phase plan L18.19): R0 dev test rows removed 2026-12-17 (V0022); P1 safety net tests 2026-12-17; A0 menu groups 2026-12-17 (V0023); A1a mount kinds and application area 2026-12-17 (V0024); A1b mount and lens screens 2026-12-17 (V0025); A2a one certainty list on the lens 2026-12-17 (V0026); A2b model dating fields and data 2026-12-17 (V0027, R1 answer Q1 applied); A2c model dating on the form, lists and caption 2026-12-17 (V0028); A2d model year, year_to and doubtful dropped 2026-12-17 (V0029); A3a-1 versions and generations, schema and data 2026-12-17 (V0030); A3a-2 versions and generations on the screens 2026-12-17 (V0031); A3b-1 focal and aperture on the lens, lens key on version, mount, generation, focal and area 2026-12-17 (V0032, FK2); A3b-2 focal and aperture on the lens form and list, gone from the model form and list 2026-12-17 (V0033); A3c-1 model focal fields and focal / aperture text dropped 2026-12-17 (V0034, FT); A3c-2 lens model link dropped, lenses added in the version form, read-only lens overview on the model form, no add button on the lenses list 2026-12-17 (V0035, IL, VS); A4a shutter tables, company unknown with the shutter-producer role, the unknown shutter and 625 option rows 2026-12-17 (V0036, USP, SR); A4b shutter screens (option table on Shutter lenses, Shutters list with sizes, shutter-producer role on the company form) 2026-12-17 (V0037), track A done; B0 export importer (tools/importer), Source and SourceKeyHistory (V0039, applied by the user with the backend stopped), pilot import clean on a DB copy 2026-12-17; B5 market prices 2026-12-17 (V0040: 3,766 prices, 3,765 thelensdb sources, 111 skipped; V0041: price table on the model form, Sources list); step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
+status_note: "lens model update decided 2026-12-16, being built (L18; phase plan L18.19): R0 dev test rows removed 2026-12-17 (V0022); P1 safety net tests 2026-12-17; A0 menu groups 2026-12-17 (V0023); A1a mount kinds and application area 2026-12-17 (V0024); A1b mount and lens screens 2026-12-17 (V0025); A2a one certainty list on the lens 2026-12-17 (V0026); A2b model dating fields and data 2026-12-17 (V0027, R1 answer Q1 applied); A2c model dating on the form, lists and caption 2026-12-17 (V0028); A2d model year, year_to and doubtful dropped 2026-12-17 (V0029); A3a-1 versions and generations, schema and data 2026-12-17 (V0030); A3a-2 versions and generations on the screens 2026-12-17 (V0031); A3b-1 focal and aperture on the lens, lens key on version, mount, generation, focal and area 2026-12-17 (V0032, FK2); A3b-2 focal and aperture on the lens form and list, gone from the model form and list 2026-12-17 (V0033); A3c-1 model focal fields and focal / aperture text dropped 2026-12-17 (V0034, FT); A3c-2 lens model link dropped, lenses added in the version form, read-only lens overview on the model form, no add button on the lenses list 2026-12-17 (V0035, IL, VS); A4a shutter tables, company unknown with the shutter-producer role, the unknown shutter and 625 option rows 2026-12-17 (V0036, USP, SR); A4b shutter screens (option table on Shutter lenses, Shutters list with sizes, shutter-producer role on the company form) 2026-12-17 (V0037), track A done; B0 export importer (tools/importer), Source and SourceKeyHistory (V0039, applied by the user with the backend stopped), pilot import clean on a DB copy 2026-12-17; B5 market prices 2026-12-17 (V0040: 3,766 prices, 3,765 thelensdb sources, 111 skipped; V0041: price table on the model form, Sources list); B1 dating details and new models 2026-12-18 (full export snapshot; V0042: the export dating on all models, 210 new models with version /v1; V0043: the eight dating fields on the lens and its form instead of from_year / to_year); step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
 ---
 
 # Lenses Specification
@@ -4221,6 +4221,110 @@ is a new decision (UR, L18.18). Source counts from L18.18.
     Sources list) and `LensListTest` (menu with Sources). Docs:
     `domainEntities.md`, `domain-entities.puml`, the tutorial and
     framework-vs-app entity lists.
+- **B1 Done 2026-12-18** (B-Run 2; open details decided by Claude's
+  recommendation, AU = B, recorded here; the user can overrule them).
+  - **Full export snapshot** (UR): knowhowAi's full export of 2026-12-18
+    (all 323 makers, 14 files and the delivery note, 22 MB) is copied
+    byte-identical into `cyrodracs/tools/importer/exports/full-2026-12-18/`
+    with `SHA256SUMS`; it supersedes the pilot. The importer takes the
+    export folder as its argument (`lens_import.py <db> <export folder>`),
+    so B2, B7, B6, B3, B4 and B8–B10 read the same snapshot; each phase's
+    migration pins the sha256 of its `SHA256SUMS` and checks every file
+    (as V0042).
+  - **Dry run** (copy of the dev DB, `--baseline` end of track A; report in
+    the B-Run findings): `lens_model_dating.yaml` in 7,999 = stored 7,999 +
+    skipped 0; no rejected record, no dangling reference, no photracs model
+    without a record, no hand edit since the end of track A, no
+    non-overlapping range. `lens_model.yaml` carries no B1 field (its
+    `name`, `kind`, `producer` of the new models are equal to those of
+    `lens_model_dating.yaml`): all 7,999 records are left to B2, B3, B6,
+    B7, B8 and B12 (IA). The full export has **no split model**
+    (`split_from` in no record); the writer handles one like a new model
+    whose old model must exist.
+  - **Importer** (B0 framework): writer B1 in `lensimport` (`phase_B1`,
+    `store.write_model_dating`, `create_model`, `lens_producer_of_company`,
+    `DATING_COLUMNS`). A photracs model gets the export's eight dating
+    fields, replacing track A's values (IA); a model whose dating columns
+    differ from the baseline is skipped ("hand edit … not overwritten")
+    and listed; a model already equal is "already in photracs, the same",
+    so a second run stores nothing (UR). A new model gets name, kind,
+    producer, milestone false and its dating, and one version
+    `<model key>/v1` with empty dating (VY; its lenses come in B3).
+    **Decided here:** a new model's producer must be a photracs company
+    (else skipped: B6 brings new companies); when the company has no
+    lens-producer role, one with empty years is created. This happens
+    once: **Fujifilm** (company 87, 178 of the 210 new models; photracs had
+    no Fuji lens). A photracs model that knew only a lower bound (from
+    earliest, no from latest) and gets an exact year from the export is
+    listed as INFO: 5 models (4 Nittoh Kominar, ZOMZ Mir-1), whose export
+    reason says "only a lower bound is known" while the export gives
+    earliest = latest; imported as the export says (UR), to be checked by
+    hand or in knowhowAi. `PHASE_COLUMNS` B3 lens: the dating columns
+    instead of `from_year` / `to_year`.
+  - **Numbers** (both DBs): reasons on all 7,999 models (7,789 were
+    empty; the dating parts of the source notes, LN); circa 320, ongoing
+    636; certainty SURE 2,585, PROBABLE 3,311, GUESSED 2,067, UNKNOWN 36
+    (track A: 2,661 / 3,401 / 1,691 / 36; on the old models PROBABLE →
+    GUESSED 362, SURE → PROBABLE 162, SURE → GUESSED 3: the export rates
+    its bounds by the R1 answer's rule); years changed only on the 5
+    lower-bound models; model 2361 keeps 1964 / 1964 / 1996 / 1996 SURE,
+    now with a reason. 7,999 models, 7,999 versions, 322 lens-producer
+    roles.
+  - **V0042** `V0042__model_dating_and_new_models.py` (data only, no `Db`
+    helper): checks the snapshot (pinned sha256 of `SHA256SUMS`, every
+    file), the state before (7,789 models and versions, 321 roles, the
+    sha256 of all model dating columns equal to the end of track A, so no
+    hand edit can be overwritten; no new key present; Fujifilm without a
+    role), runs the importer's B1 writer on `lens_model_dating.yaml` alone
+    and asserts the counts above, only INFO review entries, every model
+    with exactly one version, the new models with `/v1`, the MDT save
+    rules on every model, model 2361, foreign key and integrity checks.
+  - **V0043** `V0043__lens_dating_fields.py` (Db helper copied): the
+    eight MDT columns on `camera_lens` (PRAGMA-guarded, as V0027) and
+    DROP COLUMN `from_year`, `to_year` after checking they are empty and
+    unindexed (review 9 F8). `lensForm`: `fromYear` / `toYear` and the
+    rules `lensFromYearValid` / `lensToYearValid` are replaced, after
+    `applicationArea`, by the dating block in the MA2C = A order of the
+    model form (`fromEarliest`, `fromLatest`, `fromCirca`, `toEarliest`,
+    `toLatest`, `toOngoing`, `datingCertainty` mandatory, `datingReason`)
+    with five MDT rules `lensFromEarliestValid` … `lensToOngoingValid`;
+    `mountCertainty` and `shutterOptions` move behind it. The lens tables
+    of the model form (read-only) and the version form read From =
+    `fromEarliest`, To = `toLatest`. The model and version forms already
+    had all eight fields (A2c, A3a-2), so no model form change. Dry run,
+    then `tools/apply-migrations.sh` on both DBs with the backend stopped
+    (backups `cyrodracs_db/backups/*_20261218_03070*_pre_V0042.db`); same
+    output on both.
+  - Java: the eight dating fields on `CameraLens` instead of `fromYear` /
+    `toYear`. `test-config.sql`: `e2eVFromYear` binds `fromEarliest`.
+    Tests: importer 27 (new B1 writer test: dating written, a new model
+    with its version on the company's role, a model of an unknown company
+    skipped, second run stores nothing; the small export's hand-edited
+    model is now skipped; the B5 tests see 109 of the 110 formerly missing
+    price models); backend new `LensDatingTest` (columns, defaults, empty
+    on every lens, the form block, the MDT rules, saving, the new models
+    with `/v1`), `LensModelDatingTest` on the export's dating, pinned
+    counts in `LensDataTest` (Fuji models, 322 roles), `LensConfigurationTest`,
+    `LensVersionsAndGenerationsTest` (210 models without a lens until
+    B3), `YearRulesTest`, `StoredExpressionsCompileTest` (50 app
+    expressions), the lens form order in `LensFocalFormTest`,
+    `MountAndLensScreensTest`, `LensVersionScreensTest`, `ValidityRuleTest`;
+    UI: new `LensDatingTest` (the model form of model 118 "SMC Pentax-A
+    135 mm f/2,8", 1984 circa, GUESSED, with the export's reason, and of
+    the new model 7790 "Zonlai Discover 35 mm f/1,8"; with
+    `B1_SCREENSHOTS=<folder>` it also saves both forms as pictures),
+    `LensListTest` and `LensFocalKindTest` (a new lens needs a dating
+    certainty; the lens form, now longer than the window, is filled top to
+    bottom, since a radio above the scrolled part is not reached again),
+    walk-through hints for the lens dating block. Docs: `domainEntities.md`,
+    `domain-entities.puml`.
+  - **Found, open (proposed for B-Run 2, not done here):** 109 of the 110
+    used-market price entries that B5 skipped ("model not in photracs")
+    belong to new B1 models; a rerun of the B5 writer now stores exactly
+    these 109 (one entry, `handevision-ibelux-40mm-f0.85-2013`, stays
+    without a model, plus the `$3,9955` typo). Recommendation: a small
+    migration with the B5 writer after B1 (before B3, which moves prices
+    of merged models).
 - **Order in track B** (corrected by review 11 F6): B0 first, then B5
   (small, visible; reads the price files directly and needs no export
   file, XF P6); with the full export B1, B2, B7 and B6; then B3 (needs

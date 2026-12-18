@@ -189,7 +189,8 @@ The role "makes lenses" of a company, with its period (lenses.md L3.4).
 ### CameraLensModel
 
 A lens design of a lens producer, independent of the mount (lenses.md
-L3.6). 7,789 models from the source. Focal kind, focal and apertures
+L3.6). 7,789 models from the source, plus 210 new ones of the full knowhowAi
+export (V0042, lens model update B1; 7,999 in all). Focal kind, focal and apertures
 are on the lens (`CameraLens` below); the model's fields and its focal /
 aperture text columns were dropped in V0034 (lenses.md L18.19 A3c-1,
 decision FT).
@@ -259,7 +260,7 @@ mount, 666 of them the "Unknown mount" (mount 53, kind `UNKNOWN`).
 | version        | CameraLensVersion | version_id    | @ManyToOne, not null (index; required since V0031, A3a-2); the lens reaches its model only through it (`version.model`): its own `model_id` was dropped in V0035 (A3c-2, decision LV) |
 | generation     | CameraLensMountGeneration | generation_id | @ManyToOne, not null (index), a generation of `mount`; "unknown" when not known (required since V0031) |
 | nameAddition   | String          | name_addition   | Optional addition to the computed name         |
-| fromYear, toYear | Integer       | from_year, to_year | Period for this mount                       |
+| fromEarliest, fromLatest, fromCirca, toEarliest, toLatest, toOngoing, datingCertainty, datingReason | Integer / Boolean / Certainty / String | from_earliest … dating_reason | Dating of the lens on this mount, the eight fields of decision MDT as on the model and the version (lenses.md L18.12): circa and ongoing NOT NULL default false, `datingCertainty` NOT NULL default `UNKNOWN`. Since V0043 (lens model update B1), replacing the always empty `from_year` / `to_year`; empty until the export's lens rows (B3) |
 | mountCertainty | Certainty       | mount_certainty | How sure the sources are about the lens on this mount; NOT NULL, default `UNKNOWN` (the 666 lenses on the Unknown mount) |
 | applicationArea | ApplicationArea | application_area | What the lens is used for; NOT NULL, default `CAMERA` |
 | focalKind      | FocalKind       | focal_kind      | UNIFOCAL, VARIOFOCAL, RANGE, UNKNOWN (V0032, copied from the model) |

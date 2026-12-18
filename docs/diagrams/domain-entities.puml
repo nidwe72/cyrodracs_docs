@@ -90,8 +90,14 @@ class CameraLensMountGeneration {
 class CameraLens {
   id : Long
   nameAddition : String
-  fromYear : Integer
-  toYear : Integer
+  fromEarliest : Integer
+  fromLatest : Integer
+  fromCirca : Boolean
+  toEarliest : Integer
+  toLatest : Integer
+  toOngoing : Boolean
+  datingCertainty : Certainty
+  datingReason : String
   mountCertainty : Certainty
   applicationArea : ApplicationArea
   focalKind : FocalKind
