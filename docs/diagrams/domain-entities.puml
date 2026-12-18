@@ -106,9 +106,6 @@ class CameraLensModel {
   id : Long
   name : String
   kind : CameraLensKind
-  elements : Integer
-  groups : Integer
-  design : String
   imageCircleMm : Double
   converterFactor : Double
   summary : String
@@ -184,6 +181,54 @@ class LensHood {
 class FocusDrive {
   id : Long
   name : String
+  note : String
+}
+
+class CameraLensConstructionType {
+  id : Long
+  name : String
+  fromYear : Integer
+  note : String
+}
+
+class CameraLensConstruction {
+  id : Long
+  name : String
+  elementCount : Integer
+  groupCount : Integer
+  typeCertainty : Certainty
+  designer : String
+  note : String
+}
+
+class CameraLensFeature {
+  id : Long
+  code : String
+  name : String
+}
+
+class CameraLensConstructionFeature {
+  id : Long
+}
+
+class Patent {
+  id : Long
+  country : String
+  number : String
+  kindCode : String
+  assignee : String
+  inventor : String
+}
+
+class CameraLensConstructionPatent {
+  id : Long
+  exampleNumber : String
+}
+
+class CameraLensModelConstruction {
+  id : Long
+  kind : CameraLensModelConstructionKind
+  certainty : Certainty
   note : String
 }
 
@@ -335,6 +380,14 @@ CameraLensPrice "*" --> "1" CameraLensVersion : version\n(price when new)
 CameraLensPrice "*" --> "0..1" Source : source
 CameraLens "*" --> "0..1" FocusDrive : focusDrive
 CameraLensNote "*" --> "1" CameraLens : lens
+CameraLensConstructionType "*" --> "0..1" CameraLensConstructionType : parent
+CameraLensConstruction "*" --> "0..1" CameraLensConstructionType : type
+CameraLensConstructionFeature "*" --> "1" CameraLensConstruction : construction
+CameraLensConstructionFeature "*" --> "1" CameraLensFeature : feature
+CameraLensConstructionPatent "*" --> "1" CameraLensConstruction : construction
+CameraLensConstructionPatent "*" --> "1" Patent : patent
+CameraLensModelConstruction "*" --> "1" CameraLensModel : model
+CameraLensModelConstruction "*" --> "1" CameraLensConstruction : construction\n(counts, NH)
 CameraLensMarketPrice "*" --> "1" CameraLensModel : model
 CameraLensMarketPrice "*" --> "0..1" Source : source\n(one per web page)
 Camera "*" --> "0..1" CameraLensMount2CameraProducer : cameraLensMount2CameraProducer

@@ -3,7 +3,7 @@ area: configuration-model
 status: done
 shipped: 2026-12-18
 topic: "Lenses: companies with roles and name history, lens models, one lens per mount, one-time migration"
-status_note: "lens model update decided 2026-12-16, being built (L18; phase plan L18.19): R0 dev test rows removed 2026-12-17 (V0022); P1 safety net tests 2026-12-17; A0 menu groups 2026-12-17 (V0023); A1a mount kinds and application area 2026-12-17 (V0024); A1b mount and lens screens 2026-12-17 (V0025); A2a one certainty list on the lens 2026-12-17 (V0026); A2b model dating fields and data 2026-12-17 (V0027, R1 answer Q1 applied); A2c model dating on the form, lists and caption 2026-12-17 (V0028); A2d model year, year_to and doubtful dropped 2026-12-17 (V0029); A3a-1 versions and generations, schema and data 2026-12-17 (V0030); A3a-2 versions and generations on the screens 2026-12-17 (V0031); A3b-1 focal and aperture on the lens, lens key on version, mount, generation, focal and area 2026-12-17 (V0032, FK2); A3b-2 focal and aperture on the lens form and list, gone from the model form and list 2026-12-17 (V0033); A3c-1 model focal fields and focal / aperture text dropped 2026-12-17 (V0034, FT); A3c-2 lens model link dropped, lenses added in the version form, read-only lens overview on the model form, no add button on the lenses list 2026-12-17 (V0035, IL, VS); A4a shutter tables, company unknown with the shutter-producer role, the unknown shutter and 625 option rows 2026-12-17 (V0036, USP, SR); A4b shutter screens (option table on Shutter lenses, Shutters list with sizes, shutter-producer role on the company form) 2026-12-17 (V0037), track A done; B0 export importer (tools/importer), Source and SourceKeyHistory (V0039, applied by the user with the backend stopped), pilot import clean on a DB copy 2026-12-17; B5 market prices 2026-12-17 (V0040: 3,766 prices, 3,765 thelensdb sources, 111 skipped; V0041: price table on the model form, Sources list); B1 dating details and new models 2026-12-18 (full export snapshot; V0042: the export dating on all models, 210 new models with version /v1; V0043: the eight dating fields on the lens and its form instead of from_year / to_year); B2 real mounts, generations, formats 2026-12-18 (V0044: 109 market prices of the new models; V0045: 34 image formats, 5 Fuji mounts, kinds of Visoflex, Mamiya C, Ricoh GXR, the generations of Leica R and Nikon F, adapter table, mount kind NOT NULL; V0046: thread size, default format, note and adapters on the mount form, format and image circle on the model form, Image Formats list); B7 names, model texts and model relations 2026-12-18 (V0047: summary on all 7,999 models, description, the English note of the source notes, milestone reasons, 579 names, 419 model relations incl. 295 SUCCESSOR; V0048: texts, name and relation tables on the model form); B6 companies, brands, builders 2026-12-18 (V0049: 123 new companies, 312 company relations, rare relation kinds as company notes, the brand Voigtländer with 3 ownerships, 321 builders; V0050: note, relations both ways and brand ownerships on the company form, Brands list, sold under and builders on the model form), B-Run 2 done; B3 versions, lenses, lens facts 2026-12-18 (V0051: 9,252 versions, 14,049 lenses, 11,281 of them updated in place, no MV merge, 113 RANGE models split by the export, filter systems, hoods, focus drives, lens notes, order codes, prices when new; V0052: facts and tables on the version and lens forms, converter factor, Master data group); B4 shutter options 2026-12-18 (V0053: 6 shutters of Deckel, Copal and Gauthier with 25 sizes, 99 lenses with a named shutter, 833 options); B6b companies and brands of the export v2 2026-12-18 (V0054: relation direction, 80 relations turned round, 6 rebadging relations, 5 new companies, the brands Contax, Kodak, Miranda, Rollei; V0055: Directed on the relation form and tables), B-Run 3 done; step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
+status_note: "lens model update decided 2026-12-16, being built (L18; phase plan L18.19): R0 dev test rows removed 2026-12-17 (V0022); P1 safety net tests 2026-12-17; A0 menu groups 2026-12-17 (V0023); A1a mount kinds and application area 2026-12-17 (V0024); A1b mount and lens screens 2026-12-17 (V0025); A2a one certainty list on the lens 2026-12-17 (V0026); A2b model dating fields and data 2026-12-17 (V0027, R1 answer Q1 applied); A2c model dating on the form, lists and caption 2026-12-17 (V0028); A2d model year, year_to and doubtful dropped 2026-12-17 (V0029); A3a-1 versions and generations, schema and data 2026-12-17 (V0030); A3a-2 versions and generations on the screens 2026-12-17 (V0031); A3b-1 focal and aperture on the lens, lens key on version, mount, generation, focal and area 2026-12-17 (V0032, FK2); A3b-2 focal and aperture on the lens form and list, gone from the model form and list 2026-12-17 (V0033); A3c-1 model focal fields and focal / aperture text dropped 2026-12-17 (V0034, FT); A3c-2 lens model link dropped, lenses added in the version form, read-only lens overview on the model form, no add button on the lenses list 2026-12-17 (V0035, IL, VS); A4a shutter tables, company unknown with the shutter-producer role, the unknown shutter and 625 option rows 2026-12-17 (V0036, USP, SR); A4b shutter screens (option table on Shutter lenses, Shutters list with sizes, shutter-producer role on the company form) 2026-12-17 (V0037), track A done; B0 export importer (tools/importer), Source and SourceKeyHistory (V0039, applied by the user with the backend stopped), pilot import clean on a DB copy 2026-12-17; B5 market prices 2026-12-17 (V0040: 3,766 prices, 3,765 thelensdb sources, 111 skipped; V0041: price table on the model form, Sources list); B1 dating details and new models 2026-12-18 (full export snapshot; V0042: the export dating on all models, 210 new models with version /v1; V0043: the eight dating fields on the lens and its form instead of from_year / to_year); B2 real mounts, generations, formats 2026-12-18 (V0044: 109 market prices of the new models; V0045: 34 image formats, 5 Fuji mounts, kinds of Visoflex, Mamiya C, Ricoh GXR, the generations of Leica R and Nikon F, adapter table, mount kind NOT NULL; V0046: thread size, default format, note and adapters on the mount form, format and image circle on the model form, Image Formats list); B7 names, model texts and model relations 2026-12-18 (V0047: summary on all 7,999 models, description, the English note of the source notes, milestone reasons, 579 names, 419 model relations incl. 295 SUCCESSOR; V0048: texts, name and relation tables on the model form); B6 companies, brands, builders 2026-12-18 (V0049: 123 new companies, 312 company relations, rare relation kinds as company notes, the brand Voigtländer with 3 ownerships, 321 builders; V0050: note, relations both ways and brand ownerships on the company form, Brands list, sold under and builders on the model form), B-Run 2 done; B3 versions, lenses, lens facts 2026-12-18 (V0051: 9,252 versions, 14,049 lenses, 11,281 of them updated in place, no MV merge, 113 RANGE models split by the export, filter systems, hoods, focus drives, lens notes, order codes, prices when new; V0052: facts and tables on the version and lens forms, converter factor, Master data group); B4 shutter options 2026-12-18 (V0053: 6 shutters of Deckel, Copal and Gauthier with 25 sizes, 99 lenses with a named shutter, 833 options); B6b companies and brands of the export v2 2026-12-18 (V0054: relation direction, 80 relations turned round, 6 rebadging relations, 5 new companies, the brands Contax, Kodak, Miranda, Rollei; V0055: Directed on the relation form and tables), B-Run 3 done; B8 constructions, types, features, patents 2026-12-18 (V0056: 53 construction types, 1,244 patents, 5,421 constructions with features, patent and model links, 145 bare ones for photracs models, design texts and differing counts kept in notes; V0057: Construction menu group, construction, type, patent and feature forms, the model's constructions table; V0058: model element / group counts and design text dropped, NH); step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
 ---
 
 # Lenses Specification
@@ -5014,6 +5014,123 @@ is a new decision (UR, L18.18). Source counts from L18.18.
     sides, the `$3,9955` price and the Apo-Summicron-R 90 SUCCESSOR (B5, B7
     notes); next is B-Run 4 (B8 constructions and patents, B9 setup data,
     B10 lines).
+- **B8 Done 2026-12-18** (B-Run 4, its first phase; open details decided by
+  Claude's recommendation, AU = B, recorded here and in L18.33; the user can
+  overrule them).
+  - **Dry run** (copies of the dev DB and the snapshot, the same output;
+    `--baseline` end of track A; report in the B-Run findings):
+    `construction_types.yaml` in 53 = stored 53 + skipped 0,
+    `patents.yaml` 1,244 = 1,244 + 0, `constructions.yaml` 5,276 = 5,276
+    + 0, `lens_model.yaml` (`construction_type`) 53 = 53 + 0,
+    `refuted_links` 56 = 56 + 0, photracs models (EG / NH) 4,960 = 4,960
+    + 0. No rejected record, no dangling reference, no hand edit (the
+    model count columns of the 7,789 old models equal the end-of-track-A
+    backup, the model notes what B7 / B6 wrote; both pinned by sha256 in
+    V0056). The 212 `bauart_lines` of `construction_types.yaml` are B10's
+    (the export put their types on the constructions already, correction
+    11). **Spec numbers against the export:** the spec's 1,637 patents
+    and 1,755 designs were counted in the sources before the export merged
+    them: the export gives 1,244 patents (69 written twice merged, XF P5;
+    56 added because a source cites them) and 1,347 designs (43 merged
+    several design ids) plus 3,929 bare constructions it made from the
+    catalogue counts; imported as the files give them.
+  - **Decided here** (CN, CTY, DSG, EVD, DTX, NHD, RFN in L18.33): a
+    construction's `name` is its design id; the model-level
+    `construction_type` sets the type of the model's own construction where
+    it has none (GUESSED, 36), a model without one gets a bare
+    construction for it (6); the designer is the export's person text; the
+    link `evidence` (1,445) stays for B12; a model with counts, a type or a
+    real design text but no own construction gets a bare
+    `construction:bare:<catalogue id>` (EG: 60 with counts, 79 with only a
+    design text, 6 with only a type); the 93 real design texts go into the
+    note of the model's own construction(s) as "Old photracs design text:
+    …" (85 constructions; shared ones once), "n/?" (65) and "unknown"
+    (69) go; the 22 models whose counts differ from all their own
+    constructions keep their old numbers in the note of their links ("Old
+    photracs counts of the model: 6/5", 24 links), so the contract loses
+    nothing; refuted links (PC) become "Refuted construction <name>
+    (<evidence>)" in the model note (35 models got a first note, 41 in
+    all).
+  - **NH comparison** (the 22, on the review list with the 389 exporter
+    conflicts of `lens_model.yaml` B7 routed here and the 828 of
+    `constructions.yaml`): e.g. AF Nikkor 50 mm f/1.8 6/5 against the
+    patent example 5/5; Canon EF 400 mm f/2.8L IS III 17/13 against
+    `us20180095255_example02p` 7/3 (a partial example, to check in
+    knowhowAi); Nikkor-H Auto 300 mm f/2.8 6/5 against 11/8; 5 models
+    had no group count (Orestegor 200 / 300 / 500, Tele-Iscaron 135,
+    Lithagon 35). The spec's example 2361 Elmarit-R 35 mm is 7/6 on both
+    sides now (`fr1471493_example01p`).
+  - **Numbers** (both DBs): 53 construction types (47 with a parent), 8
+    features, 1,244 patents (261 with a kind code), 5,421 constructions
+    (1,347 designs, 3,929 bare of the export, 145 bare for photracs
+    models; type PROBABLE 1,141, GUESSED 243 + 36 + 6; 115 with a
+    designer), 737 feature links (ASPHERICAL 503, ED 169,
+    INTERNAL_FOCUSING 65), 1,276 patent links (289 with an example
+    number), 5,633 model links (OWN_DESIGN 5,424, TYPE_EXAMPLE 209).
+  - **V0056** `V0056__constructions_types_patents.py`: schema (the seven
+    tables with the type-certainty, kind and certainty CHECKs, unique
+    source keys and pairs, the eight features of VL seeded) and the
+    importer's B8 writer on the four files; asserts the snapshot sums, the
+    state before (two digests), the counts, review kinds and change
+    summary, the model counts unchanged, rows per table, every model with
+    counts has an own construction, every real design text in a
+    construction note, the 22 differing models and their 24 link notes, the
+    type tree, no dangling link, the CHECKs and unique pairs (rolled-back
+    savepoints), foreign key and integrity checks.
+  - **V0057** `V0057__construction_screens.py` (Db helper copied, with
+    delete): `lensModelForm` loses `elements`, `groups`, `design` and gets
+    the GRID `constructions` after `names` (Construction, Kind, Elements,
+    Groups, Type, Certainty, Note; row form `lensModelConstructionForm`):
+    the counts are read-only columns of the construction (NH); the rules
+    lensModelElementsValid / lensModelGroupsValid become
+    constructionElementsValid / constructionGroupsValid (same rows);
+    forms `constructionForm` (name, counts, type, typeCertainty, designer,
+    note; tables features, patents with example, models read-only),
+    `constructionTypeForm` (parent, fromYear with
+    constructionTypeFromYearValid), `patentForm`, `lensFeatureForm`, row
+    forms `constructionFeatureForm`, `constructionPatentForm`; menu group
+    Construction after Companies (Constructions, Construction Types,
+    Patents; UN) and Lens Features at the end of Master data. 417 rows
+    inserted, 16 deleted, 73 moved, the same on both DBs.
+  - **V0058** `V0058__drop_model_counts_and_design.py` (NH contract, as
+    V0034): asserts that nothing is lost (every model with counts has an
+    own construction, 4,839 hold its counts, the 22 others keep theirs in
+    every own link note, the 227 design texts are 65 "n/?" equal to the
+    element count, 69 "unknown" and 93 in a construction note; no index,
+    view, trigger or config row names the columns), then drops
+    `element_count`, `group_count`, `elements_groups` (22 columns left).
+  - Dry runs, then `tools/apply-migrations.sh` on both DBs with the backend
+    stopped (backups `cyrodracs_db/backups/*_20261218_07455*_pre_V0056.db`);
+    same output on both.
+  - Java: `CameraLensConstruction`, `CameraLensConstructionType`,
+    `CameraLensFeature`, `CameraLensConstructionFeature`, `Patent`,
+    `CameraLensConstructionPatent`, `CameraLensModelConstruction`, the enum
+    `CameraLensModelConstructionKind`, their repositories and
+    `DataFormEntityType` entries (frontend `_kEntityValues`,
+    `descriptions.yaml`, GraphQL schema regenerated); `CameraLensModel`
+    without `elements`, `groups`, `design`. Importer: writer B8
+    (`phase_B8`, `_photracs_models`, `store.construction_name`,
+    `design_text_kind`, `type_ancestors`, `append_note`), field map: the
+    patent `note`; the CLI refuses `--write B8` before V0056. test-config:
+    the test field e2eVDesign binds `datingReason` (the design column is
+    gone). Tests: importer 34 (new B8 writer test: type with parent,
+    patent lists, a leading-zero number refused, a model not in photracs,
+    a refuted link, a bare construction with counts, type and design
+    text, an "unknown" text dropped, differing counts listed and kept, a
+    second run stores nothing); backend new `LensConstructionsTest`
+    (data, link notes, refuted note, the model's constructions table, the
+    construction form, lists and menu, the count rule on the construction,
+    a link saved), pinned `LensDataTest` (counts through the construction),
+    `LensModelFormTest`, `LensModelDatingFormTest`,
+    `LensVersionScreensTest`, `LensMarketPricesTest`,
+    `LensModelTextsAndRelationsTest`, `YearRulesTest`,
+    `StoredExpressionsCompileTest` (70), `ValidityRuleTest`,
+    `LensEntitiesRoundTripTest`; UI new `ConstructionsTest` (model 284
+    with its construction 7 / 6, construction 551 with type, feature,
+    patent JP S61212814A and its two models, patent CH 314381; with
+    `B8_SCREENSHOTS` also `b8-*.png`), `YearFieldsTest` (focus field
+    `imageCircleMm` instead of `design` / `elements`); the menu grew past the window, so Flutter no longer builds the e2e group's nodes at the start: testkit `FlutterUi.menuNode` scrolls the menu down to a node (used by `EntityList.open` and `AppLoadsTest`), `LensListTest` lists the new menu nodes. Checks: importer 34,
+    backend 404 (1 skipped), Flutter 89, UI 151 passed.
 - **Order in track B** (corrected by review 11 F6): B0 first, then B5
   (small, visible; reads the price files directly and needs no export
   file, XF P6); with the full export B1, B2, B7 and B6; then B3 (needs
@@ -5135,7 +5252,7 @@ that references stay readable; everything else is still open.
 **Still open:**
 
 - **NX** — next steps (below): since round 108 only the start (T0);
-- **Q2** — 219 or 218 series lines;
+- **Q2** — decided 2026-12-18 (L18.33): the full export's count rules;
 - **the rest of RF11** — the real mount for the 666 Unknown-mount
   lenses (export content) and the lists for aperture mechanism, focus
   drive and filter system (with the first export sample, VL). Settled
@@ -5214,7 +5331,7 @@ no decision settles it (review 5):
   ("Näherung"). Review 5 proposes: company required, model or line
   optional, anchor points (serial → year, with a source) and a method
   TABLE / LINEAR.
-- **Q2 Number of series lines: 219 or 218.** **Open.** L18.11 (review 3) says
+- **Q2 Number of series lines: 219 or 218.** **Decided by Claude under AU (2026-12-18, L18.33 Q2): the export decides** (224 SERIES lines in `lines.yaml`). L18.11 (review 3) says
   "series 219", the source table in L18.18 says "series 218". Review 5
   counted 219 (`grep "kind: series" _tools/maps/lines/*.yaml`).
 - **Q3 One order code, filter and hood per version, but the spec's own
@@ -6144,3 +6261,42 @@ overrule each one.
   pairs v2 still holds from both sides are kept as the export gives them.
   The v2 files are a snapshot of their own (`full-2026-12-18-v2/`), so the
   v1 snapshot that V0049 checks stays as it was.
+- **Q2** (gate of B-Run 4, B10; 2026-12-18): the question "219 or 218
+  series lines" counted the source maps; the full export now gives
+  `lines.yaml` with 382 lines: 224 SERIES, 130 GROUP, 28 SYSTEM (the
+  spec's 573 lines and 143 `system` lines were counted before the
+  export sorted them). B10 imports what the file gives and shows the
+  balance ("in = stored + skipped"); no target number is enforced.
+- **CN** (B8, 2026-12-18): an imported construction is named by its design
+  id (the key without `construction:`, e.g. `us4908639a`,
+  `bare:canon-fd-300mm-f5.6-1971`); the export gives no name, the id keeps it traceable
+  and can be renamed by hand.
+- **CTY** (B8): the model-level `construction_type` of `lens_model.yaml`
+  (53, from bauart lines) sets the type of the model's own construction
+  where it has none, with type certainty GUESSED (36); the same type or a
+  broader one changes nothing (11); a different type would be listed, not
+  overwritten; a model without an own construction gets a bare one that
+  carries the type (6).
+- **DSG** (B8; MD left the designer "as a question"): the designer is the
+  export's person text (115, e.g. "Paul Rudolph (Carl Zeiss, Jena)") in a
+  text field of the construction; a link to a company or person comes
+  later if needed.
+- **EVD** (B8): the `evidence` of a model link (1,445) and the
+  construction `sources` / `claims` are not stored; they wait in the
+  export snapshot for B12 (sources and claims). The record certainty of
+  constructions, types and patents is not stored (no field, as B2, B7).
+- **DTX** (B8, extends EG and NH): a model with only a real design text and
+  no construction (79) gets a bare construction for it; every real text
+  goes into the note of the model's own construction(s) as "Old photracs
+  design text: <text>", shared constructions hold it once (the 14 models
+  of "4/2 bzw. 5/2" share one); the texts stay German as photracs had
+  them. "n/?" texts repeat the element count and "unknown" says nothing:
+  both go.
+- **NHD** (B8, NH): where a model's counts differ from all its own
+  constructions (22), the construction's counts stay and the model's go
+  into the note of each own link ("Old photracs counts of the model: 6/5"),
+  so the contract step V0058 deletes no number photracs had; the list is in
+  the B8 findings for a check against the sources.
+- **RFN** (B8, PC): a refuted link becomes "Refuted construction <name>
+  (<evidence>)" appended to the model note with " · "; the evidence is
+  kept as the export writes it (partly German).

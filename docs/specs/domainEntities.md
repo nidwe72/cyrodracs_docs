@@ -267,7 +267,10 @@ L3.6). 7,789 models from the source, plus 210 new ones of the full knowhowAi
 export (V0042, lens model update B1; 7,999 in all). Focal kind, focal and apertures
 are on the lens (`CameraLens` below); the model's fields and its focal /
 aperture text columns were dropped in V0034 (lenses.md L18.19 A3c-1,
-decision FT).
+decision FT). Element / group counts and the design text are on the model's
+construction (`CameraLensModelConstruction` below); the model's
+`element_count`, `group_count` and `elements_groups` were dropped in V0058
+(lens model update B8, decision NH).
 
 | Field          | Type               | Column          | Description                                   |
 |----------------|--------------------|-----------------|-----------------------------------------------|
@@ -275,7 +278,6 @@ decision FT).
 | producer       | CameraLensProducer | producer_id     | @ManyToOne (index)                            |
 | name           | String             | name            | Model name as in the source                   |
 | kind           | CameraLensKind     | kind            | Kind of lens                                  |
-| elementsGroups | String             | elements_groups | Original text, e.g. "4/3"                     |
 | format         | ImageFormat        | format_id       | @ManyToOne, optional (index): the format the lens covers; empty = the mount's default (since V0045) |
 | imageCircleMm  | Double             | image_circle_mm | Image circle in mm, only where known (since V0045) |
 | soldUnder      | Brand              | sold_under_id   | @ManyToOne, optional (index): the pure brand the model is sold under (decisions WM, PB; since V0049, none set yet) |
@@ -283,7 +285,7 @@ decision FT).
 | milestoneReason | String            | milestone_reason | Why it is a milestone, up to 1000 (611 models; since V0047, lens model update B7) |
 | summary        | String             | summary         | One English line without the facts kept as fields (all 7,999 models; since V0047, decisions DS, DS2) |
 | description    | String             | description     | The English page intro, up to 4000 (2,701 models; since V0047) |
-| note           | String             | note            | Free note up to 1000: the old focal / aperture text (V0018) and the English rest of the source notes (V0047, decision LN; 1,510 models) |
+| note           | String             | note            | Free note up to 1000: the old focal / aperture text (V0018) and the English rest of the source notes (V0047, decision LN; refuted construction links since V0056; 1,545 models) |
 | fromEarliest, fromLatest | Integer  | from_earliest, from_latest | Year of first appearance as a range; an exact year is earliest = latest (since V0027, lenses.md L18.12; they replaced `year`, `yearTo` and `doubtful`, dropped in V0029) |
 | fromCirca      | Boolean            | from_circa      | The from years are approximate; NOT NULL, default false |
 | toEarliest, toLatest | Integer      | to_earliest, to_latest | End year as a range |
@@ -556,6 +558,108 @@ a form save checks the key only when the focal is filled. Deleting a
 mount that lenses use is refused (`ReferenceGuard`), e.g. "Barrel" with
 1,156 lenses. A lens's dated notes are `CameraLensNote` rows.
 
+### CameraLensConstructionType
+
+A construction type (Bauart, lenses.md L18.10 CT) in a tree: e.g. Tessar
+under Triplet derivatives. 53 since V0056 (lens model update B8; 47 with a
+parent).
+
+| Field     | Type                       | Column      | Description |
+|-----------|----------------------------|-------------|-------------|
+| id        | Long                       | id          | Primary key |
+| name      | String                     | name        | Type name (NOT NULL) |
+| parent    | CameraLensConstructionType | parent_id   | @ManyToOne, optional (index): the broader type |
+| fromYear  | Integer                    | from_year   | Year the type appeared |
+| note      | String                     | note        | Up to 4000 |
+| sourceKey | String                     | source_key  | Source key (unique) |
+
+**Table:** `CAMERA_LENS_CONSTRUCTION_TYPE`
+
+### CameraLensConstruction
+
+An optical construction: a computed design (a patent example, a catalogue
+design) with its element and group counts (lenses.md L18.10, decisions CT,
+NH, EG). Several models can share one. 5,421 since V0056: 1,347 designs,
+3,929 bare ones the export made from catalogue counts, 145 bare ones for
+photracs models (`construction:bare:<id>`).
+
+| Field         | Type                       | Column         | Description |
+|---------------|----------------------------|----------------|-------------|
+| id            | Long                       | id             | Primary key |
+| name          | String                     | name           | Name; imported: the design id (decision CN) |
+| elementCount  | Integer                    | element_count  | Number of elements |
+| groupCount    | Integer                    | group_count    | Number of groups |
+| type          | CameraLensConstructionType | type_id        | @ManyToOne, optional (index) |
+| typeCertainty | Certainty                  | type_certainty | How sure the type is; NOT NULL, default `UNKNOWN` |
+| designer      | String                     | designer       | Person text (decision DSG) |
+| note          | String                     | note           | Up to 4000; old photracs design texts (decision DTX) |
+| sourceKey     | String                     | source_key     | Source key (unique) |
+
+**Table:** `CAMERA_LENS_CONSTRUCTION`
+
+### CameraLensFeature
+
+A feature of a construction (decision VL; 8 seeded in V0056: SYMMETRIC,
+AIR_SPACED, CEMENTED, CONVERTIBLE_SET, SOFT_FOCUS, ASPHERICAL, ED,
+INTERNAL_FOCUSING). Fields `id`, `code` (unique), `name`, `note`.
+
+**Table:** `CAMERA_LENS_FEATURE`
+
+### CameraLensConstructionFeature
+
+Link construction – feature (737 since V0056). Fields `id`, `construction`
+(@ManyToOne), `feature` (@ManyToOne); the pair is unique.
+
+**Table:** `CAMERA_LENS_CONSTRUCTION_FEATURE`
+
+### Patent
+
+A patent (lenses.md L18.10; 1,244 since V0056, double-written numbers merged,
+XF P5).
+
+| Field       | Type      | Column       | Description |
+|-------------|-----------|--------------|-------------|
+| id          | Long      | id           | Primary key |
+| country     | String    | country      | Country code, e.g. "US" |
+| number      | String    | number       | Number without country and kind code |
+| kindCode    | String    | kind_code    | e.g. "A", "B1" (261) |
+| rawNumber   | String    | raw_number   | The number as written in the source |
+| assignee    | String    | assignee     | Applicants, joined with "; " |
+| inventor    | String    | inventor     | Inventors, joined with "; " |
+| filedDate   | String    | filed_date   | Filing date |
+| grantedDate | String    | granted_date | Grant date |
+| link        | String    | link         | Web link |
+| note        | String    | note         | Up to 4000 |
+| sourceKey   | String    | source_key   | Source key (unique) |
+
+**Table:** `PATENT`
+
+### CameraLensConstructionPatent
+
+Link construction – patent (1,276 since V0056). Fields `id`,
+`construction`, `patent` (both @ManyToOne, index), `exampleNumber`
+(String: the example of the patent the construction is; 289).
+
+**Table:** `CAMERA_LENS_CONSTRUCTION_PATENT`
+
+### CameraLensModelConstruction
+
+Link model – construction (5,633 since V0056): the model's own design
+(`OWN_DESIGN`, 5,424) or a model named as an example of a construction type
+(`TYPE_EXAMPLE`, 209). The model form shows the construction's counts
+read-only through it (NH).
+
+| Field        | Type                            | Column          | Description |
+|--------------|---------------------------------|-----------------|-------------|
+| id           | Long                            | id              | Primary key |
+| model        | CameraLensModel                 | model_id        | @ManyToOne |
+| construction | CameraLensConstruction          | construction_id | @ManyToOne (index); the pair is unique |
+| kind         | CameraLensModelConstructionKind | kind            | `OWN_DESIGN` or `TYPE_EXAMPLE` (NOT NULL) |
+| certainty    | Certainty                       | certainty       | NOT NULL, default `UNKNOWN` |
+| note         | String                          | note            | Up to 4000; differing old model counts (decision NHD) |
+
+**Table:** `CAMERA_LENS_MODEL_CONSTRUCTION`
+
 ### CameraLensNote
 
 A dated small change of a lens: coating, finish or edition (lenses.md
@@ -814,6 +918,11 @@ F_NUMBER, RELATIVE_EXPOSURE (lenses.md L18.14, decision AN).
 
 COATING, FINISH, EDITION (lenses.md L18.5).
 
+### CameraLensModelConstructionKind
+
+`OWN_DESIGN` (the model's own construction), `TYPE_EXAMPLE` (the model is
+named as an example of the construction's type). Since V0056.
+
 ### BrandOwnershipKind
 
 Kind of a `BrandOwnership` (decision MB; since V0049): `OWNER`, `LICENCE`.
@@ -896,6 +1005,15 @@ CameraLens
   |--- 1:N ---> CameraLensShutterOption.lens  (only on the mount Shutter)
   |--- 1:N ---> CameraLensNote.lens
   |--- N:0..1 -> FocusDrive
+
+
+CameraLensModelConstruction  (kind OWN_DESIGN / TYPE_EXAMPLE)
+  |
+  |--- N:1 ---> CameraLensModel
+  |--- N:1 ---> CameraLensConstruction
+                  |--- N:0..1 -> CameraLensConstructionType (tree: parent)
+                  |--- 1:N ---> CameraLensConstructionFeature --- N:1 ---> CameraLensFeature
+                  |--- 1:N ---> CameraLensConstructionPatent  --- N:1 ---> Patent
 
 
 CameraLensShutterProducer

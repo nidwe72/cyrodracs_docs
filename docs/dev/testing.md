@@ -21,9 +21,9 @@ covers:
     - testkit/src/main/java/cyrodracs/testkit
     - suite/src/test/java/photracs/tests/ui
 verified:
-  cyrodracs: cb24c7f
-  cyrodracs_frontend: 104b974
-  photracs_tests_ui: 6187f7e
+  cyrodracs: 13d0f11
+  cyrodracs_frontend: d9ca56d
+  photracs_tests_ui: c3f4cfe
 ---
 
 # Testing
@@ -224,7 +224,11 @@ helper.
   class. `EntityList.open` therefore first wheels the tree until the node
   lies inside the window (`FlutterUi.scrollMenuIntoWindow`; needed since
   the Brands list pushed the E2E views to the window's lower edge, lens
-  model update B6).
+  model update B6). A node far below the window is not even in the page: Flutter
+  builds the list only near the window, so `FlutterUi.menuNode` first
+  wheels the tree down until the node exists (since the Construction
+  group and Lens Features pushed the E2E views out of the window, lens
+  model update B8).
 - **A number column is a poor way to find a new record.** Its filter is a
   range, and "from 50" matches every larger value too, so the
   walk-through finds a new record by a text column or by the name of a
