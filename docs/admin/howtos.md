@@ -23,7 +23,7 @@ covers:
     - lib/app/app_view.dart
     - lib/widgets/filters/entity_ref_filter_input.dart
 verified:
-  cyrodracs: a657873
+  cyrodracs: f6aca66
   cyrodracs_frontend: c35996f
 ---
 
@@ -393,6 +393,11 @@ entity has more than 50 records and whose renderer has none.
    depend on that field ({attribute}`reloadOnChangeOf <DataFormElement>`,
    previous recipe). Otherwise the condition is only evaluated when the form
    opens.
+4. For a table (GRID), the code can also ask how many rows the table holds
+   for the saved record: `getInjectionContext().getGridRowCount()` (0 for a
+   new record). A rule that hides a table should keep it visible while it
+   has rows, or the rows can no longer be seen or removed (example:
+   {cfg}`lensHasShutterMount <Expression>`).
 
 To remove the condition again, choose {ui}`(none — always visible)` and
 click {ui}`Save`.

@@ -26,8 +26,8 @@ covers:
   cyrodracs_frontend:
     - lib/basic/form_renderer_view.dart
 verified:
-  cyrodracs: edb9823
-  cyrodracs_frontend: 9b8b8c6
+  cyrodracs: f6aca66
+  cyrodracs_frontend: c35996f
 ---
 
 # 5. Dynamic forms
@@ -164,6 +164,9 @@ The only thing the code receives is the **injection context**
   changing it changes nothing.
 - `getFormState()` and `getFormValue("producer")`: the current form values
   as text, by data binding.
+- `getGridRowCount()`: only in the visibility rule of a table (GRID): how
+  many rows the table holds for the saved record (0 for a new one), so a
+  table can stay visible while it has rows; `null` everywhere else.
 
 The code runs on one of
 {codeval}`4 <cyrodracs/src/main/java/sciens/cyrodracs/expression/InjectableExecutor.java POOL_SIZE>`

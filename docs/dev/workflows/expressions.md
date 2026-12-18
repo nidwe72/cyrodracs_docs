@@ -31,8 +31,8 @@ covers:
     - lib/app_config_editor/app_config_service.dart
     - lib/app_config_editor/expression_editor_dialog.dart
 verified:
-  cyrodracs: edb9823
-  cyrodracs_frontend: 9b8b8c6
+  cyrodracs: f6aca66
+  cyrodracs_frontend: c35996f
 ---
 
 # Expressions: compile and run
@@ -174,6 +174,16 @@ Both go into an {cls}`ExpressionContext` under the names `editor` and
 `formState`. Inside the expression code, they are reached through
 `getInjectionContext()`, which returns an {cls}`InjectionContext` with
 `getEditorEntity()`, `getFormState()` and `getFormValue(path)`.
+
+For the visibility rule of a GRID element the service also counts the
+table's stored rows for the record ({cls}`GridSurfaceResolver` `resolveRows`,
+then {cls}`FilterExecutor` `countMatching`; 0 for a record not saved yet) and
+puts the number into a copy of the context under
+`ExpressionContext.GRID_ROW_COUNT`; the code reads it with
+`getGridRowCount()`, which is `null` in every other expression. It is
+counted beforehand because the expression itself runs on another thread,
+without the database. The lens form uses it to keep the shutter-options
+table visible while it has rows, also off the Shutter mount.
 
 ### 3. Visibility and editability: `resolveBoolean`
 

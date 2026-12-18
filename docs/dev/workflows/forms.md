@@ -28,8 +28,8 @@ covers:
     - lib/app_config_editor/app_config_service.dart
     - lib/models/app_config_node.dart
 verified:
-  cyrodracs: edb9823
-  cyrodracs_frontend: 9b8b8c6
+  cyrodracs: f6aca66
+  cyrodracs_frontend: c35996f
 ---
 
 # Opening, editing and saving a form
@@ -279,7 +279,8 @@ entity provider, or a dotted binding while not editable, it computes an
 
 - **visible:** the result of the visibility rule's expression
   (`ExpressionResolver.resolveBoolean`). Elements without a rule stay
-  visible.
+  visible. For a GRID the rule also gets the table's stored row count
+  (`getGridRowCount()`, see the expressions workflow).
 - **options:** for an `ENTITY_SELECT`, the entities of its provider,
   rendered with its renderer (`EntitySelectService.candidates`). If the
   provider has an expression filter

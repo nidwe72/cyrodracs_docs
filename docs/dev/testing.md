@@ -21,9 +21,9 @@ covers:
     - testkit/src/main/java/cyrodracs/testkit
     - suite/src/test/java/photracs/tests/ui
 verified:
-  cyrodracs: a657873
+  cyrodracs: f6aca66
   cyrodracs_frontend: c35996f
-  photracs_tests_ui: 3680324
+  photracs_tests_ui: 64dad49
 ---
 
 # Testing
@@ -86,7 +86,8 @@ green; a listed gap that no longer occurs fails, so the list is cleaned up
 with the fix. The views of `snapshot/test-config.sql` are walked like the
 app's own views; tables of forms that no list opens are not, and neither
 are tables a visibility rule may hide (the option table of the lens form
-shows only for a lens on a Shutter mount; `ShutterScreensTest` covers it).
+shows only for a lens on a Shutter mount or with options; `ShutterScreensTest`
+covers it, also a lens moved off the Shutter mount with an option).
 
 ### Running them
 
