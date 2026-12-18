@@ -21,9 +21,9 @@ covers:
     - testkit/src/main/java/cyrodracs/testkit
     - suite/src/test/java/photracs/tests/ui
 verified:
-  cyrodracs: f632191
-  cyrodracs_frontend: 1a4a188
-  photracs_tests_ui: 464f355
+  cyrodracs: 078fdf6
+  cyrodracs_frontend: 104b974
+  photracs_tests_ui: 9900b57
 ---
 
 # Testing
@@ -213,7 +213,10 @@ helper.
   "into view" can land beside the widget (the delete icon of a new row in
   a table at the end of a long form). `FormGrid.deleteRow` first scrolls
   the form with the mouse wheel until the icon sits well inside the
-  window (`FlutterUi.scrollIntoWindow`).
+  window (`FlutterUi.scrollIntoWindow`). `EntityForm.save` does the same
+  for the save button: since the lens notes table (lens model update B3)
+  the lens form ends below the window, and Playwright's own "scroll into
+  view" reports the button outside the viewport.
 - **A node of the navigation tree below the window must be scrolled in
   with the wheel.** A forced click on a node outside the window scrolls
   the semantics DOM instead of Flutter's list, after which every node

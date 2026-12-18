@@ -9,8 +9,8 @@ covers:
     - lib/home_page.dart
     - lib/admin/admin_tab.dart
 verified:
-  cyrodracs: f632191
-  cyrodracs_frontend: 1a4a188
+  cyrodracs: 078fdf6
+  cyrodracs_frontend: 104b974
 ---
 
 # What is cyrodracs?
@@ -36,8 +36,9 @@ roles (camera producer, lens producer), names over time and relations to
 each other, brands with their owners (Voigtländer), producers such
 as {rec}`Nikon <CameraProducer>` or {rec}`Minolta <CameraProducer>`, lens
 mounts, cameras with their producer, lens mount and release year, and
-11,296 lenses (7,999 lens models, each for one or more mounts; 210 models of
-the catalogue import have no lens yet). It exists
+14,049 lenses (7,999 lens models with 9,252 versions, each lens one version
+on one mount), with their facts such as filter systems, lens hoods and focus
+drives. It exists
 to develop and demonstrate the framework; other application areas are
 planned. Its configuration contains, among others:
 

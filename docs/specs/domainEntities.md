@@ -21,7 +21,9 @@ B5, V0040), the image formats `ImageFormat` and the adapters
 `CameraLensAdapter` (phase B2, V0045), the model names and relations
 `CameraLensModelName` and `CameraLensModelRelation` (phase B7, V0047),
 the company relations, brands and builders `CompanyRelation`, `Brand`,
-`BrandOwnership` and `CameraLensModelBuilder` (phase B6, V0049), and the company
+`BrandOwnership` and `CameraLensModelBuilder` (phase B6, V0049), the lens
+facts `FilterSystem`, `CameraLensVersionFilterSystem`, `LensHood`,
+`FocusDrive`, `CameraLensNote` and `CameraLensPrice` (phase B3, V0051), and the company
 reference of `CameraProducer`) are designed in `lenses.md` L3 and were
 added in the lens phases L1–L4b (2026-12-14); this page lists them as
 they are now.
@@ -304,6 +306,7 @@ the model form (row form `lensModelNameForm`, V0048).
 | kind           | CameraLensModelNameKind | kind    | Not null: ENGRAVED, CATALOGUE, REGIONAL, CODE, FORMER |
 | fromYear, toYear | Integer       | from_year, to_year | Years of the name                        |
 | note           | String          | note            | Up to 1000; e.g. "from c. 1976" when the source gives a range or circa |
+| version        | CameraLensVersion | version_id    | @ManyToOne, optional: the version of an order code (kind CODE, decision VT; since V0051, 568 codes). Saved with a version, the name takes the version's model and, without a kind, CODE. Shown in the table `orderCodes` of the version form (row form `lensVersionOrderCodeForm`, V0052) |
 
 **Table:** `CAMERA_LENS_MODEL_NAME`
 
@@ -352,9 +355,10 @@ model form (row form `lensModelBuilderForm`, V0050).
 ### CameraLensVersion
 
 One version of a lens model, between model and lens (lenses.md L18.5,
-since V0030). Each model has one version `<model key>/v1` with an empty
-name and empty dating until the export brings the real versions; the
-model dating stays the one to edit. The label shown to the user is
+since V0030). Each model has its version `<model key>/v1`; since V0051
+(lens model update B3) the export's versions: 9,252 in all, 910 models
+with more than one, with name, dating and the version facts (lenses.md
+L18.14). The model dating stays the one to edit. The label shown to the user is
 computed (model name, plus " · " and the name when it is not empty).
 
 | Field          | Type            | Column          | Description                                    |
@@ -364,9 +368,98 @@ computed (model name, plus " · " and the name when it is not empty).
 | name           | String          | name            | Optional, English, e.g. "II"                   |
 | note           | String          | note            | Plain text, e.g. a built-in hood (up to 1000)  |
 | fromEarliest … datingReason | | from_earliest … dating_reason | The eight dating fields as on `CameraLensModel` (same NOT NULL and defaults) |
+| weightG, diameterMm, lengthMm | Double | weight_g, diameter_mm, length_mm | Size and weight (since V0051, decision VF) |
+| minFocusM      | Double          | min_focus_m     | Closest focus in m                             |
+| maxMagnification | Double        | max_magnification | As a ratio, e.g. 0.17                        |
+| apertureBlades | Integer         | aperture_blades | Number of blades                               |
+| roundedBlades  | Boolean         | rounded_blades  | Empty = not known                              |
+| smallestAperture | Double        | smallest_aperture | e.g. 22 for f/22 (AN)                        |
+| apertureScale  | ApertureScale   | aperture_scale  | Optional: F_NUMBER, RELATIVE_EXPOSURE (AN; CHECK) |
+| hood           | LensHood        | hood_id         | @ManyToOne, optional                           |
 | sourceKey      | String          | source_key      | `<model key>/v<n>` (unique)                    |
 
-**Table:** `CAMERA_LENS_VERSION`
+**Table:** `CAMERA_LENS_VERSION`. Its lists: filter systems
+(`CameraLensVersionFilterSystem`), order codes (`CameraLensModelName` of
+kind CODE with the version), prices when new (`CameraLensPrice`); shown on
+the version form (V0052).
+
+### FilterSystem
+
+A filter system: kind and size (lenses.md L18.14, decisions VT, RL; since
+V0051: 81 rows, the values the export uses). Edited in the list "Filter
+Systems" (menu group Master data, form `filterSystemForm`, V0052).
+
+| Field | Type             | Column | Description                                    |
+|-------|------------------|--------|------------------------------------------------|
+| id    | Long             | id     | Primary key (auto-generated)                   |
+| kind  | FilterSystemKind | kind   | Not null: SCREW_IN, DROP_IN, REAR, SLIP_ON, FRONT, SERIES, BUILT_IN (CHECK) |
+| size  | Double           | size   | mm; for SERIES the Series number; empty when not given |
+| name  | String           | name   | Not null, unique caption, e.g. "Screw-in 52 mm", "Series 7" |
+
+**Table:** `FILTER_SYSTEM`
+
+### CameraLensVersionFilterSystem
+
+A filter system of a version (decision VT: the filter is a list on the
+version; since V0051: 4,170 rows). Named join entity. Shown in the table
+`filters` of the version form (row form `lensVersionFilterForm`).
+
+| Field        | Type              | Column           | Description                  |
+|--------------|-------------------|------------------|------------------------------|
+| id           | Long              | id               | Primary key (auto-generated) |
+| version      | CameraLensVersion | version_id       | @ManyToOne, not null         |
+| filterSystem | FilterSystem      | filter_system_id | @ManyToOne, not null (index) |
+
+Unique on version + filter system (`uk_camera_lens_version_filter_system`).
+
+**Table:** `CAMERA_LENS_VERSION_FILTER_SYSTEM`
+
+### LensHood
+
+A lens hood by its code (lenses.md L18.14; since V0051: 1,125 codes on
+1,719 versions). A built-in hood is text in the version note. Edited in the
+list "Lens Hoods" (menu group Master data, form `lensHoodForm`).
+
+| Field | Type   | Column | Description                         |
+|-------|--------|--------|-------------------------------------|
+| id    | Long   | id     | Primary key (auto-generated)        |
+| code  | String | code   | Not null, unique, e.g. "HN-1"       |
+| note  | String | note   | Up to 1000                          |
+
+**Table:** `LENS_HOOD`
+
+### FocusDrive
+
+How a lens focuses (lenses.md L18.14, decision RL; since V0051: 8 rows,
+e.g. "Stepping motor"). Edited in the list "Focus Drives" (menu group
+Master data, form `focusDriveForm`).
+
+| Field | Type   | Column | Description                         |
+|-------|--------|--------|-------------------------------------|
+| id    | Long   | id     | Primary key (auto-generated)        |
+| name  | String | name   | Not null, unique                    |
+| note  | String | note   | Up to 1000                          |
+
+**Table:** `FOCUS_DRIVE`
+
+### CameraLensPrice
+
+A price when new of a version (lenses.md L18.16, decisions LF, VF; since
+V0051: 62 prices). Shown in the table `pricesNew` of the version form (row
+form `lensPriceForm`, year rule `lensPriceYearValid`).
+
+| Field    | Type              | Column    | Description                          |
+|----------|-------------------|-----------|--------------------------------------|
+| id       | Long              | id        | Primary key (auto-generated)         |
+| version  | CameraLensVersion | version_id | @ManyToOne, not null (index)        |
+| amount   | Double            | amount    | Not null                             |
+| currency | String            | currency  | Not null, ISO 4217, e.g. JPY         |
+| year     | Integer           | year      | Year of the price                    |
+| market   | String            | market    | Country or market, e.g. Japan        |
+| note     | String            | note      | Up to 1000                           |
+| source   | Source            | source_id | @ManyToOne, optional                 |
+
+**Table:** `CAMERA_LENS_PRICE`
 
 ### CameraLensMountGeneration
 
@@ -425,9 +518,10 @@ Unique on system + camera mount (`uk_camera_lens_adapter`).
 
 ### CameraLens
 
-A lens model for one mount: what a buyer gets (lenses.md L3.7). 11,296
-lenses since V0024 (lenses.md L18.19 A1a); every stored lens has a
-mount, 666 of them the "Unknown mount" (mount 53, kind `UNKNOWN`).
+A lens model for one mount: what a buyer gets (lenses.md L3.7). 14,049
+lenses since V0051 (lens model update B3; 11,296 since V0024); every
+stored lens has a mount, 801 of them the "Unknown mount" (mount 53, kind
+`UNKNOWN`).
 
 | Field          | Type            | Column          | Description                                    |
 |----------------|-----------------|-----------------|------------------------------------------------|
@@ -439,12 +533,16 @@ mount, 666 of them the "Unknown mount" (mount 53, kind `UNKNOWN`).
 | fromEarliest, fromLatest, fromCirca, toEarliest, toLatest, toOngoing, datingCertainty, datingReason | Integer / Boolean / Certainty / String | from_earliest … dating_reason | Dating of the lens on this mount, the eight fields of decision MDT as on the model and the version (lenses.md L18.12): circa and ongoing NOT NULL default false, `datingCertainty` NOT NULL default `UNKNOWN`. Since V0043 (lens model update B1), replacing the always empty `from_year` / `to_year`; empty until the export's lens rows (B3) |
 | mountCertainty | Certainty       | mount_certainty | How sure the sources are about the lens on this mount; NOT NULL, default `UNKNOWN` (the 666 lenses on the Unknown mount) |
 | applicationArea | ApplicationArea | application_area | What the lens is used for; NOT NULL, default `CAMERA` |
+| apertureMechanism | ApertureMechanism | aperture_mechanism | NOT NULL, default `UNKNOWN` (CHECK; since V0051, decision RL) |
+| focusDrive     | FocusDrive      | focus_drive_id  | @ManyToOne, optional (since V0051)             |
+| stabilised     | Boolean         | stabilised      | Empty = not known                              |
+| oftenSoldAsKit | Boolean         | often_sold_as_kit | NOT NULL, default false                      |
 | focalKind      | FocalKind       | focal_kind      | UNIFOCAL, VARIOFOCAL, RANGE, UNKNOWN (V0032, copied from the model) |
 | focalMin       | Double          | focal_min       | Focal length, or the first one (mm); part of the lens key |
 | focalMax       | Double          | focal_max       | Last focal length: only for VARIOFOCAL and RANGE |
 | largestApertureWide | Double     | largest_aperture_wide | Largest aperture at the short end, or the only one (copied from the model's `aperture_min`, dropped in V0034) |
 | largestApertureTele | Double     | largest_aperture_tele | Largest aperture at the long end: only for VARIOFOCAL and RANGE (copied from the model's `aperture_max`, dropped in V0034) |
-| sourceKey      | String          | source_key      | `lens:<lens id>@<mount id>`, or `@none` (unique) |
+| sourceKey      | String          | source_key      | `<version key>@<generation key>[~<focal>][+<area>]` since V0051, e.g. `lens:elmarit-r-35mm-f2-8-1964/v1@leica-r#1-cam` (old keys in `source_key_history`; 15 lenses keep their old key `lens:<lens id>@<mount id>`) (unique) |
 
 **Table:** `CAMERA_LENS`, lens key unique (`version_id`, `mount_id`,
 `generation_id`, `focal_key`, `application_area`) (`uk_camera_lens_key`,
@@ -453,7 +551,23 @@ V0032, lenses.md L18.19 A3b-1). `focal_key` is a VIRTUAL generated column
 value (decision FK2); the entity's `@UniqueConstraint` names `focal_min`, so
 a form save checks the key only when the focal is filled. Deleting a
 mount that lenses use is refused (`ReferenceGuard`), e.g. "Barrel" with
-943 lenses.
+1,156 lenses. A lens's dated notes are `CameraLensNote` rows.
+
+### CameraLensNote
+
+A dated small change of a lens: coating, finish or edition (lenses.md
+L18.5, decision VA; since V0051: 1,214 notes). Shown in the table `notes`
+of the lens form (row form `lensNoteForm`, V0052).
+
+| Field    | Type               | Column    | Description                          |
+|----------|--------------------|-----------|--------------------------------------|
+| id       | Long               | id        | Primary key (auto-generated)         |
+| lens     | CameraLens         | lens_id   | @ManyToOne, not null (index)         |
+| kind     | CameraLensNoteKind | kind      | Not null: COATING, FINISH, EDITION (CHECK) |
+| fromYear, toYear | Integer    | from_year, to_year | Years                       |
+| text     | String             | text      | Not null, up to 1000                 |
+
+**Table:** `CAMERA_LENS_NOTE`
 
 ### CameraLensShutterProducer
 
@@ -679,6 +793,24 @@ Kind of a `CompanyRelation` (decisions MB, RK; since V0049): `TAKEOVER`,
 licence kind: a brand licence is a `BrandOwnership`, a design licence a
 model relation.
 
+### FilterSystemKind
+
+SCREW_IN, DROP_IN, REAR, SLIP_ON, FRONT, SERIES, BUILT_IN (lenses.md
+L18.33 RL).
+
+### ApertureMechanism
+
+MANUAL, CAMERA_CONTROLLED, PRESET, AUTOMATIC, ROTATING_DISC,
+ELECTROMAGNETIC, WATERHOUSE, IN_SHUTTER, UNKNOWN (lenses.md L18.33 RL).
+
+### ApertureScale
+
+F_NUMBER, RELATIVE_EXPOSURE (lenses.md L18.14, decision AN).
+
+### CameraLensNoteKind
+
+COATING, FINISH, EDITION (lenses.md L18.5).
+
 ### BrandOwnershipKind
 
 Kind of a `BrandOwnership` (decision MB; since V0049): `OWNER`, `LICENCE`.
@@ -741,6 +873,10 @@ CameraLensModel
 CameraLensVersion
   |
   |--- 1:N ---> CameraLens.version
+  |--- 1:N ---> CameraLensVersionFilterSystem.version  (N:M to FilterSystem)
+  |--- 1:N ---> CameraLensModelName.version  (order codes)
+  |--- 1:N ---> CameraLensPrice.version      (prices when new)
+  |--- N:0..1 -> LensHood
 
 
 CameraLensMount
@@ -755,6 +891,8 @@ CameraLens
   |--- N:0..1 -> CameraLensVersion
   |--- N:0..1 -> CameraLensMountGeneration
   |--- 1:N ---> CameraLensShutterOption.lens  (only on the mount Shutter)
+  |--- 1:N ---> CameraLensNote.lens
+  |--- N:0..1 -> FocusDrive
 
 
 CameraLensShutterProducer

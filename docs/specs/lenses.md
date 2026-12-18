@@ -3,7 +3,7 @@ area: configuration-model
 status: done
 shipped: 2026-12-18
 topic: "Lenses: companies with roles and name history, lens models, one lens per mount, one-time migration"
-status_note: "lens model update decided 2026-12-16, being built (L18; phase plan L18.19): R0 dev test rows removed 2026-12-17 (V0022); P1 safety net tests 2026-12-17; A0 menu groups 2026-12-17 (V0023); A1a mount kinds and application area 2026-12-17 (V0024); A1b mount and lens screens 2026-12-17 (V0025); A2a one certainty list on the lens 2026-12-17 (V0026); A2b model dating fields and data 2026-12-17 (V0027, R1 answer Q1 applied); A2c model dating on the form, lists and caption 2026-12-17 (V0028); A2d model year, year_to and doubtful dropped 2026-12-17 (V0029); A3a-1 versions and generations, schema and data 2026-12-17 (V0030); A3a-2 versions and generations on the screens 2026-12-17 (V0031); A3b-1 focal and aperture on the lens, lens key on version, mount, generation, focal and area 2026-12-17 (V0032, FK2); A3b-2 focal and aperture on the lens form and list, gone from the model form and list 2026-12-17 (V0033); A3c-1 model focal fields and focal / aperture text dropped 2026-12-17 (V0034, FT); A3c-2 lens model link dropped, lenses added in the version form, read-only lens overview on the model form, no add button on the lenses list 2026-12-17 (V0035, IL, VS); A4a shutter tables, company unknown with the shutter-producer role, the unknown shutter and 625 option rows 2026-12-17 (V0036, USP, SR); A4b shutter screens (option table on Shutter lenses, Shutters list with sizes, shutter-producer role on the company form) 2026-12-17 (V0037), track A done; B0 export importer (tools/importer), Source and SourceKeyHistory (V0039, applied by the user with the backend stopped), pilot import clean on a DB copy 2026-12-17; B5 market prices 2026-12-17 (V0040: 3,766 prices, 3,765 thelensdb sources, 111 skipped; V0041: price table on the model form, Sources list); B1 dating details and new models 2026-12-18 (full export snapshot; V0042: the export dating on all models, 210 new models with version /v1; V0043: the eight dating fields on the lens and its form instead of from_year / to_year); B2 real mounts, generations, formats 2026-12-18 (V0044: 109 market prices of the new models; V0045: 34 image formats, 5 Fuji mounts, kinds of Visoflex, Mamiya C, Ricoh GXR, the generations of Leica R and Nikon F, adapter table, mount kind NOT NULL; V0046: thread size, default format, note and adapters on the mount form, format and image circle on the model form, Image Formats list); B7 names, model texts and model relations 2026-12-18 (V0047: summary on all 7,999 models, description, the English note of the source notes, milestone reasons, 579 names, 419 model relations incl. 295 SUCCESSOR; V0048: texts, name and relation tables on the model form); B6 companies, brands, builders 2026-12-18 (V0049: 123 new companies, 312 company relations, rare relation kinds as company notes, the brand Voigtländer with 3 ownerships, 321 builders; V0050: note, relations both ways and brand ownerships on the company form, Brands list, sold under and builders on the model form), B-Run 2 done; step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
+status_note: "lens model update decided 2026-12-16, being built (L18; phase plan L18.19): R0 dev test rows removed 2026-12-17 (V0022); P1 safety net tests 2026-12-17; A0 menu groups 2026-12-17 (V0023); A1a mount kinds and application area 2026-12-17 (V0024); A1b mount and lens screens 2026-12-17 (V0025); A2a one certainty list on the lens 2026-12-17 (V0026); A2b model dating fields and data 2026-12-17 (V0027, R1 answer Q1 applied); A2c model dating on the form, lists and caption 2026-12-17 (V0028); A2d model year, year_to and doubtful dropped 2026-12-17 (V0029); A3a-1 versions and generations, schema and data 2026-12-17 (V0030); A3a-2 versions and generations on the screens 2026-12-17 (V0031); A3b-1 focal and aperture on the lens, lens key on version, mount, generation, focal and area 2026-12-17 (V0032, FK2); A3b-2 focal and aperture on the lens form and list, gone from the model form and list 2026-12-17 (V0033); A3c-1 model focal fields and focal / aperture text dropped 2026-12-17 (V0034, FT); A3c-2 lens model link dropped, lenses added in the version form, read-only lens overview on the model form, no add button on the lenses list 2026-12-17 (V0035, IL, VS); A4a shutter tables, company unknown with the shutter-producer role, the unknown shutter and 625 option rows 2026-12-17 (V0036, USP, SR); A4b shutter screens (option table on Shutter lenses, Shutters list with sizes, shutter-producer role on the company form) 2026-12-17 (V0037), track A done; B0 export importer (tools/importer), Source and SourceKeyHistory (V0039, applied by the user with the backend stopped), pilot import clean on a DB copy 2026-12-17; B5 market prices 2026-12-17 (V0040: 3,766 prices, 3,765 thelensdb sources, 111 skipped; V0041: price table on the model form, Sources list); B1 dating details and new models 2026-12-18 (full export snapshot; V0042: the export dating on all models, 210 new models with version /v1; V0043: the eight dating fields on the lens and its form instead of from_year / to_year); B2 real mounts, generations, formats 2026-12-18 (V0044: 109 market prices of the new models; V0045: 34 image formats, 5 Fuji mounts, kinds of Visoflex, Mamiya C, Ricoh GXR, the generations of Leica R and Nikon F, adapter table, mount kind NOT NULL; V0046: thread size, default format, note and adapters on the mount form, format and image circle on the model form, Image Formats list); B7 names, model texts and model relations 2026-12-18 (V0047: summary on all 7,999 models, description, the English note of the source notes, milestone reasons, 579 names, 419 model relations incl. 295 SUCCESSOR; V0048: texts, name and relation tables on the model form); B6 companies, brands, builders 2026-12-18 (V0049: 123 new companies, 312 company relations, rare relation kinds as company notes, the brand Voigtländer with 3 ownerships, 321 builders; V0050: note, relations both ways and brand ownerships on the company form, Brands list, sold under and builders on the model form), B-Run 2 done; B3 versions, lenses, lens facts 2026-12-18 (V0051: 9,252 versions, 14,049 lenses, 11,281 of them updated in place, no MV merge, 113 RANGE models split by the export, filter systems, hoods, focus drives, lens notes, order codes, prices when new; V0052: facts and tables on the version and lens forms, converter factor, Master data group); step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
 ---
 
 # Lenses Specification
@@ -4687,6 +4687,145 @@ is a new decision (UR, L18.18). Source counts from L18.18.
     and the builders; open for the user: the 10 missing brand licences, the
     `$3,9955` price and the Apo-Summicron-R 90 SUCCESSOR (B5, B7 notes); next
     is B-Run 3 (B3 versions, lenses, facts, merges; B4 shutter options).
+- **B3 Done 2026-12-18** (B-Run 3; open details decided by Claude's
+  recommendation, AU = B, recorded here and in L18.33; the user can
+  overrule them).
+  - **Dry run** (copies of the dev DB and the snapshot, the same output;
+    `--baseline` end of track A; report in the B-Run findings):
+    `lens.yaml` versions in 9,252 = stored 9,252 + skipped 0 (1,253 new,
+    7,999 `/v1` updated); `lens.yaml` lenses in 14,044 = stored 14,034 +
+    skipped 10; `lens_model.yaml` `model_wide` in 56 = stored 0 + skipped
+    56 (every one of these models has 2–5 versions, UF: review list),
+    `converter_factor` in 49 = stored 42 + skipped 7. Rejected 10 of 23,296
+    records (the Rollei duplicates below), no dangling reference, no hand
+    edit (lens and version rows equal to the end-of-track-A backup plus
+    B1's 210 empty versions, pinned by sha256 in V0051), no key collision
+    (the unique lens key is checked over all export lenses and the kept
+    old ones, and created again after the moves). A second run stores
+    nothing (UR).
+  - **Merges and splits against the spec:** **no MV merge** (spec: 25
+    models in 12 groups): the export decided "new design" for all twelve
+    groups, links them by SUCCESSOR (B7), gives each model its own
+    versions and no `replaces` across models; nothing is moved or deleted
+    (the children per model before / after are in the findings). **No
+    `split_from`.** **RANGE** (spec 570 models / 847 lenses): the export
+    split 113 models (179 old RANGE lenses continue as `~<focal>`
+    UNIFOCAL lenses; 747 split lenses in all, plus 91 in 9 non-RANGE
+    models such as the Tri-Elmar); 457 models stay RANGE (686 lenses), the
+    exporter marks them `unknown: [focal_list]` (request 6.3: split only
+    where the single focal lengths are known); 39 old RANGE lenses become
+    UNKNOWN. **Unknown mount:** the export finds no real mount for any of
+    the 666; all continue on the Unknown mount, 135 new ones join them
+    (801). The 15 old lenses of the exporter's skipped list (Hasselblad F,
+    Rollei SLX / PQ on Shutter, Hologon on Contarex, IX-Nikkor) keep their
+    old key and version.
+  - **Decided here** (details in L18.33):
+    - a lens with `replaces` is that photracs row, updated in place with
+      its new key and a `source_key_history` row (RP; 11,281); no lens is
+      deleted;
+    - the 10 export lenses on Fixed of a version that also has a Rollei
+      SLX / 6000 lens are the parser artefact V0024 deleted (A1a): skipped
+      with a review entry, not made again;
+    - the 201 new lenses on the Shutter mount get the one UNKNOWN shutter
+      option every Shutter lens has (A4a; decision SO); B4 replaces it;
+    - the long end (`focal_max`, tele aperture) is stored only for
+      VARIOFOCAL and RANGE lenses (the lens form hides it otherwise); 30
+      UNIFOCAL / UNKNOWN export lenses with a second aperture are listed;
+    - 141 lenses lose their old photracs focal because the export gives
+      UNKNOWN without a focal (listed, INFO);
+    - model dating is not changed to the span of the versions (YL): each
+      field is written by one phase (IA), the model dating is B1's; the
+      682 models whose dating is not that span are listed (to decide in a
+      later round);
+    - a version `to` with circa (32) keeps its years, "End year c. <year>."
+      goes into the dating reason (the eight fields have no "to circa");
+    - converter factors above 10 (7: 21–115 mm) are focal lengths, not
+      stored; a factor only on lens type CONVERTER;
+    - the Goerz "Stolze system" aperture scale is RELATIVE_EXPOSURE with
+      the text in the version note (AN);
+    - an order code is a name of kind CODE with its version (VT), on the
+      version form; the price when new takes the export `country` as
+      `market`, its source stays empty (B12); the record certainty of a
+      version or lens is not stored (no field; as B2, B7);
+    - filter systems, lens hoods and focus drives get a new menu group
+      "Master data" before Cameras (UN; the three lists);
+    - G10: the export has no lens years: the lens dating stays empty.
+  - **Numbers** (both DBs): 7,999 models, 9,252 versions (910 models with
+    more than one; 1,746 version names, 5,565 notes), 14,049 lenses
+    (UNIFOCAL 8,985, VARIOFOCAL 3,272, RANGE 686, UNKNOWN 1,106; 363 on the
+    new Fuji mounts; 626 on a real generation; mount certainty SURE
+    12,342, PROBABLE 906, UNKNOWN 801); 81 filter systems on 4,170 version
+    rows (SCREW_IN 4,037 incl. 89 "filter kind not given", DROP_IN 75,
+    REAR 33, SLIP_ON 10, FRONT 6, SERIES 5, BUILT_IN 4; 37 unreadable
+    values listed); 1,125 lens hoods on 1,719 versions; 8 focus drives;
+    aperture mechanisms on 3,221 lenses; 1,214 lens notes (COATING 561,
+    FINISH 387, EDITION 266); 568 order codes; 62 prices when new; 42
+    converter factors; 826 shutter options; 11,281 key history rows.
+  - **V0051** `V0051__versions_lenses_facts.py`: schema (version facts and
+    `hood_id`, lens `aperture_mechanism` NOT NULL DEFAULT 'UNKNOWN' with
+    CHECK, `focus_drive_id`, `stabilised`, `often_sold_as_kit` NOT NULL
+    DEFAULT 0, model `converter_factor`, name `version_id`; tables
+    `filter_system`, `camera_lens_version_filter_system`, `lens_hood`,
+    `focus_drive`, `camera_lens_note`, `camera_lens_price` with CHECKs and
+    unique indexes) and the importer's B3 writer on `lens.yaml` and
+    `lens_model.yaml`; asserts the snapshot sums, the state before, the
+    counts, review kinds and change summary, no lens deleted, models
+    unchanged, shutter options, the numbers above, the CHECKs
+    (rolled-back savepoints), foreign key and integrity checks.
+  - **V0052** `V0052__version_lens_fact_screens.py` (Db helper copied):
+    `lensVersionForm` gets the facts (weightG … smallestAperture,
+    apertureScale, hood) after the dating block and, after `lenses`, the
+    tables `filters` (row form `lensVersionFilterForm`), `orderCodes`
+    (Code, Note; `lensVersionOrderCodeForm`) and `pricesNew` (Amount,
+    Currency, Year, Market, Note; `lensPriceForm` with
+    `lensPriceYearValid`); `lensForm` gets apertureMechanism (mandatory),
+    focusDrive, stabilised, oftenSoldAsKit before `shutterOptions` and the
+    table `notes` (Kind, From, To, Text; `lensNoteForm` with two year
+    rules) after it; `lensModelForm` gets `converterFactor` after
+    `imageCircleMm`, shown only for lens type CONVERTER (snippet
+    `modelIsConverter`, reloaded on kind); group `grpMasterData` "Master data" with the lists
+    `filterSystems`, `lensHoods`, `focusDrives` (forms
+    `filterSystemForm`, `lensHoodForm`, `focusDriveForm`) before Cameras
+    (only the group row `grpCameras` moved, V0041's way). 409 rows
+    inserted, 205 moved, the same on both DBs.
+  - Dry runs, then `tools/apply-migrations.sh` on both DBs with the backend
+    stopped (backups `cyrodracs_db/backups/*_20261218_0639*_pre_V0051.db`);
+    same output on both.
+  - Java: `FilterSystem`, `CameraLensVersionFilterSystem`, `LensHood`,
+    `FocusDrive`, `CameraLensNote`, `CameraLensPrice`, the enums
+    `FilterSystemKind`, `ApertureMechanism`, `ApertureScale`,
+    `CameraLensNoteKind`, their repositories, `DataFormEntityType` entries
+    (frontend `_kEntityValues`, `descriptions.yaml`, GraphQL schema
+    regenerated); the version facts, the lens facts, the model
+    `converterFactor`, the name `version` (model and kind CODE set from
+    the version on save). Importer: writer B3 (`phase_B3`; export helpers
+    `parse_filter`, `filter_name`, `version_dating`, the RL maps; store
+    helpers `update_row`, `insert_row`, `get_or_create`, `link_once`, the
+    lens key index drop / restore; `Baseline.changed` compares columns the
+    baseline lacks with their defaults). Tests: importer 31 (new
+    B3 writer test: a lens updated in place with its history, a second
+    lens on the same old lens and an unknown generation skipped, the
+    version facts, filter, hood, order code, price, the lens mechanism,
+    focus drive and note, a new version, a second run stores nothing);
+    backend new `LensVersionsAndFactsTest` (data, the three forms, the
+    converter factor's visibility, the Master data lists, an order code,
+    filter, price and note saved on their parents, a price year refused),
+    pinned the data and form tests of the earlier phases to the B3
+    numbers; UI new `LensVersionsAndFactsTest` (a model with three
+    versions, a version's facts, filter and price, a lens's mechanism,
+    focus drive and notes, the Master data lists; with
+    `B3_SCREENSHOTS=<folder>` it saves the forms), `LensListTest` menu
+    with Master data and 14,049 lenses, the new lens forms choose the
+    aperture mechanism; `EntityForm.save` wheels the save button into the
+    window first (the lens form with its notes table is longer than the
+    window); the importer's store and pilot tests put the Elmarit-R 35 back
+    to its pre-B3 state on their DB copy. Checks: importer 31 tests,
+    backend 396 (1 skipped), Flutter 89, UI 136 passed (the first UI run
+    failed 7: the save button below the window and the Version column
+    first planned for the model's name table, whose row form has no
+    version field; both fixed). Docs:
+    `domainEntities.md`, `domain-entities.puml`, the tutorial and
+    framework-vs-app entity lists.
 - **Order in track B** (corrected by review 11 F6): B0 first, then B5
   (small, visible; reads the price files directly and needs no export
   file, XF P6); with the full export B1, B2, B7 and B6; then B3 (needs
@@ -5731,3 +5870,66 @@ recommended option; no notes were given.
   spec, overrulable), the full export of all makers starts by itself if
   the pilot import is clean, and Claude runs to the end of B-Run 4 under
   the usage rule; push stays on the user's word.
+
+### L18.33 Decisions taken by Claude under AU (track B)
+
+Decided by Claude's recommendation under AU = B (L18.32); the user can
+overrule each one.
+
+- **RL** (gate of B-Run 3, the rest of RF11 and VL; 2026-12-18): the
+  three value lists, taken from the values the full export really
+  uses (`lens.yaml`, snapshot `full-2026-12-18`):
+  - **aperture mechanism** (enum on the lens, default UNKNOWN), one
+    value per export text: MANUAL "manual" (1,093), CAMERA_CONTROLLED
+    "no aperture ring (camera-controlled)" (1,476), PRESET "preset
+    ring" (355), AUTOMATIC "automatic diaphragm" (197), ROTATING_DISC
+    "rotating disc stops" (41), ELECTROMAGNETIC "electromagnetic
+    diaphragm" (29), WATERHOUSE "waterhouse stops" (26), IN_SHUTTER
+    "iris in shutter" (4);
+  - **focus drive** (the FocusDrive records, one row each): manual
+    helicoid (107), screw drive from the body (100), stepping motor
+    (81), ultrasonic ring motor (20), linear motor (10), fixed focus
+    (10), ultrasonic micro motor (4), coreless ring motor (AF-I, 4);
+  - **filter system** (the FilterSystem records: kind plus size in mm,
+    linked per version): kinds SCREW_IN (3,947), DROP_IN (75),
+    REAR (33), SLIP_ON (10), FRONT (6, the large front filters such as
+    112 mm), SERIES (5, Series adapter sizes), BUILT_IN (4). A bare size
+    such as "52 mm" (90) is read as SCREW_IN with that size and the
+    version note "filter kind not given"; values B3 cannot read (the
+    bayonet codes "E39", "E55" …, 26, and bare numbers, 11) go to the
+    review list with their text, not guessed.
+- **MV0** (B3, 2026-12-18): **no merge**. The full export merges none of
+  the 25 same-name models: it links the 12 groups by SUCCESSOR (B7) and
+  gives each model its own versions. The merge mover (all children to the
+  surviving model, review 11 F4) is not built; the importer refuses a
+  `replaces` across models or a version `replaces` as "not built". A
+  later merge by hand or by a new export needs it first.
+- **RG** (B3): the RANGE split is the export's: 113 models split where
+  the single focal lengths are known, 457 stay RANGE (`unknown:
+  [focal_list]`); nothing is guessed. 141 photracs focals the export
+  gives as UNKNOWN are dropped and listed.
+- **YK** (B3): the model dating stays B1's (IA, each field written by
+  one phase) instead of becoming the span of the versions (YL in the B3
+  row); the 682 models where the two differ are listed for a later
+  round.
+- **TC** (B3): a version `to` with circa keeps its years; "End year c.
+  <year>." goes into the dating reason (no "to circa" field, MDT).
+- **CVF** (B3): a converter factor above 10 is a focal length, not
+  stored (7); the factor is shown only for lens type CONVERTER.
+- **AS** (B3): the Goerz "Stolze system" scale is RELATIVE_EXPOSURE,
+  its name in the version note (AN keeps two values).
+- **OC** (B3): an order code is a `CameraLensModelName` of kind CODE
+  with its version (VT; no own entity), edited in the version form (the
+  model's name table lists it without the version: its row form has no
+  version select).
+- **PN** (B3): a price when new takes the export `country` as `market`;
+  its source waits for B12.
+- **RD** (B3): the 10 export lenses on Fixed of a version that also has
+  a Rollei SLX / 6000 lens are the duplicates V0024 deleted: skipped.
+- **SO** (B3): a new lens on the Shutter mount gets the one UNKNOWN
+  shutter option (as A4a); B4 replaces it where the export knows the
+  shutter.
+- **LE** (B3): the long end (focal to, tele aperture) is stored only for
+  VARIOFOCAL and RANGE lenses, as since A3b-1.
+- **MDG** (B3): the lists Filter Systems, Lens Hoods and Focus Drives go
+  into a new menu group "Master data" before Cameras (UN).

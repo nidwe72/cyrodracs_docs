@@ -109,6 +109,7 @@ class CameraLensModel {
   groups : Integer
   design : String
   imageCircleMm : Double
+  converterFactor : Double
   summary : String
   description : String [4000]
   milestoneReason : String [1000]
@@ -151,6 +152,55 @@ class CameraLensVersion {
   toOngoing : Boolean
   datingCertainty : Certainty
   datingReason : String
+  weightG : Double
+  diameterMm : Double
+  lengthMm : Double
+  minFocusM : Double
+  maxMagnification : Double
+  apertureBlades : Integer
+  roundedBlades : Boolean
+  smallestAperture : Double
+  apertureScale : ApertureScale
+}
+
+class FilterSystem {
+  id : Long
+  kind : FilterSystemKind
+  size : Double
+  name : String
+}
+
+class CameraLensVersionFilterSystem {
+  id : Long
+}
+
+class LensHood {
+  id : Long
+  code : String
+  note : String
+}
+
+class FocusDrive {
+  id : Long
+  name : String
+  note : String
+}
+
+class CameraLensNote {
+  id : Long
+  kind : CameraLensNoteKind
+  fromYear : Integer
+  toYear : Integer
+  text : String
+}
+
+class CameraLensPrice {
+  id : Long
+  amount : Double
+  currency : String
+  year : Integer
+  market : String
+  note : String
 }
 
 class CameraLensMountGeneration {
@@ -179,6 +229,9 @@ class CameraLens {
   focalMax : Double
   largestApertureWide : Double
   largestApertureTele : Double
+  apertureMechanism : ApertureMechanism
+  stabilised : Boolean
+  oftenSoldAsKit : Boolean
 }
 
 class CameraLensShutterProducer {
@@ -273,6 +326,14 @@ BrandOwnership "*" --> "1" PhotoEquipmentCompany : company\n(owner or licensee)
 CameraLensModel "*" --> "0..1" Brand : soldUnder
 CameraLensModelBuilder "*" --> "1" CameraLensModel : model
 CameraLensModelBuilder "*" --> "0..1" PhotoEquipmentCompany : company\n(or only a text)
+CameraLensModelName "*" --> "0..1" CameraLensVersion : version\n(order code, kind CODE)
+CameraLensVersion "*" --> "0..1" LensHood : hood
+CameraLensVersionFilterSystem "*" --> "1" CameraLensVersion : version
+CameraLensVersionFilterSystem "*" --> "1" FilterSystem : filterSystem
+CameraLensPrice "*" --> "1" CameraLensVersion : version\n(price when new)
+CameraLensPrice "*" --> "0..1" Source : source
+CameraLens "*" --> "0..1" FocusDrive : focusDrive
+CameraLensNote "*" --> "1" CameraLens : lens
 CameraLensMarketPrice "*" --> "1" CameraLensModel : model
 CameraLensMarketPrice "*" --> "0..1" Source : source\n(one per web page)
 Camera "*" --> "0..1" CameraLensMount2CameraProducer : cameraLensMount2CameraProducer
