@@ -6,6 +6,7 @@ covers:
     - src/test/java/sciens/cyrodracs/expression/StoredExpressionsCompileTest.java
     - src/test/java/sciens/cyrodracs/camera/FormRulesRunTest.java
     - src/test/java/sciens/cyrodracs/migration/SchemaDriftTest.java
+    - src/test/java/sciens/cyrodracs/FrameworkBoundaryTest.java
     - src/main/java/sciens/cyrodracs/expression/InjectableExecutor.java
     - tools/gate.sh
   cyrodracs_frontend:
@@ -22,7 +23,7 @@ covers:
     - testkit/src/main/java/cyrodracs/testkit
     - suite/src/test/java/photracs/tests/ui
 verified:
-  cyrodracs: 69019a5
+  cyrodracs: 6d52b02
   cyrodracs_frontend: b3ac393
   photracs_tests_ui: f1ba26d
 ---
@@ -492,6 +493,14 @@ does not see when a change breaks them. Three backend tests do:
   that every index and unique constraint the entities declare exists in
   the snapshot. Declared constraints that are missing on purpose are on
   its allow-list.
+
+`FrameworkBoundaryTest` (a plain file scan, no Spring) guards the line
+between framework and photo app: framework main code outside
+`sciens.cyrodracs.camera` may name that package only in the files on its
+allow-list, an allow-listed file that stops naming it must come off the
+list, and the number of framework test files that name it may not grow
+beyond the limit written in the test. A new test that needs camera
+entities belongs under the camera package.
 
 ## Testing forms without a backend
 

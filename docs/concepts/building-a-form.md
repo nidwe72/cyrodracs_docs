@@ -14,7 +14,7 @@ covers:
     - lib/models/data_form_element.dart
     - lib/app_config_editor/app_config_detail_panel.dart
 verified:
-  cyrodracs: e54930d
+  cyrodracs: 6d52b02
   cyrodracs_frontend: b3ac393
 ---
 

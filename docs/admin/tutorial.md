@@ -18,7 +18,7 @@ covers:
     - lib/app/app_view.dart
     - lib/basic/form_renderer_view.dart
 verified:
-  cyrodracs: e54930d
+  cyrodracs: 6d52b02
   cyrodracs_frontend: b3ac393
 ---
 

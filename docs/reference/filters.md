@@ -9,8 +9,8 @@ covers:
     - src/main/java/sciens/cyrodracs/appconfig/service/ColumnFilterMetadataService.java
   cyrodracs_frontend: [lib/app/app_view.dart, lib/widgets/filters/column_filter_input.dart]
 verified:
-  cyrodracs: edb9823
-  cyrodracs_frontend: 9b8b8c6
+  cyrodracs: 6d52b02
+  cyrodracs_frontend: b3ac393
 ---
 
 # Filters

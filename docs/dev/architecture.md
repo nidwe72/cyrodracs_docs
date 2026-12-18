@@ -26,7 +26,7 @@ covers:
     - lib/app_config_editor/app_config_service.dart
     - lib/admin/config_issues_view.dart
 verified:
-  cyrodracs: e54930d
+  cyrodracs: 6d52b02
   cyrodracs_frontend: b3ac393
 ---
 
@@ -144,7 +144,7 @@ ideas; **supporting** ones do one specific job for a core class;
 | Tier | Classes | Notes |
 |---|---|---|
 | **Core: the configuration** | {cls}`AppConfig`, {cls}`ViewNode`, {cls}`TableColumn`, {cls}`EntityProvider`, {cls}`FilterNode`, {cls}`EntityRenderer`, {cls}`DataForm`, {cls}`DataFormElement`, {cls}`Expression`, {cls}`VisibilityRule`, {cls}`EditabilityRule`, {cls}`ValidityRule`, {cls}`ContextBinding` | the building blocks in memory (package `appconfig`) |
-| **Core: configuration lifecycle** | {cls}`AppConfigStore`, {cls}`AppConfigTreeBuilder`, {cls}`AppConfigChangeService`, {cls}`DataFormEntityType`, {cls}`EntityTypeRegistry` | load, hold, change and rebuild the tree; {cls}`DataFormEntityType` is the seam to the application's entity classes; {cls}`EntityTypeRegistry` finds the same entity types in the package named by the setting `cyrodracs.app.model-package` (not used by the services yet) |
+| **Core: configuration lifecycle** | {cls}`AppConfigStore`, {cls}`AppConfigTreeBuilder`, {cls}`AppConfigChangeService`, {cls}`DataFormEntityType`, {cls}`EntityTypeRegistry` | load, hold, change and rebuild the tree; {cls}`DataFormEntityType` is the seam to the application's entity classes; {cls}`EntityTypeRegistry` finds the entity types in the package named by the setting `cyrodracs.app.model-package`; the services get every entity class from it by the entity type's name |
 | **Core: runtime** | {cls}`ViewDataService`, {cls}`FilterExecutor`, {cls}`ColumnRenderer`, {cls}`DataFormEvaluationService`, {cls}`DataFormSaveService`, {cls}`DataFormPersistenceService`, {cls}`ExpressionResolver`, {cls}`InjectableExecutor` | lists, queries, display text, form evaluation, saving, expressions |
 | **Supporting** | {cls}`GridDataService`, {cls}`GridSurfaceResolver`, {cls}`GridRowCounter`, {cls}`ReferenceGuard`, {cls}`EntitySelectService`, {cls}`PickerCandidatesService`, {cls}`ColumnFilterMetadataService`, {cls}`UserFilterInputs`, {cls}`FilterProjector`, {cls}`EnumValuesService`, {cls}`DataBindingService`, {cls}`PendingDotPathResolverService`, {cls}`EditorEntityBuilder`, {cls}`ValueConverter`, {cls}`FormValues`, {cls}`InjectableSourceBuilder`, {cls}`CompileCheckService`, {cls}`ExpressionTypeResolver`, {cls}`AppConfigMutationService`, {cls}`ConfigIntegrityChecker`, {cls}`ConfigIssue`, {cls}`AppConfigTypeSeeder` | each serves one core class; {cls}`AppConfigTypeSeeder` is where a new configuration field is declared |
 | **Infrastructure** | {cls}`GraphQLSchemaConfig`, {cls}`JavaSchemaGenerator`, {cls}`GraphQlSourceConfig`, the controllers in `graphql/controller`, {cls}`ConfigChangeExceptionResolver`, {cls}`JsonScalar`, {cls}`YearMonthScalar`, {cls}`CorsConfig`, `appconfig/persistence/*`, `appconfig/web/*`, {cls}`BootstrapDataSourceConfig`, {cls}`MigrationLedger` and {cls}`MigrationStartupCheck` (database migrations) | controllers are thin: they only call services |

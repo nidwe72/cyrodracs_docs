@@ -45,7 +45,7 @@ covers:
     - lib/app_config_editor/app_config_service.dart
     - lib/app_config_editor/expression_editor_dialog.dart
 verified:
-  cyrodracs: e54930d
+  cyrodracs: 6d52b02
   cyrodracs_frontend: b3ac393
 ---
 
@@ -150,8 +150,9 @@ This enum ({cls}`DataFormEntityType`) is the only list of entity classes the
 framework knows. The configuration refers to an entity by this constant, the
 **entity type** ({attribute}`entity <DataForm>`,
 {attribute}`entityType <EntityProvider>`,
-{attribute}`entityType <EntityRenderer>`), and the services load the class
-with `Class.forName(getFqcn())`.
+{attribute}`entityType <EntityRenderer>`). The services get the class for it
+from {cls}`EntityTypeRegistry` by the constant's name, never by loading a
+class name.
 
 Name the constant after the class's simple name in SCREAMING_SNAKE_CASE
 (`CameraLensMount2CameraProducer` → `CAMERA_LENS_MOUNT_2_CAMERA_PRODUCER`).
@@ -165,9 +166,9 @@ same name from the class name: upper case, with an underscore between a
 lower-case letter or digit and an upper-case letter, and between a letter
 and a digit. `EntityTypeRegistryTest` fails until the enum and the entities
 of that package agree exactly, so an entity class there without a constant
-(or a constant without a class) is caught by the backend tests. Nothing else
-uses the registry yet; it is the first step towards finding entity classes
-without the enum.
+(or a constant without a class) is caught by the backend tests. An entity
+class outside that package is unknown to the registry, and forms, lists and
+tables of its entity type fail with "Unknown entity type".
 
 ### 3. Add the value to the configuration editor
 
@@ -177,6 +178,10 @@ Add the same constant there, otherwise the editor's dropdown {ui}`Entity`
 does not offer it.
 
 ### 4. If the entity is in a new package: expression imports
+
+The new package must lie below the package named by
+`cyrodracs.app.model-package` (or the setting must be changed), otherwise
+{cls}`EntityTypeRegistry` does not find the class.
 
 Expression code is compiled with a fixed import list. For a package other
 than `sciens.cyrodracs.camera`, add it in three places, or expressions have

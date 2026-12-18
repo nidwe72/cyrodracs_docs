@@ -437,6 +437,40 @@ entity types); the other STALE pages re-read and verified unchanged.
 `gate.sh full --strict`: backend 429, flutter 93, importer 36, UI 172, all
 0 failed, 0 skipped. No screenshot (nothing visible changed).
 
+**S2a2 — Done 2026-12-18.** Framework code uses the registry; boundary
+ratchet. Backend: the 14 `Class.forName` entity lookups and 28 entity
+`getFqcn()` calls in 13 services go through `EntityTypeRegistry`
+(`classOf(type.name())`; `contains` where a missing class was skipped
+before; new `isEntityType(Class)` for `DataBindingService.resolveEntityTypeName`).
+`ConfigIntegrityChecker.classOf` is an instance method;
+`GridSurfaceResolver.resolveOrNull` stays static and takes the registry as
+a fourth argument; `FilterExecutor.sortByShownText` and
+`shownTextSortFields` became instance methods (they need the registry;
+callers `GridDataService`, `ViewDataService` and two tests use the bean);
+`DataFormEvaluationServiceTest` passes 8 `null`s (line numbers in the step
+list had moved since review 7: the LB fixes came in between).
+`PendingDotPathResolverService.resolve(rowEntityType, …)` takes the entity
+type name instead of a class name (`PendingDotPathResolverServiceTest`
+passes `CAMERA_LENS_MOUNT_2_CAMERA_PRODUCER`); its javadoc example no
+longer names the camera package, so that file is off the allow-list
+already (planned "until S3b"). `grep -rn Class.forName src/main/java`:
+only `AppConfigQueryController:60` (stored enum classes) and
+`ExpressionTypeResolver:160` (S3a). New `FrameworkBoundaryTest` (plain
+file scan, text match incl. comments): main files outside `camera/` naming
+`sciens.cyrodracs.camera` = exactly `DataFormEntityType`,
+`ExpressionTypeResolver`, `InjectableSourceBuilder` (a file that stops
+naming it must come off the list); framework test files naming it ≤ 19
+(measured at the phase start: 15 in `appconfig/`, `StoredExpressionsCompileTest`,
+3 from the lens track). Proof: the test's first version named the package
+itself and went red with 20 > 19. Lens track: new tests that need camera
+entities go under `camera/`. Docs: `dev/framework-vs-app.md` (coupling,
+rows 1 and 4), `dev/architecture.md`, `dev/workflows/app-start.md`,
+`dev/howtos.md` (registry instead of `Class.forName`, package must lie
+below the setting), `dev/testing.md` (`FrameworkBoundaryTest`); the other
+STALE pages re-read and verified unchanged. `gate.sh full --strict`:
+backend 431, flutter 93, importer 36, UI 172, all 0 failed, 0 skipped. No
+screenshot (nothing visible changed).
+
 ### ✅ UI tests (Playwright for Java)
 
 - **Done 2026-12-11** (`testing.md`): repo `photracs_tests_ui` with 17

@@ -21,7 +21,7 @@ covers:
     - lib/app_config_editor/expression_editor_dialog.dart
     - lib/app/app_view.dart
 verified:
-  cyrodracs: e54930d
+  cyrodracs: 6d52b02
   cyrodracs_frontend: b3ac393
 ---
 
@@ -46,12 +46,17 @@ starting point for separating the two.
   (view tree and list views, form renderer, configuration editor).
 - **Application:** the JPA entities in `sciens.cyrodracs.camera`, the camera
   rows in the configuration database, and the camera tests.
-- **The coupling:** the framework finds entity classes only through the enum
-  {cls}`DataFormEntityType`, which lists the camera classes. Around it are a
-  few further hard-coded spots: the Java imports for expressions and a copy
-  of the enum values in the configuration editor.
-  {cls}`EntityTypeRegistry` finds the same entity classes from the setting
-  `cyrodracs.app.model-package`, but nothing uses it yet.
+- **The coupling:** the configuration names entity types with the constants
+  of the enum {cls}`DataFormEntityType`, which lists the camera classes. The
+  services turn such a name into the entity class through
+  {cls}`EntityTypeRegistry`, which finds the entity classes from the setting
+  `cyrodracs.app.model-package`; no service loads a class by its name. Around
+  the enum are a few further hard-coded spots: the Java imports for
+  expressions and a copy of the enum values in the configuration editor.
+  The backend test `FrameworkBoundaryTest` keeps new references to the
+  camera package out of framework code: only {cls}`DataFormEntityType`,
+  {cls}`ExpressionTypeResolver` and {cls}`InjectableSourceBuilder` may name it,
+  and the number of framework test files that name it may not grow.
 
 ## What belongs where
 
@@ -92,10 +97,10 @@ Line numbers refer to the verified commits in the footer.
 
 | # | Place | Why it is camera-specific | What a new application has to do |
 |---|---|---|---|
-| 1 | `appconfig/DataFormEntityType.java:5-62` — the enum constants `CAMERA_PRODUCER`, `CAMERA_LENS_MOUNT`, `CAMERA_LENS_MOUNT_2_CAMERA_PRODUCER`, `CAMERA` and the lens, company, brand and source entities up to `SOURCE_KEY_HISTORY`, each with the fully qualified class name of a camera entity | The services know entity classes only through this enum. Every {attribute}`entity <DataForm>`, {attribute}`entityType <EntityProvider>` and {attribute}`entityType <EntityRenderer>` in the configuration is one of these constants, and the services load the class with `Class.forName(…getFqcn())` ({cls}`ViewDataService`, {cls}`GridDataService`, {cls}`EntitySelectService`, {cls}`DataFormPersistenceService`, {cls}`DataFormEvaluationService`, {cls}`EnumValuesService`, {cls}`PickerCandidatesService`, {cls}`ColumnFilterMetadataService`, {cls}`PendingDotPathResolverService`, {cls}`DataBindingService`) | Add one constant per entity class (and, for a separate application, remove the camera ones). The constant name must be the class's simple name in SCREAMING_SNAKE_CASE (see row 5). {cls}`EntityTypeRegistry` already finds the same list without the enum, from the setting `cyrodracs.app.model-package` (the JPA entities of that package); `EntityTypeRegistryTest` keeps enum and registry identical. The services do not use the registry yet |
+| 1 | `appconfig/DataFormEntityType.java:5-62` — the enum constants `CAMERA_PRODUCER`, `CAMERA_LENS_MOUNT`, `CAMERA_LENS_MOUNT_2_CAMERA_PRODUCER`, `CAMERA` and the lens, company, brand and source entities up to `SOURCE_KEY_HISTORY`, each with the fully qualified class name of a camera entity | Every {attribute}`entity <DataForm>`, {attribute}`entityType <EntityProvider>` and {attribute}`entityType <EntityRenderer>` in the configuration is one of these constants. The services ({cls}`ViewDataService`, {cls}`GridDataService`, {cls}`EntitySelectService`, {cls}`DataFormPersistenceService`, {cls}`DataFormEvaluationService`, {cls}`EnumValuesService`, {cls}`PickerCandidatesService`, {cls}`ColumnFilterMetadataService`, {cls}`PendingDotPathResolverService`, {cls}`DataBindingService`, {cls}`GridSurfaceResolver`, {cls}`FilterExecutor`, {cls}`ConfigIntegrityChecker`) get the class from {cls}`EntityTypeRegistry` by the constant's name (`classOf`), not from the class name stored in the enum | Add one constant per entity class (and, for a separate application, remove the camera ones). The constant name must be the class's simple name in SCREAMING_SNAKE_CASE (see row 5). The registry finds the entity classes from the setting `cyrodracs.app.model-package` (the JPA entities of that package); `EntityTypeRegistryTest` keeps enum and registry identical |
 | 2 | `expression/InjectableSourceBuilder.java:19` (`PACKAGE_AND_IMPORTS`) and `:29` (`IMPORTS_DISPLAY`) — `import sciens.cyrodracs.camera.*;` | Every injectable expression is compiled with this import, so expression code can write `Camera` or `CameraProducer` without a package (the configured expressions {cfg}`cameraMountFilter <Expression>` and {cfg}`isCameraProducerSelected <Expression>` do exactly that) | Replace with the application's entity package(s). Changing it also changes the scaffold line count; `CLASS_SCAFFOLD_LINES` / `SNIPPET_SCAFFOLD_LINES` are computed from the scaffold, so error line numbers stay correct as long as the number of import lines is the same in both constants |
 | 3 | `expression/ExpressionTypeResolver.java:30` — `"sciens.cyrodracs.camera."` in `IMPORT_PREFIXES` | Used by `resolveClass` to turn a simple class name in expression code into a class for autocomplete; must match the imports of row 2 | Replace with the application's entity package(s) |
-| 4 | `appconfig/service/AppConfigTypeSeeder.java:69-70`, `:76-77`, `:116-117` — the configuration types `DataFormEntityType`, `EntityProviderEntityType`, `EntityRendererEntityType` have the Java type `sciens.cyrodracs.appconfig.DataFormEntityType`. `AppConfigTreeBuilder.java:156`, `:256`, `:338` (`ctx.enumOf(DataFormEntityType.class, …)`), `EntityQueryController.java:34` and `DataBindingService.java:86-97` (`resolveEntityTypeName`) convert config values with the enum (`valueOf` / `values()`) | Not camera code, but every one of these places is tied to the enum of row 1. A configuration value that is not an enum constant is skipped while the configuration tree is built and listed under {ui}`Config issues` in the Admin tab; the form, provider or renderer then has no entity type | Nothing, as long as the enum is extended. If the enum is replaced by something an application can register (the goal of the split), all of these places change with it |
+| 4 | `appconfig/service/AppConfigTypeSeeder.java:69-70`, `:76-77`, `:116-117` — the configuration types `DataFormEntityType`, `EntityProviderEntityType`, `EntityRendererEntityType` have the Java type `sciens.cyrodracs.appconfig.DataFormEntityType`. `AppConfigTreeBuilder.java:156`, `:256`, `:338` (`ctx.enumOf(DataFormEntityType.class, …)`), `EntityQueryController.java:34` converts config values with the enum (`valueOf`); `DataBindingService` (`resolveEntityTypeName`) asks {cls}`EntityTypeRegistry` for the name of a related class | Not camera code, but every one of these places is tied to the enum of row 1. A configuration value that is not an enum constant is skipped while the configuration tree is built and listed under {ui}`Config issues` in the Admin tab; the form, provider or renderer then has no entity type | Nothing, as long as the enum is extended. If the enum is replaced by something an application can register (the goal of the split), all of these places change with it |
 | 5 | `expression/CompileCheckService.java:96-120` (`checkEntityTypeMismatch`, `toPascalCase`) | Turns the entity type name into a class name by convention (`CAMERA_LENS_MOUNT_2_CAMERA_PRODUCER` → `CameraLensMount2CameraProducer`) | Keep the naming convention for new enum constants (row 1) |
 
 The GraphQL schema registers no camera entity types: list views, forms and
