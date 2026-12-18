@@ -43,8 +43,8 @@ covers:
     - lib/app_config_editor/app_config_service.dart
     - lib/app_config_editor/expression_editor_dialog.dart
 verified:
-  cyrodracs: 7e4004e
-  cyrodracs_frontend: 9379f10
+  cyrodracs: f632191
+  cyrodracs_frontend: 1a4a188
 ---
 
 # How-to guides

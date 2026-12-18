@@ -99,6 +99,10 @@ enums:
     CAMERA_LENS_ADAPTER: "`sciens.cyrodracs.camera.CameraLensAdapter`"
     CAMERA_LENS_MODEL_NAME: "`sciens.cyrodracs.camera.CameraLensModelName`"
     CAMERA_LENS_MODEL_RELATION: "`sciens.cyrodracs.camera.CameraLensModelRelation`"
+    COMPANY_RELATION: "`sciens.cyrodracs.camera.CompanyRelation`"
+    BRAND: "`sciens.cyrodracs.camera.Brand`"
+    BRAND_OWNERSHIP: "`sciens.cyrodracs.camera.BrandOwnership`"
+    CAMERA_LENS_MODEL_BUILDER: "`sciens.cyrodracs.camera.CameraLensModelBuilder`"
 
   # basic/form_renderer_view.dart (frontend) — the widget column is generated.
   DataFormElementType:

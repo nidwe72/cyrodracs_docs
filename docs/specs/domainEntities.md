@@ -18,7 +18,10 @@ The lens entities (`PhotoEquipmentCompany`, `CompanyName`,
 `CameraLensShutterOption`, the sources `Source` and `SourceKeyHistory`
 (phase B0, V0039), the used-market prices `CameraLensMarketPrice` (phase
 B5, V0040), the image formats `ImageFormat` and the adapters
-`CameraLensAdapter` (phase B2, V0045), and the company
+`CameraLensAdapter` (phase B2, V0045), the model names and relations
+`CameraLensModelName` and `CameraLensModelRelation` (phase B7, V0047),
+the company relations, brands and builders `CompanyRelation`, `Brand`,
+`BrandOwnership` and `CameraLensModelBuilder` (phase B6, V0049), and the company
 reference of `CameraProducer`) are designed in `lenses.md` L3 and were
 added in the lens phases L1–L4b (2026-12-14); this page lists them as
 they are now.
@@ -147,8 +150,12 @@ Represents a camera model.
 
 A company, independent of what it makes (lenses.md L3.2). Its roles are
 `CameraProducer` (makes cameras) and `CameraLensProducer` (makes lenses);
-its names over time are `CompanyName` rows. 325 companies from the lens
-source (lens phase L2, migration V0009).
+its names over time are `CompanyName` rows, its relations to other
+companies `CompanyRelation` rows. 325 companies from the lens source (lens
+phase L2, migration V0009), the company "unknown" (V0036) and 123 companies
+of the full knowhowAi export that photracs did not have (V0049, lens model
+update B6; 449 in all). The company form shows the note, the name history,
+the roles, the relations both ways and the brand ownerships (V0050).
 
 | Field       | Type    | Column       | Description                                          |
 |-------------|---------|--------------|------------------------------------------------------|
@@ -157,9 +164,68 @@ source (lens phase L2, migration V0009).
 | fullName    | String  | full_name    | Full source name, with the part in brackets          |
 | foundedYear | Integer | founded_year | Year founded                                         |
 | closedYear  | Integer | closed_year  | Year closed; empty: active or unknown                |
+| note        | String  | note         | Up to 4000: the rare relation kinds of the source that are no `CompanyRelation` ("design licence", "training" ...; decisions RK, NH), one per line (43 companies, since V0049) |
 | sourceKey   | String  | source_key   | `maker:<id>` (unique); empty for rows not from the source |
 
 **Table:** `PHOTO_EQUIPMENT_COMPANY`
+
+### CompanyRelation
+
+A relation between two companies (lenses.md L18.9; decisions MB, RK; since
+V0049, lens model update B6: 312 relations). `company` is the company whose
+source record carries the relation, `otherCompany` the one it names; who
+took over whom is said by the note (the source is not consistent there).
+The two differ (table CHECK, form rule `companyRelationOtherValid`). Shown
+in the tables `relations` (parent `company`) and `relationsTo` (parent
+`otherCompany`) of the company form (row form `companyRelationForm`, V0050).
+
+| Field        | Type                  | Column           | Description                                 |
+|--------------|-----------------------|------------------|---------------------------------------------|
+| id           | Long                  | id               | Primary key (auto-generated)                |
+| company      | PhotoEquipmentCompany | company_id       | @ManyToOne, not null (index)                |
+| otherCompany | PhotoEquipmentCompany | other_company_id | @ManyToOne, not null (index)                |
+| kind         | CompanyRelationKind   | kind             | Not null: TAKEOVER, MERGER, RENAME, CONTRACT, DISTRIBUTION, SPIN_OFF, PARTNER |
+| fromYear, toYear | Integer           | from_year, to_year | Years of the relation                     |
+| certainty    | Certainty             | certainty        | NOT NULL, default `UNKNOWN`                 |
+| note         | String                | note             | Up to 1000                                  |
+
+**Table:** `COMPANY_RELATION`
+
+### Brand
+
+A brand that is a pure label, not a company of its own (lenses.md L18.9;
+decisions WM, MB, PB, BR; since V0049: one brand, Voigtländer). Trade
+brands such as Vivitar stay companies and producers (BR). Brands list
+`brands` in the menu group Companies, form `brandForm` with the table
+`ownerships` (V0050).
+
+| Field     | Type   | Column     | Description                                   |
+|-----------|--------|------------|-----------------------------------------------|
+| id        | Long   | id         | Primary key (auto-generated)                  |
+| name      | String | name       | Not null                                      |
+| note      | String | note       | Up to 1000                                    |
+| sourceKey | String | source_key | `brand:<id>` (unique index)                   |
+
+**Table:** `BRAND`
+
+### BrandOwnership
+
+A company that owned a brand or used it under licence for a period
+(decision MB; since V0049: Voigtländer OWNER 1756–1972, Rollei OWNER
+1972–1999, Cosina LICENCE from 1999). Shown on the brand form and in the
+table `brandOwnerships` of the company form (row form `brandOwnershipForm`).
+
+| Field     | Type                  | Column     | Description                       |
+|-----------|-----------------------|------------|-----------------------------------|
+| id        | Long                  | id         | Primary key (auto-generated)      |
+| brand     | Brand                 | brand_id   | @ManyToOne, not null (index)      |
+| company   | PhotoEquipmentCompany | company_id | @ManyToOne, not null (index)      |
+| kind      | BrandOwnershipKind    | kind       | Not null: OWNER, LICENCE          |
+| fromYear, toYear | Integer        | from_year, to_year | Years; empty to: still or unknown |
+| certainty | Certainty             | certainty  | NOT NULL, default `UNKNOWN`       |
+| note      | String                | note       | Up to 1000                        |
+
+**Table:** `BRAND_OWNERSHIP`
 
 ### CompanyName
 
@@ -207,6 +273,7 @@ decision FT).
 | elementsGroups | String             | elements_groups | Original text, e.g. "4/3"                     |
 | format         | ImageFormat        | format_id       | @ManyToOne, optional (index): the format the lens covers; empty = the mount's default (since V0045) |
 | imageCircleMm  | Double             | image_circle_mm | Image circle in mm, only where known (since V0045) |
+| soldUnder      | Brand              | sold_under_id   | @ManyToOne, optional (index): the pure brand the model is sold under (decisions WM, PB; since V0049, none set yet) |
 | milestone      | Boolean            | milestone       | A milestone in the source (662 since V0047)   |
 | milestoneReason | String            | milestone_reason | Why it is a milestone, up to 1000 (611 models; since V0047, lens model update B7) |
 | summary        | String             | summary         | One English line without the facts kept as fields (all 7,999 models; since V0047, decisions DS, DS2) |
@@ -260,6 +327,27 @@ CHECK, form rule `modelRelationTargetValid`). Shown in the table
 | note           | String          | note            | Up to 1000                                  |
 
 **Table:** `CAMERA_LENS_MODEL_RELATION`
+
+### CameraLensModelBuilder
+
+Who really built a lens model when it is not its producer (lenses.md L18.9;
+decisions PB, WM; since V0049: 321 builders of 318 models, 113 of them
+Cosina for Voigtländer). A company, or only a text when the source names
+no company of photracs; one of the two is required (table CHECK, form rule
+`modelBuilderCompanyOrTextValid`). Shown in the table `builders` of the
+model form (row form `lensModelBuilderForm`, V0050).
+
+| Field     | Type                  | Column     | Description                                 |
+|-----------|-----------------------|------------|---------------------------------------------|
+| id        | Long                  | id         | Primary key (auto-generated)                |
+| model     | CameraLensModel       | model_id   | @ManyToOne, not null (index)                |
+| company   | PhotoEquipmentCompany | company_id | @ManyToOne, optional (index)                |
+| text      | String                | text       | The builder as the source writes it, when no company or more than its name ("Tamron (OEM)") |
+| fromYear, toYear | Integer        | from_year, to_year | Years                               |
+| certainty | Certainty             | certainty  | NOT NULL, default `UNKNOWN`                 |
+| note      | String                | note       | Up to 1000                                  |
+
+**Table:** `CAMERA_LENS_MODEL_BUILDER`
 
 ### CameraLensVersion
 
@@ -584,6 +672,17 @@ Kind of a `Source` (lenses.md L18.13, decision SK, since V0039): `BOOK`,
 The record a `SourceKeyHistory` row belongs to (decision RP, since V0039):
 `LENS`, `VERSION`, `MODEL`.
 
+### CompanyRelationKind
+
+Kind of a `CompanyRelation` (decisions MB, RK; since V0049): `TAKEOVER`,
+`MERGER`, `RENAME`, `CONTRACT`, `DISTRIBUTION`, `SPIN_OFF`, `PARTNER`. No
+licence kind: a brand licence is a `BrandOwnership`, a design licence a
+model relation.
+
+### BrandOwnershipKind
+
+Kind of a `BrandOwnership` (decision MB; since V0049): `OWNER`, `LICENCE`.
+
 ---
 
 ## Entity Relationship Diagram
@@ -617,6 +716,14 @@ PhotoEquipmentCompany
   |--- 1:N ---> CameraProducer.company      (role: cameras)
   |--- 1:N ---> CameraLensProducer.company  (role: lenses)
   |--- 1:N ---> CameraLensShutterProducer.company  (role: shutters)
+  |--- 1:N ---> CompanyRelation.company / .otherCompany
+  |--- 1:N ---> BrandOwnership.company      (owner or licensee of a brand)
+
+
+Brand
+  |
+  |--- 1:N ---> BrandOwnership.brand
+  |--- 1:N ---> CameraLensModel.soldUnder
 
 
 CameraLensProducer
@@ -627,6 +734,7 @@ CameraLensProducer
 CameraLensModel
   |
   |--- 1:N ---> CameraLensVersion.model
+  |--- 1:N ---> CameraLensModelBuilder.model
   |--- 1:N ---> CameraLens.model            (until the lens reads it via its version)
 
 

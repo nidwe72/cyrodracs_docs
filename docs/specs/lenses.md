@@ -3,7 +3,7 @@ area: configuration-model
 status: done
 shipped: 2026-12-18
 topic: "Lenses: companies with roles and name history, lens models, one lens per mount, one-time migration"
-status_note: "lens model update decided 2026-12-16, being built (L18; phase plan L18.19): R0 dev test rows removed 2026-12-17 (V0022); P1 safety net tests 2026-12-17; A0 menu groups 2026-12-17 (V0023); A1a mount kinds and application area 2026-12-17 (V0024); A1b mount and lens screens 2026-12-17 (V0025); A2a one certainty list on the lens 2026-12-17 (V0026); A2b model dating fields and data 2026-12-17 (V0027, R1 answer Q1 applied); A2c model dating on the form, lists and caption 2026-12-17 (V0028); A2d model year, year_to and doubtful dropped 2026-12-17 (V0029); A3a-1 versions and generations, schema and data 2026-12-17 (V0030); A3a-2 versions and generations on the screens 2026-12-17 (V0031); A3b-1 focal and aperture on the lens, lens key on version, mount, generation, focal and area 2026-12-17 (V0032, FK2); A3b-2 focal and aperture on the lens form and list, gone from the model form and list 2026-12-17 (V0033); A3c-1 model focal fields and focal / aperture text dropped 2026-12-17 (V0034, FT); A3c-2 lens model link dropped, lenses added in the version form, read-only lens overview on the model form, no add button on the lenses list 2026-12-17 (V0035, IL, VS); A4a shutter tables, company unknown with the shutter-producer role, the unknown shutter and 625 option rows 2026-12-17 (V0036, USP, SR); A4b shutter screens (option table on Shutter lenses, Shutters list with sizes, shutter-producer role on the company form) 2026-12-17 (V0037), track A done; B0 export importer (tools/importer), Source and SourceKeyHistory (V0039, applied by the user with the backend stopped), pilot import clean on a DB copy 2026-12-17; B5 market prices 2026-12-17 (V0040: 3,766 prices, 3,765 thelensdb sources, 111 skipped; V0041: price table on the model form, Sources list); B1 dating details and new models 2026-12-18 (full export snapshot; V0042: the export dating on all models, 210 new models with version /v1; V0043: the eight dating fields on the lens and its form instead of from_year / to_year); B2 real mounts, generations, formats 2026-12-18 (V0044: 109 market prices of the new models; V0045: 34 image formats, 5 Fuji mounts, kinds of Visoflex, Mamiya C, Ricoh GXR, the generations of Leica R and Nikon F, adapter table, mount kind NOT NULL; V0046: thread size, default format, note and adapters on the mount form, format and image circle on the model form, Image Formats list); B7 names, model texts and model relations 2026-12-18 (V0047: summary on all 7,999 models, description, the English note of the source notes, milestone reasons, 579 names, 419 model relations incl. 295 SUCCESSOR; V0048: texts, name and relation tables on the model form); step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
+status_note: "lens model update decided 2026-12-16, being built (L18; phase plan L18.19): R0 dev test rows removed 2026-12-17 (V0022); P1 safety net tests 2026-12-17; A0 menu groups 2026-12-17 (V0023); A1a mount kinds and application area 2026-12-17 (V0024); A1b mount and lens screens 2026-12-17 (V0025); A2a one certainty list on the lens 2026-12-17 (V0026); A2b model dating fields and data 2026-12-17 (V0027, R1 answer Q1 applied); A2c model dating on the form, lists and caption 2026-12-17 (V0028); A2d model year, year_to and doubtful dropped 2026-12-17 (V0029); A3a-1 versions and generations, schema and data 2026-12-17 (V0030); A3a-2 versions and generations on the screens 2026-12-17 (V0031); A3b-1 focal and aperture on the lens, lens key on version, mount, generation, focal and area 2026-12-17 (V0032, FK2); A3b-2 focal and aperture on the lens form and list, gone from the model form and list 2026-12-17 (V0033); A3c-1 model focal fields and focal / aperture text dropped 2026-12-17 (V0034, FT); A3c-2 lens model link dropped, lenses added in the version form, read-only lens overview on the model form, no add button on the lenses list 2026-12-17 (V0035, IL, VS); A4a shutter tables, company unknown with the shutter-producer role, the unknown shutter and 625 option rows 2026-12-17 (V0036, USP, SR); A4b shutter screens (option table on Shutter lenses, Shutters list with sizes, shutter-producer role on the company form) 2026-12-17 (V0037), track A done; B0 export importer (tools/importer), Source and SourceKeyHistory (V0039, applied by the user with the backend stopped), pilot import clean on a DB copy 2026-12-17; B5 market prices 2026-12-17 (V0040: 3,766 prices, 3,765 thelensdb sources, 111 skipped; V0041: price table on the model form, Sources list); B1 dating details and new models 2026-12-18 (full export snapshot; V0042: the export dating on all models, 210 new models with version /v1; V0043: the eight dating fields on the lens and its form instead of from_year / to_year); B2 real mounts, generations, formats 2026-12-18 (V0044: 109 market prices of the new models; V0045: 34 image formats, 5 Fuji mounts, kinds of Visoflex, Mamiya C, Ricoh GXR, the generations of Leica R and Nikon F, adapter table, mount kind NOT NULL; V0046: thread size, default format, note and adapters on the mount form, format and image circle on the model form, Image Formats list); B7 names, model texts and model relations 2026-12-18 (V0047: summary on all 7,999 models, description, the English note of the source notes, milestone reasons, 579 names, 419 model relations incl. 295 SUCCESSOR; V0048: texts, name and relation tables on the model form); B6 companies, brands, builders 2026-12-18 (V0049: 123 new companies, 312 company relations, rare relation kinds as company notes, the brand Voigtländer with 3 ownerships, 321 builders; V0050: note, relations both ways and brand ownerships on the company form, Brands list, sold under and builders on the model form), B-Run 2 done; step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
 ---
 
 # Lenses Specification
@@ -4556,6 +4556,137 @@ is a new decision (UR, L18.18). Source counts from L18.18.
     run had a timeout in `LensListTest` on the untouched lens form, green
     alone and in the rerun). Docs: `domainEntities.md`, `domain-entities.puml`, the tutorial
     and framework-vs-app entity lists.
+- **B6 Done 2026-12-18** (B-Run 2, its last phase; open details decided by
+  Claude's recommendation, AU = B, recorded here; the user can overrule them).
+  - **Dry run** (copies of the dev DB and the snapshot, the same output;
+    `--baseline` end of track A; report in the B-Run findings):
+    `companies.yaml` in 211 = stored 211 + skipped 0, `brands.yaml` in 1 =
+    stored 1 + skipped 0 (the 36 trade brands are the exporter's skipped
+    list, BR), `lens_model.yaml` (producer, brand, builders) in 7,999 =
+    stored 318 + skipped 7,681 (producer the same, no builder); no rejected
+    record, no dangling reference, no hand edit (the 326 companies and 582
+    company names are byte-identical in dev, snapshot and the end-of-track-A
+    backup, pinned by sha256 in V0049). Every export producer equals
+    photracs' producer; no model names a brand.
+  - **Relations: 489 / 43 kinds against the file** (RK, L18.32 finding):
+    `companies.yaml` holds 312 relations in the 6 target kinds, 58 rare
+    kinds as `notes` and 11 brand licences in its skipped list, 381 in all.
+    The gantt files hold 489 relations in 40 German kinds; the other 108
+    link two companies that are both outside the 323 lens makers (e.g.
+    Graflex – Century, Butcher – Houghton) and were not exported; 2 more
+    are the lerebours alias (now `lerebours-secretan`) and a gantt relation
+    whose target is a year.
+  - **Decided here:**
+    - a relation is stored as `company` (the record's company) and
+      `otherCompany` (its `to`), not as from / to: the export's direction is
+      not consistent (Vivitar → Hanimex "Hanimex Group buys Vivitar", Agfa →
+      Rietzschel "Agfa receives Rietzschel's works"); the note says who did
+      what. The company form shows both tables, `relations` and
+      `relationsTo`, so a company sees every relation it is in;
+    - a new company gets the export name without the bracketed part as
+      `name` and the whole as `fullName` (L16, as V0009), its years and its
+      name history; Polaroid, marked `new: true`, is in photracs already and
+      identical (listed, not made twice); new keys that look like photracs
+      keys (busch / emil-busch, kodak-ag, kodak-pathe, canadian-kodak /
+      kodak, century / century-precision-optics, graflex / graf, king /
+      digital-king, nitto / nittoh, t-cooke-sons / cooke) were checked:
+      different companies, no alias duplicate. A photracs company's name,
+      full name and years are never overwritten (the export gives none for
+      them);
+    - the rare kinds (NH) become lines of a new company `note`
+      (varchar(4000)): "<text> (<kind>, <other company>, <year>)"; the two
+      record notes (Deckel, Gauthier) come first; each rare kind is also on
+      the review list (RK);
+    - brand ownerships keep their certainty and note (the export gives
+      them); the brand's record certainty is not stored (no field);
+    - builders: a text equal to the company's name is not repeated (56); a
+      text-only builder whose text is exactly the name or full name of one
+      photracs company is linked to it (49: Fujifilm 14, Mamiya 12, Tokina
+      11, Tomioka 5, Kiron 2, Sigma 2, Schneider-Kreuznach 2, Rodenstock 1;
+      listed); the rest stays text (52, e.g. "Korea", "Kiron (Kino
+      Precision, maker of the Panagor brand)");
+    - "sold under" (`soldUnder`, a brand) is built on the model and its form
+      (L18.25), empty: no model in the export names a brand;
+    - the Brands list goes into the menu group Companies (UN: B6 fills the
+      table); company relations and builders get no list of their own;
+    - relation, ownership and builder `sources` (162 companies, 201
+      builders) are B12's.
+  - **Found:** 10 of the 11 brand licences the exporter left "in
+    brands.yaml" are not there (only Voigtländer is): Contax at Yashica 1974
+    (named in BR), Miranda / Cosina 1985, Wittnauer / Braun 1957, USC /
+    Sears 1957, Kmart / Ricoh 1967 and / Petri 1974, JK Imaging / Kodak
+    2013, Mint / Rollei 2024, Bell International / Kowa 1959, Promaster /
+    Chinon 1978; listed as missing, to ask of knowhowAi or to enter by hand.
+  - **Numbers** (both DBs): 449 companies (+123), 861 company names (+279);
+    312 company relations (CONTRACT 134, TAKEOVER 61, PARTNER 52, MERGER 38,
+    DISTRIBUTION 16, SPIN_OFF 11; PROBABLE 310, GUESSED 2; start year only);
+    43 companies with a note (60 lines); 1 brand (Voigtländer) with 3
+    ownerships (Voigtländer OWNER 1756–1972, Rollei OWNER 1972–1999, Cosina
+    LICENCE 1999–); 321 builders on 318 models (company 194, company with
+    its own text 75, text only 52; PROBABLE 305, GUESSED 16; 113 Cosina);
+    0 models sold under a brand.
+  - **V0049** `V0049__companies_brands_builders.py`: schema (company `note`,
+    model `sold_under_id`; tables `company_relation` (kind and certainty
+    CHECKs, certainty NOT NULL DEFAULT 'UNKNOWN', table CHECK company ≠
+    other company), `brand` (unique source key), `brand_ownership` (kind
+    OWNER / LICENCE), `camera_lens_model_builder` (table CHECK company or
+    text); indexes) and the importer's B6 writer on `companies.yaml`,
+    `brands.yaml`, `lens_model.yaml`; asserts the snapshot sums, the state
+    before (counts, companies digest), the counts, review kinds and change
+    summary above, models and old companies unchanged, every reference to a
+    row, no builder equal to its producer, the CHECKs (rolled-back
+    savepoints), foreign key and integrity checks.
+  - **V0050** `V0050__companies_brands_builders_screens.py` (Db helper
+    copied): `companyForm` gets `note` (TEXTAREA) after `closedYear` and,
+    after the role tables, `relations` (Kind, Other company, From, To,
+    Certainty, Note; parent `company`), `relationsTo` (Kind, Company, ...;
+    parent `otherCompany`), both with the row form `companyRelationForm`
+    (company, kind, otherCompany with `companyRelationOtherValid`, years,
+    certainty, note), and `brandOwnerships` (Brand, Kind, From, To,
+    Certainty, Note); list `brands` "Brands" in Companies with `brandForm`
+    (name, note, table `ownerships`) and the row form `brandOwnershipForm`;
+    `lensModelForm` gets `soldUnder` after `company` and the table
+    `builders` (Company, Text, From, To, Certainty, Note; row form
+    `lensModelBuilderForm`: model locked, company with
+    `modelBuilderCompanyOrTextValid`, text, years, certainty, note) after
+    `names`; six year rules, providers `relationsOfCompany`,
+    `relationsToCompany`, `brandsByName`, `ownershipsOfBrand`,
+    `ownershipsOfCompany`, `buildersOfModel`, renderer `brandName`. 367 rows
+    inserted, 262 moved, the same on both DBs.
+  - Dry runs, then `tools/apply-migrations.sh` on both DBs with the backend
+    stopped (backups `cyrodracs_db/backups/*_20261218_0508*_pre_V0049.db`);
+    same output on both.
+  - Java: `CompanyRelation`, `Brand`, `BrandOwnership`,
+    `CameraLensModelBuilder`, the enums `CompanyRelationKind`,
+    `BrandOwnershipKind`, their repositories, `DataFormEntityType`
+    `COMPANY_RELATION`, `BRAND`, `BRAND_OWNERSHIP`,
+    `CAMERA_LENS_MODEL_BUILDER` (frontend `_kEntityValues`,
+    `descriptions.yaml`, GraphQL schema regenerated), the company `note`,
+    the model `soldUnder`. Importer: writer B6 (`phase_B6`,
+    `store.create_company`, `write_company_relation`, `write_brand`,
+    `write_brand_ownership`, `write_model_builder`, `short_company_name`; key
+    kind `brand`). Tests: importer 30 (new B6 writer test: a new company
+    made from a relation, relations, the note, a bad target skipped,
+    Polaroid not overwritten, the missing brand licence, a brand with its
+    owners, builders with the text dropped, linked and kept, a second run
+    stores nothing); backend new `LensCompaniesAndBrandsTest` (data, the
+    three forms, the Brands list, a relation, builder and ownership saved,
+    a relation to itself, a wrong year order and a builder without company
+    or text refused), pinned `LensDataTest`, `LensConfigurationTest`,
+    `LensModelFormTest`, `LensShutterScreensTest`, `LensVersionScreensTest`,
+    `YearRulesTest`, `StoredExpressionsCompileTest` (65); UI new
+    `CompaniesAndBrandsTest` (Vivitar's relations both ways, the brand
+    Voigtländer with its owners, the Cosina builder of the Nokton 50 mm f/1.5;
+    with `B6_SCREENSHOTS=<folder>` it saves the forms), `LensListTest` menu
+    with Brands, walk-through hints for the relation, ownership and builder
+    forms. Checks: importer 30 tests, backend 387 (1 skipped), Flutter 89, UI 125 passed. The first UI run failed 34 tests: since the Brands list the E2E views reach below the window, and a forced click on such a menu node scrolled the semantics DOM, so later taps opened the list one row off; `EntityList.open` now wheels the tree first (`FlutterUi.scrollMenuIntoWindow`). Docs: `domainEntities.md`,
+    `domain-entities.puml`, the tutorial and framework-vs-app entity lists.
+  - **B-Run 2 end** (B1, B2, B7, B6, all 2026-12-18; V0042–V0050): the full
+    export is in for its dating, mounts, formats and generations, names,
+    texts and model relations, companies, relations, the Voigtländer brand
+    and the builders; open for the user: the 10 missing brand licences, the
+    `$3,9955` price and the Apo-Summicron-R 90 SUCCESSOR (B5, B7 notes); next
+    is B-Run 3 (B3 versions, lenses, facts, merges; B4 shutter options).
 - **Order in track B** (corrected by review 11 F6): B0 first, then B5
   (small, visible; reads the price files directly and needs no export
   file, XF P6); with the full export B1, B2, B7 and B6; then B3 (needs

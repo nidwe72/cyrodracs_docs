@@ -18,8 +18,8 @@ covers:
     - lib/app/app_view.dart
     - lib/basic/form_renderer_view.dart
 verified:
-  cyrodracs: 7e4004e
-  cyrodracs_frontend: 9379f10
+  cyrodracs: f632191
+  cyrodracs_frontend: 1a4a188
 ---
 
 # Tutorial: build an application
@@ -49,8 +49,9 @@ camera entities `CAMERA`, `CAMERA_PRODUCER`, `CAMERA_LENS_MOUNT` and
 `CAMERA_LENS_MOUNT_GENERATION`, `CAMERA_LENS_SHUTTER_PRODUCER`,
 `CAMERA_LENS_SHUTTER`, `CAMERA_LENS_SHUTTER_SIZE`,
 `CAMERA_LENS_SHUTTER_OPTION`, `SOURCE`, `CAMERA_LENS_MARKET_PRICE`,
-`IMAGE_FORMAT`, `CAMERA_LENS_ADAPTER`, `CAMERA_LENS_MODEL_NAME` and
-`CAMERA_LENS_MODEL_RELATION`
+`IMAGE_FORMAT`, `CAMERA_LENS_ADAPTER`, `CAMERA_LENS_MODEL_NAME`,
+`CAMERA_LENS_MODEL_RELATION`, `COMPANY_RELATION`, `BRAND`, `BRAND_OWNERSHIP` and
+`CAMERA_LENS_MODEL_BUILDER`
 (`lenses.md`). This tutorial uses
 only the camera entities. A new kind of record (say, a book)
 needs Java code first; see {doc}`../dev/framework-vs-app`. Everything else

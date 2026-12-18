@@ -9,6 +9,40 @@ class PhotoEquipmentCompany {
   name : String
   foundedYear : Integer
   closedYear : Integer
+  note : String [4000]
+}
+
+class CompanyRelation {
+  id : Long
+  kind : CompanyRelationKind
+  fromYear : Integer
+  toYear : Integer
+  certainty : Certainty
+  note : String [1000]
+}
+
+class Brand {
+  id : Long
+  name : String
+  note : String [1000]
+}
+
+class BrandOwnership {
+  id : Long
+  kind : BrandOwnershipKind
+  fromYear : Integer
+  toYear : Integer
+  certainty : Certainty
+  note : String [1000]
+}
+
+class CameraLensModelBuilder {
+  id : Long
+  text : String
+  fromYear : Integer
+  toYear : Integer
+  certainty : Certainty
+  note : String [1000]
 }
 
 class CameraProducer {
@@ -232,6 +266,13 @@ CameraLensModelName "*" --> "1" CameraLensModel : model
 CameraLensModelRelation "*" --> "1" CameraLensModel : fromModel\n(copy, licensee, successor)
 CameraLensModelRelation "*" --> "0..1" CameraLensModel : toModel
 CameraLensModelRelation "*" --> "0..1" PhotoEquipmentCompany : toCompany\n(when no model is known)
+CompanyRelation "*" --> "1" PhotoEquipmentCompany : company
+CompanyRelation "*" --> "1" PhotoEquipmentCompany : otherCompany
+BrandOwnership "*" --> "1" Brand : brand
+BrandOwnership "*" --> "1" PhotoEquipmentCompany : company\n(owner or licensee)
+CameraLensModel "*" --> "0..1" Brand : soldUnder
+CameraLensModelBuilder "*" --> "1" CameraLensModel : model
+CameraLensModelBuilder "*" --> "0..1" PhotoEquipmentCompany : company\n(or only a text)
 CameraLensMarketPrice "*" --> "1" CameraLensModel : model
 CameraLensMarketPrice "*" --> "0..1" Source : source\n(one per web page)
 Camera "*" --> "0..1" CameraLensMount2CameraProducer : cameraLensMount2CameraProducer

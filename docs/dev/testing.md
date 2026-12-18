@@ -21,9 +21,9 @@ covers:
     - testkit/src/main/java/cyrodracs/testkit
     - suite/src/test/java/photracs/tests/ui
 verified:
-  cyrodracs: 7e4004e
-  cyrodracs_frontend: 9379f10
-  photracs_tests_ui: e5a209c
+  cyrodracs: f632191
+  cyrodracs_frontend: 1a4a188
+  photracs_tests_ui: 464f355
 ---
 
 # Testing
@@ -214,6 +214,14 @@ helper.
   a table at the end of a long form). `FormGrid.deleteRow` first scrolls
   the form with the mouse wheel until the icon sits well inside the
   window (`FlutterUi.scrollIntoWindow`).
+- **A node of the navigation tree below the window must be scrolled in
+  with the wheel.** A forced click on a node outside the window scrolls
+  the semantics DOM instead of Flutter's list, after which every node
+  sits one row off and taps open the wrong list for the rest of the
+  class. `EntityList.open` therefore first wheels the tree until the node
+  lies inside the window (`FlutterUi.scrollMenuIntoWindow`; needed since
+  the Brands list pushed the E2E views to the window's lower edge, lens
+  model update B6).
 - **A number column is a poor way to find a new record.** Its filter is a
   range, and "from 50" matches every larger value too, so the
   walk-through finds a new record by a text column or by the name of a

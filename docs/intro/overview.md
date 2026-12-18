@@ -9,8 +9,8 @@ covers:
     - lib/home_page.dart
     - lib/admin/admin_tab.dart
 verified:
-  cyrodracs: 7e4004e
-  cyrodracs_frontend: 9379f10
+  cyrodracs: f632191
+  cyrodracs_frontend: 1a4a188
 ---
 
 # What is cyrodracs?
@@ -32,7 +32,8 @@ its **entity classes** (Java classes for its records) plus its configuration.
 
 The one application built on cyrodracs today is a **catalog of film
 cameras and lenses**: companies such as Leitz or Zeiss Ikon with their
-roles (camera producer, lens producer) and names over time, producers such
+roles (camera producer, lens producer), names over time and relations to
+each other, brands with their owners (Voigtländer), producers such
 as {rec}`Nikon <CameraProducer>` or {rec}`Minolta <CameraProducer>`, lens
 mounts, cameras with their producer, lens mount and release year, and
 11,296 lenses (7,999 lens models, each for one or more mounts; 210 models of
