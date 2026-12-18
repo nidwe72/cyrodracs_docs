@@ -7,6 +7,7 @@ covers:
     - src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTypeSeeder.java
     - src/main/java/sciens/cyrodracs/graphql/CorsConfig.java
     - start-backend.sh
+    - tools/apply-migrations.sh
     - pom.xml
   cyrodracs_frontend:
     - start-frontend.sh
@@ -179,6 +180,24 @@ cp cyrodracs_db/backups/appConfig_20260425_033449.db cyrodracs_db/appConfig.db
 
 The configuration and the data are in the same file, so a restore always
 brings back both together.
+
+A restored backup may be behind the current database scripts. Bring it
+forward before you start the backend:
+
+```bash
+cd cyrodracs
+tools/apply-migrations.sh ../cyrodracs_db/appConfig.db --check   # last line: "<n> pending"
+tools/apply-migrations.sh ../cyrodracs_db/appConfig.db           # applies the pending scripts
+```
+
+This works for every backup that has the ledger table `db_migration`
+(every backup the apply script made, `…_pre_V<nnnn>.db`, and every newer
+`backup.sh` copy). The older `appConfig_…` backups from before the ledger
+existed, and the `test_…` files, have no ledger and cannot be brought
+forward this way: the apply script would try to run every script from the
+first one. The `appConfigBootstrap_…` copies have no ledger either; they hold
+only the database path and need none. Check a backup first with
+`sqlite3 <backup> ".tables db_migration"` (no output: no ledger).
 
 ## Troubleshooting
 

@@ -306,6 +306,37 @@ phase.
 Per block: A 24.5–31.5 h (may start now), B 6–8 h, C 15–20 h (main
 pause point), D 21.5–30.5 h; total 67–90 h.
 
+**Interleaving rules** (with the lens track and CW51B work; from
+review-5-order F11, written down in S0a):
+
+- S1 only while no migration script is in progress.
+- S2a2 and LB1 are never both open on `DataFormPersistenceService`.
+- S2c, S3a and S3b not in the middle of a CW51B framework feature that
+  adds a config kind (`AppConfigTypeSeeder`, `GraphQLSchemaConfig`,
+  schema snapshot); regenerate the schema snapshot once.
+- S4b2 and S4c0–S4c2 only with clean trees in all four repos and no other
+  session (LDF delivery) active.
+- LDF corrections go into `tools/importer` before or after S4c1, not during.
+- S4a before the TT test round.
+- The lens track is told about the boundary ratchet from S2a2 on.
+
+**S0a — Done 2026-12-18.** Rules written into the guides (docs only):
+`dev/howtos.md` "Write and apply a database migration" (V/A sets, one
+number sequence D3, number order R5-Q2, framework scripts touch app rows
+only by kind T3, side marker within the first 3 lines, `VERSION` from the
+file name, "already applied"/"predecessor present" by number L2, legacy
+rule R5-Q1/CQ/L1 with `LAST_LEGACY`, `--check` creates the ledger table)
+and the new section "Find the workspace from a script or test" (review 6b
+F7); `admin/setup.md` restore note (backups with a ledger are brought
+forward by `apply-migrations.sh`, the old ones without a ledger are not;
+counted 2026-12-18: 11 `appConfig_…` before the ledger, 3 `test_…`, plus 18
+bootstrap copies that need none); `dev/testing.md` frontend-to-testkit
+contract list (10 operation names, tabs App/Admin, test IDs) and commit
+order. Note for S1: V0065/V0066 (LB) carry `Side: app` in their
+docstring (line 6) and a hard-coded `VERSION`; they are ≤ `LAST_LEGACY`,
+so the side-marker check (only above `LAST_LEGACY`) does not apply to
+them.
+
 ### ✅ UI tests (Playwright for Java)
 
 - **Done 2026-12-11** (`testing.md`): repo `photracs_tests_ui` with 17

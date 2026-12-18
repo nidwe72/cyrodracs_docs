@@ -359,6 +359,30 @@ A new widget the tests need: wrap it with `testId(...)` in the frontend,
 add the ID to `TestIds` and, if it belongs on a main screen, to
 `TestIdsTest`, which checks that the expected IDs are present.
 
+### What the frontend must keep for the tests
+
+The UI tests rely on a few names in the frontend. Changing one of them
+breaks the tests, so treat them as an interface:
+
+- **GraphQL operation names** the testkit and the tests wait for
+  (`FlutterUi.waitForGraphQl`, `waitForGraphQlContaining`):
+  `ViewData`, `LoadFormData`, `SaveFormData`, `CheckDataForm`, `Evaluate`,
+  `GridData`, `DeleteViewEntity`, `DeleteGridEntity`, `ConfigIssues`, and
+  any request containing `Candidates` (the options of a searchable select).
+- **Tab labels** {ui}`App` and {ui}`Admin`, found by their role and name.
+- **Test IDs** built from configuration codes, as in the table in "How the
+  tests find widgets" above.
+
+### Order of commits when a change spans several repos
+
+Commit the code repos first (backend `cyrodracs`, frontend
+`cyrodracs_frontend`, UI tests `photracs_tests_ui`), the docs last: in
+`cyrodracs_docs` mark the re-checked guide pages with `./build.sh verified
+<page>` after the code commits, so they point at those commits. Then run the
+full check: `./mvnw test`, `flutter test`, `photracs_tests_ui/run.sh` and
+`cyrodracs_docs/build.sh build` and `check` (the check script
+`cyrodracs/tools/gate.sh full --strict` runs them together once it exists).
+
 ## Backend tests and expressions
 
 Expressions may only run inside a read-only transaction; otherwise

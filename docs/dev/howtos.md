@@ -507,8 +507,70 @@ the development database `cyrodracs_db/appConfig.db` and the test database
 still adds new tables and columns of new entities by itself
 (`ddl-auto=update`); everything else goes through a script.
 
-1. **Write the script** in `cyrodracs/src/main/resources/db/migrations/`,
-   named `V<4 digits>__<what>.sql` with the next free number. Numbers are
+### Framework scripts and application scripts
+
+Scripts come in two sets that share **one number sequence**:
+
+| Set | Name | Folder | What it may change |
+|---|---|---|---|
+| framework | `V<nnnn>__<what>` | `cyrodracs/src/main/resources/db/migrations/` | framework kinds only (configuration types, ledger, generic tables). Rows of the application are changed only generically, by kind (all rows of a type), never by an application code |
+| application (photracs) | `A<nnnn>__<what>` | `cyrodracs/src/main/resources/db/migrations-app/` | the application's tables, configuration and data |
+
+- The next script takes the **next free number**, whichever folder it
+  goes into: after `A0017` comes `V0018` or `A0018`, never a second `0017`.
+  A number exists only once across both folders.
+- On a database that is behind, the scripts of both folders run **in
+  number order**, mixed: a framework script runs between the application
+  scripts before and after it.
+- Today all scripts are still in `db/migrations/` with a `V` name,
+  including the application scripts; the application folder
+  `db/migrations-app/` comes with the framework/application separation
+  (`specifications.md`, "Framework / application separation"). Until then
+  write every new script into `db/migrations/` as `V<nnnn>`, and follow the
+  rules below, so it can move without a change.
+
+### Rules for a new script
+
+- **Side marker.** Within the first 3 lines the script states its set:
+  `-- side: framework` or `-- side: app` in a `.sql` file,
+  `# side: framework` or `# side: app` in a `.py` file. Not "the first
+  line": a `.py` script starts with `#!/usr/bin/env python3`, a `.sql`
+  script with its `-- V<nnnn> <title>` line.
+- **Version from the file name.** A new `.py` script takes its version from
+  its own file name, `VERSION = os.path.basename(__file__).split('__')[0]`,
+  instead of writing it into the code: the file may be renamed from `V` to
+  `A` later.
+- **Checks by number, never by name.** A `.py` script checks "already
+  applied" for its own number and "predecessor present" for the number
+  before it in the shared sequence (whichever folder that script is in),
+  comparing the number without the letter:
+
+  ```python
+  n = int(VERSION[1:])
+  def applied(number):
+      return conn.execute('SELECT 1 FROM db_migration WHERE substr(version, 2) = ?',
+                          (f'{number:04d}',)).fetchone() is not None
+  if applied(n): stop('already applied')
+  if not applied(n - 1): stop(f'needs {n - 1:04d}')
+  ```
+
+  A check by full name (`version = 'V0065'`) breaks when the script or its
+  predecessor moves to the application folder, because the ledger keeps
+  the old name (next point).
+- **Old scripts keep their names in the ledger.** Every script that exists
+  before the move to two folders keeps its ledger row under its `V` name,
+  also after its file is renamed to `A<nnnn>`. The highest such number is
+  the constant `LAST_LEGACY` in {cls}`MigrationLedger`. For an `A` file with
+  a number up to `LAST_LEGACY` the row `V<nnnn>` counts as applied (the file
+  is byte-identical, so its sha256 still matches), and such a script, also
+  when it is re-run on an old backup, is always recorded under its `V`
+  name. Scripts with a higher number are recorded under their own name.
+  Old names in comments, messages and specs stay as they are (history).
+
+### Write, apply, check
+
+1. **Write the script** in the folder of its set (above), named
+   `V<nnnn>__<what>.sql` with the next free number. Numbers are
    never reused, and a script is never edited after it was applied: write
    a new one. A data import that needs more than SQL is a Python script
    `V<nnnn>__<what>.py` taking the database path; it writes its own ledger
@@ -536,13 +598,29 @@ still adds new tables and columns of new entities by itself
    runs every pending script in version order, records each in the ledger
    table `db_migration(version, name, sha256, applied_at)`, and stops when
    an applied script was edited. `--check` lists applied and pending
-   scripts without changing anything.
+   scripts and changes no migration, but it does create the ledger table
+   when the database has none; it exits with 0 also when scripts are
+   pending, so read its last line (`0 pending`).
 4. **Check:** `tools/config-diff.sh` (dev vs snapshot, report only) and
    `./mvnw test`: `MigrationsAppliedTest` fails when the snapshot
    lags behind the scripts or a script was edited. At startup the backend
    logs a warning when the development database lags
    ({cls}`MigrationStartupCheck`).
 5. Commit the script together with the changed snapshot.
+
+## Find the workspace from a script or test
+
+Scripts and tests that need another repo or the databases find the
+workspace folder (the folder holding `cyrodracs/`, `cyrodracs_frontend/`,
+`cyrodracs_docs/`, `photracs_tests_ui/` and `cyrodracs_db/`) like this:
+
+1. the environment variable `CYRODRACS_WORKSPACE`, if set;
+2. else by walking up from the script's (or test's) own folder to the first
+   folder that holds `cyrodracs_db/`.
+
+From there the repos are addressed by their fixed folder names. Many
+existing scripts still use relative paths such as `../cyrodracs_db`; write
+new ones with the rule above.
 
 ## Good to know
 
