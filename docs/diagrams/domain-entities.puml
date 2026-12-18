@@ -225,6 +225,39 @@ class CameraLensConstructionPatent {
   exampleNumber : String
 }
 
+class CameraLensSurface {
+  id : Long
+  surfaceIndex : Integer
+  radius : Double
+  thickness : Double
+  nd : Double
+  vd : Double
+  semiDiameter : Double
+  stop : Boolean
+  mirror : Boolean
+  conic : Double
+}
+
+class CameraLensAsphericCoefficient {
+  id : Long
+  power : Integer
+  coefficient : Double
+}
+
+class CameraLensZoomPosition {
+  id : Long
+  position : Integer
+  focal : Double
+  backFocus : Double
+  fNumber : Double
+}
+
+class CameraLensZoomGap {
+  id : Long
+  surfaceIndex : Integer
+  distance : Double
+}
+
 class CameraLensModelConstruction {
   id : Long
   kind : CameraLensModelConstructionKind
@@ -386,6 +419,10 @@ CameraLensConstructionFeature "*" --> "1" CameraLensConstruction : construction
 CameraLensConstructionFeature "*" --> "1" CameraLensFeature : feature
 CameraLensConstructionPatent "*" --> "1" CameraLensConstruction : construction
 CameraLensConstructionPatent "*" --> "1" Patent : patent
+CameraLensSurface "*" --> "1" CameraLensConstruction : construction
+CameraLensAsphericCoefficient "*" --> "1" CameraLensSurface : surface
+CameraLensZoomPosition "*" --> "1" CameraLensConstruction : construction
+CameraLensZoomGap "*" --> "1" CameraLensZoomPosition : zoomPosition
 CameraLensModelConstruction "*" --> "1" CameraLensModel : model
 CameraLensModelConstruction "*" --> "1" CameraLensConstruction : construction\n(counts, NH)
 CameraLensMarketPrice "*" --> "1" CameraLensModel : model

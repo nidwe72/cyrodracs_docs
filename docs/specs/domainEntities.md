@@ -660,6 +660,56 @@ read-only through it (NH).
 
 **Table:** `CAMERA_LENS_MODEL_CONSTRUCTION`
 
+### CameraLensSurface
+
+One surface of a construction's lens setup, front to back (lenses.md
+L18.10, decision LS; 28,733 since V0059, copied 1:1 from the knowhowAi
+patents DB for the 1,347 design constructions). Shown in the table
+`surfaces` of the construction form (row form `constructionSurfaceForm`,
+V0060).
+
+| Field        | Type                   | Column          | Description |
+|--------------|------------------------|-----------------|-------------|
+| id           | Long                   | id              | Primary key |
+| construction | CameraLensConstruction | construction_id | @ManyToOne (NOT NULL); unique with surfaceIndex |
+| surfaceIndex | Integer                | surface_index   | 1 = front (NOT NULL) |
+| radius       | Double                 | radius          | Empty = plane or the stop |
+| thickness    | Double                 | thickness       | Distance to the next surface |
+| nd, vd       | Double                 | nd, vd          | Glass behind the surface; empty = air |
+| semiDiameter | Double                 | semi_diameter   | |
+| stop, mirror | Boolean                | stop, mirror    | NOT NULL, default false |
+| conic        | Double                 | conic           | Conic constant; empty = spherical |
+| extra        | String                 | extra           | The source's further values as JSON (glass name, diffractive surface) |
+
+**Table:** `CAMERA_LENS_SURFACE`
+
+### CameraLensAsphericCoefficient
+
+An aspheric coefficient of a surface (9,391 since V0059): `surface`
+(@ManyToOne, NOT NULL), `power` (Integer, 4 for A4 …, NOT NULL; unique with
+the surface), `coefficient` (Double, NOT NULL). Table `asphericCoefficients`
+of the surface form.
+
+**Table:** `CAMERA_LENS_ASPHERIC_COEFFICIENT`
+
+### CameraLensZoomPosition
+
+A zoom position of a construction (2,356 since V0059): `construction`
+(@ManyToOne, NOT NULL), `position` (Integer, 1 = first in the patent, NOT
+NULL; unique with the construction), `focal`, `backFocus`, `fNumber`
+(Double). Table `zoomPositions` of the construction form.
+
+**Table:** `CAMERA_LENS_ZOOM_POSITION`
+
+### CameraLensZoomGap
+
+A variable gap of a zoom position (9,430 since V0059): `zoomPosition`
+(@ManyToOne, NOT NULL), `surfaceIndex` (Integer: the gap after that
+surface, NOT NULL; unique with the position), `distance` (Double, NOT
+NULL). Table `gaps` of the zoom position form.
+
+**Table:** `CAMERA_LENS_ZOOM_GAP`
+
 ### CameraLensNote
 
 A dated small change of a lens: coating, finish or edition (lenses.md
@@ -1014,6 +1064,8 @@ CameraLensModelConstruction  (kind OWN_DESIGN / TYPE_EXAMPLE)
                   |--- N:0..1 -> CameraLensConstructionType (tree: parent)
                   |--- 1:N ---> CameraLensConstructionFeature --- N:1 ---> CameraLensFeature
                   |--- 1:N ---> CameraLensConstructionPatent  --- N:1 ---> Patent
+                  |--- 1:N ---> CameraLensSurface --- 1:N ---> CameraLensAsphericCoefficient
+                  |--- 1:N ---> CameraLensZoomPosition --- 1:N ---> CameraLensZoomGap
 
 
 CameraLensShutterProducer
