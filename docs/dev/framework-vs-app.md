@@ -21,8 +21,8 @@ covers:
     - lib/app_config_editor/expression_editor_dialog.dart
     - lib/app/app_view.dart
 verified:
-  cyrodracs: 4cfdc02
-  cyrodracs_frontend: c35996f
+  cyrodracs: ab2b6a7
+  cyrodracs_frontend: 6668875
 ---
 
 # Framework vs. application
@@ -143,7 +143,8 @@ Comments in framework code also use camera examples (for example
 - **The camera queries are unused** by the frontend; everything goes
   through the configuration-driven queries. Data rows are deleted only
   through `deleteViewEntity` and `deleteGridEntity`, which refuse a row
-  that other rows still reference ({cls}`ReferenceGuard`).
+  that other rows still reference ({cls}`ReferenceGuard`);
+  `deleteGridEntity` also refuses every row of a read-only table.
 - **The configuration editor hard-codes all enum values**, not only the
   entity types: element types (`_kTypeValues`), view node types, filter
   operators, expression types and injectable base classes are copied from

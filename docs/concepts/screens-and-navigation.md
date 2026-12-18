@@ -10,8 +10,8 @@ covers:
     - lib/app_config_editor/app_config_service.dart
     - lib/basic/form_renderer_view.dart
 verified:
-  cyrodracs: edb9823
-  cyrodracs_frontend: 9b8b8c6
+  cyrodracs: ab2b6a7
+  cyrodracs_frontend: 6668875
 ---
 
 # 2. Screens and navigation
@@ -143,6 +143,7 @@ records in a form (a grid) opens its own form for a row. In the camera
 catalog, the grid in the form {cfg}`cameraProducer <DataForm>` opens
 {cfg}`lensMountMappingForm <DataForm>`, named in the grid's
 {attribute}`dataFormRef <DataFormElement>` just as a list names its form.
+A grid that is not editable is read-only: it only shows its rows.
 Grids are explained on the form pages.
 
 ## Forms open on top of the list

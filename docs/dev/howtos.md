@@ -43,8 +43,8 @@ covers:
     - lib/app_config_editor/app_config_service.dart
     - lib/app_config_editor/expression_editor_dialog.dart
 verified:
-  cyrodracs: f6aca66
-  cyrodracs_frontend: c35996f
+  cyrodracs: ab2b6a7
+  cyrodracs_frontend: 6668875
 ---
 
 # How-to guides
@@ -195,7 +195,8 @@ to use the fully qualified class name:
   embedded grids through `deleteGridEntity`. Both refuse a row that other
   rows still reference ({cls}`ReferenceGuard` finds every `@ManyToOne` and
   `@OneToOne` attribute pointing at the entity's class), so a new
-  entity is protected without extra code.
+  entity is protected without extra code. `deleteGridEntity` also refuses
+  any row of a read-only table (a `GRID` that is not editable).
 
 ### Then: configure it
 
@@ -520,7 +521,8 @@ still adds new tables and columns of new entities by itself
    - No `BEGIN`/`COMMIT` in the script: the apply script wraps it in one
      transaction with its ledger row.
    - A new form element (also a test element in `test-config.sql`) needs
-     its `Editable` row, or it is shown read-only.
+     its `Editable` row, or it is shown read-only (a `GRID`: a
+     read-only table, no add, edit or delete).
 3. **Apply it** to both databases:
 
    ```bash

@@ -18,8 +18,8 @@ covers:
     - lib/app/app_view.dart
     - lib/basic/form_renderer_view.dart
 verified:
-  cyrodracs: a657873
-  cyrodracs_frontend: c35996f
+  cyrodracs: ab2b6a7
+  cyrodracs_frontend: 6668875
 ---
 
 # Tutorial: build an application

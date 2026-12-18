@@ -15,8 +15,8 @@ covers:
     - lib/data_form_renderer/data_form_renderer_view.dart
     - lib/models/app_config_node.dart
 verified:
-  cyrodracs: a657873
-  cyrodracs_frontend: c35996f
+  cyrodracs: ab2b6a7
+  cyrodracs_frontend: 6668875
 ---
 
 # Glossary
@@ -165,7 +165,8 @@ written: {doc}`/concepts/notation`.
   and saved together with the parent.
 
 **Reload on change** ({attribute}`reloadOnChangeOf <DataFormElement>`)
-: The codes of sibling elements whose change clears this element and
+: The codes of sibling elements whose change clears this element (a
+  read-only one keeps its value until the new one arrives) and
   recomputes its choices and visibility; see {doc}`/concepts/dynamic-forms`.
 
 **Row form** ({attribute}`dataFormRef <DataFormElement>` of a grid)

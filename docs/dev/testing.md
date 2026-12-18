@@ -21,9 +21,9 @@ covers:
     - testkit/src/main/java/cyrodracs/testkit
     - suite/src/test/java/photracs/tests/ui
 verified:
-  cyrodracs: 4cfdc02
-  cyrodracs_frontend: c35996f
-  photracs_tests_ui: eba5dc1
+  cyrodracs: ab2b6a7
+  cyrodracs_frontend: 6668875
+  photracs_tests_ui: 0deeba5
 ---
 
 # Testing
@@ -65,7 +65,7 @@ as a person checking the app by hand would.
 - **Every list with "+":** create a record with only the mandatory
   fields, save it, find it in the list, reopen it, compare the values,
   delete it.
-- **Every table inside a form that a list opens:** "+" opens the table's
+- **Every editable table inside a form that a list opens:** "+" opens the table's
   row form, which has a field for every column of the table; add a row
   with the mandatory fields and delete it again.
 - **Every read-only table inside a form that a list opens** (a GRID that

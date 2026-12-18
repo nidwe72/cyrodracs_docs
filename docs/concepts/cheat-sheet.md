@@ -17,8 +17,8 @@ covers:
     - lib/app_config_editor/app_config_detail_panel.dart
     - lib/models/app_config_node.dart
 verified:
-  cyrodracs: a657873
-  cyrodracs_frontend: c35996f
+  cyrodracs: ab2b6a7
+  cyrodracs_frontend: 6668875
 ---
 
 # Cheat sheet
@@ -103,7 +103,8 @@ and paging need no configuration.
 | sort or filter the rows of that table further | {attribute}`entityProviderRef <DataFormElement>` of the grid (optional; same entity as the row form) | {ui}`Entity Provider` (shown for `GRID`) | {doc}`related-data` |
 | show only the edited record's rows, and link new rows to it | {attribute}`parentReference <DataFormElement>` of the grid: the row's reference to the edited record, e.g. {attribute}`cameraProducer <CameraLensMount2CameraProducer>` | {ui}`Parent reference` (shown for `GRID`) | {doc}`related-data` |
 | choose its columns | {attribute}`tableColumns <DataFormElement>` | double-click {ui}`tableColumns`, {ui}`Add GridTableColumn` | {doc}`related-data` |
-| add and edit rows of that table | {attribute}`dataFormRef <DataFormElement>` of the grid: the form a row opens in, e.g. {cfg}`lensMountMappingForm <DataForm>` | {ui}`Data Form` (shown for `GRID`) | [tutorial, step 7](../admin/tutorial.md#step-7-an-embedded-table-grid) |
+| add and edit rows of that table | {attribute}`dataFormRef <DataFormElement>` of the grid: the form a row opens in, e.g. {cfg}`lensMountMappingForm <DataForm>`, and {attribute}`editable <DataFormElement>` ticked | {ui}`Data Form` (shown for `GRID`), {ui}`Editable` | [tutorial, step 7](../admin/tutorial.md#step-7-an-embedded-table-grid) |
+| only show the rows: no {ui}`+`, edit or delete | {attribute}`editable <DataFormElement>` of the grid off (a new table starts that way), e.g. {cfg}`lenses <DataFormElement>` | uncheck {ui}`Editable` | [a read-only table](../admin/howtos.md#a-read-only-table) |
 | edit rows, but not add new ones | {attribute}`allowAdd <DataFormElement>` of the grid set to `false` | uncheck {ui}`Allow add` (shown for `GRID`) | {doc}`related-data` |
 | name the new row in the {ui}`+` tooltip and the breadcrumb | {attribute}`label <DataForm>` of the row form, e.g. {val}`LensMount Assignment` | not in the editor yet ([how-to](../admin/howtos.md#set-a-field-the-editor-does-not-show)) | {doc}`related-data` |
 | fill in the parent automatically in the row's form | the grid's {attribute}`parentReference <DataFormElement>`: the row form's element bound to it shows the parent, locked, and the server sets it on save | {ui}`Parent reference` | {doc}`related-data` |

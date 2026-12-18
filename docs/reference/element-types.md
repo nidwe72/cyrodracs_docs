@@ -3,8 +3,8 @@ covers:
   cyrodracs: [src/main/java/sciens/cyrodracs/appconfig/DataFormElementType.java]
   cyrodracs_frontend: [lib/basic/form_renderer_view.dart, lib/models/data_form_element.dart]
 verified:
-  cyrodracs: edb9823
-  cyrodracs_frontend: 9b8b8c6
+  cyrodracs: ab2b6a7
+  cyrodracs_frontend: 6668875
 ---
 
 # Form element types
@@ -23,7 +23,8 @@ type, shows a placeholder with the error {ui}`Unknown element type '…'`
 instead of a guessed input (`DataFormElement.resolveType`). An element that
 may not be edited is shown read-only instead of with the widget above: as
 text with a lock icon, an `ENTITY_SELECT` as the label of the selected
-record.
+record. A `GRID` that is not editable is a read-only table: it shows its
+rows, but offers no add, edit or delete (`DataFormElement.isReadOnlyGrid`).
 
 How an element gets its value, choices, visibility and editability is
 configured with the element's other fields; see {doc}`config`, type
