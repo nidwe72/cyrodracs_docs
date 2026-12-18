@@ -337,6 +337,31 @@ docstring (line 6) and a hard-coded `VERSION`; they are ≤ `LAST_LEGACY`,
 so the side-marker check (only above `LAST_LEGACY`) does not apply to
 them.
 
+**S0b — Done 2026-12-18.** `cyrodracs/tools/gate.sh fast|full|start`
+(R5-Q5, UC): port 8090 checked by port (a backend from `target/classes`
+is refused, a jar is allowed; `GATE_DEV_PORT` for trials); backend tests
+with `-Dschema.snapshot` to a scratch file (so `SchemaSnapshotTest` runs
+and the backend has 0 skipped tests); `flutter test` when the frontend key
+(as `run.sh`) differs from the last green gate (`.cache/gate.frontend.key`),
+always in `full`; importer tests; `apply-migrations.sh --check` on copies
+of both DBs must end with `0 pending`; identical ledgers (read-only);
+`config-diff.sh`; snapshot unchanged in git; schema diff; docs build and
+check (`--strict` with `--strict` and always in `full`). `full` adds the
+UI tests and the "up to date (" / no "lags behind" line of their
+`backend.log`. Counts: FAIL 0, PASS > 0, SKIP equal to the newest start
+record; last counts in `cyrodracs/.cache/gate.counts`. `start <phase>`
+appends to parley `start-records.md` (override `GATE_START_RECORDS`).
+Check hardening: `check_refs.py` and `check_drift.py` fail on a missing
+code/source folder, `check_drift.py --strict` and `build.sh check --strict`
+fail on STALE. `TestDatabaseSession` deletes its temp folder on JVM exit
+(the ~126 old `/tmp/cyrodracs-test-db*` folders are a one-off manual
+cleanup). Guide: `dev/testing.md` "The gate". Proofs: a fake workspace
+without `cyrodracs_frontend` makes `check` fail (old `check_refs.py`
+passed with a note); a scratch dev DB with the V0066 ledger row removed
+makes `gate.sh fast` red (1 pending, ledger differs). `gate.sh full
+--strict` green: backend 422, flutter 93, importer 36, UI 170, all 0
+failed, 0 skipped.
+
 ### ✅ UI tests (Playwright for Java)
 
 - **Done 2026-12-11** (`testing.md`): repo `photracs_tests_ui` with 17

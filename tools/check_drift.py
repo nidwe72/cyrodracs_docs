@@ -10,9 +10,12 @@ commit per repo it was last checked against (`verified`). This script:
 * reports (without failing) pages whose covered files changed since their
   verified commit, including uncommitted changes;
 * lists (as a hint, without failing) source files that no page covers and whose
-  class no page names with {cls}: new code that may need documentation.
+  class no page names with {cls}: new code that may need documentation;
+* fails if a source folder of SOURCES is missing (a wrong workspace must not
+  pass silently).
 
   python3 tools/check_drift.py                 # check all pages
+  python3 tools/check_drift.py --strict        # also fail on STALE pages
   python3 tools/check_drift.py --verified PAGE  # set PAGE's verified to HEAD
 """
 from __future__ import annotations
@@ -143,8 +146,15 @@ SOURCES = {
 }
 
 
+def missing_sources() -> list[str]:
+    """Source folders of SOURCES that do not exist in the workspace."""
+    return [f"source folder {WORKSPACE / repo / folder} not found (wrong CYRODRACS_WORKSPACE?)"
+            for repo, (folder, _) in SOURCES.items() if not (WORKSPACE / repo / folder).is_dir()]
+
+
 def undocumented() -> list[str]:
-    """Source files neither covered by a guide page nor named by a {cls} role."""
+    """Source files neither covered by a guide page nor named by a {cls} role.
+    Missing folders are reported by missing_sources()."""
     covered: dict[str, list[str]] = {}
     named: set[str] = set()
     for page in guide_pages():
@@ -169,7 +179,11 @@ def undocumented() -> list[str]:
 def main() -> int:
     if len(sys.argv) == 3 and sys.argv[1] == "--verified":
         return set_verified(sys.argv[2])
-    errors, stale, n = [], [], 0
+    strict = sys.argv[1:] == ["--strict"]
+    if sys.argv[1:] and not strict:
+        print("usage: check_drift.py [--strict | --verified PAGE]", file=sys.stderr)
+        return 2
+    errors, stale, n = missing_sources(), [], 0
     for page in guide_pages():
         e, s = check_page(page)
         errors += e
@@ -193,9 +207,11 @@ def main() -> int:
             print(f"    {h}")
     for e in errors:
         print(f"  {e}")
-    print(f"drift: {'FAILED' if errors else 'OK'} ({len(errors)} problem(s), "
-          f"{len(stale)} stale page(s) to re-check)")
-    return 1 if errors else 0
+    failed = bool(errors) or (strict and bool(stale))
+    print(f"drift: {'FAILED' if failed else 'OK'} ({len(errors)} problem(s), "
+          f"{len(stale)} stale page(s) to re-check"
+          f"{'; --strict: stale pages fail' if strict and stale else ''})")
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":

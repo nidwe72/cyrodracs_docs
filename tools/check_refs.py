@@ -4,8 +4,9 @@
 Uses docs/_ext/specids.py, the same parser as the Sphinx extension, so the
 check and the rendered links can never disagree.
 
-Exit code 1 if any reference points to a missing spec file or section, or the
-specs define duplicate / conflicting IDs.
+Exit code 1 if any reference points to a missing spec file or section, the
+specs define duplicate / conflicting IDs, or a code folder of CODE_DIRS is
+missing (a wrong workspace must not pass silently).
 """
 from __future__ import annotations
 
@@ -61,7 +62,7 @@ def main() -> int:
     for rel in CODE_DIRS:
         base = WORKSPACE / rel
         if not base.is_dir():
-            print(f"note: {base} not found, skipped", file=sys.stderr)
+            errors.append(f"code folder {base} not found (wrong CYRODRACS_WORKSPACE?)")
             continue
         for path in sorted(base.rglob("*")):
             if path.suffix in CODE_SUFFIXES and path.is_file():

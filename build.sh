@@ -3,8 +3,9 @@
 #   ./build.sh setup   create .venv, install pinned requirements, fetch PlantUML jar
 #   ./build.sh build   strict HTML build (warnings are errors) into docs/_build/html
 #   ./build.sh serve   live-reload server on http://127.0.0.1:8000
-#   ./build.sh check   spec references must resolve (tools/check_refs.py) and guide pages
-#                      must match the code (tools/check_drift.py; stale pages are listed)
+#   ./build.sh check [--strict]   spec references must resolve (tools/check_refs.py) and
+#                      guide pages must match the code (tools/check_drift.py; stale pages
+#                      are listed; with --strict they fail the check)
 #   ./build.sh schema  regenerate the GraphQL schema snapshot (runs a backend test)
 #   ./build.sh verified PAGE   after re-checking PAGE against the code: set its
 #                      'verified' commits to the repos' current HEAD
@@ -49,9 +50,10 @@ case "${1:-build}" in
     ;;
   check)
     need_setup
+    case "${2:-}" in ""|--strict) ;; *) echo "usage: $0 check [--strict]" >&2; exit 2 ;; esac
     rc=0
     "$VENV/bin/python" tools/check_refs.py || rc=1
-    "$VENV/bin/python" tools/check_drift.py || rc=1
+    "$VENV/bin/python" tools/check_drift.py ${2:-} || rc=1
     exit $rc
     ;;
   schema)
@@ -71,5 +73,5 @@ case "${1:-build}" in
     rm -rf "$OUT"
     ;;
   *)
-    echo "usage: $0 {setup|build|serve|check|schema|verified PAGE|clean}" >&2; exit 2 ;;
+    echo "usage: $0 {setup|build|serve|check [--strict]|schema|verified PAGE|clean}" >&2; exit 2 ;;
 esac

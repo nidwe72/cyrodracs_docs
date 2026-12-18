@@ -7,6 +7,7 @@ covers:
     - src/test/java/sciens/cyrodracs/camera/FormRulesRunTest.java
     - src/test/java/sciens/cyrodracs/migration/SchemaDriftTest.java
     - src/main/java/sciens/cyrodracs/expression/InjectableExecutor.java
+    - tools/gate.sh
   cyrodracs_frontend:
     - lib/widgets/test_id.dart
     - lib/backend_url.dart
@@ -21,7 +22,7 @@ covers:
     - testkit/src/main/java/cyrodracs/testkit
     - suite/src/test/java/photracs/tests/ui
 verified:
-  cyrodracs: ab2b6a7
+  cyrodracs: aab429c
   cyrodracs_frontend: 6668875
   photracs_tests_ui: 0deeba5
 ---
@@ -38,7 +39,74 @@ tested through the browser.
 | Frontend | `cyrodracs_frontend/test` | `cd cyrodracs_frontend && flutter test` | Dart logic and widgets without a backend, e.g. how the configuration response is parsed, how each form field type behaves |
 | UI | `photracs_tests_ui` | `photracs_tests_ui/run.sh` | the core functions of the photo app, clicked through in a real browser |
 
-The design and its decisions are in the spec `testing.md`.
+The design and its decisions are in the spec `testing.md`. One command
+runs all of them together with the data and docs checks: the gate (below).
+
+## The gate
+
+`cyrodracs/tools/gate.sh` runs every check a change has to pass, and
+prints one PASS or FAIL line per check and a summary at the end. Exit code
+0 means everything is green, 1 that a check failed, 2 that the gate refused
+to run. The logs of each run are in `cyrodracs/.cache/gate/<run>/`.
+
+```bash
+cyrodracs/tools/gate.sh fast            # during the work, about 1.5 min
+cyrodracs/tools/gate.sh full --strict   # at the end of a piece of work, before its commits, about 25-30 min
+cyrodracs/tools/gate.sh start <name>    # at the start of a piece of work
+```
+
+**`fast`** runs, in this order:
+
+1. **Dev backend check.** If a backend listens on port 8090 and runs from
+   `target/classes` (started with `spring-boot:run`), the gate refuses:
+   its own build would change the classes under the running backend. A
+   backend started from a jar is fine. The gate finds it by the port, not
+   by the process name.
+2. **Backend tests** (`./mvnw test`). The same run writes the GraphQL schema
+   to a scratch file (step 9).
+3. **Frontend tests** (`flutter test`), but only when the frontend code
+   changed since the last green gate. The gate keys the code like `run.sh`
+   does (commit, uncommitted diff, new files) and stores the key in
+   `cyrodracs/.cache/gate.frontend.key`.
+4. **Importer tests** (`cyrodracs/tools/importer/tests`).
+5. **No pending migration** in the development database and in the
+   snapshot: `apply-migrations.sh --check` on a copy of each must end with
+   `0 pending`. (The script itself exits with 0 even when scripts are
+   pending, so only this line tells.)
+6. **Same migration ledger** in both databases (version and checksum of
+   every applied script).
+7. **No configuration drift** between them (`tools/config-diff.sh`).
+8. **Snapshot unchanged:** `photracs_tests_ui/snapshot/` has no
+   uncommitted changes.
+9. **Schema snapshot up to date:** the schema from step 2 equals
+   `cyrodracs_docs/docs/reference/_generated/schema.graphqls`; otherwise run
+   `cyrodracs_docs/build.sh schema`.
+10. **Docs:** `cyrodracs_docs/build.sh build` and `check`.
+
+**`full`** runs `fast` with the frontend tests always, then the UI tests
+(`photracs_tests_ui/run.sh`), and checks that the backend log of that run
+says `Database migrations: up to date (` and never `lags behind` (`run.sh`
+itself does not look at this line). In `full` the docs check is always
+strict: `build.sh check --strict` fails on every STALE guide page. During
+the work STALE pages are normal (the code changed, the page is re-checked
+at the end), so `fast` only lists them, unless you pass `--strict`.
+
+**Test counts** are never compared with fixed numbers, because they grow
+with every feature. Each suite must have 0 failed and more than 0 passed
+tests, and as many skipped tests as in the newest start record.
+
+**`start <name>`** appends a start record to
+`parley/projects/cyrodracs/application-framework-separation/start-records.md`
+(next to the workspace): the commit of each of the four repos and whether
+it has uncommitted changes, the checksums of both databases, the newest
+file in `cyrodracs_db/backups/`, and the test counts of the last gate run.
+Later gates compare their skipped counts with it, and a database checksum
+that changed without a migration shows up.
+
+Two things make a check fail instead of passing silently: the docs tools
+(`check_refs.py`, `check_drift.py`) fail when a code folder they should
+read is missing (for example when `CYRODRACS_WORKSPACE` points to the wrong
+place), and a suite that ran no tests counts as failed.
 
 ## The UI tests
 
@@ -294,7 +362,8 @@ runs, `TestDatabaseSession` copies the one test database, the UI-test
 snapshot `photracs_tests_ui/snapshot/photracs.db` (found next to the
 backend repository), into a temporary folder, applies the same
 `test-config.sql`, and points the tests at the copy. The snapshot is never
-written. `TestDatabaseSession` is a
+written; the temporary folder is deleted when the test JVM exits.
+`TestDatabaseSession` is a
 JUnit `LauncherSessionListener`, registered in
 `src/test/resources/META-INF/services/`, so it runs once per test run,
 before any Spring context starts. The system properties `test.db.source`
@@ -378,10 +447,9 @@ breaks the tests, so treat them as an interface:
 Commit the code repos first (backend `cyrodracs`, frontend
 `cyrodracs_frontend`, UI tests `photracs_tests_ui`), the docs last: in
 `cyrodracs_docs` mark the re-checked guide pages with `./build.sh verified
-<page>` after the code commits, so they point at those commits. Then run the
-full check: `./mvnw test`, `flutter test`, `photracs_tests_ui/run.sh` and
-`cyrodracs_docs/build.sh build` and `check` (the check script
-`cyrodracs/tools/gate.sh full --strict` runs them together once it exists).
+<page>` after the code commits, so they point at those commits. Then run
+`cyrodracs/tools/gate.sh full --strict` (see "The gate" above) before the
+docs commit.
 
 ## Backend tests and expressions
 
