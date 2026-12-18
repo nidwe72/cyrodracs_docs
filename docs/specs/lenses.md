@@ -6490,3 +6490,20 @@ overrule each one.
 - **LNB** (B10, ML): the 212 bauart lines are no lines: 104 gave their type to
   the constructions in B8, 108 mix several types and give nothing (one entry
   on the review list).
+- **PX** (user, round 131, 2026-12-18): the broken knowhowAi price of
+  `mc-rf-rokkor-1600mm-f11-1974` (`used_usd: $3,9955`, skipped by B5)
+  is corrected in knowhowAi by the photography Claude; photracs takes
+  it with the next price import. **Result:** the value is malformed in
+  the source itself (local thelensdb copy of 2026-12-05:
+  `"price":"$3,9955"`), no other local source has a price, so nothing
+  was corrected; the photography Claude asks the user whether to empty
+  it with a note. photracs keeps treating it as unreadable (skipped).
+- **BG1** (user, round 131, 2026-12-18; bug found in the end-of-track-A
+  review, F1): a saved lens moved off the Shutter mount keeps its
+  shutter options in a hidden table, and deleting the lens is then
+  refused (`DataFormPersistenceService.java` does not write hidden
+  grids; `ReferenceGuard` in `GridDataService.java`). **Fix A:** the
+  shutter-options table stays visible while it has rows, also off the
+  Shutter mount, so the options can be seen and removed. Queued as
+  Work phase LM-BG1 (starts on the user's Start).
+
