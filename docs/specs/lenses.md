@@ -4590,6 +4590,27 @@ computed fields (I4, I5) improve the forms later, they are not
 prerequisites of A1 or A3a. "Lens model update" does not build them;
 its phases use what exists when they run.
 
+**Bug fixes after the build** (CW51B entries LB1–LB6, decided A each,
+2026-12-18; built only on the user's Start): LB1 the key check of an
+edited lens runs without flushing, so "Duplicate: …" shows instead of
+a database error; LB2 read-only dependent fields show their evaluated
+value after every change; LB3 a read-only setting for tables (no add,
+edit or delete), used on the model's lens list; LB4 a hidden table
+drops its unsaved rows on save; LB5 the form is re-evaluated after a
+table row is added or deleted; LB6 the model form gets a read-only
+table "Relations to this model".
+
+**Lens data research from now on** (CW51B, 2026-12-18): **PC** — this
+session researches and corrects lens data itself (web and the old
+knowhowAi files, read-only, sources noted); the photography Claude is
+retired for lens data and the knowhowAi pages are no longer synced into
+photracs. Corrections are shown as reviewed change lists (what, old →
+new, source) and become migrations. **LDF** — after the CW51B test
+round the checkable data gaps are researched this way: the 801 lenses on
+the Unknown mount, the 457 unsplit range models, the 682 models whose
+dating differs from their versions, the missing and broken price, the
+missing APO-Summicron-R 90 successor and the hand lists of L18.20.
+
 ### L18.26 Decisions of rounds 79–86
 
 Decided in rounds 79–86 (2026-12-16) after the UI review, now worked

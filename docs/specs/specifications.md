@@ -40,7 +40,9 @@ Generated from the `shipped` dates in the specs' front matter.
    and its follow-up topic CW51A, the fixes of the user's app-test
    findings (below; done 2026-12-15)
 6. Framework / application separation (below; decided 2026-12-14,
-   all after the lenses)
+   final list of 17 phases for blocks A–D after review 7 on 2026-12-18;
+   the separation ends after D (SP1); block A may start now, S1 after
+   the lens bug fixes LB1–LB6)
 7. Lens model update (added 2026-12-15, after CW51A): the lens domain
    model aligned with the terms of the lens data-gathering project
    (family, line/series, variant, adapter systems, milestone and dating
@@ -73,10 +75,10 @@ Generated from the `shipped` dates in the specs' front matter.
 `application-framework-separation`, rounds 1–12; inventory
 `evaluation-1.md`, implementation review `review-impl-1.md`, teaching
 overview `blocks/howto.html`, all in
-`parley/projects/cyrodracs/application-framework-separation/`). The user
-found the big picture reasonable (round 12). **Nothing is implemented;
-all of it comes after the lenses** (round 10), each phase only on the
-user's start.
+`parley/projects/cyrodracs/application-framework-separation/`), refined
+by reviews 3–6 and their rounds (2026-12-18).
+**Nothing is implemented.** Block A may start now (R5-R4); S1 after the
+lens bug fixes LB1–LB6 (TM, D2); each phase only on the user's Start.
 
 Where things are coupled today (inventory, 2026-12-14): the enum
 `DataFormEntityType` names the camera classes (about 20 files, the
@@ -88,50 +90,214 @@ scanning everything; one SQLite file for configuration and camera tables;
 migrations V0001/V0002 mix framework kinds and camera rows; 121 of 194
 backend tests and all UI tests run through the camera configuration.
 
-Decisions:
+**Decisions of 2026-12-14** (Q1–Q5 here are this set; the review-5 set
+is R5-Q1…R5-Q5 below):
 
 - **T1, how the framework finds the app's classes:** one setting names
   the app's model package (e.g. `cyrodracs.app.model-package =
   photracs.model`, the app's own namespace). The framework scans it for
   entities (replacing the enum); attribute types come along; expressions
-  import that package. Other app code is the app's own Spring code; no
-  further framework mechanism.
+  import that package (`<model-package>.*`). `@EnableCyrodracs` registers
+  the setting as an auto-configuration package (R5-QA). Other app code is
+  the app's own Spring code; no further framework mechanism.
 - **T2:** cameras and lenses are one application, **photracs**.
 - **Q1:** the stored entity names stay as they are (`CAMERA`,
   `CAMERA_LENS_MOUNT_2_CAMERA_PRODUCER`, …); the framework derives them
-  from the class names. No data changes.
-- **T3, migrations:** two folders, one ledger, framework first:
-  `db/migrations/V*` (framework kinds only; framework scripts may change
-  app rows only generically, by kind, never by an app code) and
-  `db/migrations-app/A*` (photracs tables, configuration, data). Applies
-  **with the separation**: the lens scripts go to `db/migrations` as
-  V0007… and are moved then (round 10).
-- **T4/PLAY:** a domain-free **playground app** in the framework repo
-  (test entities and a small configuration) carries the framework tests,
-  serves as sandbox and guide example; its test database is built by a
-  script on every run (Q3).
+  from the class names, with an underscore also at digit boundaries
+  (`…MOUNT_2_CAMERA…`). No data changes.
+- **T3, migrations:** two folders, one ledger: `db/migrations/V*`
+  (framework kinds only; framework scripts may change app rows only
+  generically, by kind, never by an app code) and `db/migrations-app/A*`
+  (photracs tables, configuration, data). Applies **with the
+  separation**. *Superseded in part by D3, R5-Q1 and R5-Q2 (2026-12-18):*
+  not "framework first": one number sequence, applied in number order
+  across both folders; moved app scripts keep their V ledger rows.
+- **T4/PLAY:** a domain-free playground app in the framework repo
+  carries the framework tests; its test database is built by a script
+  (Q3). *Superseded by PG (2026-12-18):* the playground app and its DB
+  script are their own topic after the separation (backlog written in
+  S4c2); the
+  framework tests stay on photracs data until then.
 - **Q4:** the old demo code (Hello endpoints, the Playground and old tree
-  tabs in the frontend) is deleted with its three frontend screens.
-- **T5/REPO:** two repos: `cyrodracs` (framework + playground) and
-  `photracs` (the app, its UI tests, its snapshot), split directly once the
-  preconditions hold (model-package scan, tests on the playground,
-  migrations split, framework as a local jar). photracs is a **brand-new
-  empty repo** (Q2) with **its own docs site** (Q5).
+  tabs in the frontend) is deleted with its three frontend screens;
+  planned in S4a (block A).
+- **T5/REPO:** two repos: `cyrodracs` (framework) and `photracs` (the
+  app, its UI tests, its snapshot). photracs is a **brand-new empty
+  repo** (Q2) with **its own docs site** (Q5). *Preconditions superseded
+  by D1 and R5-R2 (2026-12-18):* the split needs the scan (S2), the
+  migrations split (S1), framework main code strict (S3) and photracs as
+  a sub-folder project on the installed framework jar (S4c); the
+  framework's Spring tests move with photracs.
+- **Phase table S0–S8** (`review-impl-1.md`, about 80–105 h).
+  *Superseded by the final list (2026-12-18), see "Phases" below:*
+  QA, R5-R2, PG and R5-R3 overruled its S4 ("one Spring
+  auto-configuration"), S5 (playground and test port) and S6 (testkit).
 
-Phases (review `review-impl-1.md`, about 80–105 focused hours; S0/S1
-moved after the lenses by round 10):
+**Review 3** (2026-12-18, after CW51A and the lens model update;
+`review-impl-3.md`): the target holds; volume grew (45 entities, 57 app
+scripts V0007–V0064 except framework V0016, 136 entity-type rows and
+3,566 config rows per DB). *Its layout (16 phases, 110–150 h) is
+superseded by the final list.* Decided in rounds 16–17 and later:
 
-| Phase | Content |
-|---|---|
-| S0 | Write the migration rule down; plan the move of the lens scripts V0007… to A* |
-| S1 | Two migration folders, one ledger, framework first (`apply-migrations.sh`, `MigrationLedger`, guard test); lens scripts moved |
-| S2 | Entity registry from the model package replaces `DataFormEntityType`; GraphQL inputs become text; the editor loads the entity list from the backend (incl. `appConfigTypeEnumValues`) |
-| S3 | Expression imports from the model package; camera queries deleted; `YearMonthConverter` into the framework |
-| S4 | Two Maven modules in the current repo; camera code moves to `photracs.model`; one Spring auto-configuration (no `@EntityScan`/`@EnableJpaRepositories` in the framework, no `application.properties` in its jar) |
-| S5 | Playground app and the test port (24 test classes, 121 tests) |
-| S6 | Testkit to the framework; UI suite and `run.sh` stay with the app (parallel to S5) |
-| S7 | Repo split: new `photracs` repo, own docs site |
-| S8 | Docs with every phase |
+- **OR** — old script names in comments, messages and specs (~790) stay
+  as history; one mapping note "old V… → new A…" is added when the
+  scripts move (S1). The ledger also keeps the V names (R5-Q1).
+- **SK** — `SourceKeyHistory` becomes an ordinary photracs entity type
+  (the 45th; found by the package scan), so later deliveries keyed by
+  old lens/model keys still match.
+- **GE** — photracs gets its own, application-specific guide; the
+  framework guide uses photracs examples where they help as long as no
+  playground app exists; the playground framework app is a to-do for
+  after the separation.
+- **PG** (round 1 of the cleaned-up topic) — the playground app comes
+  **after** the separation, as its own topic (GE wins over the earlier
+  Play/S5 plan); the framework tests stay on the photracs data for now.
+- **TM** — S1 (script folders) after the current lens bug fixes and
+  before the CW51B test round, so fixes of that round are written
+  straight into the app folder. *"S0 docs only" superseded by R5-Q5
+  (2026-12-18):* S0a (docs) and S0b (`gate.sh`) may both start now.
+- **Review 4** (`review-impl-4.md`): a boundary test (from S2a, strict
+  from S3) keeps framework code free of app references meanwhile.
+  *Superseded in part by R5-R2 and review 6:* from S4c the separate
+  photracs project enforces the boundary (no module split); its 18-phase
+  layout is replaced by the final list.
+- **D1** — the repos may be split (S7) before the playground exists:
+  the framework's Spring tests that use photracs data move with
+  photracs until the playground topic ports them. *Timing superseded by
+  SP1:* the split (block E) comes with or after the playground topic.
+- **D2** — S1 (one phase) runs after the lens bug fixes LB1–LB6.
+- **D3** — V and A scripts share one number sequence (V0016, A0017 …;
+  the next script takes the next number in whichever folder). Revisit
+  when a second app exists (playground topic).
+
+**Review 5** (2026-12-18, three runs: order, core implementation,
+data/tests/rollback; parley `review-5-order.md`, `review-5-impl.md`,
+`review-5-ops.md`): six blocks A–F; every new script states its side
+(framework/app) in its header from S0 on. Decided (parley questions
+q1–q5, r2–r4, qa, qb):
+
+- **UC** — today's UI tests (164 runs: walk-through over every list,
+  form and table, plus 88 feature tests) are the safety net; missing
+  checks are added inside the phases (config editor entity list in
+  S2b, importer tests in the gate). "All stored formulas compile"
+  already exists: S3 names `StoredExpressionsCompileTest`.
+- **R5-Q1** — the ledger rows of moved app scripts keep their old names;
+  a row `V00nn` counts as applied for file `A00nn`; moving the scripts
+  writes no database and every backup stays usable. *Limit superseded
+  by CQ (2026-12-18):* nn ≤ the last script number before S1 (not a
+  fixed 0064), a constant in `MigrationLedger`.
+- **R5-Q2** — on a database that is behind, scripts of both folders run
+  in number order.
+- **R5-Q3** — a guide page whose covered file only moved (byte-identical
+  apart from the package line) may be marked verified by a tool (S4t).
+- **R5-Q4** — the dev backend gets `ddl-auto=none` from S4c; a backup
+  before each backend start during S4b, S4c and S7.
+- **R5-Q5** — one check script `gate.sh fast|full`, written in S0b;
+  after S7 the full gate lives in photracs and cyrodracs keeps a small
+  one (root verify + docs).
+- **R5-R2** — while framework and photracs share the `cyrodracs` repo
+  (S4c–S7), the framework stays at the repo root with today's paths;
+  photracs is a standalone Maven project `cyrodracs/photracs/` on the
+  installed framework jar, which S7 (block E, later, SP1) moves out
+  into the photracs repo. After D this is the end state.
+- **R5-R3** — S6 (testkit) is deferred to the playground topic; the
+  testkit moves with the UI suite in S7b.
+- **R5-R4** — block A (S0a, S0b, S4a, S2a, S2b; in the final list
+  S0a, S0b, S0c, S4a, S2a1, S2a2, S2b) may start before the lens bug
+  fixes.
+- **R5-QA** — the app switches the framework on with `@EnableCyrodracs`.
+- **R5-QB** — the config editor lists entity types alphabetically.
+
+**Review 6** (2026-12-18, three runs: consistency, frontend, repo split;
+parley `review-6-*.md`): list of 17 phases for A–F, 73–101 h,
+*replaced by the final list below (review 7)*. Decided in round 11:
+
+- **CQ** — R5-Q1 and R5-Q2 confirmed as recorded (their parley pages had
+  swapped option letters). R5-Q1's limit is the last script number
+  before S1, not a fixed 0064.
+- **RN** — the separation section is cleaned up: replaced decisions are
+  marked "superseded by …"; the review-5 set is renamed R5-Q1…R5-Q5
+  (also R5-R2…R5-R4, R5-QA, R5-QB).
+- **SP2** — no extra "framework compiles alone" test at the end of
+  block C; the guard test is enough while D follows soon.
+- **QF2** — the app's title comes from a backend setting (photracs
+  shows "photracs").
+- **QF3** — one start script `dev-app.sh` in block A (web build when the
+  frontend changed, backend on 8090, app on 8383; the stop check finds
+  the backend by its port).
+- **SP1** — the separation ends after block D (one `cyrodracs` repo,
+  framework at the root, photracs as a sub-folder project, the framework
+  building and testing on its own). Blocks E (repo split) and F (docs
+  split) are not done now; they come with or after the playground topic,
+  which is not specified yet. Testing on its own is limited by FT.
+- **QF1** — at the later repo split (E/F) there are three repos on each
+  side: framework `cyrodracs`, `cyrodracs_frontend` (becomes a Flutter
+  library: lists, forms, tables, config editor) and `cyrodracs_docs`;
+  photracs `photracs` (app backend, UI tests, snapshot DB),
+  `photracs_frontend` (thin runnable app on the library: name, icon,
+  backend address, later app-only screens) and `photracs_docs`.
+  `photracs_tests_ui` is archived, never deleted. Until then the four
+  repos of today stay; nothing of this happens in blocks A–D.
+
+- **Review 7** (2026-12-18, final; parley `review-7-cold.md`,
+  `review-7-blockA.md`, `review-7-ledger.md`): go, no design change. The
+  old-backup replay was proven on scratch copies of three real dev
+  backups (identical schema, rows and ledger to the dev DB).
+- **L1** — an old script (number ≤ the last before S1) re-run on an old
+  backup is always recorded under its V name.
+- **L2** — new scripts check "already applied" and "predecessor present"
+  by number, not by full name (rule in S0a).
+- **L3** — the S1 runner logic is a small Python helper called by
+  `apply-migrations.sh`.
+- **T1** — the app tools (importer, lens data folders, migration
+  helpers) move into `cyrodracs/photracs/tools/` in S4c (S4c1); the
+  old-backup proof is repeated there.
+- **PL** — `dev-app.sh` is its own phase S0c in block A; the title
+  setting `cyrodracs.app.name` (QF2) is part of S4a.
+- **J** — `dev-app.sh` runs the dev backend from a copied jar, so builds
+  and checks never touch it.
+- **EK** — S2a (S2a1) adds `SOURCE_KEY_HISTORY` to the old type enum so
+  the editor can store it before S2c.
+- **FT** — until the playground topic, the framework on its own runs only
+  its unit tests; its Spring tests run in the photracs part (all tests
+  still run in every gate).
+
+**Open:**
+
+- none (P1 approved 2026-12-18, round 20: the phases below are planned in the Work tab; each starts on the user's Start).
+
+**Phases** (final list for blocks A–D, 2026-12-18: the review-6 list
+with every review-7 finding and the decisions L1–L3, T1, PL, J, EK, FT,
+QF2, QF3 applied; the code places per phase are in the review-7
+reports in parley `application-framework-separation`). Gate:
+`gate.sh fast` during the work, `gate.sh full --strict` at the end of
+each phase; each phase commits code first and docs last. The
+separation ends after D (SP1); E (repo split) and F (docs split) are
+not planned now. Hours leave out the ~2 h of `gate.sh full` waiting per
+phase.
+
+| Phase | Block | Content | h | DB | After |
+|---|---|---|---|---|---|
+| S0a | A | Rules written down: script rules (side marker, by-number checks L2, legacy V names L1), workspace locator, UI contract list, interleaving rules (docs only) | 1–2 | – | – |
+| S0b | A | `gate.sh fast\|full\|start`, check hardening, temp-DB cleanup | 4–5 | – | S0a |
+| S0c | A | `dev-app.sh`: backend 8090 from a jar copy (J), web app 8383, BK by port; `start.sh` deleted (QF3, PL) | 1.5–2 | – | S0b |
+| S4a | A | Early clean-up: demo code, camera GraphQL, `YearMonthConverter`; app title `cyrodracs.app.name` (QF2) | 4.5–5.5 | – | S0c |
+| S2a1 | A | Entity-type registry beside the enum; `SOURCE_KEY_HISTORY` in the enum (EK) | 3.5–4.5 | – | S4a |
+| S2a2 | A | Framework code uses the registry; boundary ratchet (allow-list after S4a, test-file limit measured at start) | 5.5–6.5 | – | S2a1 |
+| S2b | A | Config editor loads the entity list from the backend (loading state, test IDs, UI test) | 4.5–6 | – | S2a2 |
+| S1 | B | Script folders V/A; legacy rows keep V names (L1); runner as a Python helper (L3); three-backup replay proof | 6–8 | – | S0a, S0b, LB1–LB6; before CW51B tests (TM) |
+| S2c | C | `DataFormEntityType` deleted; entity-type fields become text | 7–9 | yes | S1, S2b |
+| S3a | C | Formula imports from the setting; app classes through the model classes' loader | 5–7 | – | S2c |
+| S3b | C | Framework main code strict; frontend schema check of the 28 GraphQL documents; Dart boundary test | 3–4 | – | S3a |
+| S4t | D | Drift check recognises pure moves (R5-Q3) | 1.5–2.5 | – | S0b |
+| S4c0 | D | Workspace locator in scripts and tests; docs tools with several source roots | 3–4 | – | S1 |
+| S4b1 | D | Framework switched on by `@EnableCyrodracs` (beside the old app class) | 2–3 | – | S3b |
+| S4b2 | D | App classes to `photracs.model` | 5–7 | – | S4b1, S4t |
+| S4c1 | D | photracs as a sub-folder project with its Spring tests and tools (R5-R2, T1, FT); `ensure-framework.sh`; replay proof repeated | 7–9 | – | S4b2, S4c0 |
+| S4c2 | D | Separation finished: guides, run commands, "How an application plugs in", playground backlog | 3–5 | – | S4c1 |
+
+Per block: A 24.5–31.5 h (may start now), B 6–8 h, C 15–20 h (main
+pause point), D 21.5–30.5 h; total 67–90 h.
 
 ### ✅ UI tests (Playwright for Java)
 
@@ -868,14 +1034,10 @@ description, ✗ not a bug, + new (found by the review).
 ### Other open tracks
 
 - **Schema migrations** (added 2026-12-13, user; found in `lenses.md`
-  L12): the backend has no migration mechanism. Hibernate
-  (`ddl-auto=update`) only creates missing tables and adds missing
-  columns; it never drops or changes columns and cannot add NOT NULL
-  columns to existing tables on SQLite. The lenses step is the first real
-  change of existing tables and uses a hand-written script. Since the app
-  is now the master of its data, a versioned migration tool (e.g. Flyway
-  or Liquibase, applied to dev and test DB alike) is needed; a new
-  infrastructure concept, to be discussed.
+  L12): done 2026-12-14 in framework phase A0b (numbered scripts
+  `V<nnnn>__*.sql|.py`, `tools/apply-migrations.sh`, ledger
+  `db_migration`, `MigrationLedger`; how-to in `dev/howtos.md`). The
+  separation splits them into framework (V) and app (A) folders in S1.
 - **CF7 — Advanced Filter Editor v2** (`columnFilters.md`) — next larger feature: Nested AND/OR editor in
   EditorStack frame, session-only named filters, LITERAL + PARENT_ENTITY bindings.
   v1 (CF1–CF6) is shipped; see `columnFilters.md` "v1 implementation notes" for
