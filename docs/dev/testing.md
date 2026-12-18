@@ -21,9 +21,9 @@ covers:
     - testkit/src/main/java/cyrodracs/testkit
     - suite/src/test/java/photracs/tests/ui
 verified:
-  cyrodracs: f6aca66
+  cyrodracs: 4cfdc02
   cyrodracs_frontend: c35996f
-  photracs_tests_ui: 64dad49
+  photracs_tests_ui: eba5dc1
 ---
 
 # Testing
@@ -87,7 +87,10 @@ with the fix. The views of `snapshot/test-config.sql` are walked like the
 app's own views; tables of forms that no list opens are not, and neither
 are tables a visibility rule may hide (the option table of the lens form
 shows only for a lens on a Shutter mount or with options; `ShutterScreensTest`
-covers it, also a lens moved off the Shutter mount with an option).
+covers it, also a lens moved off the Shutter mount with an option; the
+adapters table of the mount form shows only for an adapter system or with
+adapters; `MountsAndFormatsTest` covers a mount changed to another kind with
+an adapter).
 
 ### Running them
 
