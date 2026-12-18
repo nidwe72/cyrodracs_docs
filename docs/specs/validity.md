@@ -212,6 +212,14 @@ editability rule says no) keeps its stored value: the form value is
 dropped (`editability.md` ED2.4) and its validity rule is skipped, so a
 rule on a field the user cannot change never blocks a save.
 
+### VR5.5 A hidden table drops its unsaved rows
+
+A table (GRID) hidden by its visibility rule for the record being saved
+has no rows to add: its pending rows are not checked (a broken row there
+does not block the save) and not saved. The rule sees the table's stored
+row count, as on the screen; a rule that cannot decide keeps the rows.
+Details: `gridElement.md` G9.8.2 (lens bug fix LB4, 2026-12-18).
+
 ## VR6 Integrity check
 
 `ConfigIntegrityChecker` reports for a validity rule:

@@ -68,6 +68,10 @@ as a person checking the app by hand would.
 - **Every table inside a form that a list opens:** "+" opens the table's
   row form, which has a field for every column of the table; add a row
   with the mandatory fields and delete it again.
+- **Every read-only table inside a form that a list opens** (a GRID that
+  is not editable, `ScreenConfig.Element.readOnly`): no "+", and none of
+  the rows it shows in the first record has an edit or delete icon
+  (`WalkThrough.readOnlyGridHasNoActions`).
 
 The values come from `FieldValues` in `testkit`: per element type a
 default (a unique text, the number 1, the current year typed into a year
@@ -401,10 +405,13 @@ and need no backend. Two helpers in `cyrodracs_frontend/test/support`:
   clients of the app (`graphqlClient` and the one in `AppConfigService`)
   at a fake link. The handler gets the operation name and variables
   (`Evaluate`, `SaveFormData`, …) and returns the `data` map; the link
-  records every call for assertions.
+  records every call for assertions. Its `delay` (set on the returned
+  link) lets an answer take a while, to test answers that arrive out of
+  order.
 - `form_harness.dart`: `pumpForm(tester, [element(...), ...])` renders a
   `FormRendererView` for the given elements (JSON as the app receives
-  it), with optional initial values, entity id and `onGridAction`. `element(...)` makes
+  it), with optional initial values, entity id, `onGridAction` and
+`onGridDelete`. `element(...)` makes
   a field editable unless its binding is dotted, as the configuration
   does for existing elements.
 - `finders.dart`: `byTestId(id)` finds a widget wrapped with `testId`.

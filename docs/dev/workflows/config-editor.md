@@ -167,7 +167,9 @@ and the dropdown {ui}`Editability Expression (Boolean)`
 record and the checkbox is disabled. If the data binding is a dotted path
 and the element is editable (by checkbox or expression), an orange warning
 says that an edit changes the related record. The add form for a new
-element shows the same {ui}`Editable` checkbox, unchecked by default.
+element shows the same {ui}`Editable` checkbox, unchecked by default. For a
+`GRID` the checkbox text says what it means there: users may add, edit and
+delete rows; unchecked, the table is read-only (`_gridEditableText`).
 Next to {ui}`Visibility Expression (Boolean)` stands
 {ui}`Validity Expression (Boolean)` (`_validityExpressionRefDropdown`): the
 element's validity rule, saved as `ValidityRule/ValidityExpressionRef`;

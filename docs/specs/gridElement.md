@@ -2,8 +2,8 @@
 area: forms
 status: done
 topic: "GRID element, EditorStack, AddAction, context bindings, pending children"
-status_note: "G1–G9 done (G9.7: parentReference, row form dataFormRef/allowAdd, AddAction removed); G1.6.10 filter focus and column widths kept across refetches; G1.6.11 yes/no cells show ✓ or nothing"
-shipped: 2026-12-15
+status_note: "G1–G9 done (G9.7: parentReference, row form dataFormRef/allowAdd, AddAction removed; G9.8: read-only tables, a hidden table drops its unsaved rows, evaluation after a row delete, key check of an edit without flush, 2026-12-18); G1.6.10 filter focus and column widths kept across refetches; G1.6.11 yes/no cells show ✓ or nothing"
+shipped: 2026-12-18
 ---
 
 # Grid Element Specification
@@ -2110,6 +2110,86 @@ optional) and G9c2 (AddAction removed) are done.
   `anIncompleteContextBindingIsHinted` instead.
 
 - **Config editor follows the backend** (phase D, framework round 23 pref = A): the "Parent reference" dropdown takes the row entity from the provider, else from the row form (`_loadParentReferenceOptions`, `_resolveFormEntityType` in `app_config_detail_panel.dart`) and reloads when either changes, so the shortest configuration (row form + parentReference, no provider) can be entered. Test: `config_editor_grid_test.dart` "a table without provider takes the parent reference choices from its row form".
+
+### G9.8 Read-only tables, hidden tables, row deletes (2026-12-18)
+
+Lens bug fixes LB1, LB3, LB4 and LB5 (`lenses.md`, "Bug fixes after the
+build"; decided A each, LQ1–LQ3 A). Framework code; the app scripts
+`V0065__model_lens_list_read_only.py` and `V0066__model_relations_to.py`
+(side app) use it.
+
+#### G9.8.1 Key check of an edited record without flush
+
+`DataFormPersistenceService.checkUniqueConstraints` counts the other
+records with the same `@UniqueConstraint` key. On an edit the record is
+loaded as a managed entity and already changed when the count runs;
+Hibernate's AUTO flush wrote it first and SQLite refused the UPDATE with
+the raw `UNIQUE constraint failed: …` before the check could answer. The
+count now runs with `FlushModeType.COMMIT`: the edited row is left out by
+`e.id <> :existingId` and the database still holds its old values, so the
+count sees only the other records, and an edit onto another record's key
+gives "Duplicate: an entry with the same … already exists" as a create
+does. Only entities with `@UniqueConstraint` are affected (`CameraLens`,
+`CameraLensAdapter`, `CameraLensMount2CameraProducer`); keys that exist
+only in the database still give the raw error. A query added before the
+check must not flush either. Tests:
+`LensFocalOnTheLensTest.anEditOntoTheKeyOfAnotherLensIsRefused`,
+`LensMountsAndFormatsTest.anAdapterEditedOntoTheKeyOfAnotherIsRefusedAsDuplicate`.
+
+#### G9.8.2 A hidden table drops its unsaved rows
+
+A GRID with a visibility rule that is hidden for the record being saved
+drops its pending rows: they are neither checked nor saved. The check
+before the save (`checkRecord`, the same path as `checkDataForm`) runs the
+rule of every GRID that pending rows name, with the GRID's stored row count
+in the context, as the form's evaluation does: one helper,
+`GridRowCounter.visibilityContext`, serves both (0 rows for an unsaved
+record). Hidden tables are kept in their own set, not with the hidden
+fields (a table has no value to set empty); their rows are marked
+`CheckedRecord.dropped` and `saveWithChildren` skips them (logged at debug
+level). A rule that cannot decide keeps the rows. Example: a new lens with
+a shutter option typed in while on the Shutter mount, switched to M42 and
+saved, is saved without the option; a saved lens off Shutter that still has
+stored options shows its table (BG1), so a new option there is saved.
+Rows of tables without a visibility rule are not affected. The frontend is
+unchanged: the pending rows stay in the frame while the table is hidden.
+Tests: `LensShutterScreensTest` (four cases), UI `ShutterScreensTest`.
+
+#### G9.8.3 Evaluation after a row is deleted
+
+After a saved row is deleted in a table, the form evaluates again with the
+table as `changedElement` (`expressions.md` E3.5): the backend puts a
+changed GRID itself first in the affected elements, then its dependents.
+So a table that is visible only while it has rows (BG1, AD) disappears at
+once when its last row is deleted. An added row needs nothing: the parent
+form is built anew (with its full evaluation) when the row form closes,
+since only the top frame of the editor stack is rendered. Removing a
+pending row changes nothing the rules see (they count stored rows). Tests:
+`DataFormEvaluationServiceTest.aChangedGridComesFirstItself`,
+`LensMountsAndFormatsTest`, flutter `grid_row_form_test.dart`, UI
+`ShutterScreensTest`, `MountsAndFormatsTest`.
+
+#### G9.8.4 Read-only tables
+
+A GRID whose existing setting `Editable` is false is read-only: no "+", no
+edit and no delete icon (frontend `DataFormElement.isReadOnlyGrid`,
+`form_renderer_view.dart`), and the server refuses a delete of its rows
+(`GridDataService.deleteGridEntity`) and any row added or edited through it,
+pending or with a parent link (`DataFormPersistenceService.parentReferenceOf`):
+"Table 'x' of form 'y' is read-only". Backend:
+`DataFormElement.readOnlyGrid()` (not a getter, not in the GraphQL
+schema). No new setting kind (LQ1). Before, `Editable` meant nothing on a
+GRID; every table of the app carried `Editable=true`. The config editor
+creates new elements as not editable, so a new table starts read-only until
+the box is ticked; the checkbox text says so for a GRID. Used on
+`lensModelForm.lenses`, `constructionForm.models`, `lensLineForm.lines`
+(V0065, LQ3) and the new `lensModelForm.relationsTo` (V0066: the relations
+other models name the model in, parent reference `toModel`, LQ2). The test
+table `e2eCameras` has no `Editable` row and is read-only too. The UI
+walk-through checks every read-only table of a form a list opens
+(`WalkThrough.readOnlyGridHasNoActions`). Tests: `ReadOnlyGridTest`,
+`LensModelTextsAndRelationsTest`, flutter `grid_row_form_test.dart`, UI
+`ModelTextsAndRelationsTest`, `WalkThroughTest`.
 
 ## Task G5–G8 Dependency Order
 

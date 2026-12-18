@@ -152,7 +152,8 @@ enums:
       and reloaded when other fields change.
     GRID: >-
       Embedded table of related entities (e.g. the lens mounts of a
-      producer), with add/edit through a nested form.
+      producer), with add/edit through a nested form; read-only (no add,
+      edit or delete) when the element is not editable.
 
 # Config fields (ParentType.field from AppConfigTypeSeeder). Sources: the code
 # that reads each field, named in the comment above each block.
@@ -207,7 +208,8 @@ config:
     parent of a new row is set by the grid's `parentReference`.
   DataFormElement.reloadOnChangeOf: >-
     Codes of sibling elements. When one of them changes, this field is
-    cleared and its choices and visibility are computed again. Must name
+    cleared (a read-only one keeps its value until the new one arrives) and
+    its choices and visibility are computed again. Must name
     existing elements of the same form.
   DataFormElement.mandatory: >-
     If true, the field is marked with `*` and must have a value: the form
@@ -221,7 +223,8 @@ config:
   DataFormElement.editable: >-
     May a form write the field? Always stored; new elements start as false.
     A field that is not editable shows its value with a lock, and the
-    backend drops a value sent for it.
+    backend drops a value sent for it. On a GRID: may users add, edit and
+    delete rows there; false makes the table read-only.
   DataFormElement.editabilityRule: >-
     Decides per record whether the field is editable, instead of
     `editable`.

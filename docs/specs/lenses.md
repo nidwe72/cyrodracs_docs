@@ -3,7 +3,7 @@ area: configuration-model
 status: done
 shipped: 2026-12-18
 topic: "Lenses: companies with roles and name history, lens models, one lens per mount, one-time migration"
-status_note: "lens model update decided 2026-12-16, being built (L18; phase plan L18.19): R0 dev test rows removed 2026-12-17 (V0022); P1 safety net tests 2026-12-17; A0 menu groups 2026-12-17 (V0023); A1a mount kinds and application area 2026-12-17 (V0024); A1b mount and lens screens 2026-12-17 (V0025); A2a one certainty list on the lens 2026-12-17 (V0026); A2b model dating fields and data 2026-12-17 (V0027, R1 answer Q1 applied); A2c model dating on the form, lists and caption 2026-12-17 (V0028); A2d model year, year_to and doubtful dropped 2026-12-17 (V0029); A3a-1 versions and generations, schema and data 2026-12-17 (V0030); A3a-2 versions and generations on the screens 2026-12-17 (V0031); A3b-1 focal and aperture on the lens, lens key on version, mount, generation, focal and area 2026-12-17 (V0032, FK2); A3b-2 focal and aperture on the lens form and list, gone from the model form and list 2026-12-17 (V0033); A3c-1 model focal fields and focal / aperture text dropped 2026-12-17 (V0034, FT); A3c-2 lens model link dropped, lenses added in the version form, read-only lens overview on the model form, no add button on the lenses list 2026-12-17 (V0035, IL, VS); A4a shutter tables, company unknown with the shutter-producer role, the unknown shutter and 625 option rows 2026-12-17 (V0036, USP, SR); A4b shutter screens (option table on Shutter lenses, Shutters list with sizes, shutter-producer role on the company form) 2026-12-17 (V0037), track A done; B0 export importer (tools/importer), Source and SourceKeyHistory (V0039, applied by the user with the backend stopped), pilot import clean on a DB copy 2026-12-17; B5 market prices 2026-12-17 (V0040: 3,766 prices, 3,765 thelensdb sources, 111 skipped; V0041: price table on the model form, Sources list); B1 dating details and new models 2026-12-18 (full export snapshot; V0042: the export dating on all models, 210 new models with version /v1; V0043: the eight dating fields on the lens and its form instead of from_year / to_year); B2 real mounts, generations, formats 2026-12-18 (V0044: 109 market prices of the new models; V0045: 34 image formats, 5 Fuji mounts, kinds of Visoflex, Mamiya C, Ricoh GXR, the generations of Leica R and Nikon F, adapter table, mount kind NOT NULL; V0046: thread size, default format, note and adapters on the mount form, format and image circle on the model form, Image Formats list); B7 names, model texts and model relations 2026-12-18 (V0047: summary on all 7,999 models, description, the English note of the source notes, milestone reasons, 579 names, 419 model relations incl. 295 SUCCESSOR; V0048: texts, name and relation tables on the model form); B6 companies, brands, builders 2026-12-18 (V0049: 123 new companies, 312 company relations, rare relation kinds as company notes, the brand Voigtländer with 3 ownerships, 321 builders; V0050: note, relations both ways and brand ownerships on the company form, Brands list, sold under and builders on the model form), B-Run 2 done; B3 versions, lenses, lens facts 2026-12-18 (V0051: 9,252 versions, 14,049 lenses, 11,281 of them updated in place, no MV merge, 113 RANGE models split by the export, filter systems, hoods, focus drives, lens notes, order codes, prices when new; V0052: facts and tables on the version and lens forms, converter factor, Master data group); B4 shutter options 2026-12-18 (V0053: 6 shutters of Deckel, Copal and Gauthier with 25 sizes, 99 lenses with a named shutter, 833 options); B6b companies and brands of the export v2 2026-12-18 (V0054: relation direction, 80 relations turned round, 6 rebadging relations, 5 new companies, the brands Contax, Kodak, Miranda, Rollei; V0055: Directed on the relation form and tables), B-Run 3 done; B8 constructions, types, features, patents 2026-12-18 (V0056: 53 construction types, 1,244 patents, 5,421 constructions with features, patent and model links, 145 bare ones for photracs models, design texts and differing counts kept in notes; V0057: Construction menu group, construction, type, patent and feature forms, the model's constructions table; V0058: model element / group counts and design text dropped, NH); B9 lens setup data 2026-12-18 (V0059: 28,733 surfaces, 9,391 aspheric coefficients, 2,356 zoom positions, 9,430 gaps of the 1,347 design constructions, copied 1:1 from the knowhowAi patents DB by design id, the export has none, SUD; V0060: surfaces and zoom positions on the construction form); B10 lens lines 2026-12-18 (V0061: 382 lines, 224 SERIES, 130 GROUP, 28 SYSTEM, with 3,154 members, the 143 system lines placed as the export sorted them; V0062: Lens Lines list and form, the model's lines table), B-Run 4 done, track B built up to B10 (B11-B13 later topics); BG1 shutter-options table visible while it has rows 2026-12-18 (V0063, bug F1 of the track-A review); AD mount adapters table visible while it has rows 2026-12-18 (V0064, same fix as BG1); step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
+status_note: "lens model update decided 2026-12-16, being built (L18; phase plan L18.19): R0 dev test rows removed 2026-12-17 (V0022); P1 safety net tests 2026-12-17; A0 menu groups 2026-12-17 (V0023); A1a mount kinds and application area 2026-12-17 (V0024); A1b mount and lens screens 2026-12-17 (V0025); A2a one certainty list on the lens 2026-12-17 (V0026); A2b model dating fields and data 2026-12-17 (V0027, R1 answer Q1 applied); A2c model dating on the form, lists and caption 2026-12-17 (V0028); A2d model year, year_to and doubtful dropped 2026-12-17 (V0029); A3a-1 versions and generations, schema and data 2026-12-17 (V0030); A3a-2 versions and generations on the screens 2026-12-17 (V0031); A3b-1 focal and aperture on the lens, lens key on version, mount, generation, focal and area 2026-12-17 (V0032, FK2); A3b-2 focal and aperture on the lens form and list, gone from the model form and list 2026-12-17 (V0033); A3c-1 model focal fields and focal / aperture text dropped 2026-12-17 (V0034, FT); A3c-2 lens model link dropped, lenses added in the version form, read-only lens overview on the model form, no add button on the lenses list 2026-12-17 (V0035, IL, VS); A4a shutter tables, company unknown with the shutter-producer role, the unknown shutter and 625 option rows 2026-12-17 (V0036, USP, SR); A4b shutter screens (option table on Shutter lenses, Shutters list with sizes, shutter-producer role on the company form) 2026-12-17 (V0037), track A done; B0 export importer (tools/importer), Source and SourceKeyHistory (V0039, applied by the user with the backend stopped), pilot import clean on a DB copy 2026-12-17; B5 market prices 2026-12-17 (V0040: 3,766 prices, 3,765 thelensdb sources, 111 skipped; V0041: price table on the model form, Sources list); B1 dating details and new models 2026-12-18 (full export snapshot; V0042: the export dating on all models, 210 new models with version /v1; V0043: the eight dating fields on the lens and its form instead of from_year / to_year); B2 real mounts, generations, formats 2026-12-18 (V0044: 109 market prices of the new models; V0045: 34 image formats, 5 Fuji mounts, kinds of Visoflex, Mamiya C, Ricoh GXR, the generations of Leica R and Nikon F, adapter table, mount kind NOT NULL; V0046: thread size, default format, note and adapters on the mount form, format and image circle on the model form, Image Formats list); B7 names, model texts and model relations 2026-12-18 (V0047: summary on all 7,999 models, description, the English note of the source notes, milestone reasons, 579 names, 419 model relations incl. 295 SUCCESSOR; V0048: texts, name and relation tables on the model form); B6 companies, brands, builders 2026-12-18 (V0049: 123 new companies, 312 company relations, rare relation kinds as company notes, the brand Voigtländer with 3 ownerships, 321 builders; V0050: note, relations both ways and brand ownerships on the company form, Brands list, sold under and builders on the model form), B-Run 2 done; B3 versions, lenses, lens facts 2026-12-18 (V0051: 9,252 versions, 14,049 lenses, 11,281 of them updated in place, no MV merge, 113 RANGE models split by the export, filter systems, hoods, focus drives, lens notes, order codes, prices when new; V0052: facts and tables on the version and lens forms, converter factor, Master data group); B4 shutter options 2026-12-18 (V0053: 6 shutters of Deckel, Copal and Gauthier with 25 sizes, 99 lenses with a named shutter, 833 options); B6b companies and brands of the export v2 2026-12-18 (V0054: relation direction, 80 relations turned round, 6 rebadging relations, 5 new companies, the brands Contax, Kodak, Miranda, Rollei; V0055: Directed on the relation form and tables), B-Run 3 done; B8 constructions, types, features, patents 2026-12-18 (V0056: 53 construction types, 1,244 patents, 5,421 constructions with features, patent and model links, 145 bare ones for photracs models, design texts and differing counts kept in notes; V0057: Construction menu group, construction, type, patent and feature forms, the model's constructions table; V0058: model element / group counts and design text dropped, NH); B9 lens setup data 2026-12-18 (V0059: 28,733 surfaces, 9,391 aspheric coefficients, 2,356 zoom positions, 9,430 gaps of the 1,347 design constructions, copied 1:1 from the knowhowAi patents DB by design id, the export has none, SUD; V0060: surfaces and zoom positions on the construction form); B10 lens lines 2026-12-18 (V0061: 382 lines, 224 SERIES, 130 GROUP, 28 SYSTEM, with 3,154 members, the 143 system lines placed as the export sorted them; V0062: Lens Lines list and form, the model's lines table), B-Run 4 done, track B built up to B10 (B11-B13 later topics); BG1 shutter-options table visible while it has rows 2026-12-18 (V0063, bug F1 of the track-A review); AD mount adapters table visible while it has rows 2026-12-18 (V0064, same fix as BG1); LB1–LB6 lens bug fixes 2026-12-18 (read-only tables, hidden tables drop unsaved rows, evaluation after a row delete, key check of an edit, read-only relays keep their value, relations to the model; V0065, V0066); step 1 built 2026-12-14 in phases L0–L5 (migrations V0007–V0014; implementation notes L5.7, L17), merged into main 2026-12-14; enum fields as dropdowns 2026-12-15 (V0015, L17.6); year fields as year pickers with validity rules 2026-12-15 (V0017, L17.7); lens model focal kind, numbers, note, elements/groups 2026-12-15 (V0018/V0019, L17.8); Camera Role form, role years, dev test rows removed 2026-12-15 (V0020/V0021, L17.9); open points in L8"
 ---
 
 # Lenses Specification
@@ -4158,39 +4158,23 @@ references stay readable. Everything else is still open.
   Settled in rounds 97–99: the area in the lens key (XP), the `system`
   lines (XF P3), the patent keys (XF P5) and the market prices (XF P6,
   read directly);
-- **form key check on an edit** (found in A3b-1, 2026-12-17; not new,
-  the A1a key behaved the same): editing a lens onto the key of another
-  lens gives the raw SQLite error instead of "Duplicate: …", because
-  `DataFormPersistenceService` loads the edited entity as managed and
-  the key check's JPQL count flushes it first
-  (`DataFormPersistenceService:609–668`). A3b-2's phase text does not
-  cover the key check, so it stays open here; pinned by
-  `LensFocalOnTheLensTest.anEditOntoTheKeyOfAnotherLensIsRefused`;
+- **form key check on an edit** — **done 2026-12-18 (LB1)**: the key
+  check counts without flushing, an edit onto another lens's key gives
+  "Duplicate: …" (`gridElement.md` G9.8.1);
 - **the read-only relay `company` stays empty after a focal kind
-  change** (found in A3b-2, 2026-12-17; not new: the model form's chain
-  of V0019 works the same way): choosing another focal kind empties the
-  direct dependent `company`, the evaluation answers with its value
-  ("Sony" for lens 233, `hasValue` true, seen in the UI test's network
-  trace), yet the form keeps showing it empty until it is opened again
-  (`form_renderer_view.dart` `_updateValue` / `_evaluateForm`). The
-  "to" fields and their values are right; only the shown company is
-  missing. Not fixed in A3b-2 (bugs are explained first, the user
-  decides the fix);
-- **delete in the model's read-only lens overview** (found in A3c-2,
-  2026-12-17): `lensModelForm.lenses` has no "+" and no row form since
-  V0035, but every GRID offers the delete icon
-  (`form_renderer_view.dart`, `onDeleteAction` is set for every GRID), so
-  a lens can still be deleted from the model form. A read-only GRID
-  setting is a framework question (`gridElement.md` G9), not decided
-  here;
-- **pending rows of a hidden table** (seen in the code in A4b,
-  2026-12-17, not tried in the app): on a new lens, options added in `shutterOptions` before the first save
-  stay pending and are saved even when the mount is switched away from
-  Shutter before saving (the save empties hidden fields, a GRID has no
-  value of its own). Whether a hidden GRID drops its pending rows is a
-  framework question (`gridElement.md` G9), not decided here. (The
-  saved-lens case, options out of reach in a hidden table, is fixed by
-  BG1; the same for mount adapters by AD, L18.33.)
+  change** — **done 2026-12-18 (LB2)**: read-only dependents keep their
+  value until the evaluation answers, answers are numbered
+  (`expressions.md` E3.5); the screen had shown the value, only its text
+  node (what the UI test and screen readers read) was empty;
+- **delete in the model's read-only lens overview** — **done 2026-12-18
+  (LB3, LQ1, LQ3)**: `Editable` false makes a table read-only
+  (`gridElement.md` G9.8.4; V0065 for the model's lenses, the
+  construction's models, the line group's lines);
+- **pending rows of a hidden table** — **done 2026-12-18 (LB4)**: a
+  hidden table drops its unsaved rows on save (`gridElement.md` G9.8.2);
+  with LB5 a table visible while it has rows disappears when its last row
+  is deleted (G9.8.3), and LB6 (V0066) adds the read-only table
+  `relationsTo` to the model form.
 - **lists for the user from track B** (L18.19, B-Run 4 end): YK (682
   models whose dating is not the span of their versions), the 10 MERGER
   / PARTNER pairs held from both sides (B6b), the NH comparison (22
@@ -4599,6 +4583,24 @@ edit or delete), used on the model's lens list; LB4 a hidden table
 drops its unsaved rows on save; LB5 the form is re-evaluated after a
 table row is added or deleted; LB6 the model form gets a read-only
 table "Relations to this model".
+Review of the fixes (CW51B `review-lb.md`, 2026-12-18): LB2's cause is
+to be reproduced first; size 11–15 h. **LQ1** — a read-only table is
+stored as the existing setting `Editable = false` on the table (no new
+kind). **LQ2** — the new table "Relations to this model" is read-only.
+**LQ3** — the construction form's models and the line group form's
+lines become read-only lists too (same setting, LB3).
+**Done 2026-12-18** (Work phase LB, all six as decided): LB1
+`DataFormPersistenceService` key check with flush mode COMMIT
+(`gridElement.md` G9.8.1); LB2 the cause was not the one first described:
+the evaluation's answer reached the form and the screen showed it, but the
+blanked read-only field's text node stayed empty for the UI test (and
+screen readers); fixed by not blanking read-only dependents and numbering
+the answers (`expressions.md` E3.5); LB3 read-only tables via `Editable`
+false (G9.8.4, V0065, app side); LB4 hidden tables drop pending rows
+(G9.8.2, `validity.md` VR5.5); LB5 evaluation with the table as changed
+element after a row delete (G9.8.3); LB6 read-only `lensModelForm.relationsTo`
+(V0066, app side). Shared helper `GridRowCounter` for the row count of the
+evaluation and the save check.
 
 **Lens data research from now on** (CW51B, 2026-12-18): **PC** — this
 session researches and corrects lens data itself (web and the old

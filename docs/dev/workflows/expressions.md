@@ -145,7 +145,12 @@ expressions run again whenever the user picks another producer.
 `_evaluateForm` once after the form is first drawn, and again whenever a
 field changes that another element lists in
 {attribute}`reloadOnChangeOf <DataFormElement>` (then only with that
-`changedElement`). It sends the GraphQL query `evaluateDataForm`
+`changedElement`), and after a row of a table was deleted (then with the
+table as `changedElement`). Before it asks, it empties the editable
+dependents; read-only ones keep their value until the answer. Every call
+gets a number (`_evaluateSeq`); an answer is applied to an element only if
+no newer answer has set it already (`_evaluatedSeq`), so a late, older
+answer never overwrites a newer one. It sends the GraphQL query `evaluateDataForm`
 with the form code, the entity id and the current form values
 (`_buildFormState`, keyed by data binding path, for example
 {attribute}`producer <Camera>`; fields that may not be written are left
@@ -156,7 +161,9 @@ out).
 first call it evaluates every element with a visibility rule, an
 editability rule or an entity provider (and read-only dotted fields, whose
 value it reads from the editor entity, see {doc}`forms`); after a change,
-only the elements that depend on the changed one, directly or indirectly.
+only the elements that depend on the changed one, directly or indirectly
+(`resolveAffectedElements`; a changed GRID comes first itself, so its
+visibility rule runs again after a row delete).
 
 ### 2. The context: `editor` and `formState`
 
@@ -176,14 +183,17 @@ Both go into an {cls}`ExpressionContext` under the names `editor` and
 `getEditorEntity()`, `getFormState()` and `getFormValue(path)`.
 
 For the visibility rule of a GRID element the service also counts the
-table's stored rows for the record ({cls}`GridSurfaceResolver` `resolveRows`,
+table's stored rows for the record ({cls}`GridRowCounter`
+`visibilityContext`: {cls}`GridSurfaceResolver` `resolveRows`,
 then {cls}`FilterExecutor` `countMatching`; 0 for a record not saved yet) and
 puts the number into a copy of the context under
 `ExpressionContext.GRID_ROW_COUNT`; the code reads it with
 `getGridRowCount()`, which is `null` in every other expression. It is
 counted beforehand because the expression itself runs on another thread,
 without the database. The lens form uses it to keep the shutter-options
-table visible while it has rows, also off the Shutter mount.
+table visible while it has rows, also off the Shutter mount. The check
+before a save uses the same helper (below), so the screen and the save
+agree whether a table is shown.
 
 ### 3. Visibility and editability: `resolveBoolean`
 
@@ -298,7 +308,9 @@ drop-down whose provider filters by an expression, asks whether the
 selected record is among the provider's rows (one query, with the
 selected id added to the filter). Unsaved rows of a grid (pending
 children) are checked the same way, with the unsaved parent set as their
-grid's parent reference. The first problem refuses the save. Then the save
+grid's parent reference; but first the visibility rule of each grid that
+pending rows name runs (with the row count of {cls}`GridRowCounter`), and
+the rows of a hidden grid are marked dropped: not checked, not saved. The first problem refuses the save. Then the save
 itself runs, in a write transaction without any expression; it gets the
 hidden fields from the check, so they are not mandatory there. So filters
 and rules are enforced on the server, not only in the form. The query

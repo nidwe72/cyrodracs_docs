@@ -80,7 +80,8 @@ elements, building the editor entity and refreshing the screen come for free.
 **codes of other elements of the same form** it depends on. The lens mount
 field lists `cameraProducer`. This list is the only way the form learns
 about a dependency: when a listed field changes, the element is emptied and
-evaluated again. Dependencies can form a chain: an element that depends on
+evaluated again (a read-only element keeps its old value until the new one
+arrives, so it never shows empty in between). Dependencies can form a chain: an element that depends on
 the lens mount field would be updated too, because the lens mount field was
 just emptied.
 
@@ -116,7 +117,8 @@ whose data binding leads through a relation, such as
 `producer.company.foundedYear`, is evaluated like the others: when it lists the
 producer field in {attribute}`reloadOnChangeOf <DataFormElement>`, the
 backend reads the value from the newly chosen producer and the field shows
-it at once.
+it at once. While the answer is on its way, the field keeps its old value;
+an older answer that arrives late never overwrites a newer one.
 
 **Which choices? — a filter expression on the provider.** A selection list
 gets its choices from an entity provider (see {doc}`showing-data`). Besides
@@ -166,7 +168,9 @@ The only thing the code receives is the **injection context**
   as text, by data binding.
 - `getGridRowCount()`: only in the visibility rule of a table (GRID): how
   many rows the table holds for the saved record (0 for a new one), so a
-  table can stay visible while it has rows; `null` everywhere else.
+  table can stay visible while it has rows; `null` everywhere else. The
+  save uses the same count: a table hidden when the record is saved drops
+  the rows added there but not saved yet.
 
 The code runs on one of
 {codeval}`4 <cyrodracs/src/main/java/sciens/cyrodracs/expression/InjectableExecutor.java POOL_SIZE>`
@@ -236,9 +240,12 @@ Both are written for the camera entities; the mechanism is not.
   its choices.
 - **When a field changes** that another element lists in
   {attribute}`reloadOnChangeOf <DataFormElement>`, only the elements that
-  depend on it (directly or through a chain) are emptied and evaluated again.
-  Their visibility, editability and choices are computed, also for elements
-  that end up hidden.
+  depend on it (directly or through a chain) are emptied (editable ones
+  only) and evaluated again. Their visibility, editability and choices are
+  computed, also for elements that end up hidden.
+- **When a row of a table is deleted**, the table itself (and what depends
+  on it) is evaluated again, so a table shown only while it has rows
+  disappears with its last row.
 - **While the user types** in a searchable selection list (one with more
   than 50 candidates, see {doc}`related-data`), each search runs the
   provider's filter expression again with the current form values.
@@ -341,7 +348,7 @@ Forms in general: {doc}`building-a-form`.
 | Class | Role |
 |---|---|
 | {cls}`Expression`, {cls}`VisibilityRule`, {cls}`EditabilityRule`, {cls}`DataFormElement` | the building blocks, in memory |
-| {cls}`FormRendererView` (Flutter) | empties dependent fields, asks for evaluation, hides and locks elements |
+| {cls}`FormRendererView` (Flutter) | empties editable dependent fields, asks for evaluation (numbered, a late older answer never overwrites a newer one), hides and locks elements |
 | {cls}`DataFormEvaluationService` | finds the dependent elements, computes visibility, editability, choices and values of related records |
 | {cls}`EditorEntityBuilder` | builds the editor entity from the form values |
 | {cls}`ExpressionResolver` | looks up an expression and checks its base class |

@@ -1030,6 +1030,12 @@ description, ✗ not a bug, + new (found by the review).
 | Type-mismatch warning in the expression editor never fires | ✔ | to-do |
 | Camera queries unused (the delete mutations and camera repositories left `DataMutationController` in framework phase B) | ✗ (separation track) | to-do |
 | `deleteCameraProducer` skips the dependent-row cascade | + | done: mutation removed, every delete path refuses referenced rows (framework phase B) |
+| Edit onto another record's key gives the raw SQLite error (LB1, `lenses.md`) | + | **fixed (LB)** 2026-12-18, `gridElement.md` G9.8.1 |
+| Read-only relay empty after a change of the field it reloads on (LB2) | + (the screen showed the value; its text node for tests and screen readers was empty) | **fixed (LB)** 2026-12-18, `expressions.md` E3.5 |
+| Read-only lists offer a delete icon (LB3) | + | **fixed (LB)** 2026-12-18, `gridElement.md` G9.8.4 |
+| A hidden table saves its unsaved rows (LB4) | + | **fixed (LB)** 2026-12-18, `gridElement.md` G9.8.2 |
+| A table visible while it has rows stays after its last row is deleted (LB5) | + | **fixed (LB)** 2026-12-18, `gridElement.md` G9.8.3 |
+| Model form does not show the relations to the model (LB6) | + | **fixed (LB)** 2026-12-18, V0066 |
 
 ### Other open tracks
 

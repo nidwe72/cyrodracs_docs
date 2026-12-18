@@ -84,7 +84,8 @@ written: {doc}`/concepts/notation`.
 **Editable** ({attribute}`editable <DataFormElement>`)
 : Whether users may change a form element's value; a field that is not
   editable shows a lock and its value is never saved. New elements start as
-  not editable; see {doc}`/admin/howtos`.
+  not editable; see {doc}`/admin/howtos`. A table (`GRID`) that is not
+  editable is read-only: no add, edit or delete.
 
 **Editability rule** ({cls}`EditabilityRule`)
 : A `BOOLEAN_VALUE` expression that decides per record whether a form

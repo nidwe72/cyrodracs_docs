@@ -107,7 +107,9 @@ counts as empty.
 that is not editable shows a lock and is never saved. A new element starts
 as not editable, so nothing becomes changeable by accident. Instead of the
 checkbox, an expression ({attribute}`editabilityRule <DataFormElement>`)
-can decide per record, like a visibility rule.
+can decide per record, like a visibility rule. On a table (`GRID`) the
+checkbox says whether users may add, edit and delete rows there: a table
+that is not editable is read-only and only shows its rows.
 
 **Valid: is the value fine?** An element can have a
 {attribute}`validityRule <DataFormElement>`: an expression with base class

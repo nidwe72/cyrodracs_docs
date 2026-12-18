@@ -314,8 +314,10 @@ How expressions are compiled and run is described in {doc}`expressions`.
 **While editing**, every change goes through `_updateValue`. If another
 element lists the changed element in
 {attribute}`reloadOnChangeOf <DataFormElement>`, that element's
-value is cleared and `evaluateDataForm` is sent again with
-`changedElement`. The backend then evaluates only the affected elements:
+value is cleared (only if it is writable; a read-only dotted field keeps
+its value until the answer brings the new one) and `evaluateDataForm` is
+sent again with `changedElement`. The calls are numbered: a late answer of
+an older call is not applied to an element a newer answer has set. The backend then evaluates only the affected elements:
 `resolveAffectedElements` follows the
 {attribute}`reloadOnChangeOf <DataFormElement>` links from the
 changed element, including indirect ones.
@@ -500,7 +502,11 @@ calls `save` and itself inside the same transaction.
 4. `checkUniqueConstraints`: for each `@UniqueConstraint` on the entity
    class, count existing rows with the same values. For example
    {cls}`CameraLensMount2CameraProducer` may hold each pair of lens mount and
-   producer only once.
+   producer only once. The count runs with flush mode `COMMIT`: an edited
+   record is already changed in memory, and an automatic flush would write
+   it before the count, so the database would refuse it with its own
+   error instead of the message "Duplicate: an entry with the same …
+   already exists".
 5. `merge` the entity and return its id.
 
 **The parent of a new row.** A child saved from a grid names the grid in
@@ -512,7 +518,10 @@ parent reference of the grid named in the child's
 {attribute}`sourceElementCode <PendingChild>` (here
 {attribute}`cameraProducer <CameraLensMount2CameraProducer>`) and sets it to
 the newly saved parent. A pending row of a grid without parent reference
-could not be linked, so the save is refused before anything is written.
+could not be linked, and a row of a read-only grid (not editable) may not
+be added, so the save is refused before anything is written. A pending row
+of a grid that its visibility rule hides for the saved record was marked
+dropped by the check (`CheckedRecord.dropped`) and is skipped.
 
 If any step throws, for example a duplicate lens mount in the third
 pending row, the transaction is rolled back: neither the producer nor any
@@ -537,7 +546,15 @@ and the list reloads.
   first ids, for example "Cannot delete CameraLensMount2CameraProducer 7:
   still referenced by 2 Camera (…)" (`grid.deleteError`). A list view
   refuses the same way and shows the message in a dialog
-  (`list.deleteError`).
+  (`list.deleteError`). After a successful delete the form sends
+  `evaluateDataForm` with the grid as `changedElement`, so a grid shown
+  only while it has rows disappears with its last row.
+- **A read-only grid** ({attribute}`editable <DataFormElement>` `false` on
+  a GRID; `DataFormElement.isReadOnlyGrid` in Flutter, `readOnlyGrid()` in
+  Java) gets no {ui}`+`, edit or delete callbacks in
+  `form_renderer_view.dart`; `GridDataService.deleteGridEntity` and
+  `DataFormPersistenceService.parentReferenceOf` refuse its rows on the
+  server.
 - **Pending children can be nested.** A grid inside a pending row's form
   collects rows of its own; they travel with that row
   (`PendingChild.children`) and are saved after it, recursively

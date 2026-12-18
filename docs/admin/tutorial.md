@@ -377,7 +377,8 @@ To build such a grid:
    {ui}`Allow add` (unchecked hides {ui}`+`, editing stays) and the
    {ui}`Parent reference`: the row's references to the form's entity type
    (here only {val}`cameraProducer`). Choose the data form and the parent
-   reference, {ui}`Save`.
+   reference, tick {ui}`Editable` (a table that is not editable is
+   read-only: no {ui}`+`, no edit, no delete), {ui}`Save`.
 
    The {ui}`Config issues` tab reports a grid with neither provider nor
    data form, a provider and data form of different entity types, and a
@@ -389,7 +390,8 @@ To build such a grid:
 While the parent record is still new (not saved yet), rows added in the
 grid are kept as *pending* and saved together with the parent; the server
 then sets their parent reference. A grid without parent reference cannot
-link new rows: saving pending rows of such a grid is refused.
+link new rows: saving pending rows of such a grid is refused. A grid that
+its visibility rule hides when the parent is saved drops its pending rows.
 
 ## What you built
 

@@ -738,6 +738,23 @@ The form calls `checkDataForm` when a changed field is left, on a picked
 value, once on opening a stored record and before every save
 (`validity.md` VR7); it calls this endpoint as before.
 
+#### A table as changed element
+
+After a saved row of a table is deleted, the form calls the endpoint with
+the table (GRID) as `changedElement`. The affected elements then start with
+the table itself, followed by its dependents, so a table whose visibility
+follows its row count is evaluated again (`gridElement.md` G9.8.3).
+
+#### The form's side: read-only dependents and the order of answers
+
+On a change the form empties its writable dependents (they reload), but a
+read-only dependent (a dotted relay such as `lensForm.company`) keeps its
+value until the answer brings the new one, so it never shows empty in
+between. Every evaluation call is numbered; an answer covers only the
+elements of its change, so an older answer is still applied, but never to
+an element a newer answer has already set (lens bug fix LB2,
+`form_renderer_view.dart` `_updateValue` / `_evaluateForm`, 2026-12-18).
+
 #### Design Rule: Data Independence from Visibility
 
 Data is always kept up-to-date regardless of visibility. When an element is evaluated, both its

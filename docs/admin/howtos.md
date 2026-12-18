@@ -151,6 +151,9 @@ reference**). Example: the assignments
 4. Set its {ui}`Parent reference`, here {val}`cameraProducer`.
 5. Add the columns under its {ui}`tableColumns`
    ([Column settings](#column-settings)).
+6. Tick {ui}`Editable`, {ui}`Save`. A new element starts as not editable,
+   and a table that is not editable is read-only
+   ([A read-only table](#a-read-only-table)).
 
 That is all: no entity provider, no filter expression, no context binding.
 The table shows the row form's records whose parent reference is the
@@ -189,6 +192,23 @@ to `false`; {ui}`+` disappears, {ui}`✎` and delete stay. Without a value
 **Example:** the list {cfg}`Nikon <ViewNode>` shows only Nikon cameras;
 a camera added there would not be a Nikon, so it has no {ui}`+`. The same
 holds for {cfg}`Minolta <ViewNode>` and {cfg}`chinonCameras <ViewNode>`.
+
+## A read-only table
+
+**Goal:** a table only shows rows that are added and changed elsewhere: no
+{ui}`+`, no {ui}`✎`, no delete icon.
+
+**Steps:** double-click the `GRID` element, clear {ui}`Editable`,
+{ui}`Save`. On a table, {attribute}`editable <DataFormElement>` says whether
+users may add, edit and delete rows there. The backend refuses a delete or
+a new row sent for a read-only table anyway
+({ui}`Table 'lenses' of form 'lensModelForm' is read-only`).
+
+**Example:** the model form {cfg}`lensModelForm <DataForm>` lists the
+model's lenses in {cfg}`lenses <DataFormElement>`, read-only: a lens is
+added in its version's table. The table
+{cfg}`relationsTo <DataFormElement>` shows the relations other models name
+this model in; a relation is added on the model that carries it.
 
 ## Required fields
 
@@ -337,9 +357,11 @@ form {cfg}`camera <DataForm>` has
 the user picks another producer, the lens mount field is emptied and its list
 is loaded again, now filtered by the new producer (see the previous recipe).
 
-What happens on a change: the form clears every element that lists the
-changed field, and the backend computes the choices and the visibility of
-these elements again. This works in chains too: if a third field depended on
+What happens on a change: the form clears every editable element that
+lists the changed field, and the backend computes the choices, the
+visibility and, for a read-only field showing a related record's value,
+the value of these elements again. A read-only field keeps its old value
+until the new one arrives. This works in chains too: if a third field depended on
 {cfg}`cameraLensMount2CameraProducer <DataFormElement>`, it would be updated
 as well. More on forms that react to input: {doc}`/concepts/dynamic-forms`.
 
@@ -397,7 +419,10 @@ entity has more than 50 records and whose renderer has none.
    for the saved record: `getInjectionContext().getGridRowCount()` (0 for a
    new record). A rule that hides a table should keep it visible while it
    has rows, or the rows can no longer be seen or removed (example:
-   {cfg}`lensHasShutterMount <Expression>`).
+   {cfg}`lensHasShutterMount <Expression>`). After a row is deleted the
+   form evaluates the table's rule again, so such a table disappears with
+   its last row. A table that is hidden when the record is saved drops the
+   rows added there but not saved yet.
 
 To remove the condition again, choose {ui}`(none — always visible)` and
 click {ui}`Save`.

@@ -63,7 +63,8 @@ to its row below.*
 | <span id="marker-8">8</span> | {ui}`Submit` | automatic | saves the producer, together with table rows added while the producer was still new (see *Pending rows* below) |
 
 Only 1–5 are configured. Row count, column filters, sorting by a click on a
-header and the delete button come with every embedded table.
+header and the delete button come with every embedded table that is
+editable (see *A read-only table* below).
 
 ### Why the table needs a parent reference
 
@@ -148,6 +149,14 @@ all rows of the provider, in every record's form.
 form the table has neither: it only shows rows and lets the user delete
 them.
 
+**A read-only table**: a grid whose {attribute}`editable <DataFormElement>`
+is off (checkbox {ui}`Editable` unchecked) has no {ui}`+`, no {ui}`✎` and no
+delete icon; it only shows its rows, and the backend refuses a delete or a
+new row sent for it. A new element starts as not editable, so a new table
+is read-only until {ui}`Editable` is ticked. Example: the lens model form's
+{cfg}`lenses <DataFormElement>` lists the model's lenses, which are added
+in their version's table.
+
 **A dotted parent reference** such as `cameraLensMount.producer` reaches
 records one step further away (here: assignments of the mounts a producer
 invented). Such a table can only show rows: a new row cannot be linked
@@ -193,7 +202,9 @@ After {ui}`Delete`, the row's record is gone at once; leaving the producer
 without {ui}`Submit` does not bring it back. A row that other records
 still point to is not deleted: the message
 {ui}`Could not delete the row: …` names them by type, count and first ids,
-and the row stays. The same holds for any other error.
+and the row stays. The same holds for any other error. After a delete the
+form evaluates the table's visibility rule again: a table that is shown
+only while it has rows disappears with its last row.
 
 ### Pending rows: adding to a record that is not saved yet
 
@@ -222,7 +233,9 @@ framework handles this case without extra configuration:
 A pending row can have pending rows of its own, when its form has an
 embedded table too: they are kept with it and saved after it, with its new
 id. Pending rows need the parent reference: a table without one cannot
-link them, and the backend refuses to save them.
+link them, and the backend refuses to save them. A table that its
+visibility rule hides when the producer is saved drops its pending rows:
+they are neither checked nor saved.
 
 ## Picking one record: the selection list
 
