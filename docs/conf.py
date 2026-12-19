@@ -68,3 +68,17 @@ cyrodracs_workspace = str(codefacts.find_workspace(Path(__file__).parent))
 cyrodracs_config_db = str(Path(cyrodracs_workspace) / "cyrodracs_db" / "appConfig.db")  # read-only
 # Demo leftovers in the configuration that are not part of the camera application.
 cyrodracs_demo_config = ["DataForm:testForm", "DataForm:testForm2"]
+
+# The other docs site (repo split F2): the application's specs live in the
+# sibling repo photracs_docs. References to them resolve with the same text and
+# link to its built HTML (or to its serve URL under ./build.sh serve); the
+# spec index ends with a pointer line to its specs. A missing sibling stops
+# the build (docs/_ext/specrefs.py).
+specrefs_sibling = {
+    "name": "photracs_docs",
+    "title": "photracs docs",
+    "label": "Application specs",
+    "root": str(Path(cyrodracs_workspace) / "photracs_docs"),
+    "serve_url": "http://127.0.0.1:8001",  # photracs_docs/build.sh serve
+    "index": "index.html",
+}

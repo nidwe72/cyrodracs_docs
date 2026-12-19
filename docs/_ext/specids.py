@@ -8,6 +8,11 @@ Conventions (see README "Spec IDs"):
   A range like ``Task G5–G8 Dependency Order`` defines nothing.
 * Each prefix (CF, G, E, …) belongs to exactly one spec file, so a bare
   reference like ``G7.8`` can be resolved without naming the file.
+* Two docs sites, one index (repo split F2): the framework's specs in
+  ``cyrodracs_docs/docs/specs`` and the application's in
+  ``photracs_docs/docs/specs``. ``index_specs`` takes the sites; spec file
+  names and prefixes are unique over all of them, so reference text never
+  says which site a spec is on.
 * References: ``gridElement.md G7.8``, ``domainEntities.md Task D4`` or a
   bare ``CF3.4.3``. A trailing sentence dot is not part of the ID.
 """
@@ -62,12 +67,33 @@ def prefix_of(spec_id: str) -> str:
 
 
 @dataclass
+class SpecSite:
+    """One docs site: its name (the repo), its spec folder and where its HTML
+    is (a folder of the built site or a URL; only the Sphinx links use it)."""
+
+    name: str
+    spec_dir: Path
+    base: str | None = None
+
+
+@dataclass
 class SpecIndex:
-    """IDs per spec file and the prefix -> spec ownership."""
+    """IDs per spec file, the prefix -> spec ownership and the site of each spec."""
 
     ids: dict[str, dict[str, int]] = field(default_factory=dict)  # spec -> {ID: line}
     prefixes: dict[str, str] = field(default_factory=dict)  # prefix -> spec
     problems: list[str] = field(default_factory=list)
+    site_of: dict[str, str] = field(default_factory=dict)  # spec -> site name
+
+    def add_spec(self, spec: str, site: str, where: str) -> bool:
+        """Register a spec file of a site; a file name on two sites is rejected."""
+        other = self.site_of.setdefault(spec, site)
+        if other != site:
+            self.problems.append(f"{where}: spec {spec}.md exists on both sites "
+                                 f"({other} and {site}); spec file names are unique")
+            return False
+        self.ids.setdefault(spec, {})
+        return True
 
     def add(self, spec: str, spec_id: str, where: str, line: int = 0) -> bool:
         """Register an ID; return False (and record why) if it is rejected."""
@@ -77,8 +103,10 @@ class SpecIndex:
             return False
         owner = self.prefixes.setdefault(prefix_of(spec_id), spec)
         if owner != spec:
+            site = self.site_of.get(owner)
             self.problems.append(
                 f"{where}: prefix {prefix_of(spec_id)} of {spec_id} already belongs to {owner}.md"
+                + (f" ({site})" if site and site != self.site_of.get(spec) else "")
             )
             return False
         ids[spec_id] = line
@@ -115,21 +143,40 @@ def defining_id(title: str, enclosing_ids) -> str | None:
     return None if sid in enclosing_ids else sid
 
 
-def index_specs(spec_dir: Path) -> SpecIndex:
-    """Build the ID index from the Markdown sources (used by the check)."""
-    index = SpecIndex()
+def index_specs(sites, index: SpecIndex | None = None) -> SpecIndex:
+    """Build the ID index from the Markdown sources of one or more sites (used
+    by the check, and by the Sphinx build for the sibling site).
+
+    ``sites`` is a spec folder or a list of :class:`SpecSite`. A missing spec
+    folder is a problem, never skipped: a site without its sibling must not
+    pass silently.
+    """
+    index = index if index is not None else SpecIndex()
+    if isinstance(sites, (str, Path)):
+        sites = [SpecSite("specs", Path(sites))]
+    for site in sites:
+        spec_dir = Path(site.spec_dir)
+        if not spec_dir.is_dir():
+            index.problems.append(f"spec folder {spec_dir} of {site.name} not found "
+                                  "(clone the sibling docs repo next to this one)")
+            continue
+        _index_dir(index, site.name, spec_dir)
+    return index
+
+
+def _index_dir(index: SpecIndex, site: str, spec_dir: Path) -> None:
     for path in sorted(spec_dir.glob("*.md")):
         spec = path.stem
-        index.ids.setdefault(spec, {})
+        if not index.add_spec(spec, site, f"{site}/{path.name}"):
+            continue
         stack: list[tuple[int, str | None]] = []  # (level, id) of enclosing headings
         for no, level, title in iter_headings(path.read_text(encoding="utf-8")):
             while stack and stack[-1][0] >= level:
                 stack.pop()
             sid = defining_id(title, {i for _, i in stack})
             if sid:
-                index.add(spec, sid, f"{path.name}:{no}", no)
+                index.add(spec, sid, f"{site}/{path.name}:{no}", no)
             stack.append((level, heading_id(title)))
-    return index
 
 
 # --- references ---------------------------------------------------------------

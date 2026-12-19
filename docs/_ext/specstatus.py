@@ -11,8 +11,13 @@ Every spec (except specifications.md) starts with front matter::
 
 Directives (used in specifications.md):
 
-``{spec-index}``             table of all specs in toctree order
+``{spec-index}``             table of all specs in toctree order (``:area:``: one area),
+                             then one pointer line to the other docs site's specs
 ``{spec-recently-shipped}``  specs with ``shipped``, newest first (``:limit:``)
+
+Each docs site (cyrodracs_docs, photracs_docs) indexes its own specs; the
+pointer line names the sibling's (``specrefs_sibling`` in ``conf.py``, repo
+split F2) and links to them.
 
 Generated cells contain plain `file.md` literals and IDs, so ``specrefs``
 (which runs later) links them like any other text.
@@ -198,6 +203,31 @@ def _table(header, rows, widths) -> nodes.table:
     return table
 
 
+def _sibling_pointer(app, docname, area):
+    """One line naming the other site's specs (of this area): "Application specs
+    (photracs docs): `lenses.md`, …". specrefs links the file names across."""
+    sib = getattr(app, "specrefs_sibling", None)
+    if sib is None:
+        return None
+    import specrefs  # the sibling site is configured there
+    names = specrefs.sibling_specs(app, area)
+    link = nodes.reference("", sib.title, internal=False,
+                           refuri=specrefs.sibling_uri(app, docname, sib.index))
+    p = nodes.paragraph(classes=["spec-index-sibling"])
+    p += nodes.strong(sib.label, sib.label)
+    p += nodes.Text(" (")
+    p += link
+    p += nodes.Text(")" + (" in this area: " if area else ": "))
+    if not names:
+        p += nodes.Text("none yet.")
+    for i, name in enumerate(names):
+        p += nodes.Text(", " if i else "")
+        p += nodes.literal(name + ".md", name + ".md")
+    if names:
+        p += nodes.Text(".")
+    return p
+
+
 def on_doctree_resolved(app, doctree, docname):
     env = app.env
     for node in list(doctree.findall(spec_index)):
@@ -208,9 +238,11 @@ def on_doctree_resolved(app, doctree, docname):
             row = ((_file_literal(d),), str(m.get("topic", "")), _status_text(m))
             rows.append(row if area else (AREAS.get(m.get("area"), "?"),) + row)
         if area:
-            node.replace_self(_table(["Document", "Topic", "Status"], rows, [22, 45, 33]))
+            table = _table(["Document", "Topic", "Status"], rows, [22, 45, 33])
         else:
-            node.replace_self(_table(["Area", "Document", "Topic", "Status"], rows, [16, 20, 38, 26]))
+            table = _table(["Area", "Document", "Topic", "Status"], rows, [16, 20, 38, 26])
+        pointer = _sibling_pointer(app, docname, area)
+        node.replace_self([table, pointer] if pointer is not None else table)
 
     for node in list(doctree.findall(spec_shipped)):
         shipped = [(m["shipped"], d, m) for d in _spec_docs(env)

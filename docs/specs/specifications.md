@@ -43,8 +43,8 @@ Generated from the `shipped` dates in the specs' front matter.
    final list of 17 phases for blocks A–D after review 7 on 2026-12-18;
    **blocks A–D done 2026-12-19**; the repo split E and the docs split F
    come now, before the playground (FS, 2026-12-19; plan approved PA,
-   phases E0–E6, F1–F4, then publishing P on the user's word; **E0–E6 and
-   F1 done 2026-12-19**); the playground is a later topic, not scheduled)
+   phases E0–E6, F1–F4, then publishing P on the user's word; **E0–E6,
+   F1 and F2 done 2026-12-19**); the playground is a later topic, not scheduled)
 7. Lens model update (added 2026-12-15, after CW51A): the lens domain
    model aligned with the terms of the lens data-gathering project
    (family, line/series, variant, adapter systems, milestone and dating
@@ -1385,6 +1385,47 @@ Checks: `photracs_docs/build.sh build` green; docs build, `check --strict`
 0 STALE; `photracs/tools/gate.sh full --strict` (from `/tmp`): backend 461,
 flutter 102, webapp 1, importer 38, UI 174, all 0 failed, 0 skipped; release
 check green; both docs builds green. Dev DB and snapshot sha256 unchanged.
+
+**F2 — Done 2026-12-19.** One spec index over both docs sites. Start record
+F2 (cyrodracs `4884962`, cyrodracs_frontend `18c5cff`, cyrodracs_docs
+`24883d1`, photracs_tests_ui `d96fb83`, photracs `ddecafd`, photracs_frontend
+`13f2b2b`, photracs_docs `2f2a450`, all clean). `specids.index_specs` takes
+the sites (`SpecSite`: name, spec folder); the index records the site of each
+spec, and a spec file name or a prefix on both sites is a problem naming the
+other site ("prefix F of F7 already belongs to … (cyrodracs_docs)");
+a missing spec folder is a problem, never skipped. Sphinx (`specrefs`):
+`specrefs_sibling` in both `conf.py` names the other site; its specs are
+indexed from their sources at `builder-inited`, merged with this site's IDs
+at `env-check-consistency` (clashes are warnings, so `-W` fails), and a
+reference to them keeps its text and links to the sibling's
+`docs/_build/html` (relative path) or, under `build.sh serve`
+(`CYRODRACS_DOCS_SERVE=1`), to its serve URL (:8000 / :8001); a missing
+sibling stops the build. `{spec-index}` (`specstatus`) stays per site and
+ends with a pointer line to the other site's specs (of the same area);
+photracs_docs' start page got its `{spec-index}`. `tools/check_refs.py`:
+one index over `cyrodracs_docs/docs/specs` and `photracs_docs/docs/specs`,
+checks the specs of both, scans `.py` and `.sh` too, adds
+`photracs/dev-app.sh`, `photracs_frontend/{test,tools,start-frontend.sh}`
+and `photracs_tests_ui/run.sh`; never scanned: every
+`src/main/resources/db/migrations*/` folder (6 refs in immutable scripts,
+A0047, A0065, A0066, V0067; the 13 `.sql` there were scanned before and are
+no longer), the importer exports and `photracs/tools/migrations/`, plus
+cache folders. photracs (`ff6c422`): the two tool files fixed (`lens_import.py:10`: the
+usage line names `<file>` instead of a Markdown file name;
+`test_import.py:771`: the review file is `pilot_review.md`). photracs_docs (`0951bd5`): `build.sh check` runs the sibling's
+check_refs (drift per site comes with the site's first guide page).
+New tests `tools/test_spec_sites.py` (16): union index, prefix clash and
+same file name across sites, missing sibling in check and build,
+cross-site links (built folder and serve URL, unknown section), `.py`/`.sh`
+reported, migration scripts, export YAML and lens sources never reported.
+Docs: README (two sites, scanned code), `CLAUDE.md` of both docs repos,
+`dev/testing.md` (failing loudly, gate step 10), `admin/setup.md` (build
+both sites). Checks: `build.sh test` 41 passed (16 new); check_refs OK, 19 specs
+(cyrodracs_docs 19, photracs_docs 0 until F3), 560 IDs, 458 code files
+(446 before); both sites build; docs `check --strict` 0 STALE;
+`photracs/tools/gate.sh full --strict` (from `/tmp`): backend 461, flutter
+102, webapp 1, importer 38, UI 174, all 0 failed, 0 skipped; release check
+green. Dev DB and snapshot sha256 unchanged.
 
 ### ✅ UI tests (Playwright for Java)
 

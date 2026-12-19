@@ -101,6 +101,11 @@ Run `build` and `check` after every spec change. Both must pass.
   `### CF3.4.3 Title`, `## Task G5 — Title`. Each prefix belongs to one spec
   (C, CF, D, E, ED, F, G, L, S, T, U, V, VE, VR); a new spec takes a
   free prefix and registers it in `README.md`.
+- **Two sites, one index** (repo split F2): the application's specs live in
+  `../photracs_docs/docs/specs/`. Spec file names and prefixes are unique over
+  both sites; references keep their text and link across (`specrefs_sibling`
+  in `docs/conf.py`); `check` covers both sites. Neither site builds without
+  the other.
 - Cross-references: write `` `gridElement.md` G7.8 `` or a bare `G7.8`; the
   build turns them into links and fails on unknown targets.
 - Every spec except `specifications.md` starts with front matter:
@@ -141,8 +146,10 @@ diagram opens it full size (`docs/_static/diagram-zoom.js`).
 
 ## Extension (`docs/_ext/`)
 
-`specids.py` is the single parser for IDs and references; `specrefs.py`
-(Sphinx) and `tools/check_refs.py` (check) both use it. Change rules there,
+`specids.py` is the single parser for IDs and references (one index over
+both docs sites); `specrefs.py` (Sphinx, links to the sibling site) and
+`tools/check_refs.py` (check, both spec folders and the code repos incl.
+`.py`/`.sh`, never the migration folders or importer exports) both use it. Change rules there,
 not in two places. `specstatus.py` validates the front matter and generates
 the index table and the shipped list.
 

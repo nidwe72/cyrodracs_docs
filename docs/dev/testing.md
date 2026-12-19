@@ -201,7 +201,10 @@ The full gate's steps:
    `cyrodracs_docs/build.sh schema`.
 10. **Docs:** `cyrodracs_docs/build.sh build` and `check`, and
     `photracs_docs/build.sh build` (the photo app's docs site, built with the
-    tools of `cyrodracs_docs`).
+    tools of `cyrodracs_docs`). The check resolves every spec reference in
+    the specs of both sites and in the code of all repos (`.java`, `.dart`,
+    `.py`, `.sh`, …), but never in the migration scripts or the importer's
+    export data, which may not be edited.
 
 **`full`** runs `fast` with the frontend tests and the release check always, then the UI tests
 (`photracs_tests_ui/run.sh`), and checks that the backend log of that run
@@ -253,7 +256,9 @@ green.
 Two things make a check fail instead of passing silently: the docs tools
 (`check_refs.py`, `check_drift.py`) fail when a code folder they should
 read is missing (for example when `CYRODRACS_WORKSPACE` points to the wrong
-place), and a suite that ran no tests counts as failed.
+place), both docs sites fail to build and check when the other one's spec
+folder is missing (they share one spec index), and a suite that ran no
+tests counts as failed.
 
 ## The UI tests
 

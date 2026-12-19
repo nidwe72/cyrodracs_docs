@@ -63,7 +63,8 @@ case "${1:-build}" in
     ;;
   serve)
     need_setup
-    "$VENV/bin/sphinx-autobuild" -q docs "$OUT/html" --host 127.0.0.1 --port 8000
+    # links to the sibling site photracs_docs go to its serve URL (:8001)
+    CYRODRACS_DOCS_SERVE=1 "$VENV/bin/sphinx-autobuild" -q docs "$OUT/html" --host 127.0.0.1 --port 8000
     ;;
   check)
     need_setup

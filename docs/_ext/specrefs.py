@@ -6,14 +6,27 @@
   become links. Code blocks, headings and existing links are left alone.
 * A reference to a missing spec or section is a build warning (so ``-W``
   fails), using exactly the parser of ``tools/check_refs.py``.
+* Two sites, one index (repo split F2): ``specrefs_sibling`` in ``conf.py``
+  names the other docs site (cyrodracs_docs <-> photracs_docs). Its specs are
+  indexed from their Markdown sources, so references to them resolve with the
+  same text and link to the sibling's HTML: its built folder
+  (``docs/_build/html``, relative path) or, under ``build.sh serve``
+  (``CYRODRACS_DOCS_SERVE=1``), its serve URL. Spec file names and prefixes
+  are unique over both sites; a clash is a build warning. A configured sibling
+  that is missing stops the build: neither site builds without the other.
 """
 from __future__ import annotations
 
+import os
 import re
+from dataclasses import dataclass
+from pathlib import Path
 
 from docutils import nodes
+from sphinx.errors import ExtensionError
 from sphinx.util import logging
 
+import frontmatter
 import specids
 
 logger = logging.getLogger(__name__)
@@ -29,6 +42,94 @@ def _env_index(env) -> specids.SpecIndex:
     if not hasattr(env, "specrefs_index"):
         env.specrefs_index = specids.SpecIndex()
     return env.specrefs_index
+
+
+# --- the sibling site -------------------------------------------------------------
+
+@dataclass
+class Sibling:
+    name: str  # repo of the other site, e.g. photracs_docs
+    title: str  # shown in the pointer line, e.g. "photracs docs"
+    label: str  # what its specs are, e.g. "Application specs"
+    spec_dir: Path
+    base: str  # folder of its built HTML, or its serve URL
+    is_url: bool
+    index: str  # its spec index page, relative to its HTML root
+
+
+def on_builder_inited(app):
+    app.specrefs_sibling = None
+    app.specrefs_sibling_index = specids.SpecIndex()
+    app.specrefs_union = None
+    cfg = app.config.specrefs_sibling
+    if not cfg:
+        return
+    root = Path(cfg["root"])
+    spec_dir = root / "docs" / "specs"
+    if not spec_dir.is_dir():
+        raise ExtensionError(f"specrefs: the sibling docs site {cfg['name']} is missing "
+                             f"({spec_dir} not found); clone it next to this repo: "
+                             "neither docs site builds without the other")
+    serve = os.environ.get("CYRODRACS_DOCS_SERVE") == "1"
+    base = cfg["serve_url"] if serve else str(root / "docs" / "_build" / "html")
+    app.specrefs_sibling = Sibling(cfg["name"], cfg["title"], cfg["label"], spec_dir,
+                                   base, serve, cfg.get("index", "index.html"))
+    app.specrefs_sibling_index = specids.index_specs([specids.SpecSite(cfg["name"], spec_dir)])
+
+
+def own_site(app) -> str:
+    """Name of this site: its repo folder (the parent of docs/)."""
+    return Path(app.confdir).resolve().parent.name
+
+
+def on_consistency(app, env):
+    """One index over both sites: this site's IDs (from the doctrees), then the
+    sibling's (from its sources); a file name or prefix on both is a warning."""
+    own, site = _env_index(env), own_site(app)
+    union = specids.SpecIndex()
+    for spec, ids in own.ids.items():
+        union.add_spec(spec, site, spec)
+        for sid, line in ids.items():
+            union.add(spec, sid, spec, line)
+    seen = len(union.problems)
+    sib = app.specrefs_sibling
+    if sib is not None:
+        for spec, ids in app.specrefs_sibling_index.ids.items():
+            if not union.add_spec(spec, sib.name, f"{sib.name}/{spec}.md"):
+                continue
+            for sid, line in ids.items():
+                union.add(spec, sid, f"{sib.name}/{spec}.md:{line}", line)
+    for problem in union.problems[seen:]:
+        logger.warning(f"spec index over both sites: {problem}", type="specrefs", subtype="site")
+    app.specrefs_union = union
+
+
+def _index(app) -> specids.SpecIndex:
+    """The union index once reading is done, else this site's own."""
+    return getattr(app, "specrefs_union", None) or _env_index(app.env)
+
+
+def sibling_uri(app, fromdoc: str, path: str) -> str:
+    """Link from ``fromdoc`` to ``path`` (relative to the sibling's HTML root)."""
+    sib = app.specrefs_sibling
+    if sib.is_url:
+        return sib.base.rstrip("/") + "/" + path
+    up = "../" * app.builder.get_target_uri(fromdoc).count("/")
+    return up + Path(os.path.relpath(sib.base, app.outdir)).as_posix() + "/" + path
+
+
+def sibling_specs(app, area: str | None = None) -> list[str]:
+    """Spec files of the sibling site (sorted), optionally only of one area."""
+    sib = app.specrefs_sibling
+    if sib is None:
+        return []
+    names = []
+    for path in sorted(sib.spec_dir.glob("*.md"), key=lambda p: p.stem.lower()):
+        if path.stem == "specifications":
+            continue
+        if area is None or frontmatter.read(path).get("area") == area:
+            names.append(path.stem)
+    return names
 
 
 # --- reading: collect IDs, add anchors ------------------------------------------
@@ -86,10 +187,16 @@ def on_env_merge_info(app, env, docnames, other):
 # --- resolving: turn references into links ---------------------------------------
 
 def _link(app, fromdoc, spec, sid, text, inline_literal=False):
-    uri = app.builder.get_relative_uri(fromdoc, SPEC_DIR + spec)
+    sib = app.specrefs_sibling
+    external = sib is not None and _index(app).site_of.get(spec) == sib.name
+    if external:
+        uri = sibling_uri(app, fromdoc, f"specs/{spec}.html")
+    else:
+        uri = app.builder.get_relative_uri(fromdoc, SPEC_DIR + spec)
     if sid:
         uri += "#" + sid
-    ref = nodes.reference("", "", internal=True, refuri=uri, classes=["specref"])
+    ref = nodes.reference("", "", internal=not external, refuri=uri,
+                          classes=["specref"] + (["specref-site"] if external else []))
     ref += nodes.literal(text, text) if inline_literal else nodes.Text(text)
     return ref
 
@@ -110,7 +217,7 @@ def _warn_guide(node, token):
 
 
 def on_doctree_resolved(app, doctree, docname):
-    index = _env_index(app.env)
+    index = _index(app)
     if not index.specs:
         return
     # Outside the specs (guides, reference) spec files may be linked, but spec IDs
@@ -181,6 +288,10 @@ def on_doctree_resolved(app, doctree, docname):
 
 
 def setup(app):
+    # {"name", "title", "label", "root", "serve_url", "index"} of the other docs site, or None
+    app.add_config_value("specrefs_sibling", None, "env")
+    app.connect("builder-inited", on_builder_inited)
+    app.connect("env-check-consistency", on_consistency)
     app.connect("doctree-read", on_doctree_read)
     app.connect("env-purge-doc", on_env_purge_doc)
     app.connect("env-merge-info", on_env_merge_info)

@@ -53,9 +53,19 @@ are cited in code comments and **must never change**.
   ID of the heading they are nested in (`### E8 Implementation Status` under `## Task E8`).
 - References are linked automatically: `` `gridElement.md` G7.8 ``, `gridElement.md G7.8`,
   `domainEntities.md Task D4`, or a bare `CF3.4.3` (bare IDs need a dot).
+- **Two sites, one index:** the framework's specs are here, the application's in
+  the sibling repo `photracs_docs` (`docs/specs/`). File names and prefixes are unique
+  over both sites, so a reference never says where a spec lives; one to the other
+  site links to its built HTML (`docs/_build/html`, relative path; under
+  `./build.sh serve` its serve URL, :8000 / :8001). The `{spec-index}` of each site
+  ends with a pointer line to the other site's specs. A missing sibling stops the
+  build and the check (`specrefs_sibling` in `docs/conf.py`).
 - The build fails on a reference to a missing spec or section; `./build.sh check` does
-  the same for the specs and the code repos (`cyrodracs/src`, `cyrodracs/tools`,
-  `photracs/src`, `photracs/tools` without the importer exports and the lens sources
-  in `tools/migrations/`, `cyrodracs_frontend/lib`, `cyrodracs_frontend/test`,
-  `photracs_tests_ui/testkit/src`, `photracs_tests_ui/suite/src`).
+  the same for the specs of both sites and the code repos (`.java`, `.dart`, `.py`,
+  `.sh`, … in `cyrodracs/src`, `cyrodracs/tools`, `photracs/src`, `photracs/tools`,
+  `photracs/dev-app.sh`, `cyrodracs_frontend/lib`, `cyrodracs_frontend/test`,
+  `photracs_frontend/lib`, `test`, `tools`, `start-frontend.sh`,
+  `photracs_tests_ui/testkit/src`, `suite/src`, `run.sh`). Never scanned: the
+  migration folders `src/main/resources/db/migrations*/` (scripts are never edited),
+  the importer exports and the lens sources in `photracs/tools/migrations/` (data).
   Both use one parser: `docs/_ext/specids.py`.
