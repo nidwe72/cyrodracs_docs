@@ -2,7 +2,7 @@
 covers:
   cyrodracs: [src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTypeSeeder.java, src/main/java/sciens/cyrodracs/appconfig/EntityTypeRegistry.java]
 verified:
-  cyrodracs: ca485d5
+  cyrodracs: fa4fab4
 ---
 
 # Configuration elements

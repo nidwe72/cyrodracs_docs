@@ -16,8 +16,8 @@ covers:
     - lib/graphql_client.dart
     - lib/home_page.dart
 verified:
-  cyrodracs: ca485d5
-  cyrodracs_frontend: 3909fc3
+  cyrodracs: fa4fab4
+  cyrodracs_frontend: e326686
 ---
 
 # Setup and operation

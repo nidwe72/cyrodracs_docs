@@ -26,8 +26,8 @@ covers:
   cyrodracs_frontend:
     - lib/basic/form_renderer_view.dart
 verified:
-  cyrodracs: ca485d5
-  cyrodracs_frontend: 3909fc3
+  cyrodracs: fa4fab4
+  cyrodracs_frontend: e326686
 ---
 
 # 5. Dynamic forms

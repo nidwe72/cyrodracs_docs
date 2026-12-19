@@ -652,6 +652,40 @@ arrows: both seams go through the setting), `dev/howtos.md` step 4,
 other STALE pages re-read and verified unchanged. `gate.sh full --strict`: backend 449, flutter 100, importer 36, UI 174, all 0 failed, 0 skipped; UI `backend.log` "up to date (68 scripts)".
 Screenshot: parley `work/shots/S3a/1-expression-editor-imports.png`.
 
+**S3b — Done 2026-12-19.** Framework main code strict; frontend schema
+check; Dart boundary test (review 6b F2a, F14). Comments without app names
+in the backend (`DataForm`, `DataFormElement`, `EntityTypeRegistry`,
+`ColumnRenderer`, `FilterExecutor`, `PendingDotPathResolverService`,
+`PickerCandidatesService`, `ReferenceGuard`, `InjectionContext`; examples
+now a neutral book/author/publisher model) and the frontend
+(`trina_grid_adapter.dart`, `test_id.dart`, `form_renderer_view.dart`,
+`expression_editor_dialog.dart`). `FrameworkBoundaryTest`: the main
+allow-list is gone, no framework main file may name the app package (test-file
+limit 19 unchanged). `SchemaSnapshotTest` gets a second test (always runs):
+the SDL contains no simple name of a class of the model package (read from
+`cyrodracs.app.model-package`, classes from the class path). New
+`FrontendOperationsTest` (backend, no Spring): finds the workspace by the
+locator (missing frontend = fail), tokenises `cyrodracs_frontend/lib/**/*.dart`
+(comments skipped), takes every string literal starting with
+`query`/`mutation`/`subscription`/a selection set, appends
+`_appConfigFields` where `...AppConfigFields` is spread, fails on any other
+Dart interpolation, validates each with graphql-java's `Validator` against
+the generated schema; the plan's 28 are **33** documents today (the test
+asserts the count; `AppInfo`, `EntityTypeNames`, `ExpressionImports` and the
+config-editor mutations passed to `_mutateWithVars` included). Negative
+trial: a misspelt field in two documents of a copied `lib/` was reported with
+file and line. New frontend test `test/boundary_test.dart`: `lib/` names
+neither `sciens.cyrodracs.camera`, `photracs` nor a `'CAMERA_` literal
+(comment lines skipped; trial file with `'CAMERA_LENS'` failed it).
+Done-when grep: no `sciens.cyrodracs.camera` in `cyrodracs/src/main/java`
+outside `camera/`, none in `cyrodracs_frontend/lib`. Docs: `dev/testing.md`
+(boundary test strict, SDL check, new section "Contract tests between
+frontend and backend"), `dev/howtos.md` (GraphQL recipe step 5: variables,
+`EXPECTED_DOCUMENTS`), `dev/framework-vs-app.md`; the other STALE pages
+(comment-only changes) re-read and verified unchanged. `gate.sh full
+--strict`: backend 451, flutter 101, importer 36, UI 174, all 0 failed,
+0 skipped. No screenshot (nothing visible changed).
+
 ### ✅ UI tests (Playwright for Java)
 
 - **Done 2026-12-11** (`testing.md`): repo `photracs_tests_ui` with 17

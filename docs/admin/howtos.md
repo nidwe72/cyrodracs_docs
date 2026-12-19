@@ -23,8 +23,8 @@ covers:
     - lib/app/app_view.dart
     - lib/widgets/filters/entity_ref_filter_input.dart
 verified:
-  cyrodracs: ca485d5
-  cyrodracs_frontend: 3909fc3
+  cyrodracs: fa4fab4
+  cyrodracs_frontend: e326686
 ---
 
 # How-to guides

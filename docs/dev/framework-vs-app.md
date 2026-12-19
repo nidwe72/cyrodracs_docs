@@ -21,8 +21,8 @@ covers:
     - lib/app_config_editor/expression_editor_dialog.dart
     - lib/app/app_view.dart
 verified:
-  cyrodracs: ca485d5
-  cyrodracs_frontend: 3909fc3
+  cyrodracs: fa4fab4
+  cyrodracs_frontend: e326686
 ---
 
 # Framework vs. application
@@ -102,6 +102,8 @@ entity types come from {cls}`EntityTypeRegistry`, and the expression imports
 from the setting `cyrodracs.app.model-package` ({cls}`InjectableSourceBuilder`,
 used by {cls}`InjectableExecutor`, {cls}`CompileCheckService` and
 {cls}`ExpressionTypeResolver`; compiled with the model classes' loader).
+`FrameworkBoundaryTest` fails when a framework main file names the package
+again, even in a comment.
 
 The GraphQL schema registers no camera entity types: list views, forms and
 pickers return rows as `JSON`, and the entity type fields are `String`.
@@ -160,7 +162,10 @@ from the class names (`CameraLensMount2CameraProducer` →
   {ui}`Entity` lists the names the backend's {cls}`EntityTypeRegistry`
   finds (query `entityTypeNames`, alphabetical), and the expression editor
   shows the imports the backend sends (query `expressionImports`), so the
-  frontend names no application entity or package.
+  frontend names no application entity or package. The frontend test
+  `test/boundary_test.dart` keeps it that way, and the backend test
+  `FrontendOperationsTest` checks every GraphQL document of the frontend
+  against the schema (see {doc}`/dev/testing`).
 
 ## Related pages
 

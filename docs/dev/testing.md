@@ -7,6 +7,8 @@ covers:
     - src/test/java/sciens/cyrodracs/camera/FormRulesRunTest.java
     - src/test/java/sciens/cyrodracs/migration/SchemaDriftTest.java
     - src/test/java/sciens/cyrodracs/FrameworkBoundaryTest.java
+    - src/test/java/sciens/cyrodracs/graphql/FrontendOperationsTest.java
+    - src/test/java/sciens/cyrodracs/graphql/SchemaSnapshotTest.java
     - src/main/java/sciens/cyrodracs/expression/InjectableExecutor.java
     - tools/gate.sh
   cyrodracs_frontend:
@@ -17,14 +19,15 @@ covers:
     - lib/graphql_client.dart
     - test/support
     - test/widgets/form_field_types_test.dart
+    - test/boundary_test.dart
   photracs_tests_ui:
     - run.sh
     - snapshot/test-config.sql
     - testkit/src/main/java/cyrodracs/testkit
     - suite/src/test/java/photracs/tests/ui
 verified:
-  cyrodracs: ca485d5
-  cyrodracs_frontend: 3909fc3
+  cyrodracs: fa4fab4
+  cyrodracs_frontend: e326686
   photracs_tests_ui: f62c225
 ---
 
@@ -503,12 +506,39 @@ does not see when a change breaks them. Three backend tests do:
   its allow-list.
 
 `FrameworkBoundaryTest` (a plain file scan, no Spring) guards the line
-between framework and photo app: framework main code outside
-`sciens.cyrodracs.camera` may name that package only in the files on its
-allow-list (empty today: no framework main file names it), an allow-listed
-file that stops naming it must come off the list, and the number of framework test files that name it may not grow
+between framework and photo app: no framework main file outside
+`sciens.cyrodracs.camera` may name that package (in code, comments or
+strings), and the number of framework test files that name it may not grow
 beyond the limit written in the test. A new test that needs camera
-entities belongs under the camera package.
+entities belongs under the camera package. `SchemaSnapshotTest` also
+checks that the GraphQL schema is framework-only: no type, field or
+argument has the simple name of a class of the model package (setting
+`cyrodracs.app.model-package`).
+
+### Contract tests between frontend and backend
+
+Two tests keep the web app framework-only and in step with the backend:
+
+- `FrontendOperationsTest` (backend, `graphql` package, no Spring) reads
+  every Dart file in `cyrodracs_frontend/lib` of the workspace (see "Find
+  the workspace from a script or test" in the how-tos; a missing frontend
+  fails the test), takes each string literal that starts with `query`,
+  `mutation` or a selection set as a GraphQL document, appends the
+  fragment constant `_appConfigFields` where the document uses
+  `...AppConfigFields`, and validates the document against the schema the
+  backend generates. A field the schema lacks would make GraphQL reject
+  the whole request in the running app, while the frontend's widget tests
+  would not notice (their fake link answers any operation). The test also
+  compares the number of documents with the count written in it: when you
+  add or remove a document, check that the test found it and change the
+  number. A document built with a Dart interpolation (other than
+  `$_appConfigFields`) cannot be checked and fails the test; pass values
+  as GraphQL variables instead.
+- `test/boundary_test.dart` (frontend) scans `lib/**/*.dart`, skipping
+  comment lines, and fails on `sciens.cyrodracs.camera`, `photracs` or a
+  string literal starting with `CAMERA_`. Names of the application come
+  from the backend (`entityTypeNames`, `expressionImports`, `appInfo`).
+  Test fixtures under `test/` may still use the photo app's configuration.
 
 ## Testing forms without a backend
 

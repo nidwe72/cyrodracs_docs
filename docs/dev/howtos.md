@@ -35,6 +35,7 @@ covers:
     - src/main/java/sciens/cyrodracs/expression/ExpressionTypeResolver.java
     - src/main/java/sciens/cyrodracs/expression/CompileCheckService.java
     - src/test/java/sciens/cyrodracs/graphql/SchemaSnapshotTest.java
+    - src/test/java/sciens/cyrodracs/graphql/FrontendOperationsTest.java
   cyrodracs_frontend:
     - lib/models/data_form_element.dart
     - lib/models/app_config_node.dart
@@ -45,8 +46,8 @@ covers:
     - lib/app_config_editor/app_config_service.dart
     - lib/app_config_editor/expression_editor_dialog.dart
 verified:
-  cyrodracs: ca485d5
-  cyrodracs_frontend: 3909fc3
+  cyrodracs: fa4fab4
+  cyrodracs_frontend: e326686
 ---
 
 # How-to guides
@@ -409,7 +410,11 @@ is a compact real example.
 5. **Call it from Flutter.** Queries are plain strings sent with the shared
    client from `lib/graphql_client.dart`; `fetchEntityOptions` in
    `lib/app_config_editor/app_config_service.dart` calls
-   `entitySelectOptions`.
+   `entitySelectOptions`. Pass values as GraphQL variables, not as Dart
+   interpolations: the backend test `FrontendOperationsTest` validates
+   every document in the frontend against the schema and counts them, so
+   raise its `EXPECTED_DOCUMENTS` by one (see {doc}`/dev/testing`,
+   "Contract tests between frontend and backend").
 
 6. **Docs.** Run `cyrodracs_docs/build.sh schema`. It runs the backend test
    `SchemaSnapshotTest`, writes `docs/reference/_generated/schema.graphqls`

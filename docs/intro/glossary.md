@@ -10,8 +10,8 @@ covers:
     - lib/basic/form_renderer_view.dart
     - lib/models/app_config_node.dart
 verified:
-  cyrodracs: 487adea
-  cyrodracs_frontend: 08389b4
+  cyrodracs: fa4fab4
+  cyrodracs_frontend: e326686
 ---
 
 # Glossary
