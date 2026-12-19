@@ -1,19 +1,9 @@
 ---
 covers:
   cyrodracs:
-    - photracs/src/test/java/sciens/cyrodracs/testsupport/TestDatabaseSession.java
-    - photracs/src/test/java/sciens/cyrodracs/testsupport/Workspace.java
     - src/test/java/sciens/cyrodracs/expression/ReadOnlyTx.java
-    - photracs/src/test/java/sciens/cyrodracs/expression/StoredExpressionsCompileTest.java
-    - photracs/src/test/java/photracs/model/FormRulesRunTest.java
-    - photracs/src/test/java/sciens/cyrodracs/migration/SchemaDriftTest.java
     - src/test/java/sciens/cyrodracs/FrameworkBoundaryTest.java
-    - photracs/src/test/java/sciens/cyrodracs/CyrodracsTestApplication.java
-    - photracs/src/test/java/photracs/PhotracsApplicationTests.java
-    - photracs/src/test/java/sciens/cyrodracs/graphql/FrontendOperationsTest.java
     - src/test/java/sciens/cyrodracs/graphql/SchemaSnapshotTest.java
-    - photracs/src/test/java/sciens/cyrodracs/graphql/SchemaFrameworkOnlyTest.java
-    - photracs/tools/ensure-framework.sh
     - src/main/java/sciens/cyrodracs/expression/InjectableExecutor.java
     - tools/gate.sh
   cyrodracs_frontend:
@@ -30,10 +20,23 @@ covers:
     - snapshot/test-config.sql
     - testkit/src/main/java/cyrodracs/testkit
     - suite/src/test/java/photracs/tests/ui
+  photracs:
+    - src/test/java/sciens/cyrodracs/testsupport/TestDatabaseSession.java
+    - src/test/java/sciens/cyrodracs/testsupport/Workspace.java
+    - src/test/java/sciens/cyrodracs/expression/StoredExpressionsCompileTest.java
+    - src/test/java/photracs/model/FormRulesRunTest.java
+    - src/test/java/sciens/cyrodracs/migration/SchemaDriftTest.java
+    - src/test/java/sciens/cyrodracs/CyrodracsTestApplication.java
+    - src/test/java/photracs/PhotracsApplicationTests.java
+    - src/test/java/sciens/cyrodracs/graphql/FrontendOperationsTest.java
+    - src/test/java/sciens/cyrodracs/graphql/SchemaFrameworkOnlyTest.java
+    - tools/ensure-framework.sh
+    - tools/gate.sh
 verified:
-  cyrodracs: 56f1210
+  cyrodracs: 4884962
   cyrodracs_frontend: e326686
   photracs_tests_ui: 39dc48b
+  photracs: 945d492
 ---
 
 # Testing

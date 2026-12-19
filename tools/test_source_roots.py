@@ -77,9 +77,9 @@ class ClassOwnerTest(unittest.TestCase):
             ws = Path(tmp)
             write(ws / "cyrodracs/src/main/java/sciens/cyrodracs/appconfig/Registry.java", FW)
             write(ws / "cyrodracs/src/main/java/photracs/model/Camera.java", APP)
-            write(ws / "cyrodracs/photracs/src/main/java/photracs/model/Lens.java", SUB)
+            write(ws / "photracs/src/main/java/photracs/model/Lens.java", SUB)
             roots = [("cyrodracs/src/main/java", "by package"),
-                     ("cyrodracs/photracs/src/main/java", "application")]
+                     ("photracs/src/main/java", "application")]
             with mock.patch.object(notation, "BACKEND", roots):
                 index = notation._class_index(ws)
             self.assertEqual("framework", index["Registry"][0])
@@ -97,8 +97,8 @@ class EntityTypesTest(unittest.TestCase):
             ws = Path(tmp)
             write(ws / codefacts.APP_PROPERTIES, "cyrodracs.app.model-package=photracs.model\n")
             write(ws / "cyrodracs/src/main/java/sciens/cyrodracs/appconfig/Registry.java", FW)
-            write(ws / "cyrodracs/photracs/src/main/java/photracs/model/Lens.java", SUB)
-            roots = [(codefacts.BACKEND_JAVA, "by package"), ("cyrodracs/photracs/src/main/java", "application")]
+            write(ws / "photracs/src/main/java/photracs/model/Lens.java", SUB)
+            roots = [(codefacts.BACKEND_JAVA, "by package"), ("photracs/src/main/java", "application")]
             with mock.patch.object(codefacts, "BACKEND_SOURCES", roots):
                 self.assertEqual(("photracs.model", [("LENS", "photracs.model.Lens")]), codefacts.entity_types(ws))
 
@@ -108,16 +108,16 @@ class DriftSourcesTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             ws = Path(tmp)
             write(ws / "cyrodracs/src/main/java/sciens/cyrodracs/appconfig/Registry.java", FW)
-            write(ws / "cyrodracs/photracs/src/main/java/photracs/model/Lens.java", SUB)
-            sources = {"cyrodracs": [("src/main/java", ".java"), ("photracs/src/main/java", ".java")]}
+            write(ws / "photracs/src/main/java/photracs/model/Lens.java", SUB)
+            sources = {"cyrodracs": [("src/main/java", ".java")], "photracs": [("src/main/java", ".java")]}
             with mock.patch.object(check_drift, "WORKSPACE", ws), \
                     mock.patch.object(check_drift, "SOURCES", sources), \
                     mock.patch.object(check_drift, "guide_pages", lambda: []):
                 self.assertEqual([], check_drift.missing_sources())
-                self.assertEqual(["cyrodracs/photracs/src/main/java/photracs/model/Lens.java",
-                                  "cyrodracs/src/main/java/sciens/cyrodracs/appconfig/Registry.java"],
+                self.assertEqual(["cyrodracs/src/main/java/sciens/cyrodracs/appconfig/Registry.java",
+                                  "photracs/src/main/java/photracs/model/Lens.java"],
                                  sorted(check_drift.undocumented()))
-                sources["cyrodracs"].append(("photracs/src/test/java", ".java"))
+                sources["photracs"].append(("src/test/java", ".java"))
                 self.assertEqual(1, len(check_drift.missing_sources()))
 
 

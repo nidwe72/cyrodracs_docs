@@ -205,5 +205,111 @@ class MovedTest(unittest.TestCase):
         self.assertEqual((report, p.read_text(), len(stale)), ([], before, 1))
 
 
+class CrossRepoMoveTest(unittest.TestCase):
+    """--moved across repos (repo split phase E4): cyrodracs:photracs/... -> photracs:..."""
+
+    APP = "photracs/src/main/java/photracs/model/Camera.java"
+    APP_NEW = "src/main/java/photracs/model/Camera.java"
+    REG = "src/main/java/sciens/cyrodracs/appconfig/Registry.java"
+    CAM = JAVA.replace("sciens.cyrodracs.camera", "photracs.model")
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.ws = Path(self.tmp.name)
+        for repo in ("cyrodracs", "photracs"):
+            (self.ws / repo).mkdir()
+            self.git(repo, "init", "-q", "-b", "main")
+            self.git(repo, "config", "user.email", "t@example.invalid")
+            self.git(repo, "config", "user.name", "t")
+        self.write("cyrodracs", self.REG, FW)
+        self.write("cyrodracs", self.APP, self.CAM)
+        self.write("cyrodracs", "photracs/src/main/java/photracs/model/Lens.java", OTHER)
+        self.sha = self.commit("cyrodracs", "start")
+        self._old_ws = check_drift.WORKSPACE
+        check_drift.WORKSPACE = self.ws
+
+    def tearDown(self):
+        check_drift.WORKSPACE = self._old_ws
+        self.tmp.cleanup()
+
+    def git(self, repo: str, *args: str) -> str:
+        return subprocess.run(["git", "-C", str(self.ws / repo), *args], check=True,
+                              capture_output=True, text=True).stdout.strip()
+
+    def write(self, repo: str, rel: str, text: str) -> None:
+        f = self.ws / repo / rel
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(text, encoding="utf-8")
+
+    def commit(self, repo: str, msg: str) -> str:
+        self.git(repo, "add", "-A")
+        self.git(repo, "commit", "-q", "-m", msg)
+        return self.git(repo, "rev-parse", "--short", "HEAD")
+
+    def split(self, cam: str | None = None) -> tuple[str, str]:
+        """Import photracs/ into the photracs repo, then remove it from cyrodracs."""
+        self.write("photracs", self.APP_NEW, cam if cam is not None else self.CAM)
+        self.write("photracs", "src/main/java/photracs/model/Lens.java", OTHER)
+        imported = self.commit("photracs", "import")
+        self.git("cyrodracs", "rm", "-q", "-r", "photracs")
+        return imported, self.commit("cyrodracs", "app moved")
+
+    def page(self, *covers: str) -> Path:
+        cov = "  cyrodracs:\n" + "".join(f"    - {c}\n" for c in covers)
+        p = self.ws / "page.md"
+        p.write_text(f"---\ncovers:\n{cov}  other:\n    - x\nverified:\n  cyrodracs: {self.sha}\n"
+                     "  other: abc1234\n---\n\n# Page\n", encoding="utf-8")
+        return p
+
+    def run_moved(self, page: Path):
+        report = check_drift.follow_moves(page)
+        return report, check_drift.frontmatter.read(page)
+
+    def test_pure_cross_move_goes_to_the_new_repo_and_is_restamped(self):
+        head, _ = self.split()
+        report, meta = self.run_moved(self.page(self.REG, self.APP))
+        self.assertEqual(meta["covers"]["cyrodracs"], [self.REG])
+        self.assertEqual(meta["covers"]["photracs"], [self.APP_NEW])
+        self.assertEqual(str(meta["verified"]["photracs"]), head)
+        self.assertEqual(str(meta["verified"]["cyrodracs"]), self.sha)
+        self.assertEqual(meta["covers"]["other"], ["x"])
+        self.assertIn("only pure moves into photracs", "\n".join(report))
+
+    def test_folder_moves_across(self):
+        head, _ = self.split()
+        _, meta = self.run_moved(self.page("photracs/src/main/java/photracs/model", self.REG))
+        self.assertEqual(meta["covers"]["photracs"], ["src/main/java/photracs/model"])
+        self.assertEqual(str(meta["verified"]["photracs"]), head)
+
+    def test_changed_content_gets_the_first_commit_and_stays_stale(self):
+        first, _ = self.split(cam=self.CAM.replace("names;", "names2;"))
+        self.write("photracs", self.APP_NEW, self.CAM.replace("names;", "names3;"))
+        self.commit("photracs", "edit")
+        report, meta = self.run_moved(self.page(self.REG, self.APP))
+        self.assertEqual(str(meta["verified"]["photracs"]), first)
+        self.assertIn("re-read the page", "\n".join(report))
+        errors, stale = check_drift.check_page(self.ws / "page.md")
+        self.assertEqual([e for e in errors if "verified.other" not in e], [])  # "other" is a stand-in
+        self.assertTrue(any("photracs changed" in s for s in stale))
+
+    def test_old_repo_list_emptied_drops_its_verified(self):
+        head, _ = self.split()
+        _, meta = self.run_moved(self.page(self.APP))
+        self.assertNotIn("cyrodracs", meta["covers"])
+        self.assertNotIn("cyrodracs", meta["verified"])
+        self.assertEqual(str(meta["verified"]["photracs"]), head)
+
+    def test_missing_in_the_new_repo_stays_an_error(self):
+        self.git("cyrodracs", "rm", "-q", "-r", "photracs")
+        self.commit("cyrodracs", "deleted, never imported")
+        self.write("photracs", "README.md", "x\n")
+        self.commit("photracs", "empty")
+        p = self.page(self.APP)
+        before = p.read_text()
+        report, _ = self.run_moved(p)
+        self.assertEqual(p.read_text(), before)
+        self.assertIn("no move found", "\n".join(report))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

@@ -54,6 +54,8 @@ are cited in code comments and **must never change**.
 - References are linked automatically: `` `gridElement.md` G7.8 ``, `gridElement.md G7.8`,
   `domainEntities.md Task D4`, or a bare `CF3.4.3` (bare IDs need a dot).
 - The build fails on a reference to a missing spec or section; `./build.sh check` does
-  the same for the specs and the code repos (`cyrodracs/src`, `cyrodracs_frontend/lib`,
-  `cyrodracs_frontend/test`, `photracs_tests_ui/testkit/src`, `photracs_tests_ui/suite/src`).
+  the same for the specs and the code repos (`cyrodracs/src`, `cyrodracs/tools`,
+  `photracs/src`, `photracs/tools` without the importer exports and the lens sources
+  in `tools/migrations/`, `cyrodracs_frontend/lib`, `cyrodracs_frontend/test`,
+  `photracs_tests_ui/testkit/src`, `photracs_tests_ui/suite/src`).
   Both use one parser: `docs/_ext/specids.py`.

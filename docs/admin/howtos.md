@@ -14,7 +14,6 @@ covers:
     - src/main/java/sciens/cyrodracs/appconfig/service/GridSurfaceResolver.java
     - src/main/java/sciens/cyrodracs/appconfig/service/ConfigIntegrityChecker.java
     - src/main/java/sciens/cyrodracs/expression/ExpressionResolver.java
-    - photracs/src/main/resources/application.properties
   cyrodracs_frontend:
     - lib/app_config_editor/app_config_detail_panel.dart
     - lib/app_config_editor/app_config_service.dart
@@ -22,9 +21,12 @@ covers:
     - lib/basic/form_renderer_view.dart
     - lib/app/app_view.dart
     - lib/widgets/filters/entity_ref_filter_input.dart
+  photracs:
+    - src/main/resources/application.properties
 verified:
   cyrodracs: b543dda
   cyrodracs_frontend: e326686
+  photracs: 8b224af
 ---
 
 # How-to guides

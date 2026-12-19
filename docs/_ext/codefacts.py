@@ -11,17 +11,18 @@ from dataclasses import dataclass
 from pathlib import Path
 
 BACKEND_JAVA = "cyrodracs/src/main/java"  # the framework's source root
-APP_JAVA = "cyrodracs/photracs/src/main/java"  # the application photracs (separation phase S4c1)
+APP_JAVA = "photracs/src/main/java"  # the application: the photracs repo (repo split phase E4)
 # All backend source roots with the owner of their classes (separation phase
 # S4c0): "framework", "application", or "by package" (application below
 # notation.APP_PACKAGE, framework elsewhere; used while one root held both,
-# until S4c1). Since S4c1 the framework and photracs have a root each.
+# until S4c1). Since S4c1 the framework and photracs have a root each; since
+# E4 each in its own repo.
 BACKEND_SOURCES: list[tuple[str, str]] = [(BACKEND_JAVA, "framework"), (APP_JAVA, "application")]
 APPCONFIG_PKG = BACKEND_JAVA + "/sciens/cyrodracs/appconfig"
 SEEDER = APPCONFIG_PKG + "/service/AppConfigTypeSeeder.java"
 FRONTEND_ELEMENT_RENDERER = "cyrodracs_frontend/lib/basic/form_renderer_view.dart"
 SCHEMA_SNAPSHOT = "cyrodracs_docs/docs/reference/_generated/schema.graphqls"
-APP_PROPERTIES = "cyrodracs/photracs/src/main/resources/application.properties"
+APP_PROPERTIES = "photracs/src/main/resources/application.properties"
 
 
 def find_workspace(start: Path) -> Path:

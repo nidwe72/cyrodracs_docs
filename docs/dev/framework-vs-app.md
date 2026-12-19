@@ -1,9 +1,6 @@
 ---
 covers:
   cyrodracs:
-    - photracs/src/main/java/photracs/PhotracsApplication.java
-    - photracs/src/main/java/photracs/model
-    - photracs/src/main/resources/application.properties
     - src/main/java/sciens/cyrodracs/EnableCyrodracs.java
     - src/main/java/sciens/cyrodracs/appconfig/EntityTypeRegistry.java
     - src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTypeSeeder.java
@@ -18,20 +15,25 @@ covers:
     - src/main/java/sciens/cyrodracs/expression/ExpressionTypeResolver.java
     - src/main/java/sciens/cyrodracs/expression/CompileCheckService.java
     - src/main/java/sciens/cyrodracs/appconfig/value/YearMonthConverter.java
-    - photracs/src/test/java/photracs/model
-    - photracs/pom.xml
     - pom.xml
     - src/main/java/sciens/cyrodracs/graphql/GraphQlSourceConfig.java
     - src/main/java/sciens/cyrodracs/migration/MigrationLedger.java
-    - photracs/tools/apply-migrations.sh
-    - photracs/tools/ensure-framework.sh
   cyrodracs_frontend:
     - lib/app_config_editor/app_config_detail_panel.dart
     - lib/app_config_editor/expression_editor_dialog.dart
     - lib/app/app_view.dart
+  photracs:
+    - src/main/java/photracs/PhotracsApplication.java
+    - src/main/java/photracs/model
+    - src/main/resources/application.properties
+    - src/test/java/photracs/model
+    - pom.xml
+    - tools/apply-migrations.sh
+    - tools/ensure-framework.sh
 verified:
-  cyrodracs: 1f03421
+  cyrodracs: 4884962
   cyrodracs_frontend: e326686
+  photracs: 945d492
 ---
 
 # Framework vs. application
@@ -167,8 +169,8 @@ web app. photracs is built this way; the steps below are what it does.
    the runnable jar (for photracs `cyrodracs/photracs/target/photracs-*.jar`).
    The application never sees the framework's sources, only the installed
    jar, so after a framework change the jar is installed again first:
-   `photracs/tools/ensure-framework.sh` does that when the code outside
-   `photracs/` changed. One detail: the Spring Boot parent manages its own
+   `photracs/tools/ensure-framework.sh` does that when the framework repo
+   changed (its commit, uncommitted edits or new files). One detail: the Spring Boot parent manages its own
    version of the SQLite driver, which would replace the framework's, so
    photracs pins the framework's version (`sqlite-jdbc` 3.47.1.0) in its
    `dependencyManagement`.

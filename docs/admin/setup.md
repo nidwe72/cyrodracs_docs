@@ -1,17 +1,10 @@
 ---
 covers:
   cyrodracs:
-    - photracs/src/main/resources/application.properties
-    - photracs/src/test/resources/application.properties
     - src/main/java/sciens/cyrodracs/appconfig/EntityTypeRegistry.java
     - src/main/java/sciens/cyrodracs/bootstrap/BootstrapDataSourceConfig.java
     - src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTypeSeeder.java
     - src/main/java/sciens/cyrodracs/graphql/CorsConfig.java
-    - photracs/dev-app.sh
-    - photracs/tools/apply-migrations.sh
-    - photracs/tools/ensure-framework.sh
-    - photracs/tools/config-diff.sh
-    - photracs/tools/backup.sh
     - tools/apply_migrations.py
     - tools/apply-migrations.sh
     - pom.xml
@@ -20,9 +13,18 @@ covers:
     - pubspec.yaml
     - lib/graphql_client.dart
     - lib/home_page.dart
+  photracs:
+    - src/main/resources/application.properties
+    - src/test/resources/application.properties
+    - dev-app.sh
+    - tools/apply-migrations.sh
+    - tools/ensure-framework.sh
+    - tools/config-diff.sh
+    - tools/backup.sh
 verified:
-  cyrodracs: cb07760
+  cyrodracs: 4884962
   cyrodracs_frontend: e326686
+  photracs: 945d492
 ---
 
 # Setup and operation

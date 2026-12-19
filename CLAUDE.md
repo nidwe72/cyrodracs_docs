@@ -1,7 +1,8 @@
 # cyrodracs_docs
 
 Documentation and the development specifications for cyrodracs
-(backend `../cyrodracs`, frontend `../cyrodracs_frontend`, DBs `../cyrodracs_db`).
+(framework `../cyrodracs`, the application photracs `../photracs`, frontend
+`../cyrodracs_frontend`, UI tests `../photracs_tests_ui`, DBs `../cyrodracs_db`).
 Sphinx + MyST Markdown + Furo, built locally only.
 
 ## Working agreements
@@ -77,7 +78,11 @@ Run `build` and `check` after every spec change. Both must pass.
   after committing moved files, `./build.sh moved` rewrites `covers:` to
   the new paths and re-stamps `verified` only where every covered file of
   that repo is unchanged or only moved (byte-identical apart from a Java
-  `package` line); the rest stays STALE and is re-read as above.
+  `package` line); the rest stays STALE and is re-read as above. Moves
+  to another repo follow `CROSS_MOVES` in `tools/check_drift.py`
+  (`cyrodracs:photracs/…` → `photracs:…`, repo split E4): the entry goes
+  to the new repo's `covers:` list; changed content gets the new repo's
+  first commit as `verified` and is re-read by hand.
 - Examples (column paths, templates, codes) are taken from the real
   configuration in `../cyrodracs_db/appConfig.db` or the code — never made up.
 - The "Checked against the code at …" footer is generated from `verified`.
@@ -190,7 +195,7 @@ it). Any new style must fit this; add it to `concepts/notation.md` too.
 - {cls}`Name` — class in the code (blue framework / orange application,
   decided by its source root: `codefacts.BACKEND_SOURCES` lists each backend
   root with its owner, today `cyrodracs/src/main/java` framework and
-  `cyrodracs/photracs/src/main/java` application ("by package" = below
+  `photracs/src/main/java` application, each its own repo ("by package" = below
   `notation.APP_PACKAGE` for a root holding both); the drift check's
   `SOURCES` likewise takes a list of folders per repo). Unknown
   names fail the build. The tools find the workspace by

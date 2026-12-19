@@ -24,11 +24,20 @@ WORKSPACE = codefacts.find_workspace(ROOT)  # $CYRODRACS_WORKSPACE, else walk up
 # Code locations that cite specs (relative to the workspace).
 CODE_DIRS = [
     "cyrodracs/src",
-    "cyrodracs/photracs/src",  # the application (separation phase S4c1)
+    "cyrodracs/tools",
+    "photracs/src",  # the application, its own repo since repo split phase E4
+    "photracs/tools",
     "cyrodracs_frontend/lib",
     "cyrodracs_frontend/test",
     "photracs_tests_ui/testkit/src",
     "photracs_tests_ui/suite/src",
+]
+# Never scanned (relative to the workspace): data and pinned sources that may
+# never change, so a reference in them could not be fixed (plan-ef I4): the
+# importer's export YAMLs and the lens sources read by the A migrations.
+CODE_EXCLUDE = [
+    "photracs/tools/importer/exports",
+    "photracs/tools/migrations",
 ]
 CODE_SUFFIXES = {".java", ".dart", ".kt", ".properties", ".sql", ".yaml", ".yml", ".graphqls"}
 
@@ -51,6 +60,11 @@ def check_text(text: str, where: str, index: specids.SpecIndex, skip_fences: boo
     return errors
 
 
+def excluded(path: Path) -> bool:
+    rel = path.relative_to(WORKSPACE).as_posix()
+    return any(rel == e or rel.startswith(e + "/") for e in CODE_EXCLUDE)
+
+
 def main() -> int:
     index = specids.index_specs(SPEC_DIR)
     errors = list(index.problems)
@@ -66,7 +80,7 @@ def main() -> int:
             errors.append(f"code folder {base} not found (wrong CYRODRACS_WORKSPACE?)")
             continue
         for path in sorted(base.rglob("*")):
-            if path.suffix in CODE_SUFFIXES and path.is_file():
+            if path.suffix in CODE_SUFFIXES and path.is_file() and not excluded(path):
                 scanned += 1
                 errors += check_text(path.read_text(encoding="utf-8", errors="replace"),
                                      str(path.relative_to(WORKSPACE)), index, skip_fences=False)

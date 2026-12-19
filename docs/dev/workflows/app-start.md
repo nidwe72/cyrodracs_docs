@@ -1,7 +1,6 @@
 ---
 covers:
   cyrodracs:
-    - photracs/src/main/resources/application.properties
     - src/main/java/sciens/cyrodracs/appconfig/EntityTypeRegistry.java
     - src/main/java/sciens/cyrodracs/bootstrap/BootstrapDataSourceConfig.java
     - src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTypeSeeder.java
@@ -24,9 +23,12 @@ covers:
     - lib/app/app_view.dart
     - lib/app_config_editor/app_config_service.dart
     - lib/models/app_config_node.dart
+  photracs:
+    - src/main/resources/application.properties
 verified:
   cyrodracs: 1f03421
   cyrodracs_frontend: e326686
+  photracs: 8b224af
 ---
 
 # App start and configuration loading

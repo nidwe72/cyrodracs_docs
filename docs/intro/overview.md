@@ -3,13 +3,15 @@ covers:
   cyrodracs:
     - src/main/java/sciens/cyrodracs/appconfig/AppConfig.java
     - src/main/java/sciens/cyrodracs/appconfig/AppConfigStore.java
-    - photracs/src/main/java/photracs/model
   cyrodracs_frontend:
     - lib/home_page.dart
     - lib/admin/admin_tab.dart
+  photracs:
+    - src/main/java/photracs/model
 verified:
   cyrodracs: 1f03421
   cyrodracs_frontend: b3ac393
+  photracs: 8b224af
 ---
 
 # What is cyrodracs?

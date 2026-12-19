@@ -22,12 +22,21 @@ commit per repo it was last checked against (`verified`). This script:
 --moved (separation decision R5-Q3): for every covered file or folder that no
 longer exists, git's rename detection between the page's verified commit and
 HEAD of the same repo finds the new path (also in a sub-folder of the repo,
-e.g. cyrodracs/photracs/…), and covers: is rewritten to it. When every covered
+e.g. a move into a sub-folder), and covers: is rewritten to it. When every covered
 file of that repo is unchanged since the verified commit or only moved
 (content byte-identical apart from the `package` line of a Java file, no
 uncommitted edits), the page's verified commit for that repo is set to HEAD.
 Anything else (rename + edit, a deleted file, an added file in a moved folder,
 another covered file changed) keeps the page STALE for a re-read by hand.
+
+Moves to another repo (repo split phase E4) follow CROSS_MOVES: a covered
+path below the old repo's prefix (cyrodracs:photracs/...) that git finds no
+move for is looked up in the new repo without the prefix (photracs:...). The
+entry moves to the new repo's covers: block (created if missing). Content
+equal to the old repo's verified commit (same package rule, no uncommitted
+edits) sets the new repo's verified to its HEAD; otherwise to its first
+commit (the import), and the page needs a re-read by hand. Only block-style
+covers: lists are rewritten for cross-repo moves.
 """
 from __future__ import annotations
 
@@ -157,10 +166,11 @@ def missing_descriptions() -> list[str]:
 
 
 # Source folders per repo key, each with its file suffix (separation phase
-# S4c0: a list, so one repo can hold several roots; since S4c1 the cyrodracs
-# repo holds the framework at the root and the application in photracs/).
+# S4c0: a list, so one repo can hold several roots; since repo split phase E4
+# the framework and the application photracs are separate repos).
 SOURCES: dict[str, list[tuple[str, str]]] = {
-    "cyrodracs": [("src/main/java", ".java"), ("photracs/src/main/java", ".java")],
+    "cyrodracs": [("src/main/java", ".java")],
+    "photracs": [("src/main/java", ".java")],
     "cyrodracs_frontend": [("lib", ".dart")],
     "photracs_tests_ui": [("testkit/src/main/java", ".java")],
 }
@@ -301,12 +311,94 @@ def _set_verified_text(text: str, repo: str, head: str) -> str:
                   rf"\g<1>{head}", text, count=1, flags=re.M)
 
 
+# Moves to another repo (repo split phase E4): (old repo, path prefix in it,
+# new repo, prefix in the new repo).
+CROSS_MOVES: list[tuple[str, str, str, str]] = [
+    ("cyrodracs", "photracs/", "photracs", ""),
+]
+
+
+def _cross_target(repo: str, path: str) -> tuple[str, str] | None:
+    for old_repo, old_prefix, new_repo, new_prefix in CROSS_MOVES:
+        if repo == old_repo and path.startswith(old_prefix):
+            return new_repo, new_prefix + path[len(old_prefix):]
+    return None
+
+
+def _cross_follow(repo: str, sha: str, path: str) -> tuple[str, str, bool] | None:
+    """(new repo, new path, pure) for a covered path moved to another repo, or None.
+
+    pure: the new repo's HEAD (and work tree) holds the same files with the same
+    content as the old repo at sha (Java package line aside)."""
+    target = _cross_target(repo, path)
+    if target is None or git(repo, "cat-file", "-e", f"{sha}:{path}").returncode != 0:
+        return None
+    new_repo, new = target
+    if not (WORKSPACE / new_repo / new).exists():
+        return None
+    old_files = _tree_files(repo, sha, path)
+    if old_files:  # a folder
+        prefix_old, prefix_new = path.rstrip("/") + "/", new.rstrip("/") + "/"
+        pairs = [(f, prefix_new + f[len(prefix_old):]) for f in old_files]
+        same_set = sorted(_tree_files(new_repo, "HEAD", new)) == sorted(n for _, n in pairs)
+    else:
+        pairs, same_set = [(path, new)], True
+    clean = git(new_repo, "diff", "--quiet", "HEAD", "--", new).returncode == 0
+    pure = same_set and clean and all(
+        (a := _blob(repo, sha, o)) is not None and (b := _blob(new_repo, "HEAD", n)) is not None
+        and _without_package(o, a) == _without_package(n, b) for o, n in pairs)
+    return new_repo, new, pure
+
+
+def _covers_block(text: str) -> tuple[int, int]:
+    """Start and end offsets of the covers: block's body in the front matter."""
+    end = text.find("\n---", 4)
+    m = re.search(r"^covers:.*\n((?:[ \t]+.*\n?)*)", text[:end + 1], re.M)
+    return m.start(1), m.end(1)
+
+
+def _move_cover_across(text: str, repo: str, old: str, new_repo: str, new: str) -> str | None:
+    """Move one block-style covers entry to another repo's list; None if not block style."""
+    s, e = _covers_block(text)
+    body = text[s:e]
+    line = re.search(rf"^    - {re.escape(old)}[ \t]*\n", body, re.M)
+    if not line:
+        return None
+    body = body[:line.start()] + body[line.end():]
+    sec = re.search(rf"^  {re.escape(repo)}:[ \t]*\n(?=  \S|\Z)", body, re.M)
+    if sec:  # the old repo's list is empty now
+        body = body[:sec.start()] + body[sec.end():]
+    target = re.search(rf"^  {re.escape(new_repo)}:(.*)\n((?:    .*\n)*)", body, re.M)
+    if target and target.group(1).strip():
+        return None  # flow style
+    if target:
+        body = body[:target.end()] + f"    - {new}\n" + body[target.end():]
+    else:
+        body = body + f"  {new_repo}:\n    - {new}\n"
+    return text[:s] + body + text[e:]
+
+
+def _set_verified_any(text: str, repo: str, sha: str) -> str:
+    """Set (or add) verified.<repo>; drop verified entries of repos no longer covered."""
+    if re.search(rf"^verified:\n(?:  .*\n)*?  {re.escape(repo)}: ", text, re.M):
+        return _set_verified_text(text, repo, sha)
+    m = re.search(r"^verified:\n((?:  .*\n)*)", text, re.M)
+    return text[:m.end()] + f"  {repo}: {sha}\n" + text[m.end():]
+
+
+def _drop_verified(text: str, repo: str) -> str:
+    m = re.search(r"^verified:\n((?:  .*\n)*)", text, re.M)
+    body = re.sub(rf"^  {re.escape(repo)}: .*\n", "", m.group(1), count=1, flags=re.M)
+    return text[:m.start(1)] + body + text[m.end(1):]
+
+
 def follow_moves(page: Path) -> list[str]:
     """Apply --moved to one page; returns report lines (page file rewritten if needed)."""
     name = page_name(page)
     meta = frontmatter.read(page)
     covers, verified = meta.get("covers") or {}, meta.get("verified") or {}
     text, report = page.read_text(encoding="utf-8"), []
+    across: dict[str, list[bool]] = {}  # new repo -> purity of each entry moved there
     for repo, files in covers.items():
         sha = str(verified.get(repo, ""))
         if git(repo, "cat-file", "-e", f"{sha}^{{commit}}").returncode != 0:
@@ -322,6 +414,20 @@ def follow_moves(page: Path) -> list[str]:
                 renames = _renames(repo, sha)
             new, pure = _follow(repo, sha, f, renames)
             if new is None:
+                cross = _cross_follow(repo, sha, f)
+                if cross is not None:
+                    new_repo, new_path, pure = cross
+                    changed = _move_cover_across(text, repo, f, new_repo, new_path)
+                    if changed is None:
+                        clean = False
+                        report.append(f"{name}: {repo}/{f} moved to {new_repo}/{new_path}, "
+                                      "but covers: is not in block style: edit by hand")
+                        continue
+                    text = changed
+                    across.setdefault(new_repo, []).append(pure)
+                    report.append(f"{name}: covers {repo}/{f} -> {new_repo}/{new_path}"
+                                  f"{'' if pure else ' (content changed: re-read the page)'}")
+                    continue
                 clean = False
                 report.append(f"{name}: {repo}/{f} gone, no move found (stays an error)")
                 continue
@@ -336,6 +442,24 @@ def follow_moves(page: Path) -> list[str]:
             report.append(f"{name}: only pure moves in {repo}, verified.{repo} = {head}")
         elif moved:
             report.append(f"{name}: {repo} has other changes since {sha}, verified unchanged (STALE)")
+    for new_repo, purity in across.items():
+        old_sha = str(verified.get(new_repo, ""))
+        if all(purity) and (not old_sha or git(new_repo, "diff", "--quiet", old_sha, "--",
+                                               *(covers.get(new_repo) or ["."])).returncode == 0):
+            sha = git(new_repo, "rev-parse", "--short", "HEAD").stdout.strip()
+            report.append(f"{name}: only pure moves into {new_repo}, verified.{new_repo} = {sha}")
+        elif old_sha:
+            sha = old_sha
+            report.append(f"{name}: {new_repo} has changed content, verified.{new_repo} unchanged (STALE)")
+        else:
+            sha = git(new_repo, "rev-list", "--max-parents=0", "--abbrev-commit", "HEAD").stdout.split()[-1]
+            report.append(f"{name}: {new_repo} content changed since the move, "
+                          f"verified.{new_repo} = {sha} (its first commit): re-read the page by hand")
+        text = _set_verified_any(text, new_repo, sha)
+    for repo in covers:
+        if across and not re.search(rf"^  {re.escape(repo)}:", text[slice(*_covers_block(text))], re.M):
+            text = _drop_verified(text, repo)
+            report.append(f"{name}: no covers left in {repo}, verified.{repo} removed")
     if report:
         page.write_text(text, encoding="utf-8")
     return report

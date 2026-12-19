@@ -5,10 +5,6 @@ covers:
     - src/main/java/sciens/cyrodracs/migration/MigrationStartupCheck.java
     - tools/apply-migrations.sh
     - tools/apply_migrations.py
-    - photracs/tools/apply-migrations.sh
-    - photracs/tools/config-diff.sh
-    - photracs/src/main/java/photracs/model/CameraLensMount.java
-    - photracs/src/main/java/photracs/model/CameraLensMountRepository.java
     - src/main/java/sciens/cyrodracs/appconfig/EntityTypeRegistry.java
     - src/main/java/sciens/cyrodracs/appconfig/DataFormElementType.java
     - src/main/java/sciens/cyrodracs/appconfig/InjectableBaseClass.java
@@ -36,7 +32,6 @@ covers:
     - src/main/java/sciens/cyrodracs/expression/ExpressionTypeResolver.java
     - src/main/java/sciens/cyrodracs/expression/CompileCheckService.java
     - src/test/java/sciens/cyrodracs/graphql/SchemaSnapshotTest.java
-    - photracs/src/test/java/sciens/cyrodracs/graphql/FrontendOperationsTest.java
   cyrodracs_frontend:
     - lib/models/data_form_element.dart
     - lib/models/app_config_node.dart
@@ -46,9 +41,16 @@ covers:
     - lib/app_config_editor/app_config_detail_panel.dart
     - lib/app_config_editor/app_config_service.dart
     - lib/app_config_editor/expression_editor_dialog.dart
+  photracs:
+    - tools/apply-migrations.sh
+    - tools/config-diff.sh
+    - src/main/java/photracs/model/CameraLensMount.java
+    - src/main/java/photracs/model/CameraLensMountRepository.java
+    - src/test/java/sciens/cyrodracs/graphql/FrontendOperationsTest.java
 verified:
-  cyrodracs: 1f03421
+  cyrodracs: 4884962
   cyrodracs_frontend: e326686
+  photracs: 945d492
 ---
 
 # How-to guides

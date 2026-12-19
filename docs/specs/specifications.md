@@ -43,7 +43,7 @@ Generated from the `shipped` dates in the specs' front matter.
    final list of 17 phases for blocks A–D after review 7 on 2026-12-18;
    **blocks A–D done 2026-12-19**; the repo split E and the docs split F
    come now, before the playground (FS, 2026-12-19; plan approved PA,
-   phases E0–E6, F1–F4, then publishing P on the user's word; **E0–E3 done
+   phases E0–E6, F1–F4, then publishing P on the user's word; **E0–E4 done
    2026-12-19**); the playground is a later topic, not scheduled)
 7. Lens model update (added 2026-12-15, after CW51A): the lens domain
    model aligned with the terms of the lens data-gathering project
@@ -1201,6 +1201,40 @@ knows the photracs repo from E4). Checks: small gate `full --strict`
 green (framework 66, flutter 101); `photracs/tools/gate.sh full --strict`
 (from `/tmp`): backend 461, flutter 101, importer 38, UI 174, all 0 failed,
 0 skipped; docs 0 STALE. Dev DB and snapshot sha256 unchanged.
+
+**E4 — Done 2026-12-19.** The switch: cyrodracs holds only the framework.
+Start record E4 (cyrodracs `56f1210`, cyrodracs_frontend `e326686`,
+cyrodracs_docs `637d338`, photracs_tests_ui `39dc48b`, photracs `8b224af`,
+all clean). `git clean -ndX photracs` in cyrodracs listed only caches
+(`.cache/`, `target/`, `backend.log`, `__pycache__/`); `git rm -r photracs/`
+committed alone (`529efdc`, "app moved to photracs 8b224af"), then the
+leftover folder deleted. Framework texts (`4884962`): `CLAUDE.md`
+(framework only, app in `../photracs`), pom comments, `FrameworkBoundaryTest`
+and `SchemaSnapshotTest` wording ("the photracs repo"; the folder check
+stays), the migration runner's comments name the application's wrapper.
+photracs `README.md` status (`945d492`). Docs tools: `codefacts`
+(`APP_JAVA`, `APP_PROPERTIES` under `photracs/`), `guidemeta.REPOS`
++ `photracs`, `check_refs` `CODE_DIRS` + `cyrodracs/tools`, `photracs/src`,
+`photracs/tools` with `CODE_EXCLUDE` for `tools/importer/exports` and
+`tools/migrations` (review-ef2 I4; `photracs_frontend/lib` comes in E5b),
+`check_drift` `SOURCES` (`cyrodracs` and `photracs` one root each) and
+`--moved` across repos by `CROSS_MOVES` (`cyrodracs:photracs/…` →
+`photracs:…`; equal content re-stamps the new repo's HEAD, changed content
+gets its first commit and a re-read), 5 new tests, fixtures on the new
+roots (`build.sh test` 25 green); docs `CLAUDE.md`, `README.md`. `moved`
+on all 40 pages: 4 pure (`admin/howtos`, `dev/architecture`,
+`dev/workflows/app-start`, `intro/overview`), 4 re-read for behaviour
+(`admin/setup`, `dev/framework-vs-app` — the ensure-framework key sentence
+corrected —, `dev/howtos`, `dev/testing`, which now also covers
+`photracs:tools/gate.sh`) and verified; their `cyrodracs/photracs` path
+prose is E6's (review-ef2 M11). No `cyrodracs/photracs` left in code
+(only the backup pointer's fallback and photracs README history).
+Checks: cyrodracs `./mvnw verify` alone 66 tests green;
+`cyrodracs_db/backup.sh` (pointer) backed up both dev DBs (dump equal);
+docs build, `check --strict` 0 STALE; small gate `full --strict` green
+(framework 66, flutter 101); `photracs/tools/gate.sh full --strict` (from
+`/tmp`): backend 461, flutter 101, importer 38, UI 174, all 0 failed,
+0 skipped. Dev DB and snapshot sha256 unchanged.
 
 ### ✅ UI tests (Playwright for Java)
 

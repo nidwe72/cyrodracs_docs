@@ -19,7 +19,6 @@ covers:
     - src/main/java/sciens/cyrodracs/graphql/GraphQLSchemaConfig.java
     - src/main/java/sciens/cyrodracs/user/UserSeeder.java
     - src/main/java/sciens/cyrodracs/EnableCyrodracs.java
-    - photracs/src/main/java/photracs/PhotracsApplication.java
     - src/main/java/sciens/cyrodracs/CyrodracsConfiguration.java
     - src/main/java/sciens/cyrodracs/CyrodracsPackagesRegistrar.java
   cyrodracs_frontend:
@@ -29,9 +28,12 @@ covers:
     - lib/models/editor_stack.dart
     - lib/app_config_editor/app_config_service.dart
     - lib/admin/config_issues_view.dart
+  photracs:
+    - src/main/java/photracs/PhotracsApplication.java
 verified:
   cyrodracs: 1f03421
   cyrodracs_frontend: e326686
+  photracs: 8b224af
 ---
 
 # Architecture: the map
