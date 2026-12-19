@@ -19,6 +19,7 @@ covers:
     - src/main/java/sciens/cyrodracs/graphql/GraphQLSchemaConfig.java
     - src/main/java/sciens/cyrodracs/user/UserSeeder.java
     - src/main/java/sciens/cyrodracs/EnableCyrodracs.java
+    - src/main/java/photracs/PhotracsApplication.java
     - src/main/java/sciens/cyrodracs/CyrodracsConfiguration.java
     - src/main/java/sciens/cyrodracs/CyrodracsPackagesRegistrar.java
   cyrodracs_frontend:
@@ -29,7 +30,7 @@ covers:
     - lib/app_config_editor/app_config_service.dart
     - lib/admin/config_issues_view.dart
 verified:
-  cyrodracs: 048071c
+  cyrodracs: 43435bf
   cyrodracs_frontend: e326686
 ---
 
@@ -49,7 +50,7 @@ colours below are used throughout this page:
   filters, the configuration editor, the GraphQL API.
 - **Application code and data** (orange): the entity classes and their
   tables. For the camera catalog: {cls}`Camera`, {cls}`CameraProducer`, … in the
-  package `sciens.cyrodracs.camera`.
+  package `photracs.model`, started by its boot class {cls}`PhotracsApplication`.
 - **Application configuration** (green): rows in the database that describe
   the screens. Changed in the config editor, no programming.
 
@@ -68,8 +69,8 @@ listed in {doc}`framework-vs-app`.
 ### How the application switches the framework on
 
 The application's boot class carries one annotation next to
-`@SpringBootApplication`: {cls}`EnableCyrodracs` (today on
-{cls}`CyrodracsApplication`). It imports two things, both handled as the
+`@SpringBootApplication`: {cls}`EnableCyrodracs` (in photracs on
+{cls}`PhotracsApplication` in the package `photracs`). It imports two things, both handled as the
 application's own configuration, so they come before Spring Boot's
 auto-configurations and the framework's own `DataSource`
 ({cls}`BootstrapDataSourceConfig`) and `GraphQlSource`
@@ -85,15 +86,21 @@ auto-configurations and the framework's own `DataSource`
   one setting drives the entities, the repositories, {cls}`EntityTypeRegistry`
   and the expression import; no `@EntityScan` or `@EnableJpaRepositories`.
   A package inside another registered one is left out, because the
-  repository scan would find its repositories twice (today the model package
-  lies inside `sciens.cyrodracs`).
+  repository scan would find its repositories twice; this includes the boot
+  class's own package, which `@SpringBootApplication` registers (in photracs
+  `photracs` covers the model package `photracs.model`). So a boot class must
+  not lie inside the framework or model package next to repositories of its
+  own.
 
-The context tests `EnableCyrodracsTest` (today's boot class) and
-`EnableCyrodracsAloneTest` (a boot class outside the framework package with
-only the annotation) check the result: 45 entity types, 48 repositories (45 of
+The context tests `PhotracsApplicationTests` (the application's boot class),
+`EnableCyrodracsTest` (the framework tests' boot class
+`CyrodracsTestApplication` in `sciens.cyrodracs`, with
+`@EnableAutoConfiguration` and the annotation) and
+`EnableCyrodracsAloneTest` (a boot class outside both packages with only the
+annotation) check the result: 45 entity types, 48 repositories (45 of
 the application, 3 of the framework), one `DataSource`, one `GraphQlSource`.
-The second test starts its own Spring context (about 0.6 s on top of the
-backend tests).
+Each of the three boot classes starts its own Spring context (the second and
+third about 0.6 s each on top of the backend tests).
 
 ## The concepts and how they connect
 
@@ -183,7 +190,7 @@ ideas; **supporting** ones do one specific job for a core class;
 | **Core: runtime** | {cls}`ViewDataService`, {cls}`FilterExecutor`, {cls}`ColumnRenderer`, {cls}`DataFormEvaluationService`, {cls}`DataFormSaveService`, {cls}`DataFormPersistenceService`, {cls}`ExpressionResolver`, {cls}`InjectableExecutor` | lists, queries, display text, form evaluation, saving, expressions |
 | **Supporting** | {cls}`GridDataService`, {cls}`GridSurfaceResolver`, {cls}`GridRowCounter`, {cls}`ReferenceGuard`, {cls}`EntitySelectService`, {cls}`PickerCandidatesService`, {cls}`ColumnFilterMetadataService`, {cls}`UserFilterInputs`, {cls}`FilterProjector`, {cls}`EnumValuesService`, {cls}`DataBindingService`, {cls}`PendingDotPathResolverService`, {cls}`EditorEntityBuilder`, {cls}`ValueConverter`, {cls}`FormValues`, {cls}`InjectableSourceBuilder`, {cls}`CompileCheckService`, {cls}`ExpressionTypeResolver`, {cls}`AppConfigMutationService`, {cls}`ConfigIntegrityChecker`, {cls}`ConfigIssue`, {cls}`AppConfigTypeSeeder` | each serves one core class; {cls}`AppConfigTypeSeeder` is where a new configuration field is declared |
 | **Infrastructure** | {cls}`EnableCyrodracs` (with {cls}`CyrodracsConfiguration` and {cls}`CyrodracsPackagesRegistrar`: switches the framework on), {cls}`GraphQLSchemaConfig`, {cls}`JavaSchemaGenerator`, {cls}`GraphQlSourceConfig`, the controllers in `graphql/controller`, {cls}`ConfigChangeExceptionResolver`, {cls}`JsonScalar`, {cls}`YearMonthScalar`, {cls}`CorsConfig`, `appconfig/persistence/*`, `appconfig/web/*`, {cls}`BootstrapDataSourceConfig`, {cls}`MigrationLedger` and {cls}`MigrationStartupCheck` (database migrations) | controllers are thin: they only call services |
-| **Application** | package `camera` | the camera catalog's entity classes and repositories |
+| **Application** | {cls}`PhotracsApplication` (package `photracs`), package `photracs.model` | the boot class; the camera catalog's entity classes and repositories |
 | **Not used by the UI** | package `user` (seeds a user table nothing reads yet) | a leftover from early development |
 
 ### Frontend (`lib/`)
@@ -228,6 +235,6 @@ use (see {doc}`/admin/setup`).
 ### Camera domain (application)
 
 ```{uml} ../diagrams/domain-entities.puml
-:caption: The camera catalog's entity classes (package `sciens.cyrodracs.camera`)
+:caption: The camera catalog's entity classes (package `photracs.model`)
 :alt: Class diagram of Camera, CameraProducer, CameraLensMount, CameraLensMount2CameraProducer and PhotoEquipmentMarketSegment
 ```

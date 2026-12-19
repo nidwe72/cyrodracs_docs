@@ -39,9 +39,10 @@ logger = logging.getLogger(__name__)
 # Backend source roots (relative to the workspace) and the owner of their
 # classes: "framework", "application", or "by package" = application below
 # APP_PACKAGE, framework elsewhere (separation phase S4c0; the list lives in
-# codefacts.BACKEND_SOURCES, shared with the reference pages).
+# codefacts.BACKEND_SOURCES, shared with the reference pages). APP_PACKAGE is
+# the application's namespace since S4b2: its boot class and its model package.
 BACKEND = codefacts.BACKEND_SOURCES
-APP_PACKAGE = "sciens/cyrodracs/camera/"
+APP_PACKAGE = "photracs/"
 FRONTEND = "cyrodracs_frontend/lib"
 _TARGET = re.compile(r"^(.*?)\s*<([^<>]+)>$", re.S)
 

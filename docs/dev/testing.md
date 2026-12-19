@@ -5,9 +5,11 @@ covers:
     - src/test/java/sciens/cyrodracs/testsupport/Workspace.java
     - src/test/java/sciens/cyrodracs/expression/ReadOnlyTx.java
     - src/test/java/sciens/cyrodracs/expression/StoredExpressionsCompileTest.java
-    - src/test/java/sciens/cyrodracs/camera/FormRulesRunTest.java
+    - src/test/java/photracs/model/FormRulesRunTest.java
     - src/test/java/sciens/cyrodracs/migration/SchemaDriftTest.java
     - src/test/java/sciens/cyrodracs/FrameworkBoundaryTest.java
+    - src/test/java/sciens/cyrodracs/CyrodracsTestApplication.java
+    - src/test/java/photracs/PhotracsApplicationTests.java
     - src/test/java/sciens/cyrodracs/graphql/FrontendOperationsTest.java
     - src/test/java/sciens/cyrodracs/graphql/SchemaSnapshotTest.java
     - src/main/java/sciens/cyrodracs/expression/InjectableExecutor.java
@@ -27,7 +29,7 @@ covers:
     - testkit/src/main/java/cyrodracs/testkit
     - suite/src/test/java/photracs/tests/ui
 verified:
-  cyrodracs: a21de8a
+  cyrodracs: 43435bf
   cyrodracs_frontend: e326686
   photracs_tests_ui: 5324261
 ---
@@ -522,11 +524,24 @@ does not see when a change breaks them. Three backend tests do:
   its allow-list.
 
 `FrameworkBoundaryTest` (a plain file scan, no Spring) guards the line
-between framework and photo app: no framework main file outside
-`sciens.cyrodracs.camera` may name that package (in code, comments or
-strings), and the number of framework test files that name it may not grow
-beyond the limit written in the test. A new test that needs camera
-entities belongs under the camera package. `SchemaSnapshotTest` also
+between framework and photo app, whose code lies in its own namespace
+`photracs` (boot class `photracs.PhotracsApplication`, model package
+`photracs.model`): no framework main file (outside `photracs/`) may name
+the model package, `photracs` or the model package's former name
+`sciens.cyrodracs.camera` (in code, comments or strings), and the number
+of framework test files that name the model package may not grow beyond
+the limit written in the test. A new test that needs camera entities
+belongs under `photracs.model`.
+
+Two boot classes start the Spring tests: a `@SpringBootTest` finds the
+`@SpringBootConfiguration` by walking up its own package. The tests in
+`photracs` and `photracs.model` start the application's
+`PhotracsApplication` (`PhotracsApplicationTests` checks that context);
+the framework tests below `sciens.cyrodracs` start the test-only
+`CyrodracsTestApplication` (`src/test/java/sciens/cyrodracs/`), which like
+an application switches the framework on with `@EnableCyrodracs` and gets
+the model package from the setting. Both contexts (and the one of
+`EnableCyrodracsAloneTest`) use the same temporary database copy. `SchemaSnapshotTest` also
 checks that the GraphQL schema is framework-only: no type, field or
 argument has the simple name of a class of the model package (setting
 `cyrodracs.app.model-package`).

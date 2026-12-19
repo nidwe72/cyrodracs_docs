@@ -794,6 +794,55 @@ registered by `@EnableCyrodracs`, instead of "scans from
 importer 38, UI 174, all 0 failed, 0 skipped; UI `backend.log` "up to date (68
 scripts)". No screenshot (nothing visible changed).
 
+**S4b2 — Done 2026-12-19.** App classes to `photracs.model` (T1, T2,
+R5-QA; review 6 F4, F6, F12; review 7 cold findings 6c, 7, 10). Backend:
+`git mv` of `src/main/java/sciens/cyrodracs/camera` (108 files; the plan's
+109 counted one too many) and `src/test/java/sciens/cyrodracs/camera` (32)
+to `photracs/model`, package lines rewritten (git sees 140 renames); `sed`
+`sciens.cyrodracs.camera` → `photracs.model` over the test sources (imports,
+qualified names and strings in 19 framework test files, the JPQL enum
+literals in 7 lens tests).
+New boot class `photracs.PhotracsApplication` (`@SpringBootApplication`,
+`@EnableCyrodracs`); `CyrodracsApplication` deleted; registered packages
+`photracs` (boot package, covers the model) and `sciens.cyrodracs`.
+`CyrodracsApplicationTests` → `photracs.PhotracsApplicationTests` (checks the
+app context with `EnableCyrodracsTest.assertFrameworkSwitchedOn`); test-only
+boot class `sciens.cyrodracs.CyrodracsTestApplication`
+(`@SpringBootConfiguration`, `@EnableAutoConfiguration`, `@EnableCyrodracs`)
+for the framework tests; `EnableCyrodracsTest` package-rule cases for both
+boot classes. Three Spring contexts in a test run (app, framework tests,
+`EnableCyrodracsAloneTest`) on one temp copy: no "database is locked"; test
+count unchanged (459). Setting `cyrodracs.app.model-package=photracs.model`
+in both properties files. `FrameworkBoundaryTest`: the app is everything
+below `photracs/`; framework main code may name neither `photracs.model`,
+`photracs` nor `sciens.cyrodracs.camera` (trial: a `// photracs` comment in
+`EnableCyrodracs.java` failed it); test-file limit 19 unchanged (now on
+`photracs.model`). DB: no stored row in the dev DB, its bootstrap DB or the
+snapshot names the old package (read-only scan of all text columns), so no
+script. `dev-app.sh`, `run.sh` and `gate.sh` name no class (jar main class
+from the Boot plugin: `Start-Class: photracs.PhotracsApplication`).
+Docs: `notation.APP_PACKAGE = "photracs/"` (the namespace, so the boot class
+is coloured as application too; `test_source_roots.py` checks
+`PhotracsApplication`); `build.sh moved` re-stamped `dev/howtos.md` and
+`intro/overview.md` (pure moves) and rewrote the covers of
+`dev/framework-vs-app.md` and `dev/testing.md`, which stayed STALE (changed
+imports) and were re-read; `dev/framework-vs-app.md` (application in its own
+namespace, boot class row, test paths, boundary test, new draft section "How
+an application plugs in"), `dev/architecture.md` (switch-on section with
+`PhotracsApplication` and the three context tests, layer table),
+`dev/testing.md` (boundary test, the two boot classes of the Spring tests),
+`dev/howtos.md`, `dev/workflows/expressions.md`, `admin/setup.md` (setting),
+`domain-entities.puml`; `admin/howtos.md`, `dev/workflows/app-start.md`
+re-read, verified unchanged. `gate.sh full --strict`: backend 459, flutter 101, importer 38,
+UI 174, all 0 failed, 0 skipped (`SchemaDriftTest` 2/2 green); UI
+`backend.log` "up to date (68 scripts)". Same lists: the 22 list views with a
+provider answer the same `totalCount` and the same first page (sha256 of 50
+rows) from the S4b1 jar and the new jar, each on its own copy of the dev DB,
+and from `dev-app.sh start` on the dev DB (backup taken; `Started
+PhotracsApplication`); dev DB and bootstrap sha256 unchanged by the start.
+Screenshots: parley `work/shots/S4b2/` (cameras 503, lenses 14049, the
+expression editor's import block with `import photracs.model.*;`).
+
 ### ✅ UI tests (Playwright for Java)
 
 - **Done 2026-12-11** (`testing.md`): repo `photracs_tests_ui` with 17

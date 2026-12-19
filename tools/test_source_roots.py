@@ -22,7 +22,7 @@ import codefacts  # noqa: E402
 import notation  # noqa: E402
 
 FW = "package sciens.cyrodracs.appconfig;\n\npublic class Registry {}\n"
-APP = "package sciens.cyrodracs.camera;\n\n@Entity\npublic class Camera {}\n"
+APP = "package photracs.model;\n\n@Entity\npublic class Camera {}\n"
 SUB = "package photracs.model;\n\n@Entity\npublic class Lens {}\n"
 
 
@@ -68,6 +68,7 @@ class ClassOwnerTest(unittest.TestCase):
     def test_the_real_docs_classify_camera_as_application(self):
         index = notation._class_index(ROOT.parent)
         self.assertEqual("application", index["Camera"][0])
+        self.assertEqual("application", index["PhotracsApplication"][0])
         self.assertEqual("framework", index["EntityProvider"][0])
         self.assertEqual("framework", index["EntityTypeRegistry"][0])
 
@@ -75,7 +76,7 @@ class ClassOwnerTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             ws = Path(tmp)
             write(ws / "cyrodracs/src/main/java/sciens/cyrodracs/appconfig/Registry.java", FW)
-            write(ws / "cyrodracs/src/main/java/sciens/cyrodracs/camera/Camera.java", APP)
+            write(ws / "cyrodracs/src/main/java/photracs/model/Camera.java", APP)
             write(ws / "cyrodracs/photracs/src/main/java/photracs/model/Lens.java", SUB)
             roots = [("cyrodracs/src/main/java", "by package"),
                      ("cyrodracs/photracs/src/main/java", "application")]

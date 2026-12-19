@@ -6,8 +6,8 @@ covers:
     - tools/apply-migrations.sh
     - tools/apply_migrations.py
     - tools/config-diff.sh
-    - src/main/java/sciens/cyrodracs/camera/CameraLensMount.java
-    - src/main/java/sciens/cyrodracs/camera/CameraLensMountRepository.java
+    - src/main/java/photracs/model/CameraLensMount.java
+    - src/main/java/photracs/model/CameraLensMountRepository.java
     - src/main/java/sciens/cyrodracs/appconfig/EntityTypeRegistry.java
     - src/main/java/sciens/cyrodracs/appconfig/DataFormElementType.java
     - src/main/java/sciens/cyrodracs/appconfig/InjectableBaseClass.java
@@ -46,7 +46,7 @@ covers:
     - lib/app_config_editor/app_config_service.dart
     - lib/app_config_editor/expression_editor_dialog.dart
 verified:
-  cyrodracs: a21de8a
+  cyrodracs: 43435bf
   cyrodracs_frontend: e326686
 ---
 
@@ -89,10 +89,10 @@ type: {doc}`/concepts/configuration`.
 ### 1. Write the JPA entity
 
 Put the class in the application's model package (setting
-`cyrodracs.app.model-package`, today `sciens.cyrodracs.camera`) or below it:
+`cyrodracs.app.model-package`, in photracs `photracs.model`) or below it:
 {cls}`EnableCyrodracs` registers that package for Spring Boot's JPA entity
 scan and repository scan, and {cls}`EntityTypeRegistry` finds the entity
-types there. For example next to the camera entities in `camera/`. `camera/CameraLensMount.java` is a good model:
+types there. For example next to the camera entities in `photracs/model/`. `photracs/model/CameraLensMount.java` is a good model:
 
 ```java
 @Entity

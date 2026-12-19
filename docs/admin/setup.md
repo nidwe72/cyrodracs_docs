@@ -16,7 +16,7 @@ covers:
     - lib/graphql_client.dart
     - lib/home_page.dart
 verified:
-  cyrodracs: a21de8a
+  cyrodracs: 43435bf
   cyrodracs_frontend: e326686
 ---
 
@@ -122,7 +122,7 @@ holds the application's name and its model package:
 
 ```properties
 cyrodracs.app.name=photracs
-cyrodracs.app.model-package=sciens.cyrodracs.camera
+cyrodracs.app.model-package=photracs.model
 ```
 
 The web app shows the name in its app bar and browser tab (the backend

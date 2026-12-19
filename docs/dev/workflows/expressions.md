@@ -224,7 +224,7 @@ expression's code plus a fingerprint of its type, base class and body
 source with {cls}`InjectableSourceBuilder`: a fixed package, the imports
 (`sciens.cyrodracs.expression.*`, `sciens.cyrodracs.appconfig.*`, the
 application's model package from the setting `cyrodracs.app.model-package`
-as a wildcard import, in photracs `sciens.cyrodracs.camera.*`, then
+as a wildcard import, in photracs `photracs.model.*`, then
 `java.util.*`, `java.time.*`) and a class that extends the base class. For
 `INJECTABLE_CLASS` the body goes into the class as is; for
 `INJECTABLE_SNIPPET` it goes inside a generated `execute()` method.
