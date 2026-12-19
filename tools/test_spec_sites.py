@@ -209,6 +209,39 @@ specrefs_sibling = {{"name": "photracs_docs", "title": "photracs docs", "label":
             with self.assertRaisesRegex(ExtensionError, "sibling docs site photracs_docs is missing"):
                 self.build(ws)
 
+    def test_ids_in_a_generated_spec_index_on_a_guide_page_link(self):
+        # photracs_docs has its spec index on the start page (a guide page): the
+        # status notes come from the specs, so their IDs link instead of warning (F3).
+        from sphinx.application import Sphinx
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = workspace(tmp)
+            src = ws / "cyrodracs_docs/docs"
+            write(src / "conf.py", f"""
+import sys
+sys.path.insert(0, {str(ROOT / 'docs' / '_ext')!r})
+extensions = ["myst_parser", "specstatus", "specrefs"]
+myst_enable_extensions = ["colon_fence"]
+root_doc = "index"
+specrefs_sibling = {{"name": "photracs_docs", "title": "photracs docs", "label": "Application specs",
+    "root": {str(ws / 'photracs_docs')!r}, "serve_url": "http://127.0.0.1:8001", "index": "index.html"}}
+""")
+            write(src / "index.md", "# Home\n\n```{spec-index}\n```\n\nGuide text: F1.2\n\n"
+                  "```{toctree}\nspecs/filters\n```\n")
+            write(src / "specs/filters.md",
+                  '---\nstatus: partial\ntopic: "Filters"\narea: lists\nstatus_note: "F1.2 and `lenses.md` L1.1 built"\n---\n\n'
+                  + FW_SPEC)
+            warnings = io.StringIO()
+            os.environ.pop("CYRODRACS_DOCS_SERVE", None)
+            app = Sphinx(str(src), str(src), str(src / "_build/html"), str(src / "_build/doctrees"),
+                         "html", status=None, warning=warnings, freshenv=True)
+            app.build()
+            html = (src / "_build/html/index.html").read_text(encoding="utf-8")
+            guide = [w for w in warnings.getvalue().splitlines() if "in a guide page" in w]
+            self.assertEqual(1, len(guide), guide)  # only the guide's own text
+            self.assertIn("'F1.2'", guide[0])
+            self.assertIn('href="specs/filters.html#F1.2"', html)
+            self.assertIn("photracs_docs/docs/_build/html/specs/lenses.html#L1.1", html)
+
 
 if __name__ == "__main__":
     unittest.main()

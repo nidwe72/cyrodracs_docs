@@ -12,6 +12,4 @@ How the configuration is structured, stored and bound to the domain.
 
 ../appConfig
 ../dataBinding
-../domainEntities
-../lenses
 ```

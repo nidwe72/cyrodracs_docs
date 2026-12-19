@@ -44,7 +44,7 @@ Generated from the `shipped` dates in the specs' front matter.
    **blocks A–D done 2026-12-19**; the repo split E and the docs split F
    come now, before the playground (FS, 2026-12-19; plan approved PA,
    phases E0–E6, F1–F4, then publishing P on the user's word; **E0–E6,
-   F1 and F2 done 2026-12-19**); the playground is a later topic, not scheduled)
+   F1–F3 done 2026-12-19**); the playground is a later topic, not scheduled)
 7. Lens model update (added 2026-12-15, after CW51A): the lens domain
    model aligned with the terms of the lens data-gathering project
    (family, line/series, variant, adapter systems, milestone and dating
@@ -1426,6 +1426,42 @@ both sites). Checks: `build.sh test` 41 passed (16 new); check_refs OK, 19 specs
 `photracs/tools/gate.sh full --strict` (from `/tmp`): backend 461, flutter
 102, webapp 1, importer 38, UI 174, all 0 failed, 0 skipped; release check
 green. Dev DB and snapshot sha256 unchanged.
+
+**F3 — Done 2026-12-19.** The application's specs moved to `photracs_docs`
+(EF = A; file names and IDs unchanged). Start record F3 (cyrodracs
+`4884962`, cyrodracs_frontend `18c5cff`, cyrodracs_docs `04d2a34`,
+photracs_tests_ui `d96fb83`, photracs `ff6c422`, photracs_frontend
+`13f2b2b`, photracs_docs `0951bd5`, all clean). Copy, then delete:
+photracs_docs (`8033e02`) took `lenses.md`, `domainEntities.md` and
+`docs/diagrams/domain-entities.puml` from cyrodracs_docs `04d2a34`
+(`lenses.md` and the diagram byte-identical, blob ids equal;
+`domainEntities.md` plus one block that shows the diagram, since the
+architecture page no longer includes it), its area page
+`configuration-model` lists both; this commit deletes them here, names that
+SHA and drops them from this site's area page. The diagram is drawn on the
+photracs site with the sibling's `style.iuml` (include path of F1).
+References keep their text and link across (F2): `dataForms.md` →
+`lenses.md` L17.7 and `lenses.md` → `gridElement.md` G9.8.1 resolve to the
+other site's built HTML; `InjectionContext.java:30` (`lenses.md` L18.33)
+and the app code resolve in `check`. Small surprise fixed inside the phase:
+photracs_docs has its `{spec-index}` on the start page, a guide page, so the
+IDs in the moved specs' `status_note` were reported as "spec ID in a guide
+page" and failed the `-W` build; `specrefs` now treats the generated spec
+index and shipped list (classes `spec-index`, `spec-shipped`) as spec text,
+so those IDs link; new test in `tools/test_spec_sites.py`. Guides:
+`dev/architecture.md` links `domainEntities.md` instead of including the
+diagram, `dev/framework-vs-app.md` (place 4) and `dev/howtos.md` ("Update
+the docs") name `photracs_docs/docs/diagrams/domain-entities.puml`; no
+covered code changed, so no page went STALE. Prefix registry (`README.md`,
+`CLAUDE.md`: D and L are the application's), diagrams and spec location in
+`CLAUDE.md`; cyrodracs (`d23b010`): `SPECS.md` (pointer to photracs_docs,
+rows `domainEntities.md` and `lenses.md`), `CLAUDE.md`; photracs
+(`cf768c1`): `CLAUDE.md` names both spec folders (not in the plan's list, same
+intent); workspace `CLAUDE.md` and memory (copy first in
+`photracs/.cache/memory-before-F3/`). Checks: `build.sh test` 42 passed;
+check_refs OK, 19 specs (cyrodracs_docs 17, photracs_docs 2), 560 IDs, 458
+code files; both sites build; docs `check --strict` 0 STALE;
+`photracs/tools/gate.sh full --strict` (from `/tmp`, before the commits): backend 461, flutter 102, webapp 1, importer 38, UI 174, all 0 failed, 0 skipped; release check green; both docs builds and `check --strict` green. Dev DB and snapshot sha256 unchanged.
 
 ### ✅ UI tests (Playwright for Java)
 

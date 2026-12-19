@@ -99,10 +99,11 @@ Run `build` and `check` after every spec change. Both must pass.
   sections with new IDs instead.
 - An ID is defined by a heading starting with it (optionally after `Task`):
   `### CF3.4.3 Title`, `## Task G5 — Title`. Each prefix belongs to one spec
-  (C, CF, D, E, ED, F, G, L, S, T, U, V, VE, VR); a new spec takes a
+  (C, CF, D, E, ED, F, G, L, S, T, U, V, VE, VR; D and L are the
+  application's, in `../photracs_docs`); a new spec takes a
   free prefix and registers it in `README.md`.
 - **Two sites, one index** (repo split F2): the application's specs live in
-  `../photracs_docs/docs/specs/`. Spec file names and prefixes are unique over
+  `../photracs_docs/docs/specs/` (since F3: `lenses.md`, `domainEntities.md`). Spec file names and prefixes are unique over
   both sites; references keep their text and link across (`specrefs_sibling`
   in `docs/conf.py`); `check` covers both sites. Neither site builds without
   the other.
@@ -138,9 +139,10 @@ PlantUML sources, shown on `docs/dev/architecture.md` and the workflow pages wit
 ```` ```{uml} diagrams/<name>.puml ```` plus `:caption:` and `:alt:`. Every
 diagram does `!include style.iuml` (white background, so it stays readable
 in dark mode). Generated SVGs and `tools/plantuml.jar` are not versioned.
-Diagrams are hand-written from the code: `domain-entities` (camera package),
-`appconfig-model` (appconfig package, without the `*NodeId` fields),
-`storage-model` (app_config_type/object + bootstrap DB). When one of these
+Diagrams are hand-written from the code: `appconfig-model` (appconfig package, without the `*NodeId` fields),
+`storage-model` (app_config_type/object + bootstrap DB); the application's
+`domain-entities` (package `photracs.model`) lives in
+`../photracs_docs/docs/diagrams/` since repo split F3. When one of these
 models changes, update its diagram in the same piece of work. Click on a
 diagram opens it full size (`docs/_static/diagram-zoom.js`).
 

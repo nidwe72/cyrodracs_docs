@@ -162,7 +162,7 @@ publishers) instead of camera classes.
 |---|---|---|
 | 2 | `cyrodracs_db/appConfig.db` and the test database `photracs_tests_ui/snapshot/photracs.db` | Contain the camera tables and the camera configuration. A new application starts with its own database (selected in `appConfigBootstrap.db`); the configuration types are created on startup by {cls}`AppConfigTypeSeeder` |
 | 3 | Backend tests in `photracs/src/test/java/sciens/cyrodracs/` | The framework's Spring tests use camera entities and camera configuration, so they live in the photracs project; on its own the framework runs only its unit tests. Moving them back needs a small test application of the framework's own |
-| 4 | `cyrodracs_docs/docs/diagrams/domain-entities.puml` | Describes the camera entities; a new application draws its own. The list of entity types in {doc}`/reference/config` is generated from the model package |
+| 4 | `photracs_docs/docs/diagrams/domain-entities.puml` (shown on `domainEntities.md`) | Describes the camera entities in the application's docs; a new application draws its own. The list of entity types in {doc}`/reference/config` is generated from the model package |
 
 ## How an application plugs in
 

@@ -20,8 +20,8 @@ Needs Python 3.10+, Java (PlantUML) and Graphviz `dot`.
 | Path | Content |
 |---|---|
 | `docs/intro/`, `docs/admin/`, `docs/dev/`, `docs/reference/` | Human-facing guides (see CLAUDE.md "Guides") |
-| `docs/dev/architecture.md` | Architecture overview: domain model, AppConfig meta-model, storage model |
-| `docs/specs/` | Development specifications (moved from the backend repo with their git history) |
+| `docs/dev/architecture.md` | Architecture overview: AppConfig meta-model, storage model (the application's domain model is in `photracs_docs`) |
+| `docs/specs/` | Development specifications of the framework and the roadmap (moved from the backend repo with their git history; the application's `lenses.md` and `domainEntities.md` moved on to `photracs_docs` in repo split F3) |
 | `docs/diagrams/` | PlantUML sources; `style.iuml` is the shared style (white background for dark mode) |
 | `docs/conf.py` | Sphinx configuration |
 | `docs/_static/` | Click-to-enlarge for diagrams |
@@ -47,7 +47,8 @@ are cited in code comments and **must never change**.
   `specs/columnFilters.html#CF3.4.3`.
 - Each prefix belongs to one spec: C components, CF columnFilters, D domainEntities,
   E expressions, ED editability, F filteredEntitySelect, G gridElement, S frontendStyling,
-  L lenses, T testing, U entityTableUnification, V viewIntegration, VE valueExpression, VR validity. A new spec picks a free
+  L lenses, T testing, U entityTableUnification, V viewIntegration, VE valueExpression, VR validity
+  (D domainEntities and L lenses are the application's specs, in `photracs_docs`). A new spec picks a free
   prefix.
 - Not definitions: ranges (`Task G5–G8 Dependency Order`) and headings that repeat the
   ID of the heading they are nested in (`### E8 Implementation Status` under `## Task E8`).

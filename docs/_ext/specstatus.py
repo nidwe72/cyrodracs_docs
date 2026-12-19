@@ -248,7 +248,7 @@ def on_doctree_resolved(app, doctree, docname):
         shipped = [(m["shipped"], d, m) for d in _spec_docs(env)
                    if (m := _meta(env, d)).get("shipped")]
         shipped.sort(key=lambda t: t[0], reverse=True)
-        items = nodes.bullet_list()
+        items = nodes.bullet_list(classes=["spec-shipped"])
         for date, d, m in shipped[: node["limit"]]:
             item = nodes.list_item()
             item += _para(nodes.strong(date, date), " ", _file_literal(d), " — ", _status_text(m))

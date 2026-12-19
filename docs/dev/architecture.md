@@ -240,7 +240,7 @@ use (see {doc}`/admin/setup`).
 
 ### Camera domain (application)
 
-```{uml} ../diagrams/domain-entities.puml
-:caption: The camera catalog's entity classes (package `photracs.model`)
-:alt: Class diagram of Camera, CameraProducer, CameraLensMount, CameraLensMount2CameraProducer and PhotoEquipmentMarketSegment
-```
+The camera catalog's entity classes (package `photracs.model`) belong to the
+application, so their class diagram lives in the application's docs
+(`photracs_docs`): it is shown on its spec `domainEntities.md`, drawn from
+`photracs_docs/docs/diagrams/domain-entities.puml`.

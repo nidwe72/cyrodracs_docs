@@ -203,7 +203,8 @@ editor shows the imports the backend sends (query `expressionImports`).
 ### 5. Update the docs
 
 - If the entity belongs to the camera application, add it to
-  `cyrodracs_docs/docs/diagrams/domain-entities.puml`.
+  `photracs_docs/docs/diagrams/domain-entities.puml` (the application's docs;
+  shown on its spec `domainEntities.md`).
 - Nothing else: the list of entity types in {doc}`/reference/config` is
   generated from the model package on every docs build, and the GraphQL
   schema does not list entity types (the fields are `String`).
