@@ -9,7 +9,6 @@ covers:
     - tools/apply-migrations.sh
     - pom.xml
   cyrodracs_frontend:
-    - start-frontend.sh
     - pubspec.yaml
     - lib/graphql_client.dart
     - lib/home_page.dart
@@ -21,10 +20,16 @@ covers:
     - tools/ensure-framework.sh
     - tools/config-diff.sh
     - tools/backup.sh
+  photracs_frontend:
+    - start-frontend.sh
+    - tools/prepare-build.sh
+    - pubspec.yaml
+    - web/index.html
 verified:
   cyrodracs: 4884962
-  cyrodracs_frontend: e326686
-  photracs: 945d492
+  cyrodracs_frontend: 18c5cff
+  photracs: 0d1cc47
+  photracs_frontend: 13f2b2b
 ---
 
 # Setup and operation
@@ -47,7 +52,7 @@ Do not expose it on a network.
 | Part | Folder | What it is |
 |---|---|---|
 | Backend | `cyrodracs/` | Java (Spring Boot). The folder holds two Maven projects: the framework at its root (a library jar) and the application `cyrodracs/photracs/` (the camera catalog), which is the program that runs. It holds the data and the configuration, and answers GraphQL requests (port 8090 when started with `photracs/dev-app.sh`; Spring's default 8080 otherwise). |
-| Frontend | `cyrodracs_frontend/` | Flutter web application, runs in Chrome. Shows the application and the config editor. |
+| Frontend | `cyrodracs_frontend/`, `photracs_frontend/` | Flutter web application, runs in Chrome. Shows the application and the config editor. `cyrodracs_frontend` is the framework's library with all screens; `photracs_frontend` is the photo app's web app that starts it (its name, page title and icons). |
 | Databases | `cyrodracs_db/` | SQLite files: the data and configuration, plus a small "bootstrap" file that says which database to use; the backups in `backups/`, and `backup.sh`, a shortcut to the application's backup script. Not a git repository. |
 | UI tests | `photracs_tests_ui/` | Browser tests of the photo app and its test database (the snapshot). |
 | Documentation | `cyrodracs_docs/` | This documentation. |
@@ -254,8 +259,15 @@ Then open `http://localhost:8383` in the browser. `start` does, in order:
    when the framework changed (`photracs/tools/ensure-framework.sh`), then
    build the photracs jar (`./mvnw package` in `photracs`) when either repo,
    `cyrodracs` or `photracs`, changed: the jar holds both. The web app is
-   built from `cyrodracs_frontend` with `BACKEND_URL=http://localhost:8090`
-   into `photracs/.cache/dev-web`;
+   built from `photracs_frontend` with `BACKEND_URL=http://localhost:8090`
+   into `photracs/.cache/dev-web` when `photracs_frontend`,
+   `cyrodracs_frontend` or the override file below changed. The web app
+   names a released version of the library in its `pubspec.yaml`; for
+   local work the git-ignored `photracs_frontend/pubspec_overrides.yaml`
+   points it to the library folder `../cyrodracs_frontend` instead.
+   `photracs_frontend/tools/prepare-build.sh` writes that file when it is
+   missing (only if the library folder exists, and says so), copies the
+   library's `pubspec.lock` into the web app and runs `flutter pub get`;
 4. runs the backend from its own copy of the jar,
    `photracs/.cache/dev-backend.jar`, on port 8090, logging to
    `photracs/backend.log`. Tests and builds (the backend tests, the
@@ -270,8 +282,9 @@ The backend has no hot reload: after a code change run
 port, never by a process or class name. GraphiQL, an interactive query
 browser, is at `http://localhost:8090/graphiql` while the backend runs.
 
-For frontend work with hot reload, `cyrodracs_frontend/start-frontend.sh`
-(`flutter run -d chrome`) is still there; that build talks to
+For frontend work with hot reload, `photracs_frontend/start-frontend.sh`
+(`prepare-build.sh`, then `flutter run -d chrome`) is still there; it
+builds on the library folder like `dev-app.sh`, and talks to
 `http://localhost:8080`, so it needs a backend on that port.
 
 The frontend has two tabs:
@@ -283,7 +296,9 @@ The frontend has two tabs:
 
 The app bar and the browser tab show the application's name, which the
 backend takes from the setting `cyrodracs.app.name` (see
-[Settings](#settings) below).
+[Settings](#settings) below). Until the backend answers, and when it cannot
+be reached, the web app's own name `photracs` stands in (in the browser tab
+from the first moment).
 
 Changes saved in the config editor take effect at once, in the backend and
 in the {ui}`App` tab: it reads the view tree again each time it is selected.

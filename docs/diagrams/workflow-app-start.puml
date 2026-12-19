@@ -1,13 +1,18 @@
 @startuml workflow-app-start
 ' Workflow: backend start (bootstrap DB, seeding, in-memory config, GraphQL schema)
-' and frontend start (appConfig query, view tree).
+' and frontend start (the app's main() starts the library, appConfig query, view tree).
 ' Traced from the code; see the covers/verified front matter of dev/workflows/app-start.md.
 !include style.iuml
 autonumber "<b>0"
 hide footbox
 
 actor User
-box "Frontend (Flutter)" #FFFFFF
+box "Web app (photracs_frontend)" #FFFFFF
+  participant "main" as MAIN
+end box
+box "Frontend library (cyrodracs_frontend, Flutter)" #FFFFFF
+  participant "CyrodracsApp" as CA
+  participant "HomePage" as HP
   participant "AppView" as AV
   participant "AppConfig\nService" as ACSV
 end box
@@ -44,7 +49,10 @@ GSC -> GSC : graphqlSchemaSDL()\ngenerateSDL(QUERY_SDL, …)
 note over GSC : GraphQlSourceConfig parses\nthe SDL into the executable schema
 
 == Frontend start ==
-User -> AV : open the app\n(App tab)
+User -> MAIN : open the app
+MAIN -> CA : runCyrodracsApp(\nfallbackName: 'photracs')
+CA -> HP : HomePage(fallbackName)
+HP -> AV : App tab (default)
 AV -> AV : initState()\n_loadViewTree()
 AV -> ACSV : fetchTree()
 ACSV -> QC : query { appConfig\n{ ...AppConfigFields } }

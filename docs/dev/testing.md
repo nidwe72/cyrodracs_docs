@@ -9,7 +9,7 @@ covers:
   cyrodracs_frontend:
     - lib/widgets/test_id.dart
     - lib/backend_url.dart
-    - lib/main.dart
+    - lib/cyrodracs_app.dart
     - test/models/app_config_node_test.dart
     - lib/graphql_client.dart
     - test/support
@@ -32,11 +32,16 @@ covers:
     - src/test/java/sciens/cyrodracs/graphql/SchemaFrameworkOnlyTest.java
     - tools/ensure-framework.sh
     - tools/gate.sh
+  photracs_frontend:
+    - lib/main.dart
+    - test/smoke_test.dart
+    - tools/prepare-build.sh
 verified:
   cyrodracs: 4884962
-  cyrodracs_frontend: e326686
-  photracs_tests_ui: 39dc48b
-  photracs: 945d492
+  cyrodracs_frontend: 18c5cff
+  photracs_tests_ui: d96fb83
+  photracs: 0d1cc47
+  photracs_frontend: 13f2b2b
 ---
 
 # Testing
@@ -49,7 +54,7 @@ tested through the browser.
 |---|---|---|---|
 | Backend, framework | `cyrodracs/src/test` | `cd cyrodracs && ./mvnw test` | unit tests of the framework: no Spring context, no database, nothing outside the repo root |
 | Backend, with the application | `photracs/src/test` | `photracs/tools/ensure-framework.sh`, then `cd photracs && ./mvnw test` | configuration, schema, queries and mutations, expressions, migrations, against a copy of the UI-test snapshot (Spring tests of the framework and the photo app's own tests) |
-| Frontend | `cyrodracs_frontend/test` | `cd cyrodracs_frontend && flutter test` | Dart logic and widgets without a backend, e.g. how the configuration response is parsed, how each form field type behaves |
+| Frontend | `cyrodracs_frontend/test` (library), `photracs_frontend/test` (web app) | `cd cyrodracs_frontend && flutter test`, the same in `photracs_frontend` | Dart logic and widgets without a backend, e.g. how the configuration response is parsed, how each form field type behaves; the web app has one smoke test (its fallback name without a backend) |
 | UI | `photracs_tests_ui` | `photracs_tests_ui/run.sh` | the core functions of the photo app, clicked through in a real browser |
 
 The design and its decisions are in the spec `testing.md`. One command
@@ -120,9 +125,9 @@ photracs/tools/gate.sh start <name>    # at the start of a piece of work
 cyrodracs/tools/gate.sh fast           # framework only, about 20 s
 ```
 
-The full gate needs five repos side by side in the workspace (`cyrodracs`,
-`cyrodracs_frontend`, `cyrodracs_docs`, `photracs_tests_ui`, `photracs`)
-and refuses to run when one is missing. Its list is written out in the
+The full gate needs six repos side by side in the workspace (`cyrodracs`,
+`cyrodracs_frontend`, `cyrodracs_docs`, `photracs_tests_ui`, `photracs`,
+`photracs_frontend`) and refuses to run when one is missing. Its list is written out in the
 script, not searched for.
 
 The full gate's steps:
@@ -174,7 +179,8 @@ tests, and as many skipped tests as in the newest start record.
 **`start <name>`** appends a start record to
 `parley/projects/cyrodracs/application-framework-separation/start-records.md`
 (next to the workspace): the commit of each repo (`cyrodracs`,
-`cyrodracs_frontend`, `cyrodracs_docs`, `photracs_tests_ui`, `photracs`) and whether
+`cyrodracs_frontend`, `cyrodracs_docs`, `photracs_tests_ui`, `photracs`,
+`photracs_frontend`) and whether
 it has uncommitted changes, the checksums of both databases, the newest
 file in `cyrodracs_db/backups/`, and the test counts of the last gate run.
 Later gates compare their skipped counts with it, and a database checksum
@@ -305,7 +311,14 @@ failed (build, start, database check).
    `photracs` after `photracs/tools/ensure-framework.sh`); its key covers
    both repos, `cyrodracs` and `photracs` (commit, uncommitted changes and
    new files of each), so a change to the framework alone rebuilds it too.
-   The web app is built with two settings:
+   The web app is `photracs_frontend`, built on the library
+   `cyrodracs_frontend` through the app's git-ignored
+   `pubspec_overrides.yaml` (path `../cyrodracs_frontend`). Before the
+   build `photracs_frontend/tools/prepare-build.sh` writes that file if it
+   is missing (only when the library folder exists), copies the library's
+   committed `pubspec.lock` into the app (same package versions as the
+   library's tests) and runs `flutter pub get`. The web key covers both
+   repos, the override file's content and the build settings:
    `--dart-define=E2E=true` and
    `--dart-define=BACKEND_URL=http://localhost:8181`.
 2. Copies the test database `snapshot/photracs.db` into a new temporary
@@ -328,7 +341,8 @@ Flutter web draws the whole app on a canvas; a browser test sees no
 buttons or fields in the page. With **semantics** switched on, Flutter
 adds a hidden tree of HTML elements that describe the widgets (the tree
 screen readers use). The build setting `E2E=true` switches it on at
-start-up in `main()`.
+start-up in the library's `runCyrodracsApp`, which the web app's `main()`
+calls.
 
 Widgets the tests need are wrapped with `testId(id, child)` from
 `lib/widgets/test_id.dart`. Flutter writes the ID into the hidden tree as
@@ -652,9 +666,11 @@ the simple name of a class of the model package (setting
 Two tests keep the web app framework-only and in step with the backend:
 
 - `FrontendOperationsTest` (backend, `graphql` package, no Spring) reads
-  every Dart file in `cyrodracs_frontend/lib` of the workspace (see "Find
-  the workspace from a script or test" in the how-tos; a missing frontend
-  fails the test), takes each string literal that starts with `query`,
+  every Dart file in `cyrodracs_frontend/lib` (the library) and
+  `photracs_frontend/lib` (the web app) of the workspace (see "Find
+  the workspace from a script or test" in the how-tos; a missing repo
+  fails the test; it checks the library's working copy, not the release
+  tag the web app names in its `pubspec.yaml`), takes each string literal that starts with `query`,
   `mutation` or a selection set as a GraphQL document, appends the
   fragment constant `_appConfigFields` where the document uses
   `...AppConfigFields`, and validates the document against the schema the
@@ -671,6 +687,8 @@ Two tests keep the web app framework-only and in step with the backend:
   string literal starting with `CAMERA_`. Names of the application come
   from the backend (`entityTypeNames`, `expressionImports`, `appInfo`).
   Test fixtures under `test/` may still use the photo app's configuration.
+  A second test fails on a `main()` in `lib/`: the library is started by
+  an application (`runCyrodracsApp`).
 
 ## Testing forms without a backend
 

@@ -49,8 +49,8 @@ covers:
     - src/test/java/sciens/cyrodracs/graphql/FrontendOperationsTest.java
 verified:
   cyrodracs: 4884962
-  cyrodracs_frontend: e326686
-  photracs: 945d492
+  cyrodracs_frontend: 18c5cff
+  photracs: 0d1cc47
 ---
 
 # How-to guides
@@ -425,7 +425,8 @@ is a compact real example.
    `lib/app_config_editor/app_config_service.dart` calls
    `entitySelectOptions`. Pass values as GraphQL variables, not as Dart
    interpolations: the backend test `FrontendOperationsTest` validates
-   every document in the frontend against the schema and counts them, so
+   every document in the frontend (library and web app) against the schema
+   and counts them, so
    raise its `EXPECTED_DOCUMENTS` by one (see {doc}`/dev/testing`,
    "Contract tests between frontend and backend").
 

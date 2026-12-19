@@ -43,7 +43,7 @@ Generated from the `shipped` dates in the specs' front matter.
    final list of 17 phases for blocks A–D after review 7 on 2026-12-18;
    **blocks A–D done 2026-12-19**; the repo split E and the docs split F
    come now, before the playground (FS, 2026-12-19; plan approved PA,
-   phases E0–E6, F1–F4, then publishing P on the user's word; **E0–E4 done
+   phases E0–E6, F1–F4, then publishing P on the user's word; **E0–E5a done
    2026-12-19**); the playground is a later topic, not scheduled)
 7. Lens model update (added 2026-12-15, after CW51A): the lens domain
    model aligned with the terms of the lens data-gathering project
@@ -1235,6 +1235,64 @@ docs build, `check --strict` 0 STALE; small gate `full --strict` green
 (framework 66, flutter 101); `photracs/tools/gate.sh full --strict` (from
 `/tmp`): backend 461, flutter 101, importer 38, UI 174, all 0 failed,
 0 skipped. Dev DB and snapshot sha256 unchanged.
+
+**E5a — Done 2026-12-19.** Frontend split, build side. Start record E5a
+(cyrodracs `4884962`, cyrodracs_frontend `e326686`, cyrodracs_docs
+`f2c624b`, photracs_tests_ui `39dc48b`, photracs `945d492`, all clean).
+The planner's leftover trial entries `~/.pub-cache/git/cyrodracs_frontend-aa7e4fa…`
+and `~/.pub-cache/git/cache/cyrodracs_frontend-76438f…` deleted (review-ef2
+M14). Library `cyrodracs_frontend` (`18c5cff`): `lib/main.dart` became
+`lib/cyrodracs_app.dart` with `runCyrodracsApp({required String
+fallbackName})` (E2E semantics inside) and `CyrodracsApp(fallbackName)`;
+`HomePage` takes the fallback name (the backend's `appInfo` name still
+wins, QF2); public entry `lib/cyrodracs_frontend.dart`; `version: 0.1.0`
+with a library description; `web/` and `start-frontend.sh` removed;
+`test/boundary_test.dart` also fails on a `main()` in `lib/` (flutter 102);
+README, CLAUDE.md. New local repo `photracs_frontend` (`13f2b2b`, the
+phase refuses an existing folder): `pubspec.yaml` with the git dependency
+`ref: v0.1.0`, `.gitignore` with `pubspec_overrides.yaml` and
+`pubspec.lock`, `.metadata` and `analysis_options.yaml` from the library,
+`lib/main.dart` = `runCyrodracsApp(fallbackName: 'photracs')` (EN),
+`web/` from the library at `e326686` with title,
+`apple-mobile-web-app-title` and manifest `name`/`short_name`/`description`
+photracs (icons unchanged), `start-frontend.sh` (`# side: app`), smoke test
+(fallback name photracs without a backend, 1 passed, `flutter analyze`
+clean), README with History, CLAUDE.md, and `tools/prepare-build.sh`
+(`# side: app`): writes the override only if it is missing and
+`../cyrodracs_frontend` exists (and says so), copies the library HEAD's
+`pubspec.lock` (shared packages 70 of 70 equal after `pub get`), runs
+`pub get`; one helper for `start-frontend.sh`, `dev-app.sh` and `run.sh`
+instead of three copies (small deviation from plan-ef section 5, same
+rule). photracs (`0d1cc47`): gate repo list + `photracs_frontend` (6);
+`dev-app.sh` builds the web app in `photracs_frontend` with one web key over
+app, library, the override's content and the defines;
+`FrontendOperationsTest` reads both `lib/` folders (33 documents, all in the
+library). photracs_tests_ui (`d96fb83`): `run.sh` the same as dev-app.sh,
+summary names web app and library commits; README. Key trial on scratch
+clones: a library-only edit and a changed override each change the web
+key of `dev-app.sh` and `run.sh`; without library and override
+`prepare-build.sh` falls back to the tag (fails until P pushes it; trial
+with a scratch `PUB_CACHE`). Docs tools: `guidemeta.REPOS` + `photracs_frontend`
+already now (planned for E5b), because the moved files are covered in this
+phase. Docs: `dev/workflows/app-start.md` (step 5 with `runCyrodracsApp`
+and {cls}`CyrodracsApp`, fallback name, the diagram's frontend start with
+the app's `main` and the library), `dev/testing.md` (frontend layer, gate
+repo list, `run.sh` web build, contract tests), `admin/setup.md` (parts,
+dev-app web build and override, `start-frontend.sh`, fallback name),
+`dev/architecture.md` (frontend infrastructure tier), `dev/howtos.md`
+re-read, updated and verified; `config-editor`, `glossary`, `overview`
+re-read (unchanged) and verified. Screenshots parley `work/shots/E5a/`:
+dev app 8383 with the app bar photracs, and with GraphQL blocked the
+fallback photracs; `document.title` photracs at load and after the start.
+Dev app stopped again. Checks: library `flutter test` 102 and app `flutter test` 1 passed;
+`photracs/tools/gate.sh full --strict` (from `/tmp`): backend 461, flutter
+102, importer 38, UI 174, all 0 failed, 0 skipped; docs 0 STALE (first run:
+UI 173 + 1 timeout in `WalkThroughTest.gridRowAddAndDelete[4_companyForm.cameraRoles]`,
+the form did not open within 15 s, unrelated to the start-up change; the
+rerun was green). Then, as the last library step, the annotated local tag
+`v0.1.0` on `18c5cff` (not pushed; phase P); `git diff --quiet v0.1.0 HEAD
+-- lib pubspec.yaml pubspec.lock` holds. Dev DB and snapshot sha256
+unchanged.
 
 ### ✅ UI tests (Playwright for Java)
 

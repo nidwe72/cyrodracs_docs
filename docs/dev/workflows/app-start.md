@@ -18,17 +18,20 @@ covers:
     - src/main/java/sciens/cyrodracs/graphql/controller/AppConfigMutationController.java
     - src/main/java/sciens/cyrodracs/migration/MigrationStartupCheck.java
   cyrodracs_frontend:
-    - lib/main.dart
+    - lib/cyrodracs_app.dart
     - lib/home_page.dart
     - lib/app/app_view.dart
     - lib/app_config_editor/app_config_service.dart
     - lib/models/app_config_node.dart
   photracs:
     - src/main/resources/application.properties
+  photracs_frontend:
+    - lib/main.dart
 verified:
-  cyrodracs: 1f03421
-  cyrodracs_frontend: e326686
-  photracs: 8b224af
+  cyrodracs: 4884962
+  cyrodracs_frontend: 18c5cff
+  photracs: 0d1cc47
+  photracs_frontend: 13f2b2b
 ---
 
 # App start and configuration loading
@@ -230,17 +233,23 @@ When everything is ready, the backend answers GraphQL requests on
 
 ### 5. The frontend starts
 
-`main()` in `lib/main.dart` starts {cls}`MyApp`, which shows {cls}`HomePage`.
-In a UI-test build (`--dart-define=E2E=true`) it first switches on Flutter's
-semantics tree, so the UI tests can find widgets in the page.
+The frontend is two repos: the library `cyrodracs_frontend` holds every
+screen, the application's web app (`photracs_frontend`) only starts it.
+`main()` in the app's `lib/main.dart` calls
+`runCyrodracsApp(fallbackName: 'photracs')` from the library
+(`lib/cyrodracs_app.dart`), which starts {cls}`CyrodracsApp`; that one
+shows {cls}`HomePage`. In a UI-test build (`--dart-define=E2E=true`)
+`runCyrodracsApp` first switches on Flutter's semantics tree, so the UI
+tests can find widgets in the page.
 The home page has two tabs, {ui}`App` and {ui}`Admin`; the {ui}`App` tab,
 open by default, is {cls}`AppView`. The app bar shows the application's
 name: {cls}`HomePage` asks the backend once with `query AppInfo { appInfo
 { name } }` and wraps the page in a `Title`, so the browser tab shows the
 name too. The backend answers with the setting `cyrodracs.app.name` from
 `application.properties` (`photracs` for the camera catalog; `cyrodracs` if
-the setting is missing). Until the answer arrives the app bar is empty; if
-the backend cannot be reached, it shows `cyrodracs`.
+the setting is missing). Until the answer arrives the app bar is empty and
+the browser tab shows the application's fallback name (`fallbackName`,
+`photracs`); if the backend cannot be reached, both show the fallback name.
 
 `AppView.initState()` calls `_loadViewTree()`, which calls
 `AppConfigService.fetchTree()` (`lib/app_config_editor/app_config_service.dart`).
@@ -345,7 +354,7 @@ From here, a double-click on an entry opens the view, see
 | Rebuild after editor changes | `AppConfigChangeService.apply`, called by {cls}`AppConfigMutationController` |
 | GraphQL schema | `GraphQLSchemaConfig`, `JavaSchemaGenerator.generateSDL`, `GraphQlSourceConfig.graphQlSource` |
 | `appConfig` query, maps as lists | `AppConfigQueryController.appConfig`, {cls}`AppConfigSchemaController` |
-| Frontend start, tabs | `cyrodracs_frontend/lib/main.dart`, `lib/home_page.dart` |
+| Frontend start, tabs | `photracs_frontend/lib/main.dart`, `cyrodracs_frontend/lib/cyrodracs_app.dart` (`runCyrodracsApp`), `lib/home_page.dart` |
 | Configuration query and fragment | `cyrodracs_frontend/lib/app_config_editor/app_config_service.dart` (`fetchTree`, `AppConfigFields`) |
 | JSON → generic node tree | `cyrodracs_frontend/lib/models/app_config_node.dart` (`AppConfigNode.fromJson`) |
 | View tree on the left | `cyrodracs_frontend/lib/app/app_view.dart` (`_loadViewTree`, `_buildViewDefs`, `_buildTreeNodes`, `_TreeNode`) |

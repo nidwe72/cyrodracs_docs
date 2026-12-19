@@ -22,6 +22,8 @@ covers:
     - src/main/java/sciens/cyrodracs/CyrodracsConfiguration.java
     - src/main/java/sciens/cyrodracs/CyrodracsPackagesRegistrar.java
   cyrodracs_frontend:
+    - lib/cyrodracs_app.dart
+    - lib/cyrodracs_frontend.dart
     - lib/app/app_view.dart
     - lib/basic/form_renderer_view.dart
     - lib/models/app_config_node.dart
@@ -31,9 +33,9 @@ covers:
   photracs:
     - src/main/java/photracs/PhotracsApplication.java
 verified:
-  cyrodracs: 1f03421
-  cyrodracs_frontend: e326686
-  photracs: 8b224af
+  cyrodracs: 4884962
+  cyrodracs_frontend: 18c5cff
+  photracs: 0d1cc47
 ---
 
 # Architecture: the map
@@ -203,7 +205,7 @@ ideas; **supporting** ones do one specific job for a core class;
 |---|---|---|
 | **Core** | `app/app_view.dart`, `basic/form_renderer_view.dart`, `models/app_config_node.dart`, `models/data_form_element.dart`, `models/editor_stack.dart`, `app_config_editor/app_config_service.dart` | the App tab, the form renderer, the configuration model and its loading |
 | **Supporting** | `widgets/filters/*`, `widgets/grid/*`, `models/form_values.dart`, the rest of `app_config_editor/*`, `admin/config_issues_view.dart` | filter inputs, the table, comparing form values, the editor's panels, the {ui}`Config issues` list |
-| **Infrastructure** | `main.dart`, `home_page.dart`, `admin/admin_tab.dart`, `graphql_client.dart`, `theme/` | start-up, the app bar with the application's name (query `appInfo`), the tabs {ui}`App` and {ui}`Admin`, connection, look |
+| **Infrastructure** | `cyrodracs_app.dart` (`runCyrodracsApp`, called by the application's own `main()` in its web app, e.g. `photracs_frontend`), `cyrodracs_frontend.dart` (public entry), `home_page.dart`, `admin/admin_tab.dart`, `graphql_client.dart`, `theme/` | start-up, the app bar with the application's name (query `appInfo`), the tabs {ui}`App` and {ui}`Admin`, connection, look |
 
 ### Not to be confused with
 

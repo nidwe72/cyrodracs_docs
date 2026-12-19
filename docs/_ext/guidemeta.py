@@ -26,7 +26,8 @@ import frontmatter
 
 logger = logging.getLogger(__name__)
 
-REPOS = ("cyrodracs", "cyrodracs_frontend", "cyrodracs_db", "photracs_tests_ui", "photracs")
+REPOS = ("cyrodracs", "cyrodracs_frontend", "cyrodracs_db", "photracs_tests_ui", "photracs",
+         "photracs_frontend")
 SKIP = ("specs/",)
 _SHA = re.compile(r"^[0-9a-f]{7,40}$")
 
