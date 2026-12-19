@@ -11,6 +11,7 @@ covers:
     - photracs/tools/apply-migrations.sh
     - photracs/tools/ensure-framework.sh
     - photracs/tools/config-diff.sh
+    - photracs/tools/backup.sh
     - tools/apply_migrations.py
     - tools/apply-migrations.sh
     - pom.xml
@@ -20,7 +21,7 @@ covers:
     - lib/graphql_client.dart
     - lib/home_page.dart
 verified:
-  cyrodracs: 1f03421
+  cyrodracs: b543dda
   cyrodracs_frontend: e326686
 ---
 
@@ -45,7 +46,7 @@ Do not expose it on a network.
 |---|---|---|
 | Backend | `cyrodracs/` | Java (Spring Boot). The folder holds two Maven projects: the framework at its root (a library jar) and the application `cyrodracs/photracs/` (the camera catalog), which is the program that runs. It holds the data and the configuration, and answers GraphQL requests (port 8090 when started with `photracs/dev-app.sh`; Spring's default 8080 otherwise). |
 | Frontend | `cyrodracs_frontend/` | Flutter web application, runs in Chrome. Shows the application and the config editor. |
-| Databases | `cyrodracs_db/` | SQLite files: the data and configuration, plus a small "bootstrap" file that says which database to use; the backup script `backup.sh`. Not a git repository. |
+| Databases | `cyrodracs_db/` | SQLite files: the data and configuration, plus a small "bootstrap" file that says which database to use; the backups in `backups/`, and `backup.sh`, a shortcut to the application's backup script. Not a git repository. |
 | UI tests | `photracs_tests_ui/` | Browser tests of the photo app and its test database (the snapshot). |
 | Documentation | `cyrodracs_docs/` | This documentation. |
 
@@ -85,7 +86,7 @@ test run the browsers of Playwright; all need internet once.
    ```
 
 2. **Create `cyrodracs_db/`** next to them. It is not in git: copy it from an
-   existing installation (the databases and `backup.sh`), or, for a first
+   existing installation (the databases), or, for a first
    start without one, take the UI-test snapshot as the database. The
    snapshot has the whole structure and configuration of the photo app and
    the data of an earlier state of the development database:
@@ -95,9 +96,9 @@ test run the browsers of Playwright; all need internet once.
    cp photracs_tests_ui/snapshot/photracs.db cyrodracs_db/appConfig.db
    ```
 
-   `dev-app.sh start` backs up the databases with `cyrodracs_db/backup.sh`
-   and stops if it is missing; without an existing installation, write one
-   that copies both files (see [Backup and restore](#backup-and-restore)).
+   `dev-app.sh start` backs up the databases with the application's
+   `photracs/tools/backup.sh` (see [Backup and restore](#backup-and-restore));
+   it comes with the clone, so `cyrodracs_db/` needs nothing else.
    The bootstrap file `appConfigBootstrap.db` is created by the backend at
    its first start.
 
@@ -243,7 +244,8 @@ cyrodracs/photracs/dev-app.sh stop      # stop both
 Then open `http://localhost:8383` in the browser. `start` does, in order:
 
 1. stops whatever listens on port 8090 or 8383 (an earlier start);
-2. backs up the development databases with `cyrodracs_db/backup.sh`;
+2. backs up the development databases with `photracs/tools/backup.sh` and
+   stops if that fails;
 3. builds the backend jar and the web app, each only when its code changed
    since the last build (otherwise a start takes a few seconds). For the
    backend that means: install the framework jar when the framework changed
@@ -292,15 +294,26 @@ so nothing is lost when stopping.
 
 ## Backup and restore
 
-`cyrodracs_db/backup.sh` copies `appConfig.db` and `appConfigBootstrap.db`
-into `cyrodracs_db/backups/`, with a time stamp in the file name, e.g.
-`appConfig_20260425_033449.db`. It uses SQLite's own backup command, so it is
-safe while the backend is running.
+`cyrodracs/photracs/tools/backup.sh` copies `appConfig.db` and
+`appConfigBootstrap.db` into `cyrodracs_db/backups/`, with a time stamp in the
+file name, e.g. `appConfig_20260425_033449.db`. It uses SQLite's own backup
+command, so it is safe while the backend is running. It finds `cyrodracs_db/`
+like the other scripts: `$CYRODRACS_WORKSPACE`, else the folder above it that
+holds `cyrodracs_db/`.
 
 ```bash
-cyrodracs_db/backup.sh              # back up, keep all older backups
-cyrodracs_db/backup.sh --prune 5    # back up, keep only the 5 newest per file
+cyrodracs/photracs/tools/backup.sh              # back up, keep all older backups
+cyrodracs/photracs/tools/backup.sh --prune 5    # back up, keep only the 5 newest per file
 ```
+
+`--prune` deletes only the script's own time-stamped backups
+(`appConfig_<date>_<time>.db`, `appConfigBootstrap_<date>_<time>.db`). The
+backups the apply script makes before a database script (`…_pre_V<nnnn>.db`,
+`…_pre_A<nnnn>.db`) and backups you renamed are never pruned.
+
+`cyrodracs_db/backup.sh` is a shortcut that runs the application's script with
+the same arguments (it looks for `photracs/tools/backup.sh` in the workspace,
+then `cyrodracs/photracs/tools/backup.sh`).
 
 The test database (the UI-test snapshot) is not included: it is versioned
 in git.
@@ -332,7 +345,8 @@ anything it copies the database to `cyrodracs_db/backups/` (a file ending in
 The other photo-app tools are in `cyrodracs/photracs/tools/` too:
 `config-diff.sh` compares the configuration of the development database with
 the snapshot, `importer/` reads lens data deliveries, and
-`ensure-framework.sh` installs the framework jar when it changed.
+`ensure-framework.sh` installs the framework jar when it changed, and
+`backup.sh` makes the backups described above.
 
 This works for every backup that has the ledger table `db_migration`
 (every backup the apply script made, `…_pre_V<nnnn>.db` or `…_pre_A<nnnn>.db`, and every newer

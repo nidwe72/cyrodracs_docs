@@ -23,7 +23,7 @@ covers:
     - lib/app/app_view.dart
     - lib/widgets/filters/entity_ref_filter_input.dart
 verified:
-  cyrodracs: 1f03421
+  cyrodracs: b543dda
   cyrodracs_frontend: e326686
 ---
 
@@ -574,4 +574,5 @@ renderer without search fields gives its column none.
 ## Good to know
 
 - **No undo in the editor.** Changes are saved immediately. Use
-  `cyrodracs_db/backup.sh` before larger changes ({doc}`setup`).
+  `cyrodracs/photracs/tools/backup.sh` (or its shortcut `cyrodracs_db/backup.sh`)
+  before larger changes ({doc}`setup`).

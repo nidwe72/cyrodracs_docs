@@ -41,9 +41,10 @@ Generated from the `shipped` dates in the specs' front matter.
    findings (below; done 2026-12-15)
 6. Framework / application separation (below; decided 2026-12-14,
    final list of 17 phases for blocks A–D after review 7 on 2026-12-18;
-   the separation ends after D (SP1); **blocks A–D done 2026-12-19**;
-   the playground topic, then the repo and docs split E/F, are later
-   topics, not scheduled)
+   **blocks A–D done 2026-12-19**; the repo split E and the docs split F
+   come now, before the playground (FS, 2026-12-19; plan approved PA,
+   phases E0–E6, F1–F4, then publishing P on the user's word; **E0 done
+   2026-12-19**); the playground is a later topic, not scheduled)
 7. Lens model update (added 2026-12-15, after CW51A): the lens domain
    model aligned with the terms of the lens data-gathering project
    (family, line/series, variant, adapter systems, milestone and dating
@@ -70,7 +71,7 @@ Generated from the `shipped` dates in the specs' front matter.
   (`covers:` front matter vs. code changes), checked identifiers in
   diagrams, and the "done" rule in CLAUDE.md.
 
-### ✅ Framework / application separation (blocks A–D done 2026-12-19)
+### 🔄 Framework / application separation (blocks A–D done 2026-12-19; E/F in progress)
 
 **Discussed and decided 2026-12-14** (parley topic
 `application-framework-separation`, rounds 1–12; inventory
@@ -90,9 +91,10 @@ project `cyrodracs/photracs/` on the installed framework jar (namespace
 Spring tests); no framework code, frontend code or GraphQL type names
 the application. Guides: `dev/framework-vs-app.md` ("How an application
 plugs in"), `dev/testing.md`, `admin/setup.md` ("Setting up from
-scratch"). **Later, not scheduled:** the playground topic (backlog under
-"Open" below), then block E (repo split) and block F (docs split) with or
-after it (SP1); nothing of A–D waits for them.
+scratch"). **Blocks E (repo split) and F (docs split) now, before the
+playground** (FS, 2026-12-19, superseding the timing of SP1): decisions and
+phase list under "Blocks E and F" below. **Later, not scheduled:** the
+playground topic (backlog under "Open" below).
 
 Where things are coupled today (inventory, 2026-12-14): the enum
 `DataFormEntityType` names the camera classes (about 20 files, the
@@ -244,6 +246,8 @@ parley `review-6-*.md`): list of 17 phases for A–F, 73–101 h,
   building and testing on its own). Blocks E (repo split) and F (docs
   split) are not done now; they come with or after the playground topic,
   which is not specified yet. Testing on its own is limited by FT.
+  *Timing superseded by FS (2026-12-19):* E and F come now, the
+  playground later.
 - **QF1** — at the later repo split (E/F) there are three repos on each
   side: framework `cyrodracs`, `cyrodracs_frontend` (becomes a Flutter
   library: lists, forms, tables, config editor) and `cyrodracs_docs`;
@@ -252,6 +256,9 @@ parley `review-6-*.md`): list of 17 phases for A–F, 73–101 h,
   backend address, later app-only screens) and `photracs_docs`.
   `photracs_tests_ui` is archived, never deleted. Until then the four
   repos of today stay; nothing of this happens in blocks A–D.
+  *Superseded in part by EL (2026-12-19):* four photracs repos;
+  `photracs_tests_ui` stays with the UI tests and the snapshot DB and is
+  not archived.
 
 - **Review 7** (2026-12-18, final; parley `review-7-cold.md`,
   `review-7-blockA.md`, `review-7-ledger.md`): go, no design change. The
@@ -326,10 +333,79 @@ parley `review-6-*.md`): list of 17 phases for A–F, 73–101 h,
     framework project; then "testing on its own" (SP1) holds in full.
   - *Afterwards* blocks E (repo split, S7) and F (docs split, S8) as
     planned in reviews 6–7, re-checked against the then current code.
-- `cyrodracs_db/backup.sh` is not versioned in any repo (the folder is
-  not a git repo), but `photracs/dev-app.sh start` needs it; the setup
-  guide says to copy it from an existing installation. Whether it moves
-  into a repo (e.g. `photracs/tools/`) is open (found in S4c2).
+    *Superseded by FS (2026-12-19):* E and F come before the playground;
+    after the split the playground backlog applies to the `cyrodracs`
+    and `photracs` repos.
+- ~~`cyrodracs_db/backup.sh` is not versioned in any repo~~ — decided by
+  BS (2026-12-19) and done in E0: the script is versioned as
+  `photracs/tools/backup.sh`; `cyrodracs_db/backup.sh` is a pointer.
+- **Backend releases** (ED, 2026-12-19): releasing the framework backend
+  through a package host (a Maven repository) is a later topic; until
+  then photracs builds on the locally installed framework jar
+  (`photracs/tools/ensure-framework.sh`). Only the frontend library gets
+  released versions now (git tags, ED).
+
+**Blocks E and F: decisions of 2026-12-19** (parley
+`application-framework-separation`, rounds 32–53; plan `plan-ef.md`
+revision 3 after the cold review `review-ef.md` and rubber duck 2
+`review-ef2.md`):
+
+- **FS** — finish the separation now: block E (repo split) and block F
+  (docs split) before the playground, which stays its own later topic;
+  the 41 framework Spring test classes stay in photracs until then
+  (D1, FT). Supersedes the timing of SP1.
+- **BS** — `backup.sh` moves from the unversioned `cyrodracs_db/` into
+  the app's tools (`cyrodracs/photracs/tools/backup.sh`, with the app
+  into the `photracs` repo in E1); `dev-app.sh` calls it there;
+  `cyrodracs_db/backup.sh` stays as a pointer. Its `--prune` deletes only
+  the script's own `<db>_YYYYMMDD_HHMMSS.db` backups, never the runner's
+  `_pre_` backups.
+- **EL** (changes QF1) — seven repos: framework `cyrodracs`,
+  `cyrodracs_frontend` (Flutter library), `cyrodracs_docs`; four photracs
+  repos: `photracs` (app backend, A scripts, tools, the framework's Spring
+  tests), `photracs_frontend` (thin runnable app on the library),
+  `photracs_tests_ui` (stays: UI tests, snapshot DB, `run.sh`, testkit;
+  not archived) and `photracs_docs`. `cyrodracs_db/` stays, no repo.
+- **EV** — the three new repos are public on GitHub, like the others.
+- **EH** — no history rewrite: each new repo starts with an import
+  commit (by `git archive`) that names the source commits; its README
+  points to the old repo, commit and paths.
+- **ED** — the app takes the frontend library as a committed git
+  dependency on a released library tag (`v0.1.0` first); for local work
+  an ignored `pubspec_overrides.yaml` points to `../cyrodracs_frontend`;
+  the app's `pubspec.lock` is ignored and derived from the library's
+  lock; the gate checks with a release check that the app builds against
+  the tag alone. Backend releases: later topic (Open).
+- **EF** — `photracs_docs` gets the app specs (`lenses.md`,
+  `domainEntities.md`), the `domain-entities` diagram and one guide page
+  "Running photracs"; the framework guides keep photracs as their
+  example (GE); `specifications.md` stays the one roadmap.
+- **EN** — the photracs app shows "photracs" before the backend answers
+  (fallback name), and as web title and manifest name; the backend's
+  `cyrodracs.app.name` still wins (QF2).
+- **PA** — plan approved; **IM** — one chain E0 → F4, each phase commits
+  locally when all its checks are green, no push; publishing (P) only on
+  the user's explicit word afterwards.
+
+**Phases E/F** (`plan-ef.md` section 8; each phase: `gate.sh start`,
+`gate.sh full --strict` at the end, local commits code first and docs
+last, an undo to its start record):
+
+| Phase | Content | After |
+|---|---|---|
+| E0 | Start record R0; `backup.sh` into the app tools (BS); this record | – |
+| E1 | New local repo `photracs`: pure import of `cyrodracs/photracs/` (`git archive`), own Maven wrapper, `.gitignore`, README with History | E0 |
+| E2 | photracs rewired to its own place (ensure-framework, migrations wrapper, tests, `dev-app.sh` with a combined cyrodracs + photracs build key); `photracs_tests_ui/run.sh` on `../photracs` | E1 |
+| E3 | Gate split (R5-Q5): full gate in `photracs/tools/gate.sh`, small framework gate in `cyrodracs` | E2 |
+| E4 | Switch: `photracs/` removed from `cyrodracs`; framework texts; docs tools on the new roots | E3 |
+| E5a | Frontend split: `cyrodracs_frontend` becomes a library (`runCyrodracsApp`, version 0.1.0), new `photracs_frontend`; tag `v0.1.0` after the UI run | E4 |
+| E5b | Frontend gate checks (release check against the tag), how-to "Release a framework frontend version" | E5a |
+| E6 | Guides and texts after the split, setting up from scratch with seven repos | E5b |
+| F1 | New local repo `photracs_docs` on the sibling's tools | E6 |
+| F2 | Union spec index, cross-site links, `check_refs` over both sites and all code repos | F1 |
+| F3 | `lenses.md`, `domainEntities.md`, `domain-entities.puml` move to `photracs_docs` | F2 |
+| F4 | Guide page "Running photracs"; fresh-clone proof of all seven repos | E5b, F3 |
+| P | Publish: library + tag, the three new repos (public), then the rest; only on the user's word | F4 |
 
 **Phases** (final list for blocks A–D, 2026-12-18: the review-6 list
 with every review-7 finding and the decisions L1–L3, T1, PL, J, EK, FT,
@@ -1018,6 +1094,34 @@ verified. `gate.sh full --strict` (from `/tmp`): backend 461 (root 66 +
 photracs 395), flutter 101, importer 38, UI 174, all 0 failed, 0 skipped;
 UI `backend.log` "up to date (68 scripts)". Screenshots: parley
 `work/shots/S4c2/` (the four changed doc sections).
+
+**E0 — Done 2026-12-19.** Start record E0 = rollback point R0 (parley
+`start-records.md`: cyrodracs `1f03421`, cyrodracs_frontend `e326686`,
+cyrodracs_docs `e141867`, photracs_tests_ui `3a0ec8a`, all clean; dev DB and
+snapshot sha256). BS: the original `cyrodracs_db/backup.sh` committed
+verbatim as `cyrodracs/photracs/tools/backup.sh` (first commit of E0, the
+undo source), then edited: `# side: app`, the workspace locator
+(`$CYRODRACS_WORKSPACE`, else walk up to `cyrodracs_db/`), `DB_DIR` =
+`<workspace>/cyrodracs_db`, and `--prune` selects only
+`^<db>_[0-9]{8}_[0-9]{6}\.db$` (review-ef I1/M12), so the runner's `_pre_`
+backups and renamed backups are never pruned. `dev-app.sh start` calls
+`$APP/tools/backup.sh`. `cyrodracs_db/backup.sh` (no repo) is now a pointer
+that runs the first existing of `<workspace>/photracs/tools/backup.sh` and
+`<workspace>/cyrodracs/photracs/tools/backup.sh` with all arguments, so it
+survives E4 (review-ef2 I2). Prune trial on a scratch copy of the 170
+backups: `--prune 1` kept all 56 `appConfig_*_pre_*` (113 `_pre_` in all) and
+the renamed ones, removed only older timestamped copies. Docs:
+`admin/setup.md` (parts table, setting up from scratch: `cyrodracs_db/`
+needs no script any more, start step 2, "Backup and restore" with the prune
+rule and the pointer, photracs tools; covers `photracs/tools/backup.sh`),
+`admin/howtos.md` (backup hint) re-read and verified; workspace and backend
+`CLAUDE.md`. Spec: roadmap item 6, this section's status, SP1/QF1 marked
+superseded in part (FS, EL), decisions FS, BS, EL, EV, EH, ED, EF, EN, PA,
+IM, the E/F phase list, the backup open item closed and the open item on
+backend releases. `dev-app.sh start` made a backup and served (backend
+answers, web 200), then stopped; dev DB and snapshot sha256 unchanged.
+`gate.sh full --strict` (from `/tmp`): backend 461, flutter 101, importer 38,
+UI 174, all 0 failed, 0 skipped; docs 0 STALE.
 
 ### ✅ UI tests (Playwright for Java)
 
