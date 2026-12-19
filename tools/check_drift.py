@@ -18,6 +18,12 @@ commit per repo it was last checked against (`verified`). This script:
   python3 tools/check_drift.py --strict        # also fail on STALE pages
   python3 tools/check_drift.py --verified PAGE  # set PAGE's verified to HEAD
   python3 tools/check_drift.py --moved [PAGE …]  # follow pure moves (below)
+  python3 tools/check_drift.py --site DOCS_DIR [--strict | --verified PAGE]
+
+--site (repo split F4): check the guide pages of another docs site on these
+tools, e.g. ../photracs_docs/docs (its build.sh check / verified). Pages and
+`verified` work as here; the MISSING explanations and the HINT list of
+undocumented code belong to the framework site and are left out.
 
 --moved (separation decision R5-Q3): for every covered file or folder that no
 longer exists, git's rename detection between the page's verified commit and
@@ -51,6 +57,7 @@ import frontmatter  # noqa: E402
 import codefacts  # noqa: E402
 
 DOCS = ROOT / "docs"
+OWN_SITE = True  # False under --site: another docs site on these tools
 WORKSPACE = codefacts.find_workspace(ROOT)  # $CYRODRACS_WORKSPACE, else walk up to cyrodracs_db/
 
 # Diagram words that are not code names.
@@ -480,13 +487,20 @@ def moved_main(args: list[str]) -> int:
 
 
 def main() -> int:
+    global DOCS, OWN_SITE
+    if sys.argv[1:2] == ["--site"]:
+        if len(sys.argv) < 3 or not (Path(sys.argv[2]) / "conf.py").is_file():
+            print("check_drift.py: --site needs a docs folder with conf.py", file=sys.stderr)
+            return 2
+        DOCS, OWN_SITE = Path(sys.argv[2]).resolve(), False
+        del sys.argv[1:3]
     if len(sys.argv) == 3 and sys.argv[1] == "--verified":
         return set_verified(sys.argv[2])
     if sys.argv[1:2] == ["--moved"]:
         return moved_main(sys.argv[2:])
     strict = sys.argv[1:] == ["--strict"]
     if sys.argv[1:] and not strict:
-        print("usage: check_drift.py [--strict | --verified PAGE | --moved [PAGE ...]]", file=sys.stderr)
+        print("usage: check_drift.py [--site DOCS_DIR] [--strict | --verified PAGE | --moved [PAGE ...]]", file=sys.stderr)
         return 2
     errors, stale, n = missing_sources(), [], 0
     for page in guide_pages():
@@ -494,8 +508,8 @@ def main() -> int:
         errors += e
         stale += s
         n += 1
-    print(f"drift: {n} guide pages checked")
-    missing = missing_descriptions()
+    print(f"drift: {n} guide pages checked{'' if OWN_SITE else f' ({DOCS.parent.name})'}")
+    missing = missing_descriptions() if OWN_SITE else []
     if missing:
         print(f"  MISSING explanation in reference/descriptions.yaml: {', '.join(missing)}")
     for s in stale:
@@ -504,7 +518,7 @@ def main() -> int:
         for i, line in enumerate(page.read_text(encoding="utf-8").splitlines(), 1):
             if line.strip().startswith("```{known-issue}"):
                 print(f"  KNOWN-ISSUE {page.relative_to(DOCS)}:{i} (delete when the bug is fixed)")
-    hints = undocumented()
+    hints = undocumented() if OWN_SITE else []
     if hints:
         print(f"  HINT {len(hints)} source file(s) no guide page covers or names "
               f"(new code to document?):")

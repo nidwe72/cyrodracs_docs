@@ -37,10 +37,10 @@ covers:
     - test/smoke_test.dart
     - tools/prepare-build.sh
 verified:
-  cyrodracs: 4884962
+  cyrodracs: d23b010
   cyrodracs_frontend: 18c5cff
   photracs_tests_ui: d96fb83
-  photracs: ddecafd
+  photracs: fae9db1
   photracs_frontend: 13f2b2b
 ---
 
@@ -200,8 +200,9 @@ The full gate's steps:
    `cyrodracs_docs/docs/reference/_generated/schema.graphqls`; otherwise run
    `cyrodracs_docs/build.sh schema`.
 10. **Docs:** `cyrodracs_docs/build.sh build` and `check`, and
-    `photracs_docs/build.sh build` (the photo app's docs site, built with the
-    tools of `cyrodracs_docs`). The check resolves every spec reference in
+    `photracs_docs/build.sh build` and `check` (the photo app's docs site,
+    built and checked with the tools of `cyrodracs_docs`; its check runs the
+    drift check over that site's own guide pages too). The check resolves every spec reference in
     the specs of both sites and in the code of all repos (`.java`, `.dart`,
     `.py`, `.sh`, …), but never in the migration scripts or the importer's
     export data, which may not be edited.

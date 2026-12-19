@@ -72,6 +72,9 @@ Run `build` and `check` after every spec change. Both must pass.
   covered file is gone, a verified commit is unknown, or a class/method name
   in the page's diagrams does not occur in its covered files; lists as
   STALE every page whose covered files changed since `verified`.
+  `check_drift.py --site <docs folder>` does the same for another site on
+  these tools (`../photracs_docs/build.sh check` and `verified`, repo
+  split F4), without the MISSING and HINT lists of this site.
 - **Done rule:** when code changes, run `./build.sh check`. For every STALE
   page: re-read the changed code, update the page (text and diagram) if the
   behaviour changed, then `./build.sh verified <page>`. A page is never

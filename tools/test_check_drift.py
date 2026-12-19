@@ -311,5 +311,73 @@ class CrossRepoMoveTest(unittest.TestCase):
         self.assertIn("no move found", "\n".join(report))
 
 
+class SiteTest(unittest.TestCase):
+    """--site (repo split F4): the guide pages of another docs site."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.ws = Path(self.tmp.name)
+        self.repo = self.ws / "photracs"
+        self.repo.mkdir()
+        self.git("init", "-q", "-b", "main")
+        self.git("config", "user.email", "t@example.invalid")
+        self.git("config", "user.name", "t")
+        (self.repo / "dev-app.sh").write_text("#!/bin/sh\necho start\n")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "start")
+        self.sha = self.git("rev-parse", "--short", "HEAD")
+        self.docs = self.ws / "photracs_docs" / "docs"
+        (self.docs / "specs").mkdir(parents=True)
+        (self.docs / "conf.py").write_text("")
+        (self.docs / "index.md").write_text("# Start\n")
+        self.page = self.docs / "running.md"
+        self.page.write_text(f"---\ncovers:\n  photracs:\n    - dev-app.sh\n"
+                             f"verified:\n  photracs: {self.sha}\n---\n\n# Running\n")
+        self._saved = (check_drift.WORKSPACE, check_drift.DOCS, check_drift.OWN_SITE,
+                       check_drift.SOURCES, sys.argv)
+        check_drift.WORKSPACE, check_drift.SOURCES = self.ws, {}
+
+    def tearDown(self):
+        (check_drift.WORKSPACE, check_drift.DOCS, check_drift.OWN_SITE,
+         check_drift.SOURCES, sys.argv) = self._saved
+        self.tmp.cleanup()
+
+    def git(self, *args: str) -> str:
+        return subprocess.run(["git", "-C", str(self.repo), *args], check=True,
+                              capture_output=True, text=True).stdout.strip()
+
+    def main(self, *args: str) -> int:
+        sys.argv = ["check_drift.py", "--site", str(self.docs), *args]
+        check_drift.DOCS, check_drift.OWN_SITE = self._saved[1], True
+        with open("/dev/null", "w") as null:
+            old, sys.stdout = sys.stdout, null
+            try:
+                return check_drift.main()
+            finally:
+                sys.stdout = old
+
+    def test_unchanged_page_passes_strict(self):
+        self.assertEqual(self.main("--strict"), 0)
+        self.assertFalse(check_drift.OWN_SITE)
+        self.assertEqual(check_drift.DOCS, self.docs.resolve())
+
+    def test_changed_code_is_stale_and_fails_strict_until_verified(self):
+        (self.repo / "dev-app.sh").write_text("#!/bin/sh\necho start twice\n")
+        self.git("commit", "-q", "-am", "change")
+        self.assertEqual(self.main(), 0)
+        self.assertEqual(self.main("--strict"), 1)
+        self.assertEqual(self.main("--verified", "running"), 0)
+        self.assertIn(f"photracs: {self.git('rev-parse', '--short', 'HEAD')}", self.page.read_text())
+        self.assertEqual(self.main("--strict"), 0)
+
+    def test_missing_covered_file_fails(self):
+        self.page.write_text(self.page.read_text().replace("dev-app.sh", "gone.sh"))
+        self.assertEqual(self.main(), 1)
+
+    def test_folder_without_conf_py_is_refused(self):
+        (self.docs / "conf.py").unlink()
+        self.assertEqual(self.main(), 2)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

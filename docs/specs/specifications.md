@@ -44,7 +44,7 @@ Generated from the `shipped` dates in the specs' front matter.
    **blocks A–D done 2026-12-19**; the repo split E and the docs split F
    come now, before the playground (FS, 2026-12-19; plan approved PA,
    phases E0–E6, F1–F4, then publishing P on the user's word; **E0–E6,
-   F1–F3 done 2026-12-19**); the playground is a later topic, not scheduled)
+   F1–F4 done 2026-12-19, local; P waits for the user's word**); the playground is a later topic, not scheduled)
 7. Lens model update (added 2026-12-15, after CW51A): the lens domain
    model aligned with the terms of the lens data-gathering project
    (family, line/series, variant, adapter systems, milestone and dating
@@ -71,7 +71,7 @@ Generated from the `shipped` dates in the specs' front matter.
   (`covers:` front matter vs. code changes), checked identifiers in
   diagrams, and the "done" rule in CLAUDE.md.
 
-### 🔄 Framework / application separation (blocks A–D done 2026-12-19; E/F in progress)
+### 🔄 Framework / application separation (blocks A–D done 2026-12-19; E/F done locally 2026-12-19, publishing P open)
 
 **Discussed and decided 2026-12-14** (parley topic
 `application-framework-separation`, rounds 1–12; inventory
@@ -1462,6 +1462,47 @@ intent); workspace `CLAUDE.md` and memory (copy first in
 check_refs OK, 19 specs (cyrodracs_docs 17, photracs_docs 2), 560 IDs, 458
 code files; both sites build; docs `check --strict` 0 STALE;
 `photracs/tools/gate.sh full --strict` (from `/tmp`, before the commits): backend 461, flutter 102, webapp 1, importer 38, UI 174, all 0 failed, 0 skipped; release check green; both docs builds and `check --strict` green. Dev DB and snapshot sha256 unchanged.
+
+**F4 — Done 2026-12-19.** The last phase of E/F: the photracs guide page and
+the fresh-clone proof. Start record F4 (cyrodracs `d23b010`,
+cyrodracs_frontend `18c5cff`, cyrodracs_docs `5d9f1f2`, photracs_tests_ui
+`d96fb83`, photracs `cf768c1`, photracs_frontend `13f2b2b`, photracs_docs
+`8033e02`, all clean). photracs_docs got its first guide page
+`docs/running.md`, "Running photracs" (EF = A): `dev-app.sh`, the frontend
+version rule (tag ref, override, derived lock, release), the gate and
+`run.sh`, migrations, `config-diff.sh`, backups, the lens importer and the
+docs site; it points to the framework guides for details (GE). Drift per
+site (plan-ef section 6), so the page is checked like the framework's:
+`tools/check_drift.py --site <docs folder>` checks another site's guide
+pages (without this site's MISSING and HINT lists), `photracs_docs/build.sh
+check [--strict]` runs it after check_refs and `build.sh verified PAGE`
+stamps a page; 4 new tests in `tools/test_check_drift.py`. photracs
+(`fae9db1`): the full gate's step 10 also runs `photracs_docs/build.sh check`
+(strict in full). Guides: `dev/testing.md` step 10 updated;
+`dev/framework-vs-app.md`, `dev/howtos.md` re-read (gate behaviour
+unchanged for them) and verified with it. **Fresh-clone proof** in a
+scratch workspace: local clones of all seven repos (tag `v0.1.0` came along,
+on the library HEAD), a copy of `cyrodracs_db` (the two databases and the
+pointer `backup.sh`, without the 1 GB of backups),
+`CYRODRACS_WORKSPACE` and a scratch `PUB_CACHE`; the uncommitted docs edits
+of this phase applied on top. `cyrodracs_docs/build.sh setup` (network),
+`pubspec_overrides.yaml` written by hand before any script (kept unchanged
+by `prepare-build.sh`); `cyrodracs ./mvnw verify` alone, `photracs`
+`tools/ensure-framework.sh` + `./mvnw verify` (461 tests together, 0 failed;
+1 skip = `SchemaSnapshotTest` without a snapshot path, as by hand), library
+and app `flutter test`, the release check against the cloned library (app
+working tree, `file://`, tag lock, offline: pub get, analyze, test green;
+70 shared packages, 0 differ), library equal to the tag,
+`photracs_tests_ui/run.sh` 174 passed, 0 failed; both docs sites `build`
+and `check --strict`, `build.sh test` 46. No `dev-app.sh` and no bare
+`java -jar` there; the framework jar was installed into `~/.m2` from the
+clone (same commit `d23b010`). Checks: `build.sh test` 46 passed (4 new);
+check_refs OK, 19 specs, 560 IDs, 458 code files; both sites build and
+`check --strict` 0 STALE; `photracs/tools/gate.sh full --strict` (from
+`/tmp`): backend 461, flutter 102, webapp 1, importer 38, UI 174, all 0
+failed, 0 skipped; release check green; library equal to the tag. Dev DB,
+bootstrap DB and snapshot sha256 unchanged. Next: publishing P, only on the
+user's word.
 
 ### ✅ UI tests (Playwright for Java)
 
