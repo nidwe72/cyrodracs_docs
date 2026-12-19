@@ -31,9 +31,9 @@ covers:
     - testkit/src/main/java/cyrodracs/testkit
     - suite/src/test/java/photracs/tests/ui
 verified:
-  cyrodracs: 1f03421
+  cyrodracs: cb07760
   cyrodracs_frontend: e326686
-  photracs_tests_ui: 3a0ec8a
+  photracs_tests_ui: 39dc48b
 ---
 
 # Testing
@@ -45,50 +45,53 @@ tested through the browser.
 | Layer | Where | Run | Tests |
 |---|---|---|---|
 | Backend, framework | `cyrodracs/src/test` | `cd cyrodracs && ./mvnw test` | unit tests of the framework: no Spring context, no database, nothing outside the repo root |
-| Backend, with the application | `cyrodracs/photracs/src/test` | `cyrodracs/photracs/tools/ensure-framework.sh`, then `cd cyrodracs/photracs && ../mvnw test` | configuration, schema, queries and mutations, expressions, migrations, against a copy of the UI-test snapshot (Spring tests of the framework and the photo app's own tests) |
+| Backend, with the application | `photracs/src/test` | `photracs/tools/ensure-framework.sh`, then `cd photracs && ./mvnw test` | configuration, schema, queries and mutations, expressions, migrations, against a copy of the UI-test snapshot (Spring tests of the framework and the photo app's own tests) |
 | Frontend | `cyrodracs_frontend/test` | `cd cyrodracs_frontend && flutter test` | Dart logic and widgets without a backend, e.g. how the configuration response is parsed, how each form field type behaves |
 | UI | `photracs_tests_ui` | `photracs_tests_ui/run.sh` | the core functions of the photo app, clicked through in a real browser |
 
 The design and its decisions are in the spec `testing.md`. One command
 runs all of them together with the data and docs checks: the gate (below).
 
-The backend has two Maven projects in the `cyrodracs` repo: the framework
-at the repo root (a library jar) and the photo app `cyrodracs/photracs/`, a
-project of its own that uses the framework as the jar installed in the
-local Maven repository (`~/.m2`), not its sources. The framework's own
+The backend has two Maven projects in two repos side by side in the
+workspace: the framework `cyrodracs` (a library jar) and the photo app
+`photracs`, which uses the framework as the jar installed in the local
+Maven repository (`~/.m2`), not its sources. (Until the repo split is
+finished, an old copy of the photo app is still in `cyrodracs/photracs/`;
+the gate below still tests that copy.) The framework's own
 tests are only unit tests. Every test that needs a Spring context or the
 snapshot lives in `photracs/src/test`, framework tests included (they keep
 their packages, such as `sciens.cyrodracs.appconfig`): today the framework's
 Spring tests run on the photo app's data, until a separate small test
 application exists. So after a framework change, install the framework
-first: `photracs/tools/ensure-framework.sh` runs `./mvnw install
--DskipTests` at the repo root, but only when the code outside `photracs/`
-changed since its last install (key in `photracs/.cache/framework.key`);
-the gate, `run.sh` and `photracs/dev-app.sh` call it themselves.
+first: `photracs/tools/ensure-framework.sh` finds the `cyrodracs` repo in
+the workspace and runs `./mvnw install -DskipTests` there, but only when
+that repo changed since its last install (key: its commit, uncommitted
+changes and new files, stored in `photracs/.cache/framework.key`); the
+gate, `run.sh` and `photracs/dev-app.sh` call it themselves.
 
 ## Build order and running the backend tests by hand
 
 The framework is built first, the photo app second:
 
 ```bash
-cd cyrodracs && ./mvnw install    # framework: unit tests, jar into ~/.m2
-cd photracs && ../mvnw verify     # photo app on that jar: tests, then its jar
+cd cyrodracs && ./mvnw install      # framework: unit tests, jar into ~/.m2
+cd ../photracs && ./mvnw verify     # photo app on that jar: tests, then its jar
 ```
 
 `./mvnw test` at the repo root runs only the framework's unit tests; they
 need neither the photo app nor the snapshot. The Spring tests of the
 framework (configuration, queries, mutations, expressions, migrations) run
-only in `cyrodracs/photracs`, because they need the photo app's entities and
+only in `photracs`, because they need the photo app's entities and
 data. That stays so until the framework gets a small test application of
 its own (the playground, planned after the separation). Nothing gets lost
 on the way: the gate (below) always runs both projects, adds their counts
 up, and also runs the frontend, importer, UI and docs checks, so every
 change is tested against all of them.
 
-During the work, `cyrodracs/photracs/tools/ensure-framework.sh && (cd
-cyrodracs/photracs && ../mvnw test)` is enough for the Spring tests: the
-install is skipped when the framework did not change. A single test class:
-`../mvnw test -Dtest=EditabilityTest` in `cyrodracs/photracs` (framework
+During the work, `photracs/tools/ensure-framework.sh && (cd photracs &&
+./mvnw test)` is enough for the Spring tests: the install is skipped when
+the framework did not change. A single test class:
+`./mvnw test -Dtest=EditabilityTest` in `photracs` (framework
 unit test: `./mvnw test -Dtest=FrameworkBoundaryTest` at the root).
 
 ## The gate
@@ -110,7 +113,7 @@ cyrodracs/tools/gate.sh start <name>    # at the start of a piece of work
    `target/classes` (started with `spring-boot:run`), the gate refuses:
    its own build would change the classes under the running backend. A
    backend started from a jar is fine, so the gate runs while
-   `cyrodracs/photracs/dev-app.sh` serves the application. The gate finds it by the port, not
+   `photracs/dev-app.sh` serves the application. The gate finds it by the port, not
    by the process name.
 2. **Backend tests**: the framework's unit tests (`./mvnw test` at the repo
    root; this run also writes the GraphQL schema to a scratch file, step 9),
@@ -150,7 +153,8 @@ tests, and as many skipped tests as in the newest start record.
 
 **`start <name>`** appends a start record to
 `parley/projects/cyrodracs/application-framework-separation/start-records.md`
-(next to the workspace): the commit of each of the four repos and whether
+(next to the workspace): the commit of each repo (`cyrodracs`,
+`cyrodracs_frontend`, `cyrodracs_docs`, `photracs_tests_ui`, `photracs`) and whether
 it has uncommitted changes, the checksums of both databases, the newest
 file in `cyrodracs_db/backups/`, and the test counts of the last gate run.
 Later gates compare their skipped counts with it, and a database checksum
@@ -252,9 +256,11 @@ failed (build, start, database check).
 
 1. Builds the backend jar and the web app, but only when their code
    changed since the last run. The backend jar is the photo app's
-   (`cyrodracs/photracs/target/photracs-*.jar`), built after
-   `photracs/tools/ensure-framework.sh`; its key covers the whole
-   `cyrodracs` repo, framework and photo app. The web app is built with two settings:
+   (`photracs/target/photracs-*.jar`, built with `./mvnw package` in
+   `photracs` after `photracs/tools/ensure-framework.sh`); its key covers
+   both repos, `cyrodracs` and `photracs` (commit, uncommitted changes and
+   new files of each), so a change to the framework alone rebuilds it too.
+   The web app is built with two settings:
    `--dart-define=E2E=true` and
    `--dart-define=BACKEND_URL=http://localhost:8181`.
 2. Copies the test database `snapshot/photracs.db` into a new temporary
@@ -417,7 +423,7 @@ applies it to the temporary copy before the backend starts; your
 development database never contains it. The file uses ids from 100000
 up, deletes that range first, and looks types up by name.
 
-The backend tests of `cyrodracs/photracs` (`../mvnw test`) work the same way: before any test
+The backend tests of `photracs` (`./mvnw test`) work the same way: before any test
 runs, `TestDatabaseSession` copies the one test database, the UI-test
 snapshot `photracs_tests_ui/snapshot/photracs.db` (found in the workspace
 by the test helper `Workspace`, see "Find the workspace from a script or

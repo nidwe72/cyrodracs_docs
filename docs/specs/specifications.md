@@ -43,7 +43,7 @@ Generated from the `shipped` dates in the specs' front matter.
    final list of 17 phases for blocks A–D after review 7 on 2026-12-18;
    **blocks A–D done 2026-12-19**; the repo split E and the docs split F
    come now, before the playground (FS, 2026-12-19; plan approved PA,
-   phases E0–E6, F1–F4, then publishing P on the user's word; **E0–E1 done
+   phases E0–E6, F1–F4, then publishing P on the user's word; **E0–E2 done
    2026-12-19**); the playground is a later topic, not scheduled)
 7. Lens model update (added 2026-12-15, after CW51A): the lens domain
    model aligned with the terms of the lens data-gathering project
@@ -1139,6 +1139,38 @@ with its own wrapper green. Dev app stopped (stays stopped until E4,
 apart from E2's screenshot); dev DB and snapshot sha256 unchanged.
 `gate.sh full --strict` (from `/tmp`): backend 461, flutter 101, importer 38,
 UI 174, all 0 failed, 0 skipped; docs 0 STALE.
+
+**E2 — Done 2026-12-19.** photracs runs from its own repo. Start record E2
+(cyrodracs `b543dda`, cyrodracs_frontend `e326686`, cyrodracs_docs
+`825172d`, photracs_tests_ui `3a0ec8a`, photracs `c68f80b` appended by hand,
+since the gate's list got photracs only in this phase). photracs:
+`tools/ensure-framework.sh` finds `cyrodracs` by the workspace locator
+(exit 2 if missing) and keys the install over the whole cyrodracs repo
+(HEAD + diff + untracked files); `tools/apply-migrations.sh` calls
+`<workspace>/cyrodracs/tools/apply-migrations.sh` by the locator;
+`dev-app.sh`: `FRAMEWORK=$WS/cyrodracs`, `APP=$WS/photracs`, `./mvnw`, one
+backend key over cyrodracs + photracs (web key unchanged until E5a);
+`MigrationsAppliedTest` reads the A folder and the wrapper in `photracs/`;
+`Workspace` javadoc (seven repos), `WorkspaceTest` fake path, pom comment,
+A-folder README (framework scripts in `cyrodracs/src/main/resources/db/migrations/`),
+README (status). Migration scripts untouched. photracs_tests_ui `run.sh`:
+`# side: app`, `APP_PROJECT=$WS/photracs`, `./mvnw`, the same combined key,
+summary names framework and photracs commits; README. cyrodracs
+`tools/gate.sh`: `REPOS` + `photracs` (review-ef2 M2); the gate's own app
+paths stay on `cyrodracs/photracs` until E3. Checks: `./mvnw verify` in
+photracs 395 passed; importer 38; `apply-migrations.sh --check` 0 pending on
+copies of the dev DB and the snapshot; key trial on scratch clones: a
+framework-only edit changes the backend key of `dev-app.sh` and `run.sh`
+(and the framework install key), an app-only edit only the backend key.
+`photracs/dev-app.sh start` built and served from the photracs repo
+(`photracs/.cache/dev-backend.jar`): lenses list 14049 total = rows of
+`camera_lens`; then stopped (screenshots parley `work/shots/E2/`). Dev DB and
+snapshot sha256 unchanged. Docs: `dev/testing.md` (two repos, ensure-framework
+key, build order, by-hand commands, `run.sh` backend and key, start record
+repos) and `admin/setup.md` (build step, start, "Starting", "Stopping")
+re-read, updated, verified. `gate.sh full --strict` (from `/tmp`):
+backend 461, flutter 101, importer 38, UI 174 (built from photracs `76570df`
+by the new `run.sh`), all 0 failed, 0 skipped; docs 0 STALE.
 
 ### ✅ UI tests (Playwright for Java)
 

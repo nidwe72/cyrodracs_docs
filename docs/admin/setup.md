@@ -21,7 +21,7 @@ covers:
     - lib/graphql_client.dart
     - lib/home_page.dart
 verified:
-  cyrodracs: b543dda
+  cyrodracs: cb07760
   cyrodracs_frontend: e326686
 ---
 
@@ -111,15 +111,15 @@ test run the browsers of Playwright; all need internet once.
    on the installed framework jar:
 
    ```bash
-   cd cyrodracs && ./mvnw install    # framework: unit tests, jar into ~/.m2
-   cd photracs && ../mvnw verify     # photo app: tests, then its jar
+   cd cyrodracs && ./mvnw install      # framework: unit tests, jar into ~/.m2
+   cd ../photracs && ./mvnw verify     # photo app (its own repo): tests, then its jar
    ```
 
 5. **Run the UI tests** once to check the whole chain (backend jar, web
    app, browser): `photracs_tests_ui/run.sh` (see {doc}`/dev/testing`). They
    run on their own copy of the snapshot and their own ports.
 
-6. **Start the application:** `cyrodracs/photracs/dev-app.sh start`, then
+6. **Start the application:** `photracs/dev-app.sh start`, then
    open `http://localhost:8383` (see [Starting](#starting)).
 
 7. Optional, for the documentation: `cyrodracs_docs/build.sh setup` once,
@@ -236,9 +236,9 @@ database structure goes into both.
 One command starts the whole application for daily work:
 
 ```bash
-cyrodracs/photracs/dev-app.sh start     # backend on port 8090, web app on port 8383
-cyrodracs/photracs/dev-app.sh status    # what runs on 8090 and 8383; does the backend answer?
-cyrodracs/photracs/dev-app.sh stop      # stop both
+photracs/dev-app.sh start     # backend on port 8090, web app on port 8383
+photracs/dev-app.sh status    # what runs on 8090 and 8383; does the backend answer?
+photracs/dev-app.sh stop      # stop both
 ```
 
 Then open `http://localhost:8383` in the browser. `start` does, in order:
@@ -248,13 +248,15 @@ Then open `http://localhost:8383` in the browser. `start` does, in order:
    stops if that fails;
 3. builds the backend jar and the web app, each only when its code changed
    since the last build (otherwise a start takes a few seconds). For the
-   backend that means: install the framework jar when the framework changed
-   (`photracs/tools/ensure-framework.sh`), then build the photracs jar. The
-   web app is built with `BACKEND_URL=http://localhost:8090` into
-   `cyrodracs/photracs/.cache/dev-web`;
+   backend that means: install the framework jar from the `cyrodracs` repo
+   when the framework changed (`photracs/tools/ensure-framework.sh`), then
+   build the photracs jar (`./mvnw package` in `photracs`) when either repo,
+   `cyrodracs` or `photracs`, changed: the jar holds both. The web app is
+   built from `cyrodracs_frontend` with `BACKEND_URL=http://localhost:8090`
+   into `photracs/.cache/dev-web`;
 4. runs the backend from its own copy of the jar,
-   `cyrodracs/photracs/.cache/dev-backend.jar`, on port 8090, logging to
-   `cyrodracs/photracs/backend.log`. Tests and builds (the backend tests, the
+   `photracs/.cache/dev-backend.jar`, on port 8090, logging to
+   `photracs/backend.log`. Tests and builds (the backend tests, the
    UI tests, `tools/gate.sh`) rebuild the `target/` folders but never this
    copy, so they can run while the application runs;
 5. waits until the backend answers a GraphQL request on
@@ -289,7 +291,7 @@ opened before a configuration change shows the notice
 
 ## Stopping
 
-`cyrodracs/photracs/dev-app.sh stop` stops the backend and the web server. Data is written to the database as soon as it is saved,
+`photracs/dev-app.sh stop` stops the backend and the web server. Data is written to the database as soon as it is saved,
 so nothing is lost when stopping.
 
 ## Backup and restore
