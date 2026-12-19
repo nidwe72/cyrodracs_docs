@@ -126,7 +126,7 @@ test run the browsers of Playwright; all need internet once.
    then `build.sh build` or `serve`.
 
 All checks at once (backend, frontend, importer, migrations, UI tests,
-docs): `cyrodracs/tools/gate.sh full` (see {doc}`/dev/testing`, "The
+docs): `photracs/tools/gate.sh full` (see {doc}`/dev/testing`, "The
 gate").
 
 ## The databases

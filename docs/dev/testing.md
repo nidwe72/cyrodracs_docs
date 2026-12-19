@@ -31,7 +31,7 @@ covers:
     - testkit/src/main/java/cyrodracs/testkit
     - suite/src/test/java/photracs/tests/ui
 verified:
-  cyrodracs: cb07760
+  cyrodracs: 56f1210
   cyrodracs_frontend: e326686
   photracs_tests_ui: 39dc48b
 ---
@@ -57,7 +57,7 @@ workspace: the framework `cyrodracs` (a library jar) and the photo app
 `photracs`, which uses the framework as the jar installed in the local
 Maven repository (`~/.m2`), not its sources. (Until the repo split is
 finished, an old copy of the photo app is still in `cyrodracs/photracs/`;
-the gate below still tests that copy.) The framework's own
+no script uses it any more.) The framework's own
 tests are only unit tests. Every test that needs a Spring context or the
 snapshot lives in `photracs/src/test`, framework tests included (they keep
 their packages, such as `sciens.cyrodracs.appconfig`): today the framework's
@@ -96,16 +96,33 @@ unit test: `./mvnw test -Dtest=FrameworkBoundaryTest` at the root).
 
 ## The gate
 
-`cyrodracs/tools/gate.sh` runs every check a change has to pass, and
-prints one PASS or FAIL line per check and a summary at the end. Exit code
-0 means everything is green, 1 that a check failed, 2 that the gate refused
-to run. The logs of each run are in `cyrodracs/.cache/gate/<run>/`.
+There are two gates. Both print one PASS or FAIL line per check and a
+summary at the end; exit code 0 means everything is green, 1 that a check
+failed, 2 that the gate refused to run (for example because a repo it
+needs is missing).
+
+- **The full gate** `photracs/tools/gate.sh` runs every check a change has
+  to pass: framework and photo app, frontend, importer, databases, UI tests
+  and docs. It lives in the photo app's repo because most of what it checks
+  belongs to the application. Logs of each run are in
+  `photracs/.cache/gate/<run>/`, the test counts in
+  `photracs/.cache/gate.counts`.
+- **The small framework gate** `cyrodracs/tools/gate.sh` checks only what
+  the framework repos hold (section "The small framework gate" below).
 
 ```bash
-cyrodracs/tools/gate.sh fast            # during the work, about 1.5 min
-cyrodracs/tools/gate.sh full --strict   # at the end of a piece of work, before its commits, about 25-30 min
-cyrodracs/tools/gate.sh start <name>    # at the start of a piece of work
+photracs/tools/gate.sh fast            # during the work, about 2 min
+photracs/tools/gate.sh full --strict   # at the end of a piece of work, before its commits, about 25-30 min
+photracs/tools/gate.sh start <name>    # at the start of a piece of work
+cyrodracs/tools/gate.sh fast           # framework only, about 20 s
 ```
+
+The full gate needs five repos side by side in the workspace (`cyrodracs`,
+`cyrodracs_frontend`, `cyrodracs_docs`, `photracs_tests_ui`, `photracs`)
+and refuses to run when one is missing. Its list is written out in the
+script, not searched for.
+
+The full gate's steps:
 
 **`fast`** runs, in this order:
 
@@ -115,16 +132,16 @@ cyrodracs/tools/gate.sh start <name>    # at the start of a piece of work
    backend started from a jar is fine, so the gate runs while
    `photracs/dev-app.sh` serves the application. The gate finds it by the port, not
    by the process name.
-2. **Backend tests**: the framework's unit tests (`./mvnw test` at the repo
-   root; this run also writes the GraphQL schema to a scratch file, step 9),
-   then `photracs/tools/ensure-framework.sh` and the tests of
-   `cyrodracs/photracs` (`../mvnw test`). Both counts are added up; each
-   project must pass at least one test.
+2. **Backend tests**: the framework's unit tests (`./mvnw test` in
+   `cyrodracs`; this run also writes the GraphQL schema to a scratch file,
+   step 9), then `photracs/tools/ensure-framework.sh` and the tests of
+   `photracs` (`./mvnw test`). Both counts are added up; each project must
+   pass at least one test.
 3. **Frontend tests** (`flutter test`), but only when the frontend code
    changed since the last green gate. The gate keys the code like `run.sh`
    does (commit, uncommitted diff, new files) and stores the key in
-   `cyrodracs/.cache/gate.frontend.key`.
-4. **Importer tests** (`cyrodracs/photracs/tools/importer/tests`).
+   `photracs/.cache/gate.frontend.key`.
+4. **Importer tests** (`photracs/tools/importer/tests`).
 5. **No pending migration** in the development database and in the
    snapshot: `photracs/tools/apply-migrations.sh --check` on a copy of each must end with
    `0 pending`. (The script itself exits with 0 even when scripts are
@@ -159,6 +176,31 @@ it has uncommitted changes, the checksums of both databases, the newest
 file in `cyrodracs_db/backups/`, and the test counts of the last gate run.
 Later gates compare their skipped counts with it, and a database checksum
 that changed without a migration shows up.
+
+### The small framework gate
+
+`cyrodracs/tools/gate.sh fast` (or `full`) is for work on the framework
+alone. It runs:
+
+1. `./mvnw verify` in `cyrodracs`: the framework's unit tests and the
+   library jar; the run also writes the GraphQL schema to a scratch file.
+2. That schema must equal
+   `cyrodracs_docs/docs/reference/_generated/schema.graphqls`.
+3. `flutter test` in `cyrodracs_frontend`, when the frontend changed since
+   the last green small gate (`full`: always).
+4. `cyrodracs_docs/build.sh build` and `check` (`--strict` with `--strict`
+   or `full`). The docs check also reads the photo app's repos, so the
+   small gate needs them too.
+
+It keeps its own logs and counts in `cyrodracs/.cache/`. Each suite must
+have 0 failed and more than 0 passed tests, and not more skipped tests than
+the last green small gate. It writes no start records (`start` refers you
+to the full gate). The small gate does not replace the full gate: the
+Spring tests of the framework run only in `photracs`, so a framework
+change is finished only when `photracs/tools/gate.sh full --strict` is
+green.
+
+### Failing loudly
 
 Two things make a check fail instead of passing silently: the docs tools
 (`check_refs.py`, `check_drift.py`) fail when a code folder they should
@@ -521,7 +563,7 @@ Commit the code repos first (backend `cyrodracs`, frontend
 `cyrodracs_frontend`, UI tests `photracs_tests_ui`), the docs last: in
 `cyrodracs_docs` mark the re-checked guide pages with `./build.sh verified
 <page>` after the code commits, so they point at those commits. Then run
-`cyrodracs/tools/gate.sh full --strict` (see "The gate" above) before the
+`photracs/tools/gate.sh full --strict` (see "The gate" above) before the
 docs commit.
 
 A guide page is marked verified only after its code was read again. One

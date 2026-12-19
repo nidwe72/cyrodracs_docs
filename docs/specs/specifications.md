@@ -43,7 +43,7 @@ Generated from the `shipped` dates in the specs' front matter.
    final list of 17 phases for blocks A–D after review 7 on 2026-12-18;
    **blocks A–D done 2026-12-19**; the repo split E and the docs split F
    come now, before the playground (FS, 2026-12-19; plan approved PA,
-   phases E0–E6, F1–F4, then publishing P on the user's word; **E0–E2 done
+   phases E0–E6, F1–F4, then publishing P on the user's word; **E0–E3 done
    2026-12-19**); the playground is a later topic, not scheduled)
 7. Lens model update (added 2026-12-15, after CW51A): the lens domain
    model aligned with the terms of the lens data-gathering project
@@ -1171,6 +1171,36 @@ repos) and `admin/setup.md` (build step, start, "Starting", "Stopping")
 re-read, updated, verified. `gate.sh full --strict` (from `/tmp`):
 backend 461, flutter 101, importer 38, UI 174 (built from photracs `76570df`
 by the new `run.sh`), all 0 failed, 0 skipped; docs 0 STALE.
+
+**E3 — Done 2026-12-19.** Gate split (R5-Q5). Start record E3 (cyrodracs
+`cb07760`, cyrodracs_frontend `e326686`, cyrodracs_docs `cc64c8c`,
+photracs_tests_ui `39dc48b`, photracs `76570df`, all clean; written by the
+old gate, whose list got photracs in E2). New `photracs/tools/gate.sh`
+(`# side: app`) = the full gate, the old script on the new paths:
+framework `<workspace>/cyrodracs`, app `<workspace>/photracs` (`./mvnw`),
+importer, apply-migrations and config-diff from the photracs repo,
+snapshot and UI tests unchanged in `photracs_tests_ui`; explicit required
+repo list of 5 (`cyrodracs`, `cyrodracs_frontend`, `cyrodracs_docs`,
+`photracs_tests_ui`, `photracs`; + `photracs_frontend` in E5a,
++ `photracs_docs` in F1), refusing with exit 2 when one is missing; logs,
+counts and the frontend key in `photracs/.cache/` (counts seeded from the
+old gate's file); `start <phase>` writes the start records as before.
+`cyrodracs/tools/gate.sh` (`# side: framework`) is now the small framework
+gate: `./mvnw verify` at the root with the schema to a scratch file and
+the diff against `docs/reference/_generated/schema.graphqls`, library
+`flutter test` (keyed like before; `full` always), docs `build` and
+`check` (strict with `--strict` or `full`; it needs the app repos for the
+docs check, accepted); counts in `cyrodracs/.cache/gate.counts` (skips may
+not exceed the last green small gate), `start` refers to the full gate.
+Texts: photracs `README.md`, cyrodracs `CLAUDE.md`, workspace `CLAUDE.md`
+(gate commands). Docs: `dev/testing.md` "The gate" (two gates, full gate's
+repo list, paths, new section "The small framework gate", commit order)
+and `admin/setup.md` (gate command) re-read, updated, `dev/testing.md`
+verified; the full gate in photracs is not yet a covered file (guidemeta
+knows the photracs repo from E4). Checks: small gate `full --strict`
+green (framework 66, flutter 101); `photracs/tools/gate.sh full --strict`
+(from `/tmp`): backend 461, flutter 101, importer 38, UI 174, all 0 failed,
+0 skipped; docs 0 STALE. Dev DB and snapshot sha256 unchanged.
 
 ### ✅ UI tests (Playwright for Java)
 
