@@ -41,23 +41,30 @@ covers:
     - lib/app_config_editor/app_config_detail_panel.dart
     - lib/app_config_editor/app_config_service.dart
     - lib/app_config_editor/expression_editor_dialog.dart
+    - pubspec.yaml
   photracs:
     - tools/apply-migrations.sh
     - tools/config-diff.sh
+    - tools/gate.sh
     - src/main/java/photracs/model/CameraLensMount.java
     - src/main/java/photracs/model/CameraLensMountRepository.java
     - src/test/java/sciens/cyrodracs/graphql/FrontendOperationsTest.java
+  photracs_frontend:
+    - pubspec.yaml
+    - tools/prepare-build.sh
 verified:
   cyrodracs: 4884962
   cyrodracs_frontend: 18c5cff
-  photracs: 0d1cc47
+  photracs: 44555e9
+  photracs_frontend: 13f2b2b
 ---
 
 # How-to guides
 
 Recipes for extending the framework: a new domain entity, a new form element
 type, a new configuration field, a new GraphQL query and a new expression
-base class. Each recipe lists
+base class; then how to write a database migration and how to release a
+version of the frontend library. Each recipe lists
 the files to change, in order. Paths are relative to the backend repository
 `cyrodracs/` (framework Java code under `src/main/java/sciens/cyrodracs/`,
 the photo app in its own Maven project `photracs/`, with its Java code under
@@ -655,6 +662,63 @@ Scripts come in two sets that share **one number sequence**:
    logs a warning when the development database lags
    ({cls}`MigrationStartupCheck`).
 5. Commit the script together with the changed snapshot.
+
+## Release a framework frontend version
+
+The web app of an application (photracs: `photracs_frontend`) does not use
+the frontend library `cyrodracs_frontend` from its folder, but a **released
+version**: a git tag `vX.Y.Z` of the library, named in the app's
+`pubspec.yaml`:
+
+```yaml
+  cyrodracs_frontend:
+    git:
+      url: https://github.com/nidwe72/cyrodracs_frontend.git
+      ref: v0.1.0
+```
+
+For local work the app's `pubspec_overrides.yaml` (never committed;
+`photracs_frontend/tools/prepare-build.sh` writes it when it is missing and
+`../cyrodracs_frontend` exists) points the dependency to the library's
+working copy, so `photracs/dev-app.sh`, `photracs_tests_ui/run.sh` and the
+gate's frontend tests use your latest library code without a release. The
+app's `pubspec.lock` is not committed either: `prepare-build.sh` copies the
+library's committed lock before `flutter pub get`, so both resolve the same
+package versions.
+
+A library change is done when the app also builds on a **new release**
+that holds it. The gate's release check builds the app against the tag,
+without the override (see {doc}`testing`, "The gate", step 3). To release:
+
+1. Finish the library change with its tests; the gate is green with the
+   override (the app uses the library's working copy).
+2. In `cyrodracs_frontend/pubspec.yaml` raise `version:` (0.x: the minor
+   number for a new or changed API, the patch number for a fix) and commit.
+3. Tag that commit: `git tag -a vX.Y.Z -m "cyrodracs_frontend X.Y.Z"` in
+   `cyrodracs_frontend`.
+4. In `photracs_frontend/pubspec.yaml` set `ref: vX.Y.Z` and commit.
+5. Run the gate (`photracs/tools/gate.sh full --strict`): the release check
+   builds the app against the tag, without the override, with the tag's
+   lock; the tag's `version:` must be `X.Y.Z`.
+6. Check that the library's `lib/`, `pubspec.yaml` and `pubspec.lock` did
+   not change after the tag:
+   `git -C cyrodracs_frontend diff --quiet vX.Y.Z HEAD -- lib pubspec.yaml pubspec.lock`
+   (the gate with `--strict` fails on it too). If they did, release again
+   with the next version.
+7. Push the library's branch together with the tag
+   (`git push origin main vX.Y.Z`; tags are not pushed by default), then
+   the app. Once the app is pushed, the gate checks that its tag exists on
+   the library's remote.
+
+A pushed tag is never moved or deleted: other clones may already use it.
+Fix a mistake forward with a new version. A tag that was only created
+locally may be deleted (`git tag -d vX.Y.Z`) when the change is undone.
+
+Good to know: the backend test `FrontendOperationsTest` checks the GraphQL
+documents of the library's working copy (`cyrodracs_frontend/lib/`) against
+the schema, not those of the released tag. The backend has no release of
+this kind: photracs builds on the framework jar installed from the local
+`cyrodracs` repo.
 
 ## Find the workspace from a script or test
 

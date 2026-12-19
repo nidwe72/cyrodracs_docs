@@ -29,6 +29,7 @@ CODE_DIRS = [
     "photracs/tools",
     "cyrodracs_frontend/lib",
     "cyrodracs_frontend/test",
+    "photracs_frontend/lib",  # the application's web app, since repo split phase E5a
     "photracs_tests_ui/testkit/src",
     "photracs_tests_ui/suite/src",
 ]

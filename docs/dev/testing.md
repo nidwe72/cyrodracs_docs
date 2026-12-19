@@ -40,7 +40,7 @@ verified:
   cyrodracs: 4884962
   cyrodracs_frontend: 18c5cff
   photracs_tests_ui: d96fb83
-  photracs: 0d1cc47
+  photracs: 44555e9
   photracs_frontend: 13f2b2b
 ---
 
@@ -145,10 +145,49 @@ The full gate's steps:
    step 9), then `photracs/tools/ensure-framework.sh` and the tests of
    `photracs` (`./mvnw test`). Both counts are added up; each project must
    pass at least one test.
-3. **Frontend tests** (`flutter test`), but only when the frontend code
-   changed since the last green gate. The gate keys the code like `run.sh`
-   does (commit, uncommitted diff, new files) and stores the key in
-   `photracs/.cache/gate.frontend.key`.
+3. **Frontend tests and the release check**, but only when something on
+   the frontend side changed since the last green gate: the library
+   `cyrodracs_frontend`, the web app `photracs_frontend`, the app's
+   `pubspec_overrides.yaml` or the release tag the app names. The gate keys
+   the code like `run.sh` does (commit, uncommitted diff, new files) and
+   stores the key in `photracs/.cache/gate.frontend.key`. It runs
+   `flutter test` in the library (suite `flutter`) and, after
+   `photracs_frontend/tools/prepare-build.sh`, in the app (suite `webapp`;
+   the app is built on the library's working copy through the override).
+   Then it checks the **version rule** of the frontend (the app depends on
+   a released library version, see "How an application plugs in" in
+   {doc}`framework-vs-app`):
+   - `pubspec_overrides.yaml` and `pubspec.lock` are not tracked in
+     `photracs_frontend` (both are written locally).
+   - The `ref` of the library dependency in `photracs_frontend/pubspec.yaml`
+     is a tag `vX.Y.Z` that exists in the local `cyrodracs_frontend`, and
+     the library's `version:` at that tag is `X.Y.Z`.
+   - **Release check:** a copy of the app's working tree (tracked and new
+     files, so uncommitted edits count, but no override and no lock) with
+     the tag's `pubspec.lock` and the git URL turned into
+     `file://…/cyrodracs_frontend`, same `ref`. In it `flutter pub get
+     --offline`, `flutter analyze` and `flutter test` must pass. This fails
+     when the app uses something the released version does not have,
+     even though the app builds on the library's working copy. The check
+     uses a pub cache of its own in the run's log folder (it reads the
+     downloaded packages of `~/.pub-cache`, or of `PUB_CACHE`, but writes
+     nothing there). Its log `release-check.log` names the app commit and
+     the tag.
+   - The package versions the release check resolved equal those of the
+     tag's `pubspec.lock` (shared packages; a dependency bump in the
+     library after the tag does not count until the next release).
+   - The library's `lib/`, `pubspec.yaml` and `pubspec.lock` equal the tag.
+     If not, the library has unreleased changes: during the work only a
+     note, with an explicit `--strict` (end of a piece of work, before a
+     push) a failure; release a new version first ({doc}`howtos`, "Release
+     a framework frontend version").
+   - Once `photracs_frontend` is pushed (its `origin` is a remote and has
+     `main`), the tag named by `origin/main` must exist on the library's
+     remote (`git ls-remote`, needs the network). Before that the gate
+     notes that it did not check.
+
+   The cheap checks run in every gate; the release check and the package
+   versions only with the frontend tests.
 4. **Importer tests** (`photracs/tools/importer/tests`).
 5. **No pending migration** in the development database and in the
    snapshot: `photracs/tools/apply-migrations.sh --check` on a copy of each must end with
@@ -164,11 +203,13 @@ The full gate's steps:
    `cyrodracs_docs/build.sh schema`.
 10. **Docs:** `cyrodracs_docs/build.sh build` and `check`.
 
-**`full`** runs `fast` with the frontend tests always, then the UI tests
+**`full`** runs `fast` with the frontend tests and the release check always, then the UI tests
 (`photracs_tests_ui/run.sh`), and checks that the backend log of that run
 says `Database migrations: up to date (` and never `lags behind` (`run.sh`
 itself does not look at this line). In `full` the docs check is always
-strict: `build.sh check --strict` fails on every STALE guide page. During
+strict: `build.sh check --strict` fails on every STALE guide page. An
+explicit `--strict` (`full --strict`, the check at the end of a piece of
+work) also turns a library that is ahead of its release tag red. During
 the work STALE pages are normal (the code changed, the page is re-checked
 at the end), so `fast` only lists them, unless you pass `--strict`.
 

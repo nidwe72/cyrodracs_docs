@@ -43,7 +43,7 @@ Generated from the `shipped` dates in the specs' front matter.
    final list of 17 phases for blocks A–D after review 7 on 2026-12-18;
    **blocks A–D done 2026-12-19**; the repo split E and the docs split F
    come now, before the playground (FS, 2026-12-19; plan approved PA,
-   phases E0–E6, F1–F4, then publishing P on the user's word; **E0–E5a done
+   phases E0–E6, F1–F4, then publishing P on the user's word; **E0–E5b done
    2026-12-19**); the playground is a later topic, not scheduled)
 7. Lens model update (added 2026-12-15, after CW51A): the lens domain
    model aligned with the terms of the lens data-gathering project
@@ -1293,6 +1293,42 @@ rerun was green). Then, as the last library step, the annotated local tag
 `v0.1.0` on `18c5cff` (not pushed; phase P); `git diff --quiet v0.1.0 HEAD
 -- lib pubspec.yaml pubspec.lock` holds. Dev DB and snapshot sha256
 unchanged.
+
+**E5b — Done 2026-12-19.** Frontend checks and the release how-to. Start
+record E5b (cyrodracs `4884962`, cyrodracs_frontend `18c5cff`,
+cyrodracs_docs `4c07869`, photracs_tests_ui `d96fb83`, photracs `0d1cc47`,
+photracs_frontend `13f2b2b`, all clean). photracs (`44555e9`),
+`tools/gate.sh` step 3: `flutter test` in the library (suite `flutter`) and,
+after `prepare-build.sh`, in the app (new suite `webapp`, also in the start
+records), keyed on library, app, the override's content and the commit of
+the release tag (plan-ef M6); then the frontend version rule (plan-ef
+section 5, checks 1–6): override and app lock not tracked; the `ref` is a
+local library tag `vX.Y.Z` whose `version:` is `X.Y.Z`; **release check**
+of the app's working tree (`git ls-files -co --exclude-standard`, review-ef2
+M5) with the tag's lock, the git URL rewritten to `file://` of the local
+library, `pub get --offline`, `flutter analyze`, `flutter test`; shared
+package versions equal the tag's lock (70 shared, 0 differ); library `lib/`,
+`pubspec.yaml`, `pubspec.lock` ahead of the tag a note, a failure with an
+explicit `--strict`; once `photracs_frontend` has a remote (not a local
+path) `origin/main`, its tag must exist on the library's remote
+(`git ls-remote`), before that a note. Small deviation: the release check
+uses its own pub cache in the run's log folder (`hosted` linked read-only
+from `~/.pub-cache`, `hosted-hashes` copied), so the `file://` clone of the
+library never lands in `~/.pub-cache` (review-ef2 M14) and it still runs
+offline; trial: `~/.pub-cache` unchanged. **Negative trial** on scratch
+clones of both frontends with a scratch `PUB_CACHE` (the 67 hosted packages
+of the tag's lock copied): an API committed to the library after the tag and
+used by the app: the app's tests on the override stayed green, the release
+check failed (`releaseTrialApi` "isn't defined"), the library-ahead check
+was a note and red with `--strict`; after releasing `v0.2.0` in the clones
+(how-to steps 2–5) all green again. Docs tools: `check_refs` `CODE_DIRS` +
+`photracs_frontend/lib` (`guidemeta` already in E5a). Docs:
+`dev/framework-vs-app.md` (step 7 "A thin web app" with the release tag and
+the override, "No screens of its own", web app row), `dev/howtos.md` (new
+"Release a framework frontend version"), `dev/testing.md` (gate step 3 with
+the version rule, `--strict`), re-read and verified. Library still equal to
+the tag `v0.1.0` (`git diff --quiet v0.1.0 HEAD -- lib pubspec.yaml
+pubspec.lock`). Checks: docs build, `check --strict` 0 STALE, `build.sh test` 25; `photracs/tools/gate.sh full --strict` (from `/tmp`): backend 461, flutter 102, webapp 1, importer 38, UI 174, all 0 failed, 0 skipped; release check green, tag on GitHub not checked (not pushed). Dev DB and snapshot sha256 unchanged.
 
 ### ✅ UI tests (Playwright for Java)
 

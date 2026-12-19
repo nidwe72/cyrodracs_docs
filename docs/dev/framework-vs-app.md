@@ -22,6 +22,8 @@ covers:
     - lib/app_config_editor/app_config_detail_panel.dart
     - lib/app_config_editor/expression_editor_dialog.dart
     - lib/app/app_view.dart
+    - lib/cyrodracs_frontend.dart
+    - lib/cyrodracs_app.dart
   photracs:
     - src/main/java/photracs/PhotracsApplication.java
     - src/main/java/photracs/model
@@ -30,10 +32,16 @@ covers:
     - pom.xml
     - tools/apply-migrations.sh
     - tools/ensure-framework.sh
+    - tools/gate.sh
+  photracs_frontend:
+    - lib/main.dart
+    - pubspec.yaml
+    - tools/prepare-build.sh
 verified:
   cyrodracs: 4884962
-  cyrodracs_frontend: e326686
-  photracs: 945d492
+  cyrodracs_frontend: 18c5cff
+  photracs: 44555e9
+  photracs_frontend: 13f2b2b
 ---
 
 # Framework vs. application
@@ -103,6 +111,7 @@ provide.
 | Project | `cyrodracs/photracs/pom.xml`: Spring Boot application on the framework jar `sciens:cyrodracs` (installed by `photracs/tools/ensure-framework.sh`); builds the runnable jar `photracs/target/photracs-*.jar` |
 | Boot class | `cyrodracs/photracs/src/main/java/photracs/PhotracsApplication.java`: `@SpringBootApplication` and {cls}`EnableCyrodracs` (see "How an application plugs in" below) |
 | JPA entities and repositories | `cyrodracs/photracs/src/main/java/photracs/model/` (the model package): {cls}`Camera`, {cls}`CameraProducer`, {cls}`CameraLensMount`, {cls}`CameraLensMount2CameraProducer`, the lens entities {cls}`PhotoEquipmentCompany`, {cls}`CompanyName`, {cls}`CameraLensProducer`, {cls}`CameraLensModel`, {cls}`CameraLensVersion`, {cls}`CameraLens`, {cls}`CameraLensMountGeneration`, {cls}`CameraLensShutterProducer`, {cls}`CameraLensShutter`, {cls}`CameraLensShutterSize`, {cls}`CameraLensShutterOption`, the sources {cls}`Source`, {cls}`SourceKeyHistory`, {cls}`CameraLensMarketPrice`, {cls}`ImageFormat`, {cls}`CameraLensAdapter`, {cls}`CameraLensModelName`, {cls}`CameraLensModelRelation`, {cls}`CompanyRelation`, {cls}`Brand`, {cls}`BrandOwnership`, {cls}`CameraLensModelBuilder`, {cls}`FilterSystem`, {cls}`CameraLensVersionFilterSystem`, {cls}`LensHood`, {cls}`FocusDrive`, {cls}`CameraLensNote` and {cls}`CameraLensPrice`, the constructions {cls}`CameraLensConstruction`, {cls}`CameraLensConstructionType`, {cls}`CameraLensFeature`, {cls}`CameraLensConstructionFeature`, {cls}`Patent`, {cls}`CameraLensConstructionPatent` and {cls}`CameraLensModelConstruction`, the lens setup {cls}`CameraLensSurface`, {cls}`CameraLensAsphericCoefficient`, {cls}`CameraLensZoomPosition` and {cls}`CameraLensZoomGap`, the lines {cls}`CameraLensLine` and {cls}`CameraLensLineMember` (`lenses.md`), their `*Repository` interfaces, the enums {cls}`PhotoEquipmentMarketSegment`, {cls}`CameraLensKind`, {cls}`FocalKind`, {cls}`CameraLensMountKind`, {cls}`Certainty`, {cls}`ApplicationArea`, {cls}`SourceKind`, {cls}`SourceKeyRecordType`, {cls}`CameraLensModelNameKind`, {cls}`CameraLensModelRelationKind`, {cls}`CompanyRelationKind`, {cls}`BrandOwnershipKind`, {cls}`FilterSystemKind`, {cls}`ApertureMechanism`, {cls}`ApertureScale`, {cls}`CameraLensNoteKind`, {cls}`CameraLensModelConstructionKind`, {cls}`CameraLensLineKind` |
+| Web app | `photracs_frontend`: `lib/main.dart` (`runCyrodracsApp(fallbackName: 'photracs')`), `web/` (page title and manifest photracs), `pubspec.yaml` with the library dependency on the release tag `v0.1.0`, `tools/prepare-build.sh` (local build on the library's working copy), the smoke test `test/smoke_test.dart` |
 | Data and configuration | `cyrodracs_db/appConfig.db`: tables `camera`, `camera_producer`, `camera_lens_mount`, `camera_lens_mount_2_camera_producer`, plus all configuration rows (views such as {cfg}`cameras <ViewNode>`, forms such as {cfg}`camera <DataForm>`, expressions such as {cfg}`cameraMountFilter <Expression>`) |
 | Settings, scripts, tools | `photracs/src/main/resources/application.properties` (database paths, `cyrodracs.app.name`, `cyrodracs.app.model-package`), the migration scripts `photracs/src/main/resources/db/migrations-app/`, and `photracs/tools/`: the lens data importer `importer/`, the lens sources `migrations/lenses/`, `config-diff.sh`, `apply-migrations.sh`, `ensure-framework.sh`; `photracs/dev-app.sh` starts the development app |
 | Tests | `cyrodracs/photracs/src/test/java/photracs/model/` (insert tests, lens data and lens configuration tests, the data fit of the year rules, of the lens model form and of the focal rules of the lens form, a run of every form rule on a stored record; they start {cls}`PhotracsApplication`), `photracs/src/test/java/photracs/PhotracsApplicationTests.java` and every framework test that needs Spring or the database, in `photracs/src/test/java/sciens/cyrodracs/` (for example `EditabilityTest`, `PendingChildrenSaveTest`, `MigrationsAppliedTest`; they start the test-only boot class `CyrodracsTestApplication`), which use the camera configuration in a temporary copy of the UI-test snapshot `photracs_tests_ui/snapshot/photracs.db` made for each test run; the UI tests in `photracs_tests_ui` click through the camera screens, with extra test forms and views from `snapshot/test-config.sql` (see {doc}`testing`) |
@@ -223,7 +232,30 @@ web app. photracs is built this way; the steps below are what it does.
    find the application's boot class by walking up the packages and run
    against a temporary copy of the application's test database (photracs:
    `TestDatabaseSession` with the UI-test snapshot, see {doc}`testing`).
-7. **Running**: the application's jar is the backend
+7. **A thin web app** of its own, a Flutter project on the frontend
+   library `cyrodracs_frontend` (for photracs the repo `photracs_frontend`).
+   Its `lib/main.dart` only starts the library with the name to show until
+   the backend answers:
+
+   ```dart
+   import 'package:cyrodracs_frontend/cyrodracs_frontend.dart';
+
+   const fallbackName = 'photracs';
+
+   void main() => runCyrodracsApp(fallbackName: fallbackName);
+   ```
+
+   Besides that it holds its `web/` folder (page title, icons, manifest)
+   and a smoke test. Its `pubspec.yaml` depends on a **released version**
+   of the library, a git tag (`ref: v0.1.0`). For local work an ignored
+   `pubspec_overrides.yaml` points the dependency to the library's working
+   copy `../cyrodracs_frontend`, and the ignored `pubspec.lock` is copied
+   from the library's lock; `photracs_frontend/tools/prepare-build.sh`
+   does both before a build. The gate checks that the app also builds on
+   the tag it names (release check, see {doc}`testing`); how to release a
+   new library version: {doc}`howtos`, "Release a framework frontend
+   version".
+8. **Running**: the application's jar is the backend
    (`photracs/dev-app.sh start` builds and starts it with the web app, see
    {doc}`/admin/setup`).
 
@@ -238,8 +270,9 @@ What an application does **not** bring:
   (`viewData`, `gridData`, `dataFormData`, …), which return rows as `JSON`.
   `SchemaFrameworkOnlyTest` checks that the schema names no class of the
   model package.
-- **No frontend.** The web app (`cyrodracs_frontend`) is the framework's;
-  it shows whatever the configuration describes, and takes the
+- **No screens of its own.** The web app's code is the framework's library
+  (`cyrodracs_frontend`); the application's web app only starts it
+  (step 7). It shows whatever the configuration describes, and takes the
   application's name (`appInfo`), its entity types (`entityTypeNames`) and
   the expression imports (`expressionImports`) from the backend.
 - **No changes to the framework.** The framework project does not depend on
