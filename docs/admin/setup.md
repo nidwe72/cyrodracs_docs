@@ -10,6 +10,8 @@ covers:
     - photracs/dev-app.sh
     - photracs/tools/apply-migrations.sh
     - photracs/tools/ensure-framework.sh
+    - photracs/tools/config-diff.sh
+    - tools/apply_migrations.py
     - tools/apply-migrations.sh
     - pom.xml
   cyrodracs_frontend:
@@ -43,10 +45,14 @@ Do not expose it on a network.
 |---|---|---|
 | Backend | `cyrodracs/` | Java (Spring Boot). The folder holds two Maven projects: the framework at its root (a library jar) and the application `cyrodracs/photracs/` (the camera catalog), which is the program that runs. It holds the data and the configuration, and answers GraphQL requests (port 8090 when started with `photracs/dev-app.sh`; Spring's default 8080 otherwise). |
 | Frontend | `cyrodracs_frontend/` | Flutter web application, runs in Chrome. Shows the application and the config editor. |
-| Databases | `cyrodracs_db/` | SQLite files: the data and configuration, plus a small "bootstrap" file that says which database to use. |
+| Databases | `cyrodracs_db/` | SQLite files: the data and configuration, plus a small "bootstrap" file that says which database to use; the backup script `backup.sh`. Not a git repository. |
+| UI tests | `photracs_tests_ui/` | Browser tests of the photo app and its test database (the snapshot). |
+| Documentation | `cyrodracs_docs/` | This documentation. |
 
-All three folders sit side by side in one parent folder (here
-`~/development/cyrodracs/`).
+All of them sit side by side in one parent folder, the **workspace** (here
+`~/development/cyrodracs/`). The scripts find the workspace by walking up
+from their own folder to the folder that holds `cyrodracs_db/`, or take it
+from the environment variable `CYRODRACS_WORKSPACE`.
 
 ## Requirements
 
@@ -56,10 +62,71 @@ All three folders sit side by side in one parent folder (here
 | Flutter SDK | Dart 3.5 or newer | building and running the frontend |
 | Google Chrome | current | the frontend runs in Chrome |
 | `sqlite3` | any 3.x | backups and looking into the databases |
+| `python3` | 3.x (in use: 3.10) | the migration runner, the lens data importer, the web server of `dev-app.sh` and the UI tests, the documentation build |
+| `git`, `curl`, `ss` | any | build keys, the ready check, finding processes by their port |
 
-The first backend start downloads the Java libraries through Maven and the
-first frontend start downloads the Dart packages (`flutter pub get`); both need
-internet once.
+Flutter is taken from `../flutter/bin/flutter` next to the workspace, else
+from the `PATH`, or from the variable `FLUTTER`.
+
+The first backend build downloads the Java libraries through Maven, the
+first frontend build the Dart packages (`flutter pub get`), and the first UI
+test run the browsers of Playwright; all need internet once.
+
+## Setting up from scratch
+
+1. **Clone the four repositories** side by side into the workspace folder:
+
+   ```bash
+   mkdir -p ~/development/cyrodracs && cd ~/development/cyrodracs
+   git clone git@github.com:nidwe72/cyrodracs.git
+   git clone git@github.com:nidwe72/cyrodracs_frontend.git
+   git clone git@github.com:nidwe72/cyrodracs_docs.git
+   git clone https://github.com/nidwe72/photracs_tests_ui.git
+   ```
+
+2. **Create `cyrodracs_db/`** next to them. It is not in git: copy it from an
+   existing installation (the databases and `backup.sh`), or, for a first
+   start without one, take the UI-test snapshot as the database. The
+   snapshot has the whole structure and configuration of the photo app and
+   the data of an earlier state of the development database:
+
+   ```bash
+   mkdir cyrodracs_db
+   cp photracs_tests_ui/snapshot/photracs.db cyrodracs_db/appConfig.db
+   ```
+
+   `dev-app.sh start` backs up the databases with `cyrodracs_db/backup.sh`
+   and stops if it is missing; without an existing installation, write one
+   that copies both files (see [Backup and restore](#backup-and-restore)).
+   The bootstrap file `appConfigBootstrap.db` is created by the backend at
+   its first start.
+
+3. **Adjust the paths** in
+   `cyrodracs/photracs/src/main/resources/application.properties`
+   (`app.bootstrap.path`, `app.default-db.url`, see
+   [The databases](#the-databases)) to your workspace.
+
+4. **Build and test the backend**, the framework first, then the photo app
+   on the installed framework jar:
+
+   ```bash
+   cd cyrodracs && ./mvnw install    # framework: unit tests, jar into ~/.m2
+   cd photracs && ../mvnw verify     # photo app: tests, then its jar
+   ```
+
+5. **Run the UI tests** once to check the whole chain (backend jar, web
+   app, browser): `photracs_tests_ui/run.sh` (see {doc}`/dev/testing`). They
+   run on their own copy of the snapshot and their own ports.
+
+6. **Start the application:** `cyrodracs/photracs/dev-app.sh start`, then
+   open `http://localhost:8383` (see [Starting](#starting)).
+
+7. Optional, for the documentation: `cyrodracs_docs/build.sh setup` once,
+   then `build.sh build` or `serve`.
+
+All checks at once (backend, frontend, importer, migrations, UI tests,
+docs): `cyrodracs/tools/gate.sh full` (see {doc}`/dev/testing`, "The
+gate").
 
 ## The databases
 
@@ -258,7 +325,14 @@ cyrodracs/photracs/tools/apply-migrations.sh cyrodracs_db/appConfig.db          
 
 This runs the framework's runner `cyrodracs/tools/apply-migrations.sh` with
 the application's own scripts (`--app-folder`); the runner alone knows only
-the framework's scripts and refuses a photracs database.
+the framework's scripts and refuses a photracs database. Before it changes
+anything it copies the database to `cyrodracs_db/backups/` (a file ending in
+`_pre_<script>.db`).
+
+The other photo-app tools are in `cyrodracs/photracs/tools/` too:
+`config-diff.sh` compares the configuration of the development database with
+the snapshot, `importer/` reads lens data deliveries, and
+`ensure-framework.sh` installs the framework jar when it changed.
 
 This works for every backup that has the ledger table `db_migration`
 (every backup the apply script made, `…_pre_V<nnnn>.db` or `…_pre_A<nnnn>.db`, and every newer

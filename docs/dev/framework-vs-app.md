@@ -20,6 +20,11 @@ covers:
     - src/main/java/sciens/cyrodracs/appconfig/value/YearMonthConverter.java
     - photracs/src/test/java/photracs/model
     - photracs/pom.xml
+    - pom.xml
+    - src/main/java/sciens/cyrodracs/graphql/GraphQlSourceConfig.java
+    - src/main/java/sciens/cyrodracs/migration/MigrationLedger.java
+    - photracs/tools/apply-migrations.sh
+    - photracs/tools/ensure-framework.sh
   cyrodracs_frontend:
     - lib/app_config_editor/app_config_detail_panel.dart
     - lib/app_config_editor/expression_editor_dialog.dart
@@ -34,26 +39,29 @@ verified:
 cyrodracs is a **framework**: lists, forms, filters and expressions are
 described by the **configuration** ({cls}`AppConfig`, see
 {doc}`/concepts/configuration`) and rendered by generic code. The
-**camera catalog** (cameras, camera producers, lens mounts) is the one
-application built on it today. Both live in the same repositories, and in a
-few places the framework code still names the camera application directly.
+**camera catalog** photracs (cameras, lenses, producers, lens mounts) is the
+one application built on it today. Both live in the same repositories: the
+framework at the root of the `cyrodracs` repo, photracs as a Maven project of
+its own in `cyrodracs/photracs/`.
 
-This page says which code belongs to which side, and lists **every place
-where framework code currently hard-codes the camera application**. That list
-is what a second application would have to change today, and it is the
-starting point for separating the two.
+This page says which code belongs to which side, lists the few places where
+the framework still leans on the camera application, and describes **how an
+application plugs into the framework**: what a second application has to
+provide.
 
 ## In short
 
 - **Framework:** the packages `appconfig`, `expression`, `graphql`,
-  `bootstrap` and `user` in the backend, and the whole Flutter frontend
+  `migration`, `bootstrap` and `user` below `sciens.cyrodracs` in the
+  backend, with {cls}`EnableCyrodracs` at their root, and the whole Flutter frontend
   (view tree and list views, form renderer, configuration editor).
 - **Application:** photracs, in its own Java namespace `photracs`: the boot
   class {cls}`PhotracsApplication`, the JPA entities in `photracs.model`,
   the camera rows in the configuration database, its migration scripts,
   tools and tests. It is a Maven project of its own, `cyrodracs/photracs/`,
   inside the framework's repository; it uses the framework as the installed
-  jar, so the framework builds and tests without it.
+  jar, so the framework builds and runs its unit tests without it (its
+  Spring tests run in the photracs project, see {doc}`testing`).
 - **The coupling:** the configuration names entity types by text, for
   example `CAMERA_LENS_MOUNT`. {cls}`EntityTypeRegistry` finds the entity
   types at start as the JPA entities of the package the setting
@@ -81,6 +89,8 @@ starting point for separating the two.
 | Expressions | `cyrodracs/src/main/java/sciens/cyrodracs/expression/` | Compiles and runs injectable Java code with Janino |
 | GraphQL | `cyrodracs/src/main/java/sciens/cyrodracs/graphql/` | Schema generation ({cls}`JavaSchemaGenerator`, {cls}`GraphQLSchemaConfig`) and controllers, all generic; the query `appInfo` serves the application's name from the setting `cyrodracs.app.name` |
 | Database selection | `cyrodracs/src/main/java/sciens/cyrodracs/bootstrap/` | Reads the active database from `appConfigBootstrap.db` |
+| Migrations | `cyrodracs/src/main/java/sciens/cyrodracs/migration/`, `cyrodracs/src/main/resources/db/migrations/`, `cyrodracs/tools/apply-migrations.sh` | The framework's own scripts (configuration kinds only), the runner that applies them together with an application's scripts, and the start check against the ledger ({cls}`MigrationLedger`) |
+| Switch-on | `cyrodracs/src/main/java/sciens/cyrodracs/EnableCyrodracs.java` | The annotation an application's boot class carries (see "How an application plugs in") |
 | Users | `cyrodracs/src/main/java/sciens/cyrodracs/user/` | Default user |
 | Frontend | `cyrodracs_frontend/lib/` | `app/app_view.dart` (view tree, list views, form editing), `basic/form_renderer_view.dart` (form widgets), `app_config_editor/` (configuration editor), `widgets/` (filters, grid) |
 
@@ -124,9 +134,8 @@ GraphQL enum types follow automatically from the registered classes
 ({cls}`JavaSchemaGenerator` adds every enum it meets); none of them has camera
 names.
 
-Comments in framework code also use camera examples (for example
-`ColumnRenderer.java:35-38`, `PickerCandidatesService.java:521-522`,
-`PendingDotPathResolverService.java:35-36`). They do not affect behaviour.
+Comments in framework code use a neutral example model (books, authors,
+publishers) instead of camera classes.
 
 ### Frontend
 
@@ -144,39 +153,96 @@ Comments in framework code also use camera examples (for example
 
 ## How an application plugs in
 
-*Draft: the steps below are what photracs does today, as a Maven project
-of its own inside the framework's repository (`cyrodracs/photracs/`).*
+An application is a Spring Boot program of its own that uses the framework
+as a library. It brings its entity classes, its database with its
+configuration, and a few settings; the framework brings everything else:
+the GraphQL API, the services behind lists, forms and expressions, and the
+web app. photracs is built this way; the steps below are what it does.
 
-0. **A Maven project on the framework jar**: `pom.xml` with the Spring
-   Boot parent, the dependency `sciens:cyrodracs` and the Spring Boot
-   plugin (the framework's own jar is a plain library). The framework jar
-   comes from the local Maven repository; `photracs/tools/ensure-framework.sh`
-   installs it when the framework changed.
+1. **A Maven project on the framework jar.** The framework's own build
+   (`cyrodracs/pom.xml`) makes a plain library jar, `sciens:cyrodracs`, and
+   `./mvnw install` at the repo root puts it into the local Maven repository
+   (`~/.m2`). The application's `pom.xml` uses the Spring Boot parent, the
+   dependency `sciens:cyrodracs` and the Spring Boot plugin, which builds
+   the runnable jar (for photracs `cyrodracs/photracs/target/photracs-*.jar`).
+   The application never sees the framework's sources, only the installed
+   jar, so after a framework change the jar is installed again first:
+   `photracs/tools/ensure-framework.sh` does that when the code outside
+   `photracs/` changed. One detail: the Spring Boot parent manages its own
+   version of the SQLite driver, which would replace the framework's, so
+   photracs pins the framework's version (`sqlite-jdbc` 3.47.1.0) in its
+   `dependencyManagement`.
+2. **A boot class with {cls}`EnableCyrodracs`**, in a package of the
+   application's own, for photracs {cls}`PhotracsApplication` in
+   `photracs`:
 
-1. **A boot class in its own package** with `@SpringBootApplication` and
-   {cls}`EnableCyrodracs`, for photracs {cls}`PhotracsApplication` in
-   `photracs`. The annotation imports the framework's beans and registers
-   the framework package and the model package for JPA and Spring Data, so
-   the application needs no `@EntityScan` or `@EnableJpaRepositories` (see
-   {doc}`architecture`). The boot class must lie above or beside its model
+   ```java
+   @SpringBootApplication
+   @EnableCyrodracs
+   public class PhotracsApplication { … }
+   ```
+
+   The annotation imports the framework's beans and registers the framework
+   package and the model package for JPA and Spring Data, so the
+   application needs no `@EntityScan` or `@EnableJpaRepositories` (see
+   {doc}`architecture`). The boot class lies above or beside its model
    package, never inside the framework package `sciens.cyrodracs`.
-2. **Settings** in its `application.properties`:
-   `cyrodracs.app.model-package` (for photracs `photracs.model`) names the
-   package whose JPA entities are the entity types and which expressions
-   import; `cyrodracs.app.name` (`photracs`) is the title the web app shows;
-   `app.bootstrap.path` and `app.default-db.url` select the database (see
-   {doc}`/admin/setup`).
-3. **Entities and repositories** below the model package: each `@Entity`
+3. **Settings** in its `application.properties`
+   (`photracs/src/main/resources/application.properties`):
+   - `cyrodracs.app.model-package` (for photracs `photracs.model`) names the
+     package whose JPA entities are the entity types, and which every
+     expression imports. The backend does not start without it.
+   - `cyrodracs.app.name` (`photracs`) is the title the web app shows
+     (query `appInfo`).
+   - `app.bootstrap.path` and `app.default-db.url` select the database (see
+     {doc}`/admin/setup`); the framework has no default for them.
+   - `spring.jpa.hibernate.ddl-auto=none` and the SQLite dialect: Hibernate
+     never changes the tables, scripts do (step 5).
+4. **Entities and repositories** below the model package: each `@Entity`
    class is an entity type, its name derived from the class name (next
    section); no list in the framework has to be extended (see
-   {doc}`howtos`, "Add a domain entity").
-4. **Its database and configuration**: the application's tables and its
-   configuration rows (views, forms, expressions) are written by the
-   migration scripts of the application folder `db/migrations-app/`; the
-   framework's own scripts in `db/migrations/` create only configuration
-   kinds (see {doc}`howtos`, "Write and apply a database migration").
-5. **Its tests** start the application's boot class: a `@SpringBootTest`
-   in the application's packages finds it by walking up the packages.
+   {doc}`howtos`, "Add a domain entity"). The application's other Spring
+   code (beans, its own services) is ordinary Spring code in its own
+   packages; `@SpringBootApplication` scans them.
+5. **Migration scripts** in the application's resources folder
+   `db/migrations-app/` (`A<nnnn>__<name>.sql` or `.py`, with
+   `side: app` in the header). They create the application's tables and
+   write its configuration rows (views, forms, expressions). The framework's
+   jar brings its own scripts `db/migrations/V<nnnn>__…`, which create only
+   configuration kinds; both folders share one number sequence and one
+   ledger table, `db_migration`. The framework's runner
+   `cyrodracs/tools/apply-migrations.sh` applies them, with the
+   application's folder passed as `--app-folder`; photracs wraps that call
+   in `photracs/tools/apply-migrations.sh <db>`. At start the backend only
+   compares the scripts it finds on its class path (both folders) with the
+   ledger and logs `Database migrations: up to date (…)` or a warning (see
+   {doc}`howtos`, "Write and apply a database migration").
+6. **Tests** with `@SpringBootTest` in the application's packages: they
+   find the application's boot class by walking up the packages and run
+   against a temporary copy of the application's test database (photracs:
+   `TestDatabaseSession` with the UI-test snapshot, see {doc}`testing`).
+7. **Running**: the application's jar is the backend
+   (`photracs/dev-app.sh start` builds and starts it with the web app, see
+   {doc}`/admin/setup`).
+
+What an application does **not** bring:
+
+- **No GraphQL fields of its own.** The framework writes the `Query` and
+  `Mutation` types by hand in {cls}`GraphQLSchemaConfig` (`QUERY_SDL`,
+  `MUTATION_SDL`) and builds the schema from them in
+  {cls}`GraphQlSourceConfig`; there is no extension point for an
+  application to add a query, a mutation or a type. The application's data
+  reaches the web app only through the configuration-driven queries
+  (`viewData`, `gridData`, `dataFormData`, …), which return rows as `JSON`.
+  `SchemaFrameworkOnlyTest` checks that the schema names no class of the
+  model package.
+- **No frontend.** The web app (`cyrodracs_frontend`) is the framework's;
+  it shows whatever the configuration describes, and takes the
+  application's name (`appInfo`), its entity types (`entityTypeNames`) and
+  the expression imports (`expressionImports`) from the backend.
+- **No changes to the framework.** The framework project does not depend on
+  the application, and `FrameworkBoundaryTest` keeps the application's
+  names out of framework code.
 
 ## Entity types: generic since the registry
 

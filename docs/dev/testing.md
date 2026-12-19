@@ -66,6 +66,31 @@ first: `photracs/tools/ensure-framework.sh` runs `./mvnw install
 changed since its last install (key in `photracs/.cache/framework.key`);
 the gate, `run.sh` and `photracs/dev-app.sh` call it themselves.
 
+## Build order and running the backend tests by hand
+
+The framework is built first, the photo app second:
+
+```bash
+cd cyrodracs && ./mvnw install    # framework: unit tests, jar into ~/.m2
+cd photracs && ../mvnw verify     # photo app on that jar: tests, then its jar
+```
+
+`./mvnw test` at the repo root runs only the framework's unit tests; they
+need neither the photo app nor the snapshot. The Spring tests of the
+framework (configuration, queries, mutations, expressions, migrations) run
+only in `cyrodracs/photracs`, because they need the photo app's entities and
+data. That stays so until the framework gets a small test application of
+its own (the playground, planned after the separation). Nothing gets lost
+on the way: the gate (below) always runs both projects, adds their counts
+up, and also runs the frontend, importer, UI and docs checks, so every
+change is tested against all of them.
+
+During the work, `cyrodracs/photracs/tools/ensure-framework.sh && (cd
+cyrodracs/photracs && ../mvnw test)` is enough for the Spring tests: the
+install is skipped when the framework did not change. A single test class:
+`../mvnw test -Dtest=EditabilityTest` in `cyrodracs/photracs` (framework
+unit test: `./mvnw test -Dtest=FrameworkBoundaryTest` at the root).
+
 ## The gate
 
 `cyrodracs/tools/gate.sh` runs every check a change has to pass, and

@@ -13,7 +13,8 @@ status_note: "lens model update decided 2026-12-16, being built (L18; phase plan
 scripts named below as `V0007`–`V0066` (except the framework script `V0016`)
 are application scripts now: they moved unchanged to
 `cyrodracs/src/main/resources/db/migrations-app/` as `A0007`–`A0066`, same
-number, letter `A` instead of `V`. Their ledger rows keep the `V` names. The
+number, letter `A` instead of `V` (since separation phase S4c1 the folder is
+`cyrodracs/photracs/src/main/resources/db/migrations-app/`). Their ledger rows keep the `V` names. The
 old names in this spec are history and stay; the folder's `README.md` maps
 each one.
 ```
@@ -308,7 +309,8 @@ an app DB. Tables are created by Hibernate (`ddl-auto=update`) when the
 backend starts with the new entities; the script fills them.
 
 - Location: `cyrodracs/tools/migrations/lenses/` (versioned; `cyrodracs_db`
-  is not a git repo). Moves with the photo app to `photracs` later.
+  is not a git repo). Moved with the photo app to
+  `cyrodracs/photracs/tools/migrations/lenses/` in separation phase S4c1.
 - Run before: `cyrodracs_db/backup.sh`. During development the script is
   re-run against a restored backup; it is not built to update data in
   place.
@@ -2746,8 +2748,9 @@ estimated about 29–30 h for track A; it was built in Runs 1–5 on
 
 **Every phase** also does these steps (not repeated below). **Step 0
 (decision BK):** stop the dev backend on port 8090 first (check the
-port: `cyrodracs/dev-app.sh status`, or `ss -ltnp 'sport = :8090'`; never
-`pgrep -f CyrodracsApplication`). It used to run with `spring-boot:run`
+port: `cyrodracs/photracs/dev-app.sh status` (before separation phase
+S4c1 `cyrodracs/dev-app.sh`), or `ss -ltnp 'sport = :8090'`; never
+`pgrep -f PhotracsApplication`, formerly `CyrodracsApplication`). It used to run with `spring-boot:run`
 and devtools, so `./mvnw test` recompiling `target/classes` would restart
 it, and old code would re-add dropped columns (review 8). Since separation
 phase S0c it runs from a jar copy (`dev-app.sh`), which builds no longer

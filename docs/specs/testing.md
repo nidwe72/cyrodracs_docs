@@ -35,7 +35,8 @@ that split from the start (T3).
 
 | Layer | Where | Tests | Speed |
 |---|---|---|---|
-| Backend unit + integration | `cyrodracs/src/test` (JUnit 5, Spring context, copy of the snapshot) | config → schema → query/mutation → data; expressions; caches | fast |
+| Backend unit | `cyrodracs/src/test` (JUnit 5, framework only: no Spring context, no database) | framework logic: name rules, value conversion, schema writer, boundary scan | fast |
+| Backend integration | `cyrodracs/photracs/src/test` (JUnit 5, Spring context, copy of the snapshot; since separation phase S4c1, on the installed framework jar) | config → schema → query/mutation → data; expressions; caches; migrations | fast |
 | Frontend unit + widget | `cyrodracs_frontend/test` (`flutter test`, no backend) | pure Dart logic: config parsing, value mapping, visibility | fast |
 | UI tests | `photracs_tests_ui` (Playwright for Java) | core functions end to end: browser → Flutter → GraphQL → backend → DB | slow |
 
@@ -246,9 +247,10 @@ FAIL CameraFormTest.opensStoredValues
   origin). Since A0b both databases change only through the numbered
   migration scripts (`cyrodracs/src/main/resources/db/migrations/` and,
   since separation phase S1, `db/migrations-app/`, applied with `cyrodracs/tools/apply-migrations.sh` to dev and the
-  snapshot); the ledger table `db_migration` records them, and
+  snapshot; since S4c1 the A folder is in `cyrodracs/photracs/` and the
+  scripts are applied with `cyrodracs/photracs/tools/apply-migrations.sh`); the ledger table `db_migration` records them, and
   `MigrationsAppliedTest` fails when the snapshot lags. `run.sh` prints
-  the snapshot's migration head; `cyrodracs/tools/config-diff.sh`
+  the snapshot's migration head; `cyrodracs/photracs/tools/config-diff.sh`
   reports configuration drift between dev and the snapshot.
 - **Test configuration on top (added 2026-12-12):**
   `snapshot/test-config.sql` adds forms and views for cases the photo

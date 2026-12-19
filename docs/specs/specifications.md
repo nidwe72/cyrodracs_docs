@@ -41,8 +41,9 @@ Generated from the `shipped` dates in the specs' front matter.
    findings (below; done 2026-12-15)
 6. Framework / application separation (below; decided 2026-12-14,
    final list of 17 phases for blocks A–D after review 7 on 2026-12-18;
-   the separation ends after D (SP1); block A may start now, S1 after
-   the lens bug fixes LB1–LB6)
+   the separation ends after D (SP1); **blocks A–D done 2026-12-19**;
+   the playground topic, then the repo and docs split E/F, are later
+   topics, not scheduled)
 7. Lens model update (added 2026-12-15, after CW51A): the lens domain
    model aligned with the terms of the lens data-gathering project
    (family, line/series, variant, adapter systems, milestone and dating
@@ -69,7 +70,7 @@ Generated from the `shipped` dates in the specs' front matter.
   (`covers:` front matter vs. code changes), checked identifiers in
   diagrams, and the "done" rule in CLAUDE.md.
 
-### 🔜 Framework / application separation (after the lenses)
+### ✅ Framework / application separation (blocks A–D done 2026-12-19)
 
 **Discussed and decided 2026-12-14** (parley topic
 `application-framework-separation`, rounds 1–12; inventory
@@ -77,8 +78,21 @@ Generated from the `shipped` dates in the specs' front matter.
 overview `blocks/howto.html`, all in
 `parley/projects/cyrodracs/application-framework-separation/`), refined
 by reviews 3–6 and their rounds (2026-12-18).
-**Nothing is implemented.** Block A may start now (R5-R4); S1 after the
-lens bug fixes LB1–LB6 (TM, D2); each phase only on the user's Start.
+
+**Status: blocks A–D done (2026-12-19)**, all 17 phases of the final list
+(S0a … S4c2) built and committed locally as one chain (RU); see the Done
+notes below the "Phases" table. End state (SP1, R5-R2): one `cyrodracs`
+repo with the framework at its root, a plain library jar that builds and
+runs its unit tests on its own; the application photracs as the Maven
+project `cyrodracs/photracs/` on the installed framework jar (namespace
+`photracs`, model package `photracs.model`, boot class with
+`@EnableCyrodracs`, its A scripts, settings, tools and the framework's
+Spring tests); no framework code, frontend code or GraphQL type names
+the application. Guides: `dev/framework-vs-app.md` ("How an application
+plugs in"), `dev/testing.md`, `admin/setup.md` ("Setting up from
+scratch"). **Later, not scheduled:** the playground topic (backlog under
+"Open" below), then block E (repo split) and block F (docs split) with or
+after it (SP1); nothing of A–D waits for them.
 
 Where things are coupled today (inventory, 2026-12-14): the enum
 `DataFormEntityType` names the camera classes (about 20 files, the
@@ -272,7 +286,50 @@ parley `review-6-*.md`): list of 17 phases for A–F, 73–101 h,
 
 **Open:**
 
-- none (P1 approved 2026-12-18, round 20: the phases below are planned in the Work tab; each starts on the user's Start).
+- **Playground backlog** (PG, GE, FT; written in S4c2, its own topic, not
+  specified yet). The playground is a small domain-free application of
+  the framework's own, in the framework repo, so the framework can test
+  itself without photracs. Its pieces:
+  - *Port the framework's Spring tests.* 41 test classes live in
+    `cyrodracs/photracs/src/test/java/sciens/cyrodracs/` (36 of them
+    `@SpringBootTest`, started by the test-only boot class
+    `CyrodracsTestApplication`), because they need photracs entities and
+    photracs configuration: 18 files name `photracs.model` classes (most
+    often `CameraProducer`, `Camera`, `CameraLensMount`,
+    `CameraLensMount2CameraProducer` and their repositories), the others
+    use photracs forms and views by code, and many use the test forms of
+    `photracs_tests_ui/snapshot/test-config.sql`. The playground model has
+    to offer the shapes these tests rely on, for example
+    `ValidityRuleTest` (19 tests: a parent with a table of children, year
+    fields from/to as whole numbers, decimal fields with validity rules,
+    a unifocal/variofocal-like kind that switches which fields count),
+    `YearPickerTypeTest` (an entity with a whole-number year field and a
+    year rule) and `EnumOptionsTest` (a SELECT and a RADIO_GROUP bound to
+    enum attributes of two entities); further: a one-to-many reference
+    (producer → camera), a link entity with a digit in its class name
+    (`…Mount2…Producer`, name rule), a `YearMonth` field, a read-only
+    table, referenced rows for the delete guard. Each class is ported when
+    the playground offers its shape; the photracs copy is deleted then.
+  - *Testkit* (R5-R3): `photracs_tests_ui/testkit` (`cyrodracs.testkit`:
+    `FlutterUi`, `EntityList`, `EntityForm`, `GraphQl`, …) is
+    framework-generic but has no consumer in the framework repo until the
+    playground has UI tests; decide then whether it moves to the framework
+    or goes with the UI suite to photracs (S7b).
+  - *Playground database built by a script* (old Q3): the playground's
+    test database is created on each run from the framework's V scripts
+    plus the playground's own scripts and configuration, instead of a
+    versioned snapshot.
+  - *The boundary from the photracs side* (FT): once the Spring tests are
+    ported, a check in photracs that `photracs/src` holds no
+    `sciens.cyrodracs` test package (so framework tests live only with the
+    framework), and the gate runs the framework's Spring tests in the
+    framework project; then "testing on its own" (SP1) holds in full.
+  - *Afterwards* blocks E (repo split, S7) and F (docs split, S8) as
+    planned in reviews 6–7, re-checked against the then current code.
+- `cyrodracs_db/backup.sh` is not versioned in any repo (the folder is
+  not a git repo), but `photracs/dev-app.sh start` needs it; the setup
+  guide says to copy it from an existing installation. Whether it moves
+  into a repo (e.g. `photracs/tools/`) is open (found in S4c2).
 
 **Phases** (final list for blocks A–D, 2026-12-18: the review-6 list
 with every review-7 finding and the decisions L1–L3, T1, PL, J, EK, FT,
@@ -920,6 +977,47 @@ workspace and backend `CLAUDE.md` (Running). `gate.sh full --strict` (from
 174, all 0 failed, 0 skipped; UI `backend.log` "up to date (68 scripts)".
 Screenshots: parley `work/shots/S4c1/` (dev app lenses list and lens form,
 validity message and save on the copy).
+
+**S4c2 — Done 2026-12-19.** Separation finished for blocks A–D (SP1;
+review 7 cold finding 6 (b)–(d), review 6 C3). Docs and workspace only,
+no code change. `dev/framework-vs-app.md`: intro without "still names the
+camera application", framework packages incl. `migration` and
+`EnableCyrodracs` (new rows Migrations, Switch-on), the stale paragraph on
+camera examples in comments replaced (S3b made them neutral), and "How an
+application plugs in" completed (no longer a draft): Maven project on the
+installed jar (SQLite pin), boot class with `@EnableCyrodracs`, the
+settings (`cyrodracs.app.model-package`, `cyrodracs.app.name`, database
+paths, `ddl-auto=none`), entities, A scripts in the app's
+`db/migrations-app/` applied through the runner with `--app-folder`,
+tests, running; and what an application does not bring: no GraphQL fields
+(`QUERY_SDL`/`MUTATION_SDL` in `GraphQLSchemaConfig`, built by
+`GraphQlSourceConfig`, no extension point), no frontend, no framework
+change. `dev/testing.md`: new section "Build order and running the backend
+tests by hand" (`./mvnw install`, then `../mvnw verify` in photracs; root =
+unit tests only; Spring tests in photracs until the playground; the gate
+runs everything). `admin/setup.md`: parts table with all five folders and
+the locator, requirements (`python3`, `git`, `curl`, `ss`, Flutter
+lookup, Playwright download), new section "Setting up from scratch" (4
+clones, `cyrodracs_db/`, paths, install + photracs verify, `run.sh`,
+`dev-app.sh start`, docs setup, gate), runner backups and the photracs
+tools. Proof of the from-scratch path: the photracs jar started on a copy
+of the snapshot as `appConfig.db` with a missing bootstrap file (port 8097,
+scratch folder): bootstrap created, "up to date (68 scripts)", `appInfo`
+photracs, `cameras` 503 rows; stopped. Specs: this section's status (A–D
+done, heading ✅, roadmap item 6), the playground backlog under "Open",
+the open item on the unversioned `cyrodracs_db/backup.sh`, "Camera queries"
+marked done (S4a); operational paths after S4c1 in `lenses.md` (A folder,
+lens sources, BK port check) and `testing.md` (T2 layer table: unit and
+integration rows, runner and `config-diff.sh` paths). Workspace
+`CLAUDE.md` (folder table, DB paths and wrong-path behaviour, migration
+folders, build order, tools, gate) and the project memory notes (dev app
+path, structure, separation status, importer path) updated; the backend
+`CLAUDE.md` checked, correct. No STALE page (no code commit in this
+phase); the three edited guide pages re-read against the code and marked
+verified. `gate.sh full --strict` (from `/tmp`): backend 461 (root 66 +
+photracs 395), flutter 101, importer 38, UI 174, all 0 failed, 0 skipped;
+UI `backend.log` "up to date (68 scripts)". Screenshots: parley
+`work/shots/S4c2/` (the four changed doc sections).
 
 ### ✅ UI tests (Playwright for Java)
 
@@ -1593,7 +1691,8 @@ binding). Test IDs now also in the testkit's `TestIds`.
 - Loop guard for expressions (instrument loops in the compiled code so
   a timed-out expression really stops).
 - Camera queries: with the framework/application separation (the camera
-  delete mutations were removed in framework phase B).
+  delete mutations were removed in framework phase B). Done: S4a removed
+  the camera queries.
 - A real sandbox for expressions (only if expressions ever become
   untrusted).
 
