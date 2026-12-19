@@ -44,7 +44,7 @@ Generated from the `shipped` dates in the specs' front matter.
    **blocks A–D done 2026-12-19**; the repo split E and the docs split F
    come now, before the playground (FS, 2026-12-19; plan approved PA,
    phases E0–E6, F1–F4, then publishing P on the user's word; **E0–E6,
-   F1–F4 done 2026-12-19, local; P waits for the user's word**); the playground is a later topic, not scheduled)
+   F1–F4 done 2026-12-19; published P 2026-12-20, all seven repos public**); the playground is a later topic, not scheduled)
 7. Lens model update (added 2026-12-15, after CW51A): the lens domain
    model aligned with the terms of the lens data-gathering project
    (family, line/series, variant, adapter systems, milestone and dating
@@ -71,7 +71,7 @@ Generated from the `shipped` dates in the specs' front matter.
   (`covers:` front matter vs. code changes), checked identifiers in
   diagrams, and the "done" rule in CLAUDE.md.
 
-### 🔄 Framework / application separation (blocks A–D done 2026-12-19; E/F done locally 2026-12-19, publishing P open)
+### ✅ Framework / application separation (blocks A–D done 2026-12-19; E/F done 2026-12-19; published 2026-12-20)
 
 **Discussed and decided 2026-12-14** (parley topic
 `application-framework-separation`, rounds 1–12; inventory
@@ -1503,6 +1503,21 @@ check_refs OK, 19 specs, 560 IDs, 458 code files; both sites build and
 failed, 0 skipped; release check green; library equal to the tag. Dev DB,
 bootstrap DB and snapshot sha256 unchanged. Next: publishing P, only on the
 user's word.
+
+**P — Done 2026-12-20.** Published on the user's word (Work tab Start):
+library check (HEAD = tag `v0.1.0` = `18c5cff`); `cyrodracs_frontend` pushed
+with the tag first; `photracs`, `photracs_frontend`, `photracs_docs` created
+on GitHub as public repos (SSH remotes) and pushed; then `cyrodracs`,
+`cyrodracs_docs`, `photracs_tests_ui`. All seven remotes equal the local
+HEADs. Release check over GitHub green (fresh clone of the app, library from
+GitHub at the tag, the tag's lock). `gate.sh full --strict` green after the
+push (backend 461, flutter 102, webapp 1, importer 38, UI 174; check 6 "tag
+exists on the app's remote" active). **Open finding (cause only):** a plain
+`flutter pub get` in a fresh clone of `photracs_frontend` without
+`tools/prepare-build.sh` resolves `image 4.11.0`, which calls
+`ZLibDecoder.decodeLazy` missing in `archive 4.0.9` (an upstream package
+mismatch); with the library's lock (`image 4.8.0`) the build is green. The
+fix is the user's decision.
 
 ### ✅ UI tests (Playwright for Java)
 
