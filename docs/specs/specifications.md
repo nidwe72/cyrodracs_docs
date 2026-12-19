@@ -43,7 +43,7 @@ Generated from the `shipped` dates in the specs' front matter.
    final list of 17 phases for blocks A–D after review 7 on 2026-12-18;
    **blocks A–D done 2026-12-19**; the repo split E and the docs split F
    come now, before the playground (FS, 2026-12-19; plan approved PA,
-   phases E0–E6, F1–F4, then publishing P on the user's word; **E0 done
+   phases E0–E6, F1–F4, then publishing P on the user's word; **E0–E1 done
    2026-12-19**); the playground is a later topic, not scheduled)
 7. Lens model update (added 2026-12-15, after CW51A): the lens domain
    model aligned with the terms of the lens data-gathering project
@@ -1120,6 +1120,23 @@ superseded in part (FS, EL), decisions FS, BS, EL, EV, EH, ED, EF, EN, PA,
 IM, the E/F phase list, the backup open item closed and the open item on
 backend releases. `dev-app.sh start` made a backup and served (backend
 answers, web 200), then stopped; dev DB and snapshot sha256 unchanged.
+`gate.sh full --strict` (from `/tmp`): backend 461, flutter 101, importer 38,
+UI 174, all 0 failed, 0 skipped; docs 0 STALE.
+
+**E1 — Done 2026-12-19.** New local repo `photracs` (`git init -b main`;
+the phase refuses an existing folder), commit 1 `c68f80b` = pure import
+(EH = A): `git archive` of `cyrodracs:photracs/` at `b543dda` (488 files) at
+the root, plus `mvnw`, `mvnw.cmd`, `.mvn/wrapper/maven-wrapper.properties`
+and `.gitattributes` from the cyrodracs root (review-ef M6): 492 imported
+files, each with the same blob id and mode as its source (`ls-tree`
+compared; `ls-files` 494 with the new `.gitignore` of `plan-ef.md` section 2
+and `README.md` with a History section: source repo, SHA, old paths,
+`git log -- photracs/`). `mvnw.cmd` stored as in cyrodracs (index LF,
+`text eol=crlf`). No file edited; scripts still work from
+`cyrodracs/photracs` until E2. Start record E1 carries `photracs: c68f80b`
+(appended by hand, review-ef2 M2). Scratch clone: `./mvnw -o test-compile`
+with its own wrapper green. Dev app stopped (stays stopped until E4,
+apart from E2's screenshot); dev DB and snapshot sha256 unchanged.
 `gate.sh full --strict` (from `/tmp`): backend 461, flutter 101, importer 38,
 UI 174, all 0 failed, 0 skipped; docs 0 STALE.
 
