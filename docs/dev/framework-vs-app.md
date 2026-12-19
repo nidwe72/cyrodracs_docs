@@ -40,7 +40,7 @@ covers:
 verified:
   cyrodracs: 4884962
   cyrodracs_frontend: 18c5cff
-  photracs: 44555e9
+  photracs: ddecafd
   photracs_frontend: 13f2b2b
 ---
 

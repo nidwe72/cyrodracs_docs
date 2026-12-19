@@ -154,7 +154,9 @@ test run the browsers of Playwright; all need internet once.
    open `http://localhost:8383` (see [Starting](#starting)).
 
 7. Optional, for the documentation: `cyrodracs_docs/build.sh setup` once,
-   then `build.sh build` or `serve`.
+   then `build.sh build` or `serve`. The photo app's documentation is built
+   with the same tools: `photracs_docs/build.sh build` or `serve` (port
+   8001; the framework site uses 8000).
 
 All checks at once (backend, frontend, importer, migrations, UI tests,
 docs): `photracs/tools/gate.sh full` (see {doc}`/dev/testing`, "The

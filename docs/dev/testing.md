@@ -40,7 +40,7 @@ verified:
   cyrodracs: 4884962
   cyrodracs_frontend: 18c5cff
   photracs_tests_ui: d96fb83
-  photracs: 44555e9
+  photracs: ddecafd
   photracs_frontend: 13f2b2b
 ---
 
@@ -123,9 +123,9 @@ photracs/tools/gate.sh start <name>    # at the start of a piece of work
 cyrodracs/tools/gate.sh fast           # framework only, about 20 s
 ```
 
-The full gate needs six repos side by side in the workspace (`cyrodracs`,
+The full gate needs seven repos side by side in the workspace (`cyrodracs`,
 `cyrodracs_frontend`, `cyrodracs_docs`, `photracs_tests_ui`, `photracs`,
-`photracs_frontend`) and refuses to run when one is missing. Its list is written out in the
+`photracs_frontend`, `photracs_docs`) and refuses to run when one is missing. Its list is written out in the
 script, not searched for.
 
 The full gate's steps:
@@ -199,7 +199,9 @@ The full gate's steps:
 9. **Schema snapshot up to date:** the schema from step 2 equals
    `cyrodracs_docs/docs/reference/_generated/schema.graphqls`; otherwise run
    `cyrodracs_docs/build.sh schema`.
-10. **Docs:** `cyrodracs_docs/build.sh build` and `check`.
+10. **Docs:** `cyrodracs_docs/build.sh build` and `check`, and
+    `photracs_docs/build.sh build` (the photo app's docs site, built with the
+    tools of `cyrodracs_docs`).
 
 **`full`** runs `fast` with the frontend tests and the release check always, then the UI tests
 (`photracs_tests_ui/run.sh`), and checks that the backend log of that run
@@ -217,9 +219,7 @@ tests, and as many skipped tests as in the newest start record.
 
 **`start <name>`** appends a start record to
 `parley/projects/cyrodracs/application-framework-separation/start-records.md`
-(next to the workspace): the commit of each repo (`cyrodracs`,
-`cyrodracs_frontend`, `cyrodracs_docs`, `photracs_tests_ui`, `photracs`,
-`photracs_frontend`) and whether
+(next to the workspace): the commit of each of the seven repos and whether
 it has uncommitted changes, the checksums of both databases, the newest
 file in `cyrodracs_db/backups/`, and the test counts of the last gate run.
 Later gates compare their skipped counts with it, and a database checksum
@@ -617,7 +617,7 @@ breaks the tests, so treat them as an interface:
 
 Commit the code repos first (backend `cyrodracs` and `photracs`, frontend
 `cyrodracs_frontend` and `photracs_frontend`, UI tests `photracs_tests_ui`),
-the docs last: in
+the docs last (`photracs_docs`, `cyrodracs_docs`): in
 `cyrodracs_docs` mark the re-checked guide pages with `./build.sh verified
 <page>` after the code commits, so they point at those commits. Then run
 `photracs/tools/gate.sh full --strict` (see "The gate" above) before the

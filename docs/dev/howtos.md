@@ -55,7 +55,7 @@ covers:
 verified:
   cyrodracs: 4884962
   cyrodracs_frontend: 18c5cff
-  photracs: 44555e9
+  photracs: ddecafd
   photracs_frontend: 13f2b2b
 ---
 
@@ -737,10 +737,10 @@ naming `CYRODRACS_WORKSPACE`. Where the rule is implemented:
 
 | Where | How |
 |---|---|
-| Shell scripts (`cyrodracs/tools/apply-migrations.sh` through its helper, `tools/gate.sh`, `photracs/tools/config-diff.sh`, `photracs/dev-app.sh`, `photracs_tests_ui/run.sh`, `cyrodracs_docs/build.sh`) | a small function `find_workspace` at the top of each script |
+| Shell scripts (`cyrodracs/tools/apply-migrations.sh` through its helper, `tools/gate.sh`, `photracs/tools/config-diff.sh`, `photracs/dev-app.sh`, `photracs_tests_ui/run.sh`, `cyrodracs_docs/build.sh`, `photracs_docs/build.sh`) | a small function `find_workspace` at the top of each script |
 | Backend tests | `Workspace.root()` / `Workspace.resolve("…")` in `sciens.cyrodracs.testsupport` (from the test's working directory); `TestDatabaseSession.snapshotFile` finds the snapshot with it |
 | Importer tests | `find_workspace()` in `photracs/tools/importer/tests/helpers.py` |
-| Docs build and checks | `codefacts.find_workspace` in `docs/_ext/codefacts.py` (`conf.py`, `check_refs.py`, `check_drift.py`) |
+| Docs build and checks | `codefacts.find_workspace` in `docs/_ext/codefacts.py` (`conf.py`, `check_refs.py`, `check_drift.py`); `photracs_docs/docs/conf.py` has its own small copy of the rule, because it must find `cyrodracs_docs/docs/_ext` before it can import `codefacts` |
 
 Paths inside a script's own repo (its sibling files, `src/main/…`) stay
 relative to the script itself.

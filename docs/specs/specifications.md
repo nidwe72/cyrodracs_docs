@@ -43,8 +43,8 @@ Generated from the `shipped` dates in the specs' front matter.
    final list of 17 phases for blocks A–D after review 7 on 2026-12-18;
    **blocks A–D done 2026-12-19**; the repo split E and the docs split F
    come now, before the playground (FS, 2026-12-19; plan approved PA,
-   phases E0–E6, F1–F4, then publishing P on the user's word; **E0–E6 done
-   2026-12-19**); the playground is a later topic, not scheduled)
+   phases E0–E6, F1–F4, then publishing P on the user's word; **E0–E6 and
+   F1 done 2026-12-19**); the playground is a later topic, not scheduled)
 7. Lens model update (added 2026-12-15, after CW51A): the lens domain
    model aligned with the terms of the lens data-gathering project
    (family, line/series, variant, adapter systems, milestone and dating
@@ -1357,6 +1357,34 @@ unchanged (F3). Checks: docs build, `check --strict` 0 STALE, `build.sh test`
 25; `photracs/tools/gate.sh full --strict` (from `/tmp`): backend 461,
 flutter 102, webapp 1, importer 38, UI 174, all 0 failed, 0 skipped;
 release check green. Dev DB and snapshot sha256 unchanged.
+
+**F1 — Done 2026-12-19.** New local repo `photracs_docs` (`2f2a450`, not
+pushed; P creates it on GitHub). Start record F1 (cyrodracs `4884962`,
+cyrodracs_frontend `18c5cff`, cyrodracs_docs `33efca5`, photracs_tests_ui
+`d96fb83`, photracs `4a56e6e`, photracs_frontend `13f2b2b`, all clean).
+One tool set (plan-ef section 6): `docs/conf.py` finds the workspace
+(`$CYRODRACS_WORKSPACE`, else up to `cyrodracs_db/`; its own small copy of
+the rule, since it must find `cyrodracs_docs/docs/_ext` before it can import
+`codefacts`), loads the same extensions and the sibling's `_static`
+(notation, diagram zoom); PlantUML uses the sibling's jar with
+`-Dplantuml.include.path=cyrodracs_docs/docs/diagrams`, so `!include
+style.iuml` works in this site (trial on a scratch copy: without the include
+path "cannot include style.iuml", with it the shared style; a {cls} of the
+framework got its tooltip). `build.sh` (`# side: app`) `setup` (runs the
+sibling's setup) `build|serve|clean` on the sibling's `.venv`, serve on 8001;
+it exits 2 when `cyrodracs_docs` is missing. Start page, area page
+`configuration-model` (empty until F3), `.gitignore`, README with History,
+`CLAUDE.md`. `check` for this site comes with F2. photracs (`ddecafd`): the
+full gate's explicit repo list has seven repos (+ `photracs_docs`, added
+after the repo existed) and step 10 builds both sites. Docs: `dev/testing.md`
+(seven repos, step 10, start record, commit order), `admin/setup.md` (build
+the app docs, port 8001), `dev/howtos.md` (workspace locator table);
+`dev/testing.md`, `dev/howtos.md`, `dev/framework-vs-app.md` re-read for the
+gate change and verified. Workspace `CLAUDE.md`: repo table and docs line.
+Checks: `photracs_docs/build.sh build` green; docs build, `check --strict`
+0 STALE; `photracs/tools/gate.sh full --strict` (from `/tmp`): backend 461,
+flutter 102, webapp 1, importer 38, UI 174, all 0 failed, 0 skipped; release
+check green; both docs builds green. Dev DB and snapshot sha256 unchanged.
 
 ### ✅ UI tests (Playwright for Java)
 
