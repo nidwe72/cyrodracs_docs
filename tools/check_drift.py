@@ -157,10 +157,10 @@ def missing_descriptions() -> list[str]:
 
 
 # Source folders per repo key, each with its file suffix (separation phase
-# S4c0: a list, so one repo can hold several roots; S4c1 adds
-# ("photracs/src/main/java", ".java") to "cyrodracs").
+# S4c0: a list, so one repo can hold several roots; since S4c1 the cyrodracs
+# repo holds the framework at the root and the application in photracs/).
 SOURCES: dict[str, list[tuple[str, str]]] = {
-    "cyrodracs": [("src/main/java", ".java")],
+    "cyrodracs": [("src/main/java", ".java"), ("photracs/src/main/java", ".java")],
     "cyrodracs_frontend": [("lib", ".dart")],
     "photracs_tests_ui": [("testkit/src/main/java", ".java")],
 }

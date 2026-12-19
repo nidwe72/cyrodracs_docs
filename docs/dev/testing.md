@@ -1,17 +1,19 @@
 ---
 covers:
   cyrodracs:
-    - src/test/java/sciens/cyrodracs/testsupport/TestDatabaseSession.java
-    - src/test/java/sciens/cyrodracs/testsupport/Workspace.java
+    - photracs/src/test/java/sciens/cyrodracs/testsupport/TestDatabaseSession.java
+    - photracs/src/test/java/sciens/cyrodracs/testsupport/Workspace.java
     - src/test/java/sciens/cyrodracs/expression/ReadOnlyTx.java
-    - src/test/java/sciens/cyrodracs/expression/StoredExpressionsCompileTest.java
-    - src/test/java/photracs/model/FormRulesRunTest.java
-    - src/test/java/sciens/cyrodracs/migration/SchemaDriftTest.java
+    - photracs/src/test/java/sciens/cyrodracs/expression/StoredExpressionsCompileTest.java
+    - photracs/src/test/java/photracs/model/FormRulesRunTest.java
+    - photracs/src/test/java/sciens/cyrodracs/migration/SchemaDriftTest.java
     - src/test/java/sciens/cyrodracs/FrameworkBoundaryTest.java
-    - src/test/java/sciens/cyrodracs/CyrodracsTestApplication.java
-    - src/test/java/photracs/PhotracsApplicationTests.java
-    - src/test/java/sciens/cyrodracs/graphql/FrontendOperationsTest.java
+    - photracs/src/test/java/sciens/cyrodracs/CyrodracsTestApplication.java
+    - photracs/src/test/java/photracs/PhotracsApplicationTests.java
+    - photracs/src/test/java/sciens/cyrodracs/graphql/FrontendOperationsTest.java
     - src/test/java/sciens/cyrodracs/graphql/SchemaSnapshotTest.java
+    - photracs/src/test/java/sciens/cyrodracs/graphql/SchemaFrameworkOnlyTest.java
+    - photracs/tools/ensure-framework.sh
     - src/main/java/sciens/cyrodracs/expression/InjectableExecutor.java
     - tools/gate.sh
   cyrodracs_frontend:
@@ -29,9 +31,9 @@ covers:
     - testkit/src/main/java/cyrodracs/testkit
     - suite/src/test/java/photracs/tests/ui
 verified:
-  cyrodracs: 43435bf
+  cyrodracs: 1f03421
   cyrodracs_frontend: e326686
-  photracs_tests_ui: 5324261
+  photracs_tests_ui: 3a0ec8a
 ---
 
 # Testing
@@ -42,12 +44,27 @@ tested through the browser.
 
 | Layer | Where | Run | Tests |
 |---|---|---|---|
-| Backend | `cyrodracs/src/test` | `cd cyrodracs && ./mvnw test` | configuration, schema, queries and mutations, expressions, against a copy of the UI-test snapshot |
+| Backend, framework | `cyrodracs/src/test` | `cd cyrodracs && ./mvnw test` | unit tests of the framework: no Spring context, no database, nothing outside the repo root |
+| Backend, with the application | `cyrodracs/photracs/src/test` | `cyrodracs/photracs/tools/ensure-framework.sh`, then `cd cyrodracs/photracs && ../mvnw test` | configuration, schema, queries and mutations, expressions, migrations, against a copy of the UI-test snapshot (Spring tests of the framework and the photo app's own tests) |
 | Frontend | `cyrodracs_frontend/test` | `cd cyrodracs_frontend && flutter test` | Dart logic and widgets without a backend, e.g. how the configuration response is parsed, how each form field type behaves |
 | UI | `photracs_tests_ui` | `photracs_tests_ui/run.sh` | the core functions of the photo app, clicked through in a real browser |
 
 The design and its decisions are in the spec `testing.md`. One command
 runs all of them together with the data and docs checks: the gate (below).
+
+The backend has two Maven projects in the `cyrodracs` repo: the framework
+at the repo root (a library jar) and the photo app `cyrodracs/photracs/`, a
+project of its own that uses the framework as the jar installed in the
+local Maven repository (`~/.m2`), not its sources. The framework's own
+tests are only unit tests. Every test that needs a Spring context or the
+snapshot lives in `photracs/src/test`, framework tests included (they keep
+their packages, such as `sciens.cyrodracs.appconfig`): today the framework's
+Spring tests run on the photo app's data, until a separate small test
+application exists. So after a framework change, install the framework
+first: `photracs/tools/ensure-framework.sh` runs `./mvnw install
+-DskipTests` at the repo root, but only when the code outside `photracs/`
+changed since its last install (key in `photracs/.cache/framework.key`);
+the gate, `run.sh` and `photracs/dev-app.sh` call it themselves.
 
 ## The gate
 
@@ -68,22 +85,25 @@ cyrodracs/tools/gate.sh start <name>    # at the start of a piece of work
    `target/classes` (started with `spring-boot:run`), the gate refuses:
    its own build would change the classes under the running backend. A
    backend started from a jar is fine, so the gate runs while
-   `cyrodracs/dev-app.sh` serves the application. The gate finds it by the port, not
+   `cyrodracs/photracs/dev-app.sh` serves the application. The gate finds it by the port, not
    by the process name.
-2. **Backend tests** (`./mvnw test`). The same run writes the GraphQL schema
-   to a scratch file (step 9).
+2. **Backend tests**: the framework's unit tests (`./mvnw test` at the repo
+   root; this run also writes the GraphQL schema to a scratch file, step 9),
+   then `photracs/tools/ensure-framework.sh` and the tests of
+   `cyrodracs/photracs` (`../mvnw test`). Both counts are added up; each
+   project must pass at least one test.
 3. **Frontend tests** (`flutter test`), but only when the frontend code
    changed since the last green gate. The gate keys the code like `run.sh`
    does (commit, uncommitted diff, new files) and stores the key in
    `cyrodracs/.cache/gate.frontend.key`.
-4. **Importer tests** (`cyrodracs/tools/importer/tests`).
+4. **Importer tests** (`cyrodracs/photracs/tools/importer/tests`).
 5. **No pending migration** in the development database and in the
-   snapshot: `apply-migrations.sh --check` on a copy of each must end with
+   snapshot: `photracs/tools/apply-migrations.sh --check` on a copy of each must end with
    `0 pending`. (The script itself exits with 0 even when scripts are
    pending, so only this line tells.)
 6. **Same migration ledger** in both databases (version and checksum of
    every applied script).
-7. **No configuration drift** between them (`tools/config-diff.sh`).
+7. **No configuration drift** between them (`photracs/tools/config-diff.sh`).
 8. **Snapshot unchanged:** `photracs_tests_ui/snapshot/` has no
    uncommitted changes.
 9. **Schema snapshot up to date:** the schema from step 2 equals
@@ -206,7 +226,10 @@ failed (build, start, database check).
 ### What `run.sh` does
 
 1. Builds the backend jar and the web app, but only when their code
-   changed since the last run. The web app is built with two settings:
+   changed since the last run. The backend jar is the photo app's
+   (`cyrodracs/photracs/target/photracs-*.jar`), built after
+   `photracs/tools/ensure-framework.sh`; its key covers the whole
+   `cyrodracs` repo, framework and photo app. The web app is built with two settings:
    `--dart-define=E2E=true` and
    `--dart-define=BACKEND_URL=http://localhost:8181`.
 2. Copies the test database `snapshot/photracs.db` into a new temporary
@@ -369,7 +392,7 @@ applies it to the temporary copy before the backend starts; your
 development database never contains it. The file uses ids from 100000
 up, deletes that range first, and looks types up by name.
 
-The backend tests (`./mvnw test`) work the same way: before any test
+The backend tests of `cyrodracs/photracs` (`../mvnw test`) work the same way: before any test
 runs, `TestDatabaseSession` copies the one test database, the UI-test
 snapshot `photracs_tests_ui/snapshot/photracs.db` (found in the workspace
 by the test helper `Workspace`, see "Find the workspace from a script or
@@ -378,7 +401,7 @@ test" in the how-tos), into a temporary folder, applies the same
 written; the temporary folder is deleted when the test JVM exits.
 `TestDatabaseSession` is a
 JUnit `LauncherSessionListener`, registered in
-`src/test/resources/META-INF/services/`, so it runs once per test run,
+`photracs/src/test/resources/META-INF/services/`, so it runs once per test run,
 before any Spring context starts. The system properties `test.db.source`
 and `test.config.sql` replace the two input files.
 
@@ -523,27 +546,29 @@ does not see when a change breaks them. Three backend tests do:
   the snapshot. Declared constraints that are missing on purpose are on
   its allow-list.
 
-`FrameworkBoundaryTest` (a plain file scan, no Spring) guards the line
-between framework and photo app, whose code lies in its own namespace
-`photracs` (boot class `photracs.PhotracsApplication`, model package
-`photracs.model`): no framework main file (outside `photracs/`) may name
-the model package, `photracs` or the model package's former name
-`sciens.cyrodracs.camera` (in code, comments or strings), and the number
-of framework test files that name the model package may not grow beyond
-the limit written in the test. A new test that needs camera entities
-belongs under `photracs.model`.
+The line between framework and photo app is first kept by the build: the
+framework project does not depend on the photo app, so framework code
+cannot use its classes. `FrameworkBoundaryTest` (framework unit test, a
+plain file scan) also catches names in comments and strings: the
+framework's sources hold no `photracs` folder, no framework main file may
+name the model package `photracs.model`, `photracs` or the model
+package's former name `sciens.cyrodracs.camera`, and no framework unit test
+may name either model package. A new test that needs camera entities
+belongs in `cyrodracs/photracs/src/test`, under `photracs.model`.
 
 Two boot classes start the Spring tests: a `@SpringBootTest` finds the
 `@SpringBootConfiguration` by walking up its own package. The tests in
 `photracs` and `photracs.model` start the application's
 `PhotracsApplication` (`PhotracsApplicationTests` checks that context);
 the framework tests below `sciens.cyrodracs` start the test-only
-`CyrodracsTestApplication` (`src/test/java/sciens/cyrodracs/`), which like
+`CyrodracsTestApplication` (`photracs/src/test/java/sciens/cyrodracs/`), which like
 an application switches the framework on with `@EnableCyrodracs` and gets
 the model package from the setting. Both contexts (and the one of
-`EnableCyrodracsAloneTest`) use the same temporary database copy. `SchemaSnapshotTest` also
-checks that the GraphQL schema is framework-only: no type, field or
-argument has the simple name of a class of the model package (setting
+`EnableCyrodracsAloneTest`) use the same temporary database copy.
+`SchemaSnapshotTest` (framework unit test) writes the GraphQL schema for
+the API reference; `SchemaFrameworkOnlyTest` (in `photracs/src/test`)
+checks that the schema is framework-only: no type, field or argument has
+the simple name of a class of the model package (setting
 `cyrodracs.app.model-package`).
 
 ### Contract tests between frontend and backend

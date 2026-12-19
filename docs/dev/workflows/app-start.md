@@ -1,7 +1,7 @@
 ---
 covers:
   cyrodracs:
-    - src/main/resources/application.properties
+    - photracs/src/main/resources/application.properties
     - src/main/java/sciens/cyrodracs/appconfig/EntityTypeRegistry.java
     - src/main/java/sciens/cyrodracs/bootstrap/BootstrapDataSourceConfig.java
     - src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTypeSeeder.java
@@ -25,7 +25,7 @@ covers:
     - lib/app_config_editor/app_config_service.dart
     - lib/models/app_config_node.dart
 verified:
-  cyrodracs: 43435bf
+  cyrodracs: 1f03421
   cyrodracs_frontend: e326686
 ---
 
@@ -72,8 +72,10 @@ how the configuration is stored in tables is shown in the storage model on
 
 ### 1. Finding the database
 
-`application.properties` (in `cyrodracs/src/main/resources/`) does not name
-the database directly. It holds two settings:
+`application.properties` (of the application, in
+`cyrodracs/photracs/src/main/resources/`) does not name the database
+directly. It holds two settings, both required (they have no default, so a
+missing setting stops the start):
 
 | Setting | Meaning |
 |---|---|
@@ -98,8 +100,10 @@ In the development setup the bootstrap row points to
 points them at a temporary copy of the UI-test snapshot
 `photracs_tests_ui/snapshot/photracs.db` (see {doc}`../testing`).
 
-Once the data source exists, Hibernate creates or updates the tables to
-match the JPA entities (`spring.jpa.hibernate.ddl-auto=update`).
+Hibernate does not touch the tables of the application database
+(`spring.jpa.hibernate.ddl-auto=none`): the structure comes only from the
+numbered migration scripts. The tests' settings use `update` on their
+temporary copy.
 
 ### 2. Seeding the configuration types
 
@@ -329,7 +333,7 @@ From here, a double-click on an entry opens the view, see
 
 | What | Where |
 |---|---|
-| Path of the bootstrap database | `cyrodracs/src/main/resources/application.properties` (`app.bootstrap.path`, `app.default-db.url`) |
+| Path of the bootstrap database | `cyrodracs/photracs/src/main/resources/application.properties` (`app.bootstrap.path`, `app.default-db.url`) |
 | Bootstrap database, data source | `BootstrapDataSourceConfig.dataSource`, `ensureBootstrapDbExists` |
 | Configuration types, empty root | `AppConfigTypeSeeder.seedTypes`, `seedDefaultRootIfAbsent` |
 | Entity types of the application's model package (setting `cyrodracs.app.model-package`; built at start, the backend stops if the package is missing or empty; the services get every entity class from it) | {cls}`EntityTypeRegistry` |

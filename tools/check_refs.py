@@ -24,6 +24,7 @@ WORKSPACE = codefacts.find_workspace(ROOT)  # $CYRODRACS_WORKSPACE, else walk up
 # Code locations that cite specs (relative to the workspace).
 CODE_DIRS = [
     "cyrodracs/src",
+    "cyrodracs/photracs/src",  # the application (separation phase S4c1)
     "cyrodracs_frontend/lib",
     "cyrodracs_frontend/test",
     "photracs_tests_ui/testkit/src",

@@ -5,9 +5,10 @@ covers:
     - src/main/java/sciens/cyrodracs/migration/MigrationStartupCheck.java
     - tools/apply-migrations.sh
     - tools/apply_migrations.py
-    - tools/config-diff.sh
-    - src/main/java/photracs/model/CameraLensMount.java
-    - src/main/java/photracs/model/CameraLensMountRepository.java
+    - photracs/tools/apply-migrations.sh
+    - photracs/tools/config-diff.sh
+    - photracs/src/main/java/photracs/model/CameraLensMount.java
+    - photracs/src/main/java/photracs/model/CameraLensMountRepository.java
     - src/main/java/sciens/cyrodracs/appconfig/EntityTypeRegistry.java
     - src/main/java/sciens/cyrodracs/appconfig/DataFormElementType.java
     - src/main/java/sciens/cyrodracs/appconfig/InjectableBaseClass.java
@@ -35,7 +36,7 @@ covers:
     - src/main/java/sciens/cyrodracs/expression/ExpressionTypeResolver.java
     - src/main/java/sciens/cyrodracs/expression/CompileCheckService.java
     - src/test/java/sciens/cyrodracs/graphql/SchemaSnapshotTest.java
-    - src/test/java/sciens/cyrodracs/graphql/FrontendOperationsTest.java
+    - photracs/src/test/java/sciens/cyrodracs/graphql/FrontendOperationsTest.java
   cyrodracs_frontend:
     - lib/models/data_form_element.dart
     - lib/models/app_config_node.dart
@@ -46,7 +47,7 @@ covers:
     - lib/app_config_editor/app_config_service.dart
     - lib/app_config_editor/expression_editor_dialog.dart
 verified:
-  cyrodracs: 43435bf
+  cyrodracs: 1f03421
   cyrodracs_frontend: e326686
 ---
 
@@ -56,8 +57,13 @@ Recipes for extending the framework: a new domain entity, a new form element
 type, a new configuration field, a new GraphQL query and a new expression
 base class. Each recipe lists
 the files to change, in order. Paths are relative to the backend repository
-`cyrodracs/` (Java code under `src/main/java/sciens/cyrodracs/`) or the
-frontend repository `cyrodracs_frontend/`.
+`cyrodracs/` (framework Java code under `src/main/java/sciens/cyrodracs/`,
+the photo app in its own Maven project `photracs/`, with its Java code under
+`photracs/src/main/java/photracs/`) or the frontend repository
+`cyrodracs_frontend/`. After a framework change the photo app sees it once
+the framework jar is installed again (`photracs/tools/ensure-framework.sh`;
+the gate, `run.sh` and `photracs/dev-app.sh` do that themselves; see
+{doc}`testing`).
 
 Some steps exist only because the framework still names the camera
 application in a few places; {doc}`framework-vs-app` lists them all. The
@@ -92,7 +98,7 @@ Put the class in the application's model package (setting
 `cyrodracs.app.model-package`, in photracs `photracs.model`) or below it:
 {cls}`EnableCyrodracs` registers that package for Spring Boot's JPA entity
 scan and repository scan, and {cls}`EntityTypeRegistry` finds the entity
-types there. For example next to the camera entities in `photracs/model/`. `photracs/model/CameraLensMount.java` is a good model:
+types there. For example next to the camera entities in `photracs/src/main/java/photracs/model/`; `CameraLensMount.java` there is a good model:
 
 ```java
 @Entity
@@ -131,11 +137,14 @@ What the framework relies on:
   (the framework's converter {cls}`YearMonthConverter` in
   `sciens.cyrodracs.appconfig.value` stores the month as `"yyyy-MM"` text).
 
-The table is created on the next backend start: Hibernate runs with
-`spring.jpa.hibernate.ddl-auto=update` against the active database. The
-backend tests run on a fresh temporary copy of the UI-test snapshot
-`photracs_tests_ui/snapshot/photracs.db` (see {doc}`testing`), so the table
-is created in that copy on every test run; the snapshot stays unchanged.
+The table comes from a migration script of the application (see "Write
+and apply a database migration" below), applied to the development
+database and the snapshot: the backend does not create tables in the
+development database (`spring.jpa.hibernate.ddl-auto=none`). The backend
+tests run on a fresh temporary copy of the UI-test snapshot
+`photracs_tests_ui/snapshot/photracs.db` (see {doc}`testing`) with
+`ddl-auto=update`, so there a missing table would be created on every test
+run; `SchemaDriftTest` then fails, because the snapshot lacks it.
 
 A Spring Data repository (like {cls}`CameraLensMountRepository`) is optional. The
 framework does not use repositories; only the tests do.
@@ -423,7 +432,7 @@ is a compact real example.
    and marks {doc}`/reference/graphql` as verified. Commit the snapshot.
 
 GraphiQL at `http://localhost:8090/graphiql` shows the live schema while the
-backend started with `dev-app.sh` is running.
+backend started with `photracs/dev-app.sh` is running.
 
 ## Add an expression base class
 
@@ -513,9 +522,9 @@ compiled and run: {doc}`workflows/expressions`.
 Every change of stored data in the databases (configuration rows, new
 tables, data imports) is a numbered script, applied to **both** databases:
 the development database `cyrodracs_db/appConfig.db` and the test database
-`photracs_tests_ui/snapshot/photracs.db`. Hibernate
-still adds new tables and columns of new entities by itself
-(`ddl-auto=update`); everything else goes through a script.
+`photracs_tests_ui/snapshot/photracs.db`. Hibernate does not change the
+structure of the development database (`ddl-auto=none`), so new tables and
+columns go through a script as well.
 
 ### Framework scripts and application scripts
 
@@ -523,8 +532,8 @@ Scripts come in two sets that share **one number sequence**:
 
 | Set | Name | Folder | What it may change |
 |---|---|---|---|
-| framework | `V<nnnn>__<what>` | `cyrodracs/src/main/resources/db/migrations/` | framework kinds only (configuration types, ledger, generic tables). Rows of the application are changed only generically, by kind (all rows of a type), never by an application code |
-| application (photracs) | `A<nnnn>__<what>` | `cyrodracs/src/main/resources/db/migrations-app/` | the application's tables, configuration and data |
+| framework | `V<nnnn>__<what>` | `cyrodracs/src/main/resources/db/migrations/` (in the framework jar) | framework kinds only (configuration types, ledger, generic tables). Rows of the application are changed only generically, by kind (all rows of a type), never by an application code |
+| application (photracs) | `A<nnnn>__<what>` | `cyrodracs/photracs/src/main/resources/db/migrations-app/` | the application's tables, configuration and data |
 
 - The next script takes the **next free number**, whichever folder it
   goes into: after `A0017` comes `V0018` or `A0018`, never a second `0017`.
@@ -534,7 +543,7 @@ Scripts come in two sets that share **one number sequence**:
   scripts before and after it.
 - A file's letter must match its folder (`V` only in `db/migrations/`,
   `A` only in `db/migrations-app/`). A number found twice, also a stale
-  copy in `target/classes` after a script was moved (run `./mvnw clean`),
+  copy in `target/classes` after a script was moved (run `mvnw clean` in that project: `./mvnw clean` at the repo root, `../mvnw clean` in `photracs/`),
   stops the apply script and makes {cls}`MigrationLedger` fail.
 - The application scripts up to `0066` were written as `V` scripts and
   later moved unchanged into `db/migrations-app/`; the folder's `README.md`
@@ -591,7 +600,7 @@ Scripts come in two sets that share **one number sequence**:
    row.
 2. **Rules for the content:**
    - Find rows by **code**, never by id: the ids of the two databases
-     differ (`tools/config-diff.sh` compares by code path).
+     differ (`photracs/tools/config-diff.sh` compares by code path).
    - Make inserts idempotent: `INSERT … SELECT … WHERE NOT EXISTS (…)`.
      The type seeder may already have created a type row at startup.
    - No `BEGIN`/`COMMIT` in the script: the apply script wraps it in one
@@ -602,10 +611,9 @@ Scripts come in two sets that share **one number sequence**:
 3. **Apply it** to both databases:
 
    ```bash
-   cd cyrodracs
-   tools/apply-migrations.sh ../cyrodracs_db/appConfig.db
-   tools/apply-migrations.sh ../photracs_tests_ui/snapshot/photracs.db
-   sqlite3 ../photracs_tests_ui/snapshot/photracs.db VACUUM   # keeps the committed file small
+   cyrodracs/photracs/tools/apply-migrations.sh cyrodracs_db/appConfig.db
+   cyrodracs/photracs/tools/apply-migrations.sh photracs_tests_ui/snapshot/photracs.db
+   sqlite3 photracs_tests_ui/snapshot/photracs.db VACUUM   # keeps the committed file small
    ```
 
    The script backs the database up first (`cyrodracs_db/backups/…_pre_<V|A><nnnn>.db`),
@@ -632,13 +640,14 @@ Scripts come in two sets that share **one number sequence**:
    The runner works from any folder (relative database paths count from
    the folder you call it in). It takes the framework scripts from its own
    repo and the application's `A` scripts from `--app-folder <dir>`
-   (default: `src/main/resources/db/migrations-app` of the same repo), so
-   an application that keeps its scripts elsewhere names its folder:
-   `tools/apply-migrations.sh --app-folder <dir> <db> [--check]`. Backups go
-   to `cyrodracs_db/backups/` of the workspace (below), or to `$BACKUPS`
-   if set.
-4. **Check:** `tools/config-diff.sh` (dev vs snapshot, report only) and
-   `./mvnw test`: `MigrationsAppliedTest` fails when the snapshot
+   (`cyrodracs/tools/apply-migrations.sh --app-folder <dir> <db> [--check]`).
+   Without `--app-folder` it knows only the framework scripts, so on a
+   photo-app database it refuses (the ledger rows of the `A` scripts match
+   no file). The photo app's wrapper `photracs/tools/apply-migrations.sh`
+   (used above) passes its own folder. Backups go to `cyrodracs_db/backups/`
+   of the workspace (below), or to `$BACKUPS` if set.
+4. **Check:** `photracs/tools/config-diff.sh` (dev vs snapshot, report only) and
+   the photo app's tests (`cd photracs && ../mvnw test`): `MigrationsAppliedTest` fails when the snapshot
    lags behind the scripts or a script was edited. At startup the backend
    logs a warning when the development database lags
    ({cls}`MigrationStartupCheck`).
@@ -661,9 +670,9 @@ naming `CYRODRACS_WORKSPACE`. Where the rule is implemented:
 
 | Where | How |
 |---|---|
-| Shell scripts (`cyrodracs/tools/apply-migrations.sh` through its helper, `tools/config-diff.sh`, `tools/gate.sh`, `dev-app.sh`, `photracs_tests_ui/run.sh`, `cyrodracs_docs/build.sh`) | a small function `find_workspace` at the top of each script |
+| Shell scripts (`cyrodracs/tools/apply-migrations.sh` through its helper, `tools/gate.sh`, `photracs/tools/config-diff.sh`, `photracs/dev-app.sh`, `photracs_tests_ui/run.sh`, `cyrodracs_docs/build.sh`) | a small function `find_workspace` at the top of each script |
 | Backend tests | `Workspace.root()` / `Workspace.resolve("…")` in `sciens.cyrodracs.testsupport` (from the test's working directory); `TestDatabaseSession.snapshotFile` finds the snapshot with it |
-| Importer tests | `find_workspace()` in `tools/importer/tests/helpers.py` |
+| Importer tests | `find_workspace()` in `photracs/tools/importer/tests/helpers.py` |
 | Docs build and checks | `codefacts.find_workspace` in `docs/_ext/codefacts.py` (`conf.py`, `check_refs.py`, `check_drift.py`) |
 
 Paths inside a script's own repo (its sibling files, `src/main/…`) stay

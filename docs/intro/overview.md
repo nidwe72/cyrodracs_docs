@@ -3,12 +3,12 @@ covers:
   cyrodracs:
     - src/main/java/sciens/cyrodracs/appconfig/AppConfig.java
     - src/main/java/sciens/cyrodracs/appconfig/AppConfigStore.java
-    - src/main/java/photracs/model
+    - photracs/src/main/java/photracs/model
   cyrodracs_frontend:
     - lib/home_page.dart
     - lib/admin/admin_tab.dart
 verified:
-  cyrodracs: 43435bf
+  cyrodracs: 1f03421
   cyrodracs_frontend: b3ac393
 ---
 

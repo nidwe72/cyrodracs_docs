@@ -843,6 +843,84 @@ PhotracsApplication`); dev DB and bootstrap sha256 unchanged by the start.
 Screenshots: parley `work/shots/S4b2/` (cameras 503, lenses 14049, the
 expression editor's import block with `import photracs.model.*;`).
 
+**S4c1 — Done 2026-12-19.** photracs as a sub-folder Maven project on the
+installed framework jar (R5-R2, T1, FT, R5-Q4; review 5 impl F7, review 5
+ops F4, review 7 cold findings 5, 6, 7, 10). Root `pom.xml`: plain library
+jar (no Boot plugin, `spring-boot.run.skip`), PostgreSQL, devtools and the
+JUnit launcher dropped, no `application.properties` in the jar;
+`BootstrapDataSourceConfig` has no `./appConfig*.db` defaults any more
+(`BootstrapDataSourceConfigTest` uses temp paths, +1 test: no default).
+`cyrodracs/photracs/`: `pom.xml` (Boot parent 4.0.5, `sciens:cyrodracs`
+SNAPSHOT, Boot plugin, devtools, `META-INF/spring-devtools.properties`
+`restart.include` for the framework jar; `sqlite-jdbc` pinned to the
+framework's 3.47.1.0, because the Boot parent's managed 3.50.3.0 replaced the
+transitive one — found by comparing the dependency lists, the only
+difference), `git mv` of `src/main/java/photracs`, `application.properties`
+(`ddl-auto=none`, `spring.application.name=photracs`), `db/migrations-app`,
+and every test that needs Spring or the snapshot with its helpers, packages
+unchanged (44 framework test files incl. `TestDatabaseSession(Test)`,
+`Workspace(Test)`, `CyrodracsTestApplication`, `MigrationsAppliedTest`,
+`SchemaDriftTest`, `SeederTypesMatchSnapshotTest`,
+`StoredExpressionsCompileTest`, `FrontendOperationsTest` (needs the
+workspace), `EnableCyrodracsAloneTest`; plus the 33 `photracs` test files), the test properties (`ddl-auto=update`) and the
+`LauncherSessionListener` file. The root keeps 11 unit classes;
+`ReadOnlyTx` stays there (only the three runner unit tests use it, the plan
+listed it under the moves); `ValueConverterTest` uses a local enum;
+`SchemaSnapshotTest` keeps the schema writer, its model-package check moved
+to photracs as `SchemaFrameworkOnlyTest`; `FrameworkBoundaryTest`: no
+`photracs` folder in the framework sources, main code names no app package
+or `photracs`, unit tests name no model package (the limit 19 is gone).
+No surefire `test.db.source` properties: the S4c0 `Workspace` locator
+already finds the snapshot from `photracs/`. T1: `tools/importer`,
+`tools/migrations/lenses`, `config-diff.sh` and `dev-app.sh` moved into
+`photracs/` (A0009/A0027 find `photracs/tools/migrations/lenses` again,
+the walk-up scripts find `photracs/tools/importer`); the generic runner has
+no default A folder any more (alone it knows only V scripts and refuses a
+photracs DB with exit 4); `photracs/tools/apply-migrations.sh` wraps it with
+the photracs folder. New `photracs/tools/ensure-framework.sh`: key = HEAD
+tree without `photracs` + diff and untracked files outside `photracs/`
+(`photracs/.cache/framework.key`), `./mvnw -q install -DskipTests` at the
+root when stale or the jar is missing; used by `photracs/dev-app.sh` (jar
+from `photracs/target`, cache and `backend.log` in `photracs/`), `run.sh`
+(`photracs/target/photracs-*.jar`; `--rebuild` forces the install) and
+`gate.sh` (root `./mvnw test` with the schema, then ensure-framework and
+`../mvnw test` in `photracs/`, counts summed, each project must pass > 0;
+importer, runner and config-diff from `photracs/tools`). Docs tools:
+`codefacts.BACKEND_SOURCES` = root `framework` + `cyrodracs/photracs/src/main/java`
+`application`, `APP_PROPERTIES` in photracs, `check_drift.SOURCES` and
+`check_refs.CODE_DIRS` with the photracs roots; the built HTML colours
+`Camera` and `PhotracsApplication` as application, `EntityProvider` as
+framework. Done-when: root `./mvnw verify` alone on a copy of the root
+outside the workspace (no photracs, no snapshot): 66 tests, 0 failed (1
+skipped: the schema writer without `schema.snapshot`); `cd photracs &&
+../mvnw verify`: 395, 0 failed. Replay proof repeated in the new layout:
+scratch copies of `pre_V0009`, `pre_V0017`, `pre_V0051` brought to head by
+`photracs/tools/apply-migrations.sh`: schema (122 statements), 49 tables,
+134,095 rows (content hashed per table) and the ledger (68 rows, legacy
+under V names) identical to the dev DB. STOP check: `backup.sh`, then
+`photracs/dev-app.sh start` ("Started PhotracsApplication", "up to date (68
+scripts)"); the 22 list views answer the same `totalCount` and first page as
+the S4b2 dev run; dev DB and bootstrap sha256 unchanged by the start; no
+`appConfig*.db` in `cyrodracs/`. A wrong DB path now stops the start (`no
+such table: app_config_type`, `ddl-auto=none`) and leaves two empty files;
+the admin guide says so. Lens form with validity rules: opened on the dev app
+(lens 1, `lensForm`); the message ("At least 0.5, at most 2 decimals." for
+focal −5) and a save (focal 11, `success`, row changed) on the same jar
+against a copy of the dev DB (port 8097, own web build), so the dev DB was not
+written. Docs: `admin/setup.md` (two projects, start, settings, ddl-auto,
+the wrong-path warning, restore through the photracs wrapper),
+`admin/howtos.md`, `dev/testing.md` (two projects, ensure-framework, gate
+step 2, boundary test, schema tests), `dev/howtos.md` (paths, migrations
+through the wrapper, new tables only by script), `dev/framework-vs-app.md`
+(own project, tests, draft "How an application plugs in" step 0),
+`dev/workflows/app-start.md` and its diagram (ddl-auto none),
+`dev/architecture.md`; `build.sh moved` re-stamped `intro/overview.md`;
+workspace and backend `CLAUDE.md` (Running). `gate.sh full --strict` (from
+`/tmp`): backend 461 (root 66 + photracs 395), flutter 101, importer 38, UI
+174, all 0 failed, 0 skipped; UI `backend.log` "up to date (68 scripts)".
+Screenshots: parley `work/shots/S4c1/` (dev app lenses list and lens form,
+validity message and save on the copy).
+
 ### ✅ UI tests (Playwright for Java)
 
 - **Done 2026-12-11** (`testing.md`): repo `photracs_tests_ui` with 17

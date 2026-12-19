@@ -28,7 +28,7 @@ BDC -> BDB : ensureBootstrapDbExists()\n(create with default row if missing)
 BDC -> BDB : SELECT jdbc_url, …\nFROM APP_CONFIG_DATABASE\nWHERE active = 1
 BDB --> BDC : jdbc_url
 BDC -> DB : dataSource()\nHikariDataSource(jdbc_url)
-note over DB : Hibernate creates or\nupdates the tables
+note over DB : tables from the migration scripts\n(Hibernate: ddl-auto=none)
 SEED -> DB : seedIfNeeded():\nseedTypes() via ensureType(...)\n(types only; data comes from migration scripts)
 SEED -> DB : seedDefaultRootIfAbsent()
 ACS -> TB : load() → reload()\n→ build()

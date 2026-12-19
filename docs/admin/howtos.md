@@ -14,7 +14,7 @@ covers:
     - src/main/java/sciens/cyrodracs/appconfig/service/GridSurfaceResolver.java
     - src/main/java/sciens/cyrodracs/appconfig/service/ConfigIntegrityChecker.java
     - src/main/java/sciens/cyrodracs/expression/ExpressionResolver.java
-    - src/main/resources/application.properties
+    - photracs/src/main/resources/application.properties
   cyrodracs_frontend:
     - lib/app_config_editor/app_config_detail_panel.dart
     - lib/app_config_editor/app_config_service.dart
@@ -23,7 +23,7 @@ covers:
     - lib/app/app_view.dart
     - lib/widgets/filters/entity_ref_filter_input.dart
 verified:
-  cyrodracs: 43435bf
+  cyrodracs: 1f03421
   cyrodracs_frontend: e326686
 ---
 
@@ -57,7 +57,7 @@ value**. The backend's GraphQL API can add such a record directly, and the
 backend ships with GraphiQL, a query page in the browser.
 
 1. Open `http://localhost:8090/graphiql` while the backend runs (started
-   with `cyrodracs/dev-app.sh start`).
+   with `cyrodracs/photracs/dev-app.sh start`).
 2. Find the id of the element that gets the field. For form elements:
 
    ```graphql

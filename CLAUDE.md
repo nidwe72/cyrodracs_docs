@@ -189,8 +189,10 @@ it). Any new style must fit this; add it to `concepts/notation.md` too.
   the class: `**entity provider** ({cls}`EntityProvider`)`.
 - {cls}`Name` — class in the code (blue framework / orange application,
   decided by its source root: `codefacts.BACKEND_SOURCES` lists each backend
-  root with its owner, "by package" = below `notation.APP_PACKAGE`; the drift
-  check's `SOURCES` likewise takes a list of folders per repo). Unknown
+  root with its owner, today `cyrodracs/src/main/java` framework and
+  `cyrodracs/photracs/src/main/java` application ("by package" = below
+  `notation.APP_PACKAGE` for a root holding both); the drift check's
+  `SOURCES` likewise takes a list of folders per repo). Unknown
   names fail the build. The tools find the workspace by
   `codefacts.find_workspace` (`$CYRODRACS_WORKSPACE`, else walk up to
   `cyrodracs_db/`).

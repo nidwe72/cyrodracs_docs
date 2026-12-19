@@ -1,9 +1,9 @@
 ---
 covers:
   cyrodracs:
-    - src/main/java/photracs/PhotracsApplication.java
-    - src/main/java/photracs/model
-    - src/main/resources/application.properties
+    - photracs/src/main/java/photracs/PhotracsApplication.java
+    - photracs/src/main/java/photracs/model
+    - photracs/src/main/resources/application.properties
     - src/main/java/sciens/cyrodracs/EnableCyrodracs.java
     - src/main/java/sciens/cyrodracs/appconfig/EntityTypeRegistry.java
     - src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTypeSeeder.java
@@ -18,13 +18,14 @@ covers:
     - src/main/java/sciens/cyrodracs/expression/ExpressionTypeResolver.java
     - src/main/java/sciens/cyrodracs/expression/CompileCheckService.java
     - src/main/java/sciens/cyrodracs/appconfig/value/YearMonthConverter.java
-    - src/test/java/photracs/model
+    - photracs/src/test/java/photracs/model
+    - photracs/pom.xml
   cyrodracs_frontend:
     - lib/app_config_editor/app_config_detail_panel.dart
     - lib/app_config_editor/expression_editor_dialog.dart
     - lib/app/app_view.dart
 verified:
-  cyrodracs: 43435bf
+  cyrodracs: 1f03421
   cyrodracs_frontend: e326686
 ---
 
@@ -49,8 +50,10 @@ starting point for separating the two.
   (view tree and list views, form renderer, configuration editor).
 - **Application:** photracs, in its own Java namespace `photracs`: the boot
   class {cls}`PhotracsApplication`, the JPA entities in `photracs.model`,
-  the camera rows in the configuration database, and the camera tests.
-  It is still built in the same Maven project as the framework.
+  the camera rows in the configuration database, its migration scripts,
+  tools and tests. It is a Maven project of its own, `cyrodracs/photracs/`,
+  inside the framework's repository; it uses the framework as the installed
+  jar, so the framework builds and tests without it.
 - **The coupling:** the configuration names entity types by text, for
   example `CAMERA_LENS_MOUNT`. {cls}`EntityTypeRegistry` finds the entity
   types at start as the JPA entities of the package the setting
@@ -62,8 +65,9 @@ starting point for separating the two.
   gives the wildcard import ({cls}`InjectableSourceBuilder`), and the
   expression editor shows the import block the backend sends (query
   `expressionImports`). No framework main file names the camera package any
-  more; the backend test `FrameworkBoundaryTest` keeps it that way, and the
-  number of framework test files that name it may not grow.
+  more: the framework project does not depend on the application, and
+  the framework unit test `FrameworkBoundaryTest` also keeps names in
+  comments and strings out of framework code and framework unit tests.
 
 ## What belongs where
 
@@ -84,15 +88,17 @@ starting point for separating the two.
 
 | Part | Where |
 |---|---|
-| Boot class | `cyrodracs/src/main/java/photracs/PhotracsApplication.java`: `@SpringBootApplication` and {cls}`EnableCyrodracs` (see "How an application plugs in" below) |
-| JPA entities and repositories | `cyrodracs/src/main/java/photracs/model/` (the model package): {cls}`Camera`, {cls}`CameraProducer`, {cls}`CameraLensMount`, {cls}`CameraLensMount2CameraProducer`, the lens entities {cls}`PhotoEquipmentCompany`, {cls}`CompanyName`, {cls}`CameraLensProducer`, {cls}`CameraLensModel`, {cls}`CameraLensVersion`, {cls}`CameraLens`, {cls}`CameraLensMountGeneration`, {cls}`CameraLensShutterProducer`, {cls}`CameraLensShutter`, {cls}`CameraLensShutterSize`, {cls}`CameraLensShutterOption`, the sources {cls}`Source`, {cls}`SourceKeyHistory`, {cls}`CameraLensMarketPrice`, {cls}`ImageFormat`, {cls}`CameraLensAdapter`, {cls}`CameraLensModelName`, {cls}`CameraLensModelRelation`, {cls}`CompanyRelation`, {cls}`Brand`, {cls}`BrandOwnership`, {cls}`CameraLensModelBuilder`, {cls}`FilterSystem`, {cls}`CameraLensVersionFilterSystem`, {cls}`LensHood`, {cls}`FocusDrive`, {cls}`CameraLensNote` and {cls}`CameraLensPrice`, the constructions {cls}`CameraLensConstruction`, {cls}`CameraLensConstructionType`, {cls}`CameraLensFeature`, {cls}`CameraLensConstructionFeature`, {cls}`Patent`, {cls}`CameraLensConstructionPatent` and {cls}`CameraLensModelConstruction`, the lens setup {cls}`CameraLensSurface`, {cls}`CameraLensAsphericCoefficient`, {cls}`CameraLensZoomPosition` and {cls}`CameraLensZoomGap`, the lines {cls}`CameraLensLine` and {cls}`CameraLensLineMember` (`lenses.md`), their `*Repository` interfaces, the enums {cls}`PhotoEquipmentMarketSegment`, {cls}`CameraLensKind`, {cls}`FocalKind`, {cls}`CameraLensMountKind`, {cls}`Certainty`, {cls}`ApplicationArea`, {cls}`SourceKind`, {cls}`SourceKeyRecordType`, {cls}`CameraLensModelNameKind`, {cls}`CameraLensModelRelationKind`, {cls}`CompanyRelationKind`, {cls}`BrandOwnershipKind`, {cls}`FilterSystemKind`, {cls}`ApertureMechanism`, {cls}`ApertureScale`, {cls}`CameraLensNoteKind`, {cls}`CameraLensModelConstructionKind`, {cls}`CameraLensLineKind` |
+| Project | `cyrodracs/photracs/pom.xml`: Spring Boot application on the framework jar `sciens:cyrodracs` (installed by `photracs/tools/ensure-framework.sh`); builds the runnable jar `photracs/target/photracs-*.jar` |
+| Boot class | `cyrodracs/photracs/src/main/java/photracs/PhotracsApplication.java`: `@SpringBootApplication` and {cls}`EnableCyrodracs` (see "How an application plugs in" below) |
+| JPA entities and repositories | `cyrodracs/photracs/src/main/java/photracs/model/` (the model package): {cls}`Camera`, {cls}`CameraProducer`, {cls}`CameraLensMount`, {cls}`CameraLensMount2CameraProducer`, the lens entities {cls}`PhotoEquipmentCompany`, {cls}`CompanyName`, {cls}`CameraLensProducer`, {cls}`CameraLensModel`, {cls}`CameraLensVersion`, {cls}`CameraLens`, {cls}`CameraLensMountGeneration`, {cls}`CameraLensShutterProducer`, {cls}`CameraLensShutter`, {cls}`CameraLensShutterSize`, {cls}`CameraLensShutterOption`, the sources {cls}`Source`, {cls}`SourceKeyHistory`, {cls}`CameraLensMarketPrice`, {cls}`ImageFormat`, {cls}`CameraLensAdapter`, {cls}`CameraLensModelName`, {cls}`CameraLensModelRelation`, {cls}`CompanyRelation`, {cls}`Brand`, {cls}`BrandOwnership`, {cls}`CameraLensModelBuilder`, {cls}`FilterSystem`, {cls}`CameraLensVersionFilterSystem`, {cls}`LensHood`, {cls}`FocusDrive`, {cls}`CameraLensNote` and {cls}`CameraLensPrice`, the constructions {cls}`CameraLensConstruction`, {cls}`CameraLensConstructionType`, {cls}`CameraLensFeature`, {cls}`CameraLensConstructionFeature`, {cls}`Patent`, {cls}`CameraLensConstructionPatent` and {cls}`CameraLensModelConstruction`, the lens setup {cls}`CameraLensSurface`, {cls}`CameraLensAsphericCoefficient`, {cls}`CameraLensZoomPosition` and {cls}`CameraLensZoomGap`, the lines {cls}`CameraLensLine` and {cls}`CameraLensLineMember` (`lenses.md`), their `*Repository` interfaces, the enums {cls}`PhotoEquipmentMarketSegment`, {cls}`CameraLensKind`, {cls}`FocalKind`, {cls}`CameraLensMountKind`, {cls}`Certainty`, {cls}`ApplicationArea`, {cls}`SourceKind`, {cls}`SourceKeyRecordType`, {cls}`CameraLensModelNameKind`, {cls}`CameraLensModelRelationKind`, {cls}`CompanyRelationKind`, {cls}`BrandOwnershipKind`, {cls}`FilterSystemKind`, {cls}`ApertureMechanism`, {cls}`ApertureScale`, {cls}`CameraLensNoteKind`, {cls}`CameraLensModelConstructionKind`, {cls}`CameraLensLineKind` |
 | Data and configuration | `cyrodracs_db/appConfig.db`: tables `camera`, `camera_producer`, `camera_lens_mount`, `camera_lens_mount_2_camera_producer`, plus all configuration rows (views such as {cfg}`cameras <ViewNode>`, forms such as {cfg}`camera <DataForm>`, expressions such as {cfg}`cameraMountFilter <Expression>`) |
-| Tests | `cyrodracs/src/test/java/photracs/model/` (insert tests, lens data and lens configuration tests, the data fit of the year rules, of the lens model form and of the focal rules of the lens form, a run of every form rule on a stored record; they start {cls}`PhotracsApplication`), `src/test/java/photracs/PhotracsApplicationTests.java` and most tests in `src/test/java/sciens/cyrodracs/appconfig/` (for example `EditabilityTest`, `PendingChildrenSaveTest`; they start the test-only boot class `CyrodracsTestApplication`), which use the camera configuration in a temporary copy of the UI-test snapshot `photracs_tests_ui/snapshot/photracs.db` made for each test run; the UI tests in `photracs_tests_ui` click through the camera screens, with extra test forms and views from `snapshot/test-config.sql` (see {doc}`testing`) |
+| Settings, scripts, tools | `photracs/src/main/resources/application.properties` (database paths, `cyrodracs.app.name`, `cyrodracs.app.model-package`), the migration scripts `photracs/src/main/resources/db/migrations-app/`, and `photracs/tools/`: the lens data importer `importer/`, the lens sources `migrations/lenses/`, `config-diff.sh`, `apply-migrations.sh`, `ensure-framework.sh`; `photracs/dev-app.sh` starts the development app |
+| Tests | `cyrodracs/photracs/src/test/java/photracs/model/` (insert tests, lens data and lens configuration tests, the data fit of the year rules, of the lens model form and of the focal rules of the lens form, a run of every form rule on a stored record; they start {cls}`PhotracsApplication`), `photracs/src/test/java/photracs/PhotracsApplicationTests.java` and every framework test that needs Spring or the database, in `photracs/src/test/java/sciens/cyrodracs/` (for example `EditabilityTest`, `PendingChildrenSaveTest`, `MigrationsAppliedTest`; they start the test-only boot class `CyrodracsTestApplication`), which use the camera configuration in a temporary copy of the UI-test snapshot `photracs_tests_ui/snapshot/photracs.db` made for each test run; the UI tests in `photracs_tests_ui` click through the camera screens, with extra test forms and views from `snapshot/test-config.sql` (see {doc}`testing`) |
 
 Application data and framework configuration share one database
-(`appConfig.db`): Hibernate creates the entity tables there
-(`spring.jpa.hibernate.ddl-auto=update`) next to `app_config_type` and
-`app_config_object`.
+(`appConfig.db`): the application's migration scripts create the entity
+tables there next to `app_config_type` and `app_config_object` (Hibernate
+changes no tables, `spring.jpa.hibernate.ddl-auto=none`).
 
 The frontend contains no camera screens. Everything the user sees in the
 tab {ui}`App` comes from the configuration.
@@ -133,13 +139,19 @@ Comments in framework code also use camera examples (for example
 | # | Place | What a new application has to do |
 |---|---|---|
 | 2 | `cyrodracs_db/appConfig.db` and the test database `photracs_tests_ui/snapshot/photracs.db` | Contain the camera tables and the camera configuration. A new application starts with its own database (selected in `appConfigBootstrap.db`); the configuration types are created on startup by {cls}`AppConfigTypeSeeder` |
-| 3 | Backend tests in `src/test/java/photracs/model/` and `src/test/java/sciens/cyrodracs/appconfig/` | Most framework tests use camera entities and camera configuration. Separating framework and application needs test entities of its own for the framework tests |
+| 3 | Backend tests in `photracs/src/test/java/sciens/cyrodracs/` | The framework's Spring tests use camera entities and camera configuration, so they live in the photracs project; on its own the framework runs only its unit tests. Moving them back needs a small test application of the framework's own |
 | 4 | `cyrodracs_docs/docs/diagrams/domain-entities.puml` | Describes the camera entities; a new application draws its own. The list of entity types in {doc}`/reference/config` is generated from the model package |
 
 ## How an application plugs in
 
-*Draft: photracs still lives in the framework's Maven project; the steps
-below are what it does today.*
+*Draft: the steps below are what photracs does today, as a Maven project
+of its own inside the framework's repository (`cyrodracs/photracs/`).*
+
+0. **A Maven project on the framework jar**: `pom.xml` with the Spring
+   Boot parent, the dependency `sciens:cyrodracs` and the Spring Boot
+   plugin (the framework's own jar is a plain library). The framework jar
+   comes from the local Maven repository; `photracs/tools/ensure-framework.sh`
+   installs it when the framework changed.
 
 1. **A boot class in its own package** with `@SpringBootApplication` and
    {cls}`EnableCyrodracs`, for photracs {cls}`PhotracsApplication` in

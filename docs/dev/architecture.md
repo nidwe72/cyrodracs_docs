@@ -19,7 +19,7 @@ covers:
     - src/main/java/sciens/cyrodracs/graphql/GraphQLSchemaConfig.java
     - src/main/java/sciens/cyrodracs/user/UserSeeder.java
     - src/main/java/sciens/cyrodracs/EnableCyrodracs.java
-    - src/main/java/photracs/PhotracsApplication.java
+    - photracs/src/main/java/photracs/PhotracsApplication.java
     - src/main/java/sciens/cyrodracs/CyrodracsConfiguration.java
     - src/main/java/sciens/cyrodracs/CyrodracsPackagesRegistrar.java
   cyrodracs_frontend:
@@ -30,7 +30,7 @@ covers:
     - lib/app_config_editor/app_config_service.dart
     - lib/admin/config_issues_view.dart
 verified:
-  cyrodracs: 43435bf
+  cyrodracs: 1f03421
   cyrodracs_frontend: e326686
 ---
 
@@ -100,7 +100,9 @@ The context tests `PhotracsApplicationTests` (the application's boot class),
 annotation) check the result: 45 entity types, 48 repositories (45 of
 the application, 3 of the framework), one `DataSource`, one `GraphQlSource`.
 Each of the three boot classes starts its own Spring context (the second and
-third about 0.6 s each on top of the backend tests).
+third about 0.6 s each on top of the backend tests). All three run in the
+application's project `cyrodracs/photracs/` (they need its database); the
+framework at the repo root has only unit tests (see {doc}`testing`).
 
 ## The concepts and how they connect
 

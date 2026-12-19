@@ -1,13 +1,15 @@
 ---
 covers:
   cyrodracs:
-    - src/main/resources/application.properties
-    - src/test/resources/application.properties
+    - photracs/src/main/resources/application.properties
+    - photracs/src/test/resources/application.properties
     - src/main/java/sciens/cyrodracs/appconfig/EntityTypeRegistry.java
     - src/main/java/sciens/cyrodracs/bootstrap/BootstrapDataSourceConfig.java
     - src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTypeSeeder.java
     - src/main/java/sciens/cyrodracs/graphql/CorsConfig.java
-    - dev-app.sh
+    - photracs/dev-app.sh
+    - photracs/tools/apply-migrations.sh
+    - photracs/tools/ensure-framework.sh
     - tools/apply-migrations.sh
     - pom.xml
   cyrodracs_frontend:
@@ -16,7 +18,7 @@ covers:
     - lib/graphql_client.dart
     - lib/home_page.dart
 verified:
-  cyrodracs: 43435bf
+  cyrodracs: 1f03421
   cyrodracs_frontend: e326686
 ---
 
@@ -39,7 +41,7 @@ Do not expose it on a network.
 
 | Part | Folder | What it is |
 |---|---|---|
-| Backend | `cyrodracs/` | Java application (Spring Boot). Holds the data and the configuration, and answers GraphQL requests (port 8090 when started with `dev-app.sh`; Spring's default 8080 otherwise). |
+| Backend | `cyrodracs/` | Java (Spring Boot). The folder holds two Maven projects: the framework at its root (a library jar) and the application `cyrodracs/photracs/` (the camera catalog), which is the program that runs. It holds the data and the configuration, and answers GraphQL requests (port 8090 when started with `photracs/dev-app.sh`; Spring's default 8080 otherwise). |
 | Frontend | `cyrodracs_frontend/` | Flutter web application, runs in Chrome. Shows the application and the config editor. |
 | Databases | `cyrodracs_db/` | SQLite files: the data and configuration, plus a small "bootstrap" file that says which database to use. |
 
@@ -78,7 +80,7 @@ There are two SQLite files the backend uses:
   `camera_lens_mount`, `camera_lens_mount_2_camera_producer`).
 
 The backend finds the bootstrap file through `app.bootstrap.path` in
-`cyrodracs/src/main/resources/application.properties`. The paths there are
+`cyrodracs/photracs/src/main/resources/application.properties`. The paths there are
 absolute, so they must be adjusted after moving the folders:
 
 ```properties
@@ -87,37 +89,40 @@ app.default-db.url=jdbc:sqlite:/home/…/cyrodracs_db/appConfig.db
 ```
 
 `app.default-db.url` is only used when the bootstrap file does not exist yet:
-the backend then creates it with one row pointing to that URL.
+the backend then creates it with one row pointing to that URL. Both settings
+are required: without them the backend does not start (there is no default
+such as `./appConfig.db` in the folder the backend was started from).
 
 ```{warning}
-**A wrong path does not cause an error.** If the bootstrap file or the
-application database is not found, the backend silently creates new, empty
-ones: Hibernate creates the tables, and an empty configuration with one root
-named `default` is created ({cls}`AppConfigTypeSeeder`). The application then starts with no data. After
-changing paths, check that your data shows up (for example, that the camera
-list is not empty).
+**A wrong path leaves empty files behind.** If the bootstrap file is not
+found, the backend creates it, pointing to `app.default-db.url`; if that
+database does not exist, SQLite creates an empty file. The backend then stops
+at start with `no such table: app_config_type`, because it never creates
+tables in the application database (`spring.jpa.hibernate.ddl-auto=none`).
+After changing paths, delete such empty files and check that your data shows
+up (for example, that the camera list is not empty).
 ```
 
-When the backend starts, it also adds any **missing configuration types** to
-`app_config_type` (it never removes or changes existing ones), and Hibernate
-adds missing tables and columns for the entities (`ddl-auto=update`). Existing
-data is kept. The backend changes no other data at start: changes of
-stored rows come as numbered migration scripts that a developer applies
-with `cyrodracs/tools/apply-migrations.sh`; the backend log says at start
-whether the database has all of them ("Database migrations: up to date",
-otherwise a warning).
+When the backend starts, it adds any **missing configuration types** to
+`app_config_type` (it never removes or changes existing ones). It does not
+change the database structure: Hibernate leaves tables and columns alone
+(`ddl-auto=none`). The backend changes no other data at start: changes of
+the structure and of stored rows come as numbered migration scripts that a
+developer applies with `cyrodracs/photracs/tools/apply-migrations.sh`; the
+backend log says at start whether the database has all of them ("Database
+migrations: up to date", otherwise a warning).
 
 A **broken configuration does not stop the backend.** A piece that cannot be
 loaded (for example an unknown enum value, a duplicate code or a
 {attribute}`reloadOnChangeOf <DataFormElement>` naming a missing element) is
 skipped and logged as a warning; the {ui}`Config issues` tab lists it.
 
-Only SQLite is used. A PostgreSQL driver is included, but the database
-dialect is set to SQLite in `application.properties`.
+Only SQLite is used: the framework brings the SQLite driver, and the
+database dialect is set to SQLite in `application.properties`.
 
 ## Settings
 
-Besides the database paths, `cyrodracs/src/main/resources/application.properties`
+Besides the database paths, `cyrodracs/photracs/src/main/resources/application.properties`
 holds the application's name and its model package:
 
 ```properties
@@ -140,16 +145,18 @@ Expressions import the same package (`import <package>.*;`), so they name
 its classes by their simple names; after a change of the setting check that
 the expressions still compile (the expression editor's {ui}`Check`).
 
-The test settings `cyrodracs/src/test/resources/application.properties`
-repeat both lines: the backend tests read only that file. A change takes
+The test settings `cyrodracs/photracs/src/test/resources/application.properties`
+repeat both lines: the backend tests read only that file. They differ from
+the main settings in one point: the tests let Hibernate add missing tables
+and columns (`ddl-auto=update`) on their temporary copy. A change takes
 effect at the next backend start.
 
 ### Development and test databases
 
 There is one test database: the UI-test snapshot
 `photracs_tests_ui/snapshot/photracs.db`, versioned in git with the UI
-tests. The backend's automated tests (`./mvnw test`) and the UI tests both
-start from it, so tests never touch the real data: each test run works on a
+tests. The backend's automated tests that need a database (`../mvnw test` in
+`cyrodracs/photracs/`) and the UI tests both start from it, so tests never touch the real data: each test run works on a
 fresh temporary copy with the test configuration
 (`photracs_tests_ui/snapshot/test-config.sql`) applied, and the snapshot
 itself is never written. The development database and the snapshot are
@@ -161,9 +168,9 @@ database structure goes into both.
 One command starts the whole application for daily work:
 
 ```bash
-cyrodracs/dev-app.sh start     # backend on port 8090, web app on port 8383
-cyrodracs/dev-app.sh status    # what runs on 8090 and 8383; does the backend answer?
-cyrodracs/dev-app.sh stop      # stop both
+cyrodracs/photracs/dev-app.sh start     # backend on port 8090, web app on port 8383
+cyrodracs/photracs/dev-app.sh status    # what runs on 8090 and 8383; does the backend answer?
+cyrodracs/photracs/dev-app.sh stop      # stop both
 ```
 
 Then open `http://localhost:8383` in the browser. `start` does, in order:
@@ -171,20 +178,22 @@ Then open `http://localhost:8383` in the browser. `start` does, in order:
 1. stops whatever listens on port 8090 or 8383 (an earlier start);
 2. backs up the development databases with `cyrodracs_db/backup.sh`;
 3. builds the backend jar and the web app, each only when its code changed
-   since the last build (otherwise a start takes a few seconds). The web app
-   is built with `BACKEND_URL=http://localhost:8090` into
-   `cyrodracs/.cache/dev-web`;
+   since the last build (otherwise a start takes a few seconds). For the
+   backend that means: install the framework jar when the framework changed
+   (`photracs/tools/ensure-framework.sh`), then build the photracs jar. The
+   web app is built with `BACKEND_URL=http://localhost:8090` into
+   `cyrodracs/photracs/.cache/dev-web`;
 4. runs the backend from its own copy of the jar,
-   `cyrodracs/.cache/dev-backend.jar`, on port 8090, logging to
-   `cyrodracs/backend.log`. Tests and builds (`./mvnw test`, the UI tests,
-   `tools/gate.sh`) rebuild `cyrodracs/target/` but never this copy, so they
-   can run while the application runs;
+   `cyrodracs/photracs/.cache/dev-backend.jar`, on port 8090, logging to
+   `cyrodracs/photracs/backend.log`. Tests and builds (the backend tests, the
+   UI tests, `tools/gate.sh`) rebuild the `target/` folders but never this
+   copy, so they can run while the application runs;
 5. waits until the backend answers a GraphQL request on
    `http://localhost:8090/graphql` (that, not a log line, is the ready
    check), then serves the web app on `127.0.0.1:8383`.
 
 The backend has no hot reload: after a code change run
-`dev-app.sh start` again. `status` and `stop` find both processes by their
+`photracs/dev-app.sh start` again. `status` and `stop` find both processes by their
 port, never by a process or class name. GraphiQL, an interactive query
 browser, is at `http://localhost:8090/graphiql` while the backend runs.
 
@@ -211,7 +220,7 @@ opened before a configuration change shows the notice
 
 ## Stopping
 
-`cyrodracs/dev-app.sh stop` stops the backend and the web server. Data is written to the database as soon as it is saved,
+`cyrodracs/photracs/dev-app.sh stop` stops the backend and the web server. Data is written to the database as soon as it is saved,
 so nothing is lost when stopping.
 
 ## Backup and restore
@@ -243,10 +252,13 @@ A restored backup may be behind the current database scripts. Bring it
 forward before you start the backend:
 
 ```bash
-cd cyrodracs
-tools/apply-migrations.sh ../cyrodracs_db/appConfig.db --check   # last line: "<n> pending"
-tools/apply-migrations.sh ../cyrodracs_db/appConfig.db           # applies the pending scripts
+cyrodracs/photracs/tools/apply-migrations.sh cyrodracs_db/appConfig.db --check   # last line: "<n> pending"
+cyrodracs/photracs/tools/apply-migrations.sh cyrodracs_db/appConfig.db           # applies the pending scripts
 ```
+
+This runs the framework's runner `cyrodracs/tools/apply-migrations.sh` with
+the application's own scripts (`--app-folder`); the runner alone knows only
+the framework's scripts and refuses a photracs database.
 
 This works for every backup that has the ledger table `db_migration`
 (every backup the apply script made, `…_pre_V<nnnn>.db` or `…_pre_A<nnnn>.db`, and every newer
@@ -261,6 +273,6 @@ only the database path and need none. Check a backup first with
 
 | Symptom | Likely cause |
 |---|---|
-| The application starts, but all lists are empty and the view tree shows nothing | wrong path in `application.properties` or in the bootstrap file: a new empty database was created (see the warning above) |
+| The backend stops at start with `no such table: app_config_type` | wrong path in `application.properties` or in the bootstrap file: a new empty database was created (see the warning above) |
 | `No active row found in APP_CONFIG_DATABASE` at startup | the bootstrap file exists, but no row has `active = 1` |
 | The frontend shows network errors | the backend is not running (`dev-app.sh status`), or not on the port the web app was built for (8090 for `dev-app.sh`) |
