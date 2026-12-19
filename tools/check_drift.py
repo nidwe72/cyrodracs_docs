@@ -17,6 +17,17 @@ commit per repo it was last checked against (`verified`). This script:
   python3 tools/check_drift.py                 # check all pages
   python3 tools/check_drift.py --strict        # also fail on STALE pages
   python3 tools/check_drift.py --verified PAGE  # set PAGE's verified to HEAD
+  python3 tools/check_drift.py --moved [PAGE …]  # follow pure moves (below)
+
+--moved (separation decision R5-Q3): for every covered file or folder that no
+longer exists, git's rename detection between the page's verified commit and
+HEAD of the same repo finds the new path (also in a sub-folder of the repo,
+e.g. cyrodracs/photracs/…), and covers: is rewritten to it. When every covered
+file of that repo is unchanged since the verified commit or only moved
+(content byte-identical apart from the `package` line of a Java file, no
+uncommitted edits), the page's verified commit for that repo is set to HEAD.
+Anything else (rename + edit, a deleted file, an added file in a moved folder,
+another covered file changed) keeps the page STALE for a re-read by hand.
 """
 from __future__ import annotations
 
@@ -69,8 +80,15 @@ def diagrams_of(page: Path) -> list[Path]:
             for m in re.findall(r"^```\{uml\}\s+(\S+\.puml)", text, re.M)]
 
 
+def page_name(page: Path) -> str:
+    try:
+        return page.relative_to(DOCS).as_posix()
+    except ValueError:  # a page outside docs/ (tool tests)
+        return str(page)
+
+
 def check_page(page: Path) -> tuple[list[str], list[str]]:
-    rel = page.relative_to(DOCS)
+    rel = page_name(page)
     meta = frontmatter.read(page)
     covers, verified = meta.get("covers") or {}, meta.get("verified") or {}
     errors, stale = [], []
@@ -176,12 +194,172 @@ def undocumented() -> list[str]:
     return out
 
 
+# --- pure moves (--moved, R5-Q3) --------------------------------------------
+
+_PACKAGE_LINE = re.compile(rb"^package\s+[\w.]+\s*;[ \t]*\r?$", re.M)
+
+
+def _blob(repo: str, rev: str, path: str) -> bytes | None:
+    r = subprocess.run(["git", "-C", str(WORKSPACE / repo), "cat-file", "blob", f"{rev}:{path}"],
+                       capture_output=True)
+    return r.stdout if r.returncode == 0 else None
+
+
+def _without_package(path: str, data: bytes) -> bytes:
+    """Content with the (first) package line blanked; only Java files have one."""
+    return _PACKAGE_LINE.sub(b"", data, count=1) if path.endswith(".java") else data
+
+
+def _renames(repo: str, sha: str) -> dict[str, str]:
+    """old path -> new path for every move between sha and HEAD.
+
+    git's rename detection pairs most moves (low threshold on purpose: the
+    content is compared exactly afterwards). A very small Java file whose
+    package line changed can fall below any threshold; such a deleted file is
+    paired with the one added file of the same name whose content equals it
+    apart from the package line."""
+    out = git(repo, "-c", "diff.renameLimit=0", "diff", "-M30%", "--name-status", "-z",
+              sha, "HEAD").stdout.split("\0")
+    renames, deleted, added, i = {}, [], [], 0
+    while i < len(out) - 1:
+        status = out[i]
+        if status.startswith(("R", "C")):
+            if status.startswith("R"):
+                renames[out[i + 1]] = out[i + 2]
+            i += 3
+            continue
+        if status == "D":
+            deleted.append(out[i + 1])
+        elif status == "A":
+            added.append(out[i + 1])
+        i += 2
+    for old in deleted:
+        name = Path(old).name
+        a = _blob(repo, sha, old)
+        same = [n for n in added if Path(n).name == name
+                and _without_package(n, _blob(repo, "HEAD", n) or b"") == _without_package(old, a or b"")]
+        if a is not None and len(same) == 1:
+            renames[old] = same[0]
+    return renames
+
+
+def _tree_files(repo: str, rev: str, folder: str) -> list[str]:
+    return git(repo, "ls-tree", "-r", "--name-only", rev, "--", folder.rstrip("/") + "/").stdout.split()
+
+
+def _pure_move(repo: str, sha: str, old: str, new: str) -> bool:
+    """new at HEAD (and in the work tree) equals old at sha apart from the package line."""
+    if git(repo, "diff", "--quiet", "HEAD", "--", new).returncode != 0:
+        return False  # uncommitted edits
+    a, b = _blob(repo, sha, old), _blob(repo, "HEAD", new)
+    return a is not None and b is not None and _without_package(old, a) == _without_package(new, b)
+
+
+def _follow(repo: str, sha: str, path: str, renames: dict[str, str]) -> tuple[str | None, bool]:
+    """(new path or None, pure) for a covered file or folder missing in the work tree."""
+    if git(repo, "cat-file", "-e", f"{sha}:{path}").returncode != 0:
+        return None, False
+    files = _tree_files(repo, sha, path)
+    if not files:  # a file
+        new = renames.get(path)
+        return (new, _pure_move(repo, sha, path, new)) if new else (None, False)
+    prefix = path.rstrip("/") + "/"
+    targets, folders = {}, set()
+    for f in files:
+        new = renames.get(f)
+        rel = f[len(prefix):]
+        if not new or not new.endswith("/" + rel):
+            return None, False  # deleted, or not moved along with the folder
+        targets[f] = new
+        folders.add(new[:-len(rel) - 1])
+    if len(folders) != 1:
+        return None, False
+    folder = folders.pop()
+    pure = (sorted(_tree_files(repo, "HEAD", folder)) == sorted(targets.values())
+            and all(_pure_move(repo, sha, f, n) for f, n in targets.items()))
+    return folder, pure
+
+
+def _replace_cover(text: str, repo: str, old: str, new: str) -> str:
+    """Rewrite one covers entry of repo in the front matter (block or flow style)."""
+    end = text.find("\n---", 4)
+    head, rest = text[:end], text[end:]
+    m = re.search(r"^covers:.*\n((?:[ \t]+.*\n?)*)", head, re.M)
+    sec = re.search(rf"^  {re.escape(repo)}:.*\n?(?:    .*\n?)*", m.group(1), re.M)
+    block = re.sub(rf"(?<=[\s\[,]){re.escape(old)}(?=\s*(?:,|\]|$))", new.replace("\\", "\\\\"),
+                   sec.group(0), count=1, flags=re.M)
+    start = m.start(1) + sec.start()
+    head = head[:start] + block + head[start + len(sec.group(0)):]
+    return head + rest
+
+
+def _set_verified_text(text: str, repo: str, head: str) -> str:
+    return re.sub(rf"(^verified:\n(?:  .*\n)*?  {re.escape(repo)}: )\S+",
+                  rf"\g<1>{head}", text, count=1, flags=re.M)
+
+
+def follow_moves(page: Path) -> list[str]:
+    """Apply --moved to one page; returns report lines (page file rewritten if needed)."""
+    name = page_name(page)
+    meta = frontmatter.read(page)
+    covers, verified = meta.get("covers") or {}, meta.get("verified") or {}
+    text, report = page.read_text(encoding="utf-8"), []
+    for repo, files in covers.items():
+        sha = str(verified.get(repo, ""))
+        if git(repo, "cat-file", "-e", f"{sha}^{{commit}}").returncode != 0:
+            continue
+        renames, moved, clean = None, False, True
+        for f in files:
+            path = WORKSPACE / repo / f
+            if path.is_file() or (path.is_dir() and any(p.is_file() for p in path.rglob("*"))):
+                if git(repo, "diff", "--quiet", sha, "--", f).returncode != 0:
+                    clean = False
+                continue
+            if renames is None:
+                renames = _renames(repo, sha)
+            new, pure = _follow(repo, sha, f, renames)
+            if new is None:
+                clean = False
+                report.append(f"{name}: {repo}/{f} gone, no move found (stays an error)")
+                continue
+            text = _replace_cover(text, repo, f, new)
+            moved = True
+            clean = clean and pure
+            report.append(f"{name}: covers {repo}/{f} -> {new}"
+                          f"{'' if pure else ' (content changed: page stays STALE)'}")
+        if moved and clean:
+            head = git(repo, "rev-parse", "--short", "HEAD").stdout.strip()
+            text = _set_verified_text(text, repo, head)
+            report.append(f"{name}: only pure moves in {repo}, verified.{repo} = {head}")
+        elif moved:
+            report.append(f"{name}: {repo} has other changes since {sha}, verified unchanged (STALE)")
+    if report:
+        page.write_text(text, encoding="utf-8")
+    return report
+
+
+def moved_main(args: list[str]) -> int:
+    pages = guide_pages() if not args else [
+        (DOCS / a).with_suffix(".md") if not a.endswith(".md") else DOCS / a for a in args]
+    for page in pages:
+        if not page.is_file():
+            print(f"no such page: {page}", file=sys.stderr)
+            return 2
+    lines = [l for page in pages for l in follow_moves(page)]
+    for l in lines:
+        print(f"  {l}")
+    print(f"moved: {len(pages)} guide page(s) checked, {len(lines)} note(s)")
+    return 0
+
+
 def main() -> int:
     if len(sys.argv) == 3 and sys.argv[1] == "--verified":
         return set_verified(sys.argv[2])
+    if sys.argv[1:2] == ["--moved"]:
+        return moved_main(sys.argv[2:])
     strict = sys.argv[1:] == ["--strict"]
     if sys.argv[1:] and not strict:
-        print("usage: check_drift.py [--strict | --verified PAGE]", file=sys.stderr)
+        print("usage: check_drift.py [--strict | --verified PAGE | --moved [PAGE ...]]", file=sys.stderr)
         return 2
     errors, stale, n = missing_sources(), [], 0
     for page in guide_pages():

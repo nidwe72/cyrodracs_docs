@@ -9,6 +9,9 @@
 #   ./build.sh schema  regenerate the GraphQL schema snapshot (runs a backend test)
 #   ./build.sh verified PAGE   after re-checking PAGE against the code: set its
 #                      'verified' commits to the repos' current HEAD
+#   ./build.sh moved [PAGE …]   follow pure moves of covered files (R5-Q3): rewrite
+#                      covers: and re-stamp 'verified' where the content only moved
+#   ./build.sh test    tests of the docs tools (tools/test_*.py)
 #   ./build.sh clean   remove build output
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
@@ -69,9 +72,18 @@ case "${1:-build}" in
     [[ -n "${2:-}" ]] || { echo "usage: $0 verified <page, e.g. dev/workflows/list-view>" >&2; exit 2; }
     "$VENV/bin/python" tools/check_drift.py --verified "$2"
     ;;
+  moved)
+    need_setup
+    shift
+    "$VENV/bin/python" tools/check_drift.py --moved "$@"
+    ;;
+  test)
+    need_setup
+    "$VENV/bin/python" -m unittest discover -s tools -p 'test_*.py'
+    ;;
   clean)
     rm -rf "$OUT"
     ;;
   *)
-    echo "usage: $0 {setup|build|serve|check [--strict]|schema|verified PAGE|clean}" >&2; exit 2 ;;
+    echo "usage: $0 {setup|build|serve|check [--strict]|schema|verified PAGE|moved [PAGE ...]|test|clean}" >&2; exit 2 ;;
 esac

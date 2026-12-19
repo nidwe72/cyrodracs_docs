@@ -466,6 +466,20 @@ Commit the code repos first (backend `cyrodracs`, frontend
 `cyrodracs/tools/gate.sh full --strict` (see "The gate" above) before the
 docs commit.
 
+A guide page is marked verified only after its code was read again. One
+exception: a covered file that only **moved**. After the code commits,
+`cyrodracs_docs/build.sh moved` looks at every guide page whose covered
+file or folder no longer exists, finds the new place with git's rename
+detection (in the same repo, also in a sub-folder such as
+`cyrodracs/photracs/`), and rewrites `covers:` to it. If the content is
+byte-identical apart from the `package` line of a Java file, and no other
+covered file of that repo changed, it also sets the page's `verified`
+commit for that repo to HEAD. Everything else stays STALE for a re-read:
+a moved file that was also edited (a changed `import` line counts), a
+moved folder with a new file, or a deleted file (an error, as before). Run
+`build.sh moved` before `build.sh check`; the tool's own tests run with
+`build.sh test`.
+
 ## Backend tests and expressions
 
 Expressions may only run inside a read-only transaction; otherwise

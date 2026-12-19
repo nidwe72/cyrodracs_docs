@@ -26,6 +26,8 @@ Sphinx + MyST Markdown + Furo, built locally only.
   must resolve, and guide pages must match the code (drift check, below)
 - `./build.sh verified <page>` — after re-checking a guide page against the
   code, set its `verified` commits to the repos' current HEAD
+- `./build.sh moved [page …]` — follow pure moves of covered files (see Done rule)
+- `./build.sh test` — tests of the docs tools (`tools/test_*.py`)
 - `./build.sh serve` — live reload on http://127.0.0.1:8000
 
 Run `build` and `check` after every spec change. Both must pass.
@@ -71,7 +73,11 @@ Run `build` and `check` after every spec change. Both must pass.
 - **Done rule:** when code changes, run `./build.sh check`. For every STALE
   page: re-read the changed code, update the page (text and diagram) if the
   behaviour changed, then `./build.sh verified <page>`. A page is never
-  marked verified without re-reading the code.
+  marked verified without re-reading the code. **Exception (R5-Q3):**
+  after committing moved files, `./build.sh moved` rewrites `covers:` to
+  the new paths and re-stamps `verified` only where every covered file of
+  that repo is unchanged or only moved (byte-identical apart from a Java
+  `package` line); the rest stays STALE and is re-read as above.
 - Examples (column paths, templates, codes) are taken from the real
   configuration in `../cyrodracs_db/appConfig.db` or the code — never made up.
 - The "Checked against the code at …" footer is generated from `verified`.

@@ -686,6 +686,31 @@ frontend and backend"), `dev/howtos.md` (GraphQL recipe step 5: variables,
 --strict`: backend 451, flutter 101, importer 36, UI 174, all 0 failed,
 0 skipped. No screenshot (nothing visible changed).
 
+**S4t — Done 2026-12-19.** Drift check recognises pure moves (R5-Q3),
+docs repo only. `tools/check_drift.py --moved [PAGE …]` (`build.sh moved`):
+for every covered file or folder that is gone from the work tree, the new
+path comes from `git diff -M30%` between the page's verified commit and
+HEAD of the same repo key (sub-folders such as `photracs/…` included; no
+second repo key, that is block E); a deleted file whose small size keeps
+it under the rename threshold is paired with the one added file of the
+same name and equal content. `covers:` is rewritten (block and flow
+style); `verified` of that repo goes to HEAD only when every covered file
+of the repo is unchanged or a pure move (byte-identical apart from the
+first `package` line of a Java file, no uncommitted edits; a moved folder
+must contain exactly the moved files). Rename + edit, a changed `import`,
+an added file in a moved folder or another changed covered file keep the
+page STALE; a deleted file stays an error. Tests `tools/test_check_drift.py`
+(`build.sh test`, 11 cases on throw-away git repos: rename, rename +
+package line into `photracs/`, rename + edit, rename + changed import,
+delete, other covered file edited, uncommitted edit, folder move, folder
+move + new file, tiny file below the rename threshold, no move). Trial on a
+scratch clone (camera package `git mv` to `photracs/…/model`, package lines
+rewritten): `intro/overview.md` and `dev/framework-vs-app.md` re-stamped.
+Note for S4b2: moves that also rewrite `import` lines are not pure, so those
+pages stay STALE and are re-read by hand. On the real docs `--moved` finds
+nothing (0 notes). Docs: `dev/testing.md` (commit order: the `--moved`
+exception), `cyrodracs_docs/CLAUDE.md` (Done rule, commands).
+
 ### ✅ UI tests (Playwright for Java)
 
 - **Done 2026-12-11** (`testing.md`): repo `photracs_tests_ui` with 17
