@@ -88,9 +88,11 @@ type: {doc}`/concepts/configuration`.
 
 ### 1. Write the JPA entity
 
-Put the class in a package below `sciens.cyrodracs` (Spring Boot scans from
-{cls}`CyrodracsApplication`), for example next to the camera entities in
-`camera/`. `camera/CameraLensMount.java` is a good model:
+Put the class in the application's model package (setting
+`cyrodracs.app.model-package`, today `sciens.cyrodracs.camera`) or below it:
+{cls}`EnableCyrodracs` registers that package for Spring Boot's JPA entity
+scan and repository scan, and {cls}`EntityTypeRegistry` finds the entity
+types there. For example next to the camera entities in `camera/`. `camera/CameraLensMount.java` is a good model:
 
 ```java
 @Entity

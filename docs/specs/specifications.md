@@ -756,6 +756,44 @@ importer 38, UI 174, all 0 failed, 0 skipped; only the docs check was red
 backend 456, flutter 101, importer 38, UI 174, all 0 failed, 0 skipped. No screenshot (nothing
 visible changed).
 
+**S4b1 — Done 2026-12-19.** Framework switched on by `@EnableCyrodracs`
+beside the old app class (R5-QA; review 5 impl F5 (b), F6). Backend: new
+`sciens.cyrodracs.EnableCyrodracs` (`@Import` of `CyrodracsConfiguration`
+and `CyrodracsPackagesRegistrar`), now on `CyrodracsApplication` next to
+`@SpringBootApplication` (scanned and registered twice, harmless).
+`CyrodracsConfiguration` is a plain class with `@ComponentScan("sciens.cyrodracs")`
+and the exclude filters `TypeExcludeFilter`, `AutoConfigurationExcludeFilter`
+and every `@SpringBootConfiguration` (not a `@Configuration`, so no scan finds
+it). `CyrodracsPackagesRegistrar` (`ImportBeanDefinitionRegistrar`,
+`EnvironmentAware`) registers `sciens.cyrodracs` and the value of
+`cyrodracs.app.model-package` as auto-configuration packages (fails at start
+when the setting is empty). No `@EntityScan`, no `@EnableJpaRepositories`, no
+Boot auto-configuration class names. Found on the way: Spring Data scans each
+auto-configuration package on its own, so a package inside another one gives
+every repository twice (first run: "bean 'focusDriveRepository' … already
+defined"); the registrar therefore leaves out a package covered by another
+registered one, the annotated boot class's own package (registered by
+`@SpringBootApplication`) included. Today that leaves only `sciens.cyrodracs`
+(the model package lies inside it); for S4b2 (boot class `photracs`, model
+`photracs.model`) the model package is covered by the boot package. A boot
+class must not lie inside the framework or model package next to
+repositories of its own. Tests: `EnableCyrodracsTest` (today's context: the
+framework and model packages covered, no package registered twice or inside
+another, 45 registry entities, 48 repositories (45 + 3), exactly one
+`DataSource` and one `GraphQlSource`, the framework's own schema; plus the
+package rule on three cases) and `sciens.enablecheck.EnableCyrodracsAloneTest`
+(boot class outside the framework package with only `@SpringBootConfiguration`,
+`@EnableAutoConfiguration`, `@EnableCyrodracs`: the same checks). Test time:
+the second context starts in about 0.6 s (the main one about 4.2 s); backend
+tests about 31 s instead of about 27 s wall time per gate log; no "database
+is locked". Docs: `dev/architecture.md` new section "How the application
+switches the framework on" and the infrastructure row (covers the three new
+files), `dev/howtos.md` "Add a domain entity" step 1 (the model package,
+registered by `@EnableCyrodracs`, instead of "scans from
+`CyrodracsApplication`"). `gate.sh full --strict`: backend 459, flutter 101,
+importer 38, UI 174, all 0 failed, 0 skipped; UI `backend.log` "up to date (68
+scripts)". No screenshot (nothing visible changed).
+
 ### ✅ UI tests (Playwright for Java)
 
 - **Done 2026-12-11** (`testing.md`): repo `photracs_tests_ui` with 17
