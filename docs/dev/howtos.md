@@ -45,8 +45,8 @@ covers:
     - lib/app_config_editor/app_config_service.dart
     - lib/app_config_editor/expression_editor_dialog.dart
 verified:
-  cyrodracs: 487adea
-  cyrodracs_frontend: 08389b4
+  cyrodracs: ca485d5
+  cyrodracs_frontend: 3909fc3
 ---
 
 # How-to guides
@@ -173,16 +173,11 @@ The new package must lie below the package named by
 `cyrodracs.app.model-package` (or the setting must be changed), otherwise
 {cls}`EntityTypeRegistry` does not find the class.
 
-Expression code is compiled with a fixed import list. For a package other
-than `sciens.cyrodracs.camera`, add it in three places, or expressions have
-to use the fully qualified class name:
-
-- `PACKAGE_AND_IMPORTS` and `IMPORTS_DISPLAY` in
-  `expression/InjectableSourceBuilder.java` (add the line to both, so the
-  scaffold line counts stay equal),
-- `IMPORT_PREFIXES` in `expression/ExpressionTypeResolver.java` (autocomplete),
-- `_kImports` in `lib/app_config_editor/expression_editor_dialog.dart`
-  (display only).
+Expressions import the model package itself with a wildcard
+({cls}`InjectableSourceBuilder` takes it from the same setting), so an entity
+directly in that package needs nothing. Classes in a sub-package are not
+imported: expressions name them with their full class name. The expression
+editor shows the imports the backend sends (query `expressionImports`).
 
 ### 5. Update the docs
 

@@ -23,9 +23,9 @@ covers:
     - testkit/src/main/java/cyrodracs/testkit
     - suite/src/test/java/photracs/tests/ui
 verified:
-  cyrodracs: 487adea
-  cyrodracs_frontend: 08389b4
-  photracs_tests_ui: 6630841
+  cyrodracs: ca485d5
+  cyrodracs_frontend: 3909fc3
+  photracs_tests_ui: f62c225
 ---
 
 # Testing
@@ -255,6 +255,7 @@ by it. The IDs are built from **configuration codes**:
 | `field.<form>.<element>.brokenBinding` | a field whose data binding names no attribute |
 | `configEditor.editable`, `.editableDottedWarning`, `.add.editable`, `.allowAdd`, `.gridDataForm`, `.gridAllowAdd`, `.contextBinding.target`, `.contextBinding.source`, `.parentReference` | inputs of the config editor for editability, a list view's {ui}`Allow add`, a grid's {ui}`Data Form` and {ui}`Allow add`, context bindings and a grid's parent reference |
 | `configEditor.entity` | the config editor's dropdown {ui}`Entity` (data form, entity provider, entity renderer) |
+| `expressionEditor.imports` | the import block above the code in the expression editor (served by the backend, query `expressionImports`) |
 | `configTree.node.<code>` | a row of the config editor's tree, by the node's code (a collection by its name, e.g. `dataForms`); codes repeat across forms, so the ID is not unique (testkit `TestIds.configTreeNode`) |
 
 Because the IDs come from configuration codes, renaming a code breaks the
@@ -442,7 +443,8 @@ breaks the tests, so treat them as an interface:
   (`FlutterUi.waitForGraphQl`, `waitForGraphQlContaining`):
   `ViewData`, `LoadFormData`, `SaveFormData`, `CheckDataForm`, `Evaluate`,
   `GridData`, `DeleteViewEntity`, `DeleteGridEntity`, `ConfigIssues`,
-  `EntityTypeNames` (the config editor's entity types), and
+  `EntityTypeNames` (the config editor's entity types),
+  `ExpressionImports` (the expression editor's import block), and
   any request containing `Candidates` (the options of a searchable select).
 - **Tab labels** {ui}`App` and {ui}`Admin`, and inside {ui}`Admin`
   {ui}`Config editor` and {ui}`Config issues`, found by their role and
@@ -483,7 +485,10 @@ does not see when a change breaks them. Three backend tests do:
 
 - `StoredExpressionsCompileTest` compiles every stored injectable
   expression body (the photo app's and those of `test-config.sql`) with
-  {cls}`CompileCheckService`, so a renamed or removed getter fails here.
+  {cls}`CompileCheckService` (with the imports of the running backend, so
+  the model package comes from the setting), so a renamed or removed getter
+  fails here. Expression bodies name app classes by their simple names; a
+  full class name would break when the classes move.
   It also compares the issues of {cls}`ConfigIntegrityChecker` with a
   short allow-list (today one warning of a test view).
 - `FormRulesRunTest` runs every validity, visibility and editability
@@ -500,8 +505,8 @@ does not see when a change breaks them. Three backend tests do:
 `FrameworkBoundaryTest` (a plain file scan, no Spring) guards the line
 between framework and photo app: framework main code outside
 `sciens.cyrodracs.camera` may name that package only in the files on its
-allow-list, an allow-listed file that stops naming it must come off the
-list, and the number of framework test files that name it may not grow
+allow-list (empty today: no framework main file names it), an allow-listed
+file that stops naming it must come off the list, and the number of framework test files that name it may not grow
 beyond the limit written in the test. A new test that needs camera
 entities belongs under the camera package.
 

@@ -26,8 +26,8 @@ covers:
   cyrodracs_frontend:
     - lib/basic/form_renderer_view.dart
 verified:
-  cyrodracs: 487adea
-  cyrodracs_frontend: 08389b4
+  cyrodracs: ca485d5
+  cyrodracs_frontend: 3909fc3
 ---
 
 # 5. Dynamic forms
@@ -184,9 +184,9 @@ they are not sandboxed. An endless loop keeps its thread busy until the
 next restart; once all threads are busy, every expression fails at once
 with {ui}`All expression threads are busy …`.
 It can use the camera entities by their simple names ({cls}`Camera`,
-{cls}`CameraProducer`, …) because the camera package is imported
-automatically. That import is camera-specific today; see
-{doc}`/dev/framework-vs-app`.
+{cls}`CameraProducer`, …) because the application's model package (the
+setting `cyrodracs.app.model-package`) is imported automatically; the
+expression editor shows the import lines above the code.
 
 ## The two expressions of the camera catalog
 

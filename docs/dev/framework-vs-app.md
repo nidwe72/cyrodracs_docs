@@ -21,8 +21,8 @@ covers:
     - lib/app_config_editor/expression_editor_dialog.dart
     - lib/app/app_view.dart
 verified:
-  cyrodracs: 487adea
-  cyrodracs_frontend: 08389b4
+  cyrodracs: ca485d5
+  cyrodracs_frontend: 3909fc3
 ---
 
 # Framework vs. application
@@ -53,11 +53,12 @@ starting point for separating the two.
   name, and turns a name into its class for the services; no service loads
   a class by its name, and no framework list names the camera entities.
   The configuration editor gets the names from the registry too (query
-  `entityTypeNames`). What still names the camera package are the Java
-  imports for expressions. The backend test `FrameworkBoundaryTest` keeps
-  new references to the camera package out of framework code: only
-  {cls}`ExpressionTypeResolver` and {cls}`InjectableSourceBuilder` may name
-  it, and the number of framework test files that name it may not grow.
+  `entityTypeNames`). Expressions import the same package: the setting
+  gives the wildcard import ({cls}`InjectableSourceBuilder`), and the
+  expression editor shows the import block the backend sends (query
+  `expressionImports`). No framework main file names the camera package any
+  more; the backend test `FrameworkBoundaryTest` keeps it that way, and the
+  number of framework test files that name it may not grow.
 
 ## What belongs where
 
@@ -96,10 +97,11 @@ Line numbers refer to the verified commits in the footer.
 
 ### Backend
 
-| # | Place | Why it is camera-specific | What a new application has to do |
-|---|---|---|---|
-| 1 | `expression/InjectableSourceBuilder.java:19` (`PACKAGE_AND_IMPORTS`) and `:29` (`IMPORTS_DISPLAY`) — `import sciens.cyrodracs.camera.*;` | Every injectable expression is compiled with this import, so expression code can write `Camera` or `CameraProducer` without a package (the configured expressions {cfg}`cameraMountFilter <Expression>` and {cfg}`isCameraProducerSelected <Expression>` do exactly that) | Replace with the application's entity package(s). Changing it also changes the scaffold line count; `CLASS_SCAFFOLD_LINES` / `SNIPPET_SCAFFOLD_LINES` are computed from the scaffold, so error line numbers stay correct as long as the number of import lines is the same in both constants |
-| 2 | `expression/ExpressionTypeResolver.java:30` — `"sciens.cyrodracs.camera."` in `IMPORT_PREFIXES` | Used by `resolveClass` to turn a simple class name in expression code into a class for autocomplete; must match the imports of row 1 | Replace with the application's entity package(s) |
+No framework main file names the camera package or a camera class: the
+entity types come from {cls}`EntityTypeRegistry`, and the expression imports
+from the setting `cyrodracs.app.model-package` ({cls}`InjectableSourceBuilder`,
+used by {cls}`InjectableExecutor`, {cls}`CompileCheckService` and
+{cls}`ExpressionTypeResolver`; compiled with the model classes' loader).
 
 The GraphQL schema registers no camera entity types: list views, forms and
 pickers return rows as `JSON`, and the entity type fields are `String`.
@@ -115,16 +117,15 @@ Comments in framework code also use camera examples (for example
 
 | # | Place | Why it is camera-specific | What a new application has to do |
 |---|---|---|---|
-| 3 | `lib/app_config_editor/expression_editor_dialog.dart:12-17` — `_kImports` with `import sciens.cyrodracs.camera.*;` | The import block shown above the code in the expression editor; a copy of `IMPORTS_DISPLAY` (row 1) | Change it together with row 1. It is display only; the backend adds the real imports |
-| 4 | `lib/app/app_view.dart:655` — `_confirmDelete(id, entity?['name'])` | Not camera code, but a soft assumption all camera list views happen to meet: the delete confirmation shows the row's `name` column and falls back to the id | Nothing required; give list views a column with the {attribute}`key <TableColumn>` `name` to get a readable confirmation |
+| 1 | `lib/app/app_view.dart:655` — `_confirmDelete(id, entity?['name'])` | Not camera code, but a soft assumption all camera list views happen to meet: the delete confirmation shows the row's `name` column and falls back to the id | Nothing required; give list views a column with the {attribute}`key <TableColumn>` `name` to get a readable confirmation |
 
 ### Outside the code
 
 | # | Place | What a new application has to do |
 |---|---|---|
-| 5 | `cyrodracs_db/appConfig.db` and the test database `photracs_tests_ui/snapshot/photracs.db` | Contain the camera tables and the camera configuration. A new application starts with its own database (selected in `appConfigBootstrap.db`); the configuration types are created on startup by {cls}`AppConfigTypeSeeder` |
-| 6 | Backend tests in `src/test/java/sciens/cyrodracs/camera/` and `src/test/java/sciens/cyrodracs/appconfig/` | Most framework tests use camera entities and camera configuration. Separating framework and application needs test entities of its own for the framework tests |
-| 7 | `cyrodracs_docs/docs/diagrams/domain-entities.puml` | Describes the camera entities; a new application draws its own. The list of entity types in {doc}`/reference/config` is generated from the model package |
+| 2 | `cyrodracs_db/appConfig.db` and the test database `photracs_tests_ui/snapshot/photracs.db` | Contain the camera tables and the camera configuration. A new application starts with its own database (selected in `appConfigBootstrap.db`); the configuration types are created on startup by {cls}`AppConfigTypeSeeder` |
+| 3 | Backend tests in `src/test/java/sciens/cyrodracs/camera/` and `src/test/java/sciens/cyrodracs/appconfig/` | Most framework tests use camera entities and camera configuration. Separating framework and application needs test entities of its own for the framework tests |
+| 4 | `cyrodracs_docs/docs/diagrams/domain-entities.puml` | Describes the camera entities; a new application draws its own. The list of entity types in {doc}`/reference/config` is generated from the model package |
 
 ## Entity types: generic since the registry
 
@@ -157,8 +158,9 @@ from the class names (`CameraLensMount2CameraProducer` →
   enums into the top of `app_config_detail_panel.dart` and must be kept in
   sync by hand. The entity types are not among them: the dropdown
   {ui}`Entity` lists the names the backend's {cls}`EntityTypeRegistry`
-  finds (query `entityTypeNames`, alphabetical), so the frontend names no
-  application entity.
+  finds (query `entityTypeNames`, alphabetical), and the expression editor
+  shows the imports the backend sends (query `expressionImports`), so the
+  frontend names no application entity or package.
 
 ## Related pages
 

@@ -1,6 +1,7 @@
 @startuml architecture-layers
 ' Layers of a cyrodracs application, coloured by ownership — hand-written from the code
-' (cyrodracs fe6f63b, cyrodracs_frontend 47b1f96). Leaks: see dev/framework-vs-app.md.
+' (cyrodracs fe6f63b, cyrodracs_frontend 47b1f96; seams updated for separation S3a).
+' Remaining app-specific places: see dev/framework-vs-app.md.
 !include style.iuml
 set separator none
 skinparam RectangleBorderColor #57606A
@@ -40,13 +41,13 @@ qe --> ent
 ent --> tables
 store --> cfg
 
-store ..> ent : <color:#CF222E>entity types fixed\n<color:#CF222E>to camera classes
-expr ..> ent : <color:#CF222E>imports the\n<color:#CF222E>camera package
+store ..> ent : entity types found in the\npackage of the setting\ncyrodracs.app.model-package
+expr ..> ent : imports the package\nof the same setting
 
 legend right
   |<#DDF4FF> framework code |
   |<#FFE8CC> application code and data |
   |<#DAFBE1> application configuration |
-  | <color:#CF222E>red: framework places that\n<color:#CF222E>still name the camera app |
+  | dashed: found through the setting,\nnot named in framework code |
 endlegend
 @enduml

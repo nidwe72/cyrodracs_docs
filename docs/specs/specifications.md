@@ -607,6 +607,51 @@ types: generic since the registry"); `concepts/configuration.md`,
 STALE pages re-read and verified unchanged. `gate.sh full --strict`: backend 444, flutter 97, importer 36, UI 173, all 0 failed, 0 skipped (the first strict run had 3 timing failures in `YearPickerTest` under machine load, 247 ms instead of 300 ms and two timeouts; the class alone passed 3/3 and the rerun of the whole gate was green).
 No screenshot (nothing visible changed).
 
+**S3a — Done 2026-12-19.** Formula imports from the setting; app classes
+through the model classes' loader (T1; review 5 F3, F4, F7, F13; review 7
+cold finding 9). photracs_tests_ui first: `test-config.sql:327` names
+`CameraLensProducer` by its simple name (no stored row or test expression
+names the package any more). Backend: `InjectableSourceBuilder` is a bean
+(`@Component`, constructor from `EntityTypeRegistry`): imports
+`sciens.cyrodracs.expression.*`, `sciens.cyrodracs.appconfig.*`,
+`import <cyrodracs.app.model-package>.*;`, `java.util.*`, `java.time.*`;
+scaffold line counts per instance (`classScaffoldLines()`,
+`snippetScaffoldLines()`), `importsDisplay()`, `importedPackages()`,
+`classLoader()`; a no-argument constructor with the framework imports only
+and its own loader (used through `new InjectableExecutor()` by the 3 unit
+tests). Call sites: `CompileCheckService` (source, Janino parent, error line
+offset), `InjectableExecutor` (source, Janino parent; `@Autowired`
+constructor beside the no-argument one), `ExpressionTypeResolver` (prefixes
+from the builder plus `java.lang.`, `Class.forName(name, false, loader)`).
+New `EntityTypeRegistry.modelClassLoader()` (the loader of the model
+classes) is the Janino parent and the lookup loader. `grep Class.forName
+src/main/java`: `AppConfigQueryController` (stored enum classes) and the
+resolver's loader-based lookup only. GraphQL query `expressionImports:
+String!` (`ExpressionQueryController`), schema snapshot. No framework main
+file names the app package: `FrameworkBoundaryTest` `MAIN_ALLOWED` is empty
+(test-file limit 19 unchanged). Frontend: `_kImports` deleted;
+`AppConfigService.fetchExpressionImports` (static cache of the pending
+request, dropped on failure and with `clientOverride`) and the editor's
+import block (`FutureBuilder`, "loading imports…", "Imports not loaded: …",
+test ID `expressionEditor.imports`); new GraphQL document
+`ExpressionImports` (S3b's schema check covers it too). Tests:
+`CompileCheckServiceTest` (+4: line count = imports + 4, error line counted
+from the user's code, bean imports the setting's package and uses the
+registry's loader, resolver finds `CameraLens` and the enum `CameraLensKind`
+through it, no-argument builder framework-only), new `ExpressionImportsQueryTest`,
+`StoredExpressionsCompileTest` unchanged and green (all stored bodies of the
+snapshot incl. `test-config.sql`; the dev DB is covered by `config-diff` 0
+differences), widget test `expression_editor_imports_test.dart` (3), UI test
+`ExpressionEditorImportsTest` (opens `cameraMountFilter`, {ui}`Edit Source`,
+block = `expressionImports`). Docs: `dev/workflows/expressions.md`,
+`dev/framework-vs-app.md` (backend rows 1–2 and frontend row 3 gone, rows
+renumbered 1–4), `dev/architecture.md` and `architecture-layers.puml` (no red
+arrows: both seams go through the setting), `dev/howtos.md` step 4,
+`dev/testing.md` (test ID, operation name, allow-list empty),
+`concepts/dynamic-forms.md`, `admin/setup.md`, `reference/graphql.md`; the
+other STALE pages re-read and verified unchanged. `gate.sh full --strict`: backend 449, flutter 100, importer 36, UI 174, all 0 failed, 0 skipped; UI `backend.log` "up to date (68 scripts)".
+Screenshot: parley `work/shots/S3a/1-expression-editor-imports.png`.
+
 ### ✅ UI tests (Playwright for Java)
 
 - **Done 2026-12-11** (`testing.md`): repo `photracs_tests_ui` with 17

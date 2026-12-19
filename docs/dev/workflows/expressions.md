@@ -31,8 +31,8 @@ covers:
     - lib/app_config_editor/app_config_service.dart
     - lib/app_config_editor/expression_editor_dialog.dart
 verified:
-  cyrodracs: 487adea
-  cyrodracs_frontend: 08389b4
+  cyrodracs: ca485d5
+  cyrodracs_frontend: 3909fc3
 ---
 
 # Expressions: compile and run
@@ -221,13 +221,18 @@ out in `execute()` and only returned there.
 {cls}`InjectableExecutor` keeps compiled classes in a cache keyed by the
 expression's code plus a fingerprint of its type, base class and body
 (`cacheKey`). On the first use, `getOrCompile` builds the full Java
-source with {cls}`InjectableSourceBuilder`: a fixed package, fixed imports
-(`sciens.cyrodracs.expression.*`, `sciens.cyrodracs.appconfig.*`,
-`sciens.cyrodracs.camera.*`, `java.util.*`, `java.time.*`) and a class
-that extends the base class. For `INJECTABLE_CLASS` the body goes into the
-class as is; for `INJECTABLE_SNIPPET` it goes inside a generated
-`execute()` method. Janino's `SimpleCompiler` compiles the source in
-memory.
+source with {cls}`InjectableSourceBuilder`: a fixed package, the imports
+(`sciens.cyrodracs.expression.*`, `sciens.cyrodracs.appconfig.*`, the
+application's model package from the setting `cyrodracs.app.model-package`
+as a wildcard import, in photracs `sciens.cyrodracs.camera.*`, then
+`java.util.*`, `java.time.*`) and a class that extends the base class. For
+`INJECTABLE_CLASS` the body goes into the class as is; for
+`INJECTABLE_SNIPPET` it goes inside a generated `execute()` method.
+Janino's `SimpleCompiler` compiles the source in memory, with the class
+loader of the model classes as its parent (`EntityTypeRegistry.modelClassLoader`),
+so the expression sees the same entity classes as JPA. The builder is a
+Spring bean; the executor's no-argument constructor (used by unit tests)
+gives a builder with the framework imports only.
 
 To run it, the executor creates a new instance, hands it the
 {cls}`InjectionContext` (built from the {cls}`ExpressionContext`) and calls
@@ -328,7 +333,12 @@ The column filter value lists of a grid ({cls}`PickerCandidatesService`,
 In the configuration editor, an expression has an {ui}`Edit Source` button.
 It opens {cls}`ExpressionEditorDialog`
 (`lib/app_config_editor/expression_editor_dialog.dart`), a code editor
-that shows the fixed imports above the code. 500 ms after the last
+that shows the imports above the code. It does not keep its own copy: it
+asks the backend once per app run with the query `expressionImports`
+(`AppConfigService.fetchExpressionImports`), answered by
+`ExpressionQueryController.expressionImports` from the same
+{cls}`InjectableSourceBuilder` (until the answer is there it shows
+"loading imports…", on failure "Imports not loaded: …"). 500 ms after the last
 keystroke, and again before saving, `_compileCheck` calls
 `AppConfigService.compileCheck`, which sends the GraphQL query
 `compileCheckExpression` with the type, the base class and the code.
@@ -345,7 +355,9 @@ converted from the generated source back to a line in the user's code.
 Independently, `ExpressionTypeResolver.resolve` parses the source with
 JavaParser and collects the declared variables, parameters and helper
 methods with their types, plus the public methods of those types (found by
-reflection, following return types). This `typeContext` is returned even
+reflection, following return types). It turns a simple type name into a
+class by trying the builder's imported packages and `java.lang`, through
+the builder's class loader, as the compiler does. This `typeContext` is returned even
 when the code does not compile, and the dialog uses it for autocomplete
 after a variable name and a dot.
 
@@ -398,11 +410,12 @@ saves it like any other field (see {doc}`config-editor`).
 - **`SPEL` is not implemented**; `ExpressionResolver.resolve` throws for it.
   `STATIC` and `CONTEXT_PATH` work only for filter node values, which use
   `resolve`.
-- **Camera-specific imports.** The generated source imports
-  `sciens.cyrodracs.camera.*`, so expressions can use the camera entities
-  by their simple names. A new application would need its own package in
-  that import list ({cls}`InjectableSourceBuilder`, and the matching list in
-  {cls}`ExpressionTypeResolver`); see {doc}`../framework-vs-app`.
+- **One import for the whole model package.** The generated source imports
+  the package of the setting `cyrodracs.app.model-package` with a wildcard,
+  so expressions name entities and the enums beside them (in photracs for
+  example `CameraLensKind`) by their simple names. Classes in sub-packages
+  of the model package are not imported; write their full name. Another
+  application only sets its own package; see {doc}`../framework-vs-app`.
 
 ## Where to look in the code
 
@@ -413,6 +426,7 @@ saves it like any other field (see {doc}`config-editor`).
 | Compile, cache, run with time limit, read-only check, thread pool | {cls}`InjectableExecutor` |
 | Check before a save, then save | {cls}`DataFormSaveService`, `DataFormPersistenceService.checkBeforeSave` |
 | Generated source (package, imports, class) | {cls}`InjectableSourceBuilder` |
+| Import block of the editor | `ExpressionQueryController.expressionImports`, `AppConfigService.fetchExpressionImports` |
 | What the code can see | {cls}`InjectionContext`, {cls}`FilterInjectable`, {cls}`BooleanInjectable` |
 | Editor entity from form values | `EditorEntityBuilder.buildFromFormState` |
 | Static + expression filter merge | `FilterExecutor.materialiseFilter` |

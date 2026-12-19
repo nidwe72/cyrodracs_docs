@@ -16,8 +16,8 @@ covers:
     - lib/graphql_client.dart
     - lib/home_page.dart
 verified:
-  cyrodracs: 487adea
-  cyrodracs_frontend: 08389b4
+  cyrodracs: ca485d5
+  cyrodracs_frontend: 3909fc3
 ---
 
 # Setup and operation
@@ -136,6 +136,9 @@ stores an entity type by name (the class name in upper case with
 underscores, `CameraLensMount` → `CAMERA_LENS_MOUNT`); a stored name that is
 not an entity of this package is listed under {ui}`Config issues` as
 `UNKNOWN_ENTITY_TYPE`, so after a change of the setting check that list.
+Expressions import the same package (`import <package>.*;`), so they name
+its classes by their simple names; after a change of the setting check that
+the expressions still compile (the expression editor's {ui}`Check`).
 
 The test settings `cyrodracs/src/test/resources/application.properties`
 repeat both lines: the backend tests read only that file. A change takes

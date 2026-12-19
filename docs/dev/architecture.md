@@ -26,8 +26,8 @@ covers:
     - lib/app_config_editor/app_config_service.dart
     - lib/admin/config_issues_view.dart
 verified:
-  cyrodracs: 487adea
-  cyrodracs_frontend: 08389b4
+  cyrodracs: ca485d5
+  cyrodracs_frontend: 3909fc3
 ---
 
 # Architecture: the map
@@ -51,14 +51,16 @@ colours below are used throughout this page:
   the screens. Changed in the config editor, no programming.
 
 ```{uml} ../diagrams/architecture-layers.puml
-:caption: The layers of a cyrodracs application, coloured by who owns them. Red dashed arrows: places where framework code still names the camera application. Click to enlarge.
-:alt: Layer diagram: the Flutter App tab and Config editor call the GraphQL API; the backend has services, a query engine, expressions and the configuration in memory (framework, blue) and the entity classes (application, orange); appConfig.db holds configuration rows (green) and record tables (orange). Two red dashed arrows mark framework code that names the camera classes.
+:caption: The layers of a cyrodracs application, coloured by who owns them. Dashed arrows: where the framework reaches the application's classes through the setting `cyrodracs.app.model-package`. Click to enlarge.
+:alt: Layer diagram: the Flutter App tab and Config editor call the GraphQL API; the backend has services, a query engine, expressions and the configuration in memory (framework, blue) and the entity classes (application, orange); appConfig.db holds configuration rows (green) and record tables (orange). Two dashed arrows show that the configuration finds the entity types, and the expressions import the entity package, through the setting cyrodracs.app.model-package.
 ```
 
-The red arrows are honest about the current state: the list of entity types
-and the expression imports still name the camera classes directly, so a new
-application needs code changes there. All such places are listed in
-{doc}`framework-vs-app`.
+The dashed arrows are the two seams to the application's classes. Both go
+through one setting, `cyrodracs.app.model-package`: {cls}`EntityTypeRegistry`
+finds the entity types in that package, and the expressions import it
+({cls}`InjectableSourceBuilder`). Framework code names no camera class; what
+is still specific to the camera application (databases, tests, diagrams) is
+listed in {doc}`framework-vs-app`.
 
 ## The concepts and how they connect
 
