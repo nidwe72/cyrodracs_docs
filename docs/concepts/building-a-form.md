@@ -4,7 +4,6 @@ covers:
     - src/main/java/sciens/cyrodracs/appconfig/DataForm.java
     - src/main/java/sciens/cyrodracs/appconfig/DataFormElement.java
     - src/main/java/sciens/cyrodracs/appconfig/DataFormElementType.java
-    - src/main/java/sciens/cyrodracs/appconfig/DataFormEntityType.java
     - src/main/java/sciens/cyrodracs/appconfig/service/DataBindingService.java
     - src/main/java/sciens/cyrodracs/appconfig/service/DataFormPersistenceService.java
     - src/main/java/sciens/cyrodracs/graphql/controller/DataMutationController.java
@@ -14,7 +13,7 @@ covers:
     - lib/models/data_form_element.dart
     - lib/app_config_editor/app_config_detail_panel.dart
 verified:
-  cyrodracs: a2990ac
+  cyrodracs: 487adea
   cyrodracs_frontend: 08389b4
 ---
 
@@ -61,8 +60,9 @@ every form.
 **The form: which kind of record?** A data form has a code and an
 {attribute}`entity <DataForm>`: the entity type of the records it edits.
 {cfg}`camera <DataForm>` has the entity type `CAMERA`, so it edits records of
-the class {cls}`Camera`. The list of entity types is fixed in the code
-({cls}`DataFormEntityType`) and is currently camera-specific. A form without
+the class {cls}`Camera`. The entity types are the application's entity
+classes, found by the backend ({cls}`EntityTypeRegistry`; today the camera
+and lens catalog). A form without
 an entity type saves nothing: {ui}`Submit` only lists the typed-in values
 below the button.
 
@@ -251,7 +251,8 @@ has {ui}`Editable` too. Editable and locked fields:
 | Class | Role |
 |---|---|
 | {cls}`DataForm`, {cls}`DataFormElement` | the form and its elements, in memory |
-| {cls}`DataFormElementType`, {cls}`DataFormEntityType` | the fixed lists of element types and entity types |
+| {cls}`DataFormElementType` | the fixed list of element types |
+| {cls}`EntityTypeRegistry` | the entity types: the application's entity classes, by name |
 | {cls}`DataBindingService` | proposes attributes and a fitting element type in the config editor |
 | {cls}`AppView` (Flutter) | opens the form from a list, keeps the path of open forms |
 | {cls}`FormRendererView` (Flutter) | draws the elements, sends the values on {ui}`Submit` |

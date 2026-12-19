@@ -1,8 +1,8 @@
 ---
 covers:
-  cyrodracs: [src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTypeSeeder.java]
+  cyrodracs: [src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTypeSeeder.java, src/main/java/sciens/cyrodracs/appconfig/EntityTypeRegistry.java]
 verified:
-  cyrodracs: c7f4d38
+  cyrodracs: 487adea
 ---
 
 # Configuration elements
@@ -15,11 +15,26 @@ has fields; fields that are themselves elements link to their heading.
 
 Fields with fixed values ("one of …") are listed in the other reference
 pages: {doc}`element-types`, {doc}`filters`, {doc}`expression-types`.
-`DataFormEntityType` lists the entity classes a configuration can refer to;
-it currently holds the camera application's entities only:
 
-```{enum-table} DataFormEntityType
+(entity-types)=
+## Entity types
+
+A form, an entity provider and an entity renderer each name the entity type
+they work on (fields `entity` and `entityType`, stored as text). The entity
+types are not listed by hand: the backend's `EntityTypeRegistry` finds them
+at start in the JPA metamodel, as the entity classes of the package the
+setting `cyrodracs.app.model-package` names (sub-packages included), and
+derives each name from the class name (`CameraLensMount2CameraProducer`
+becomes `CAMERA_LENS_MOUNT_2_CAMERA_PRODUCER`). A stored name that is not
+one of them is listed under Config issues as `UNKNOWN_ENTITY_TYPE` and
+ignored; a change that would store one is refused. The GraphQL query
+`entityTypeNames` returns the list, alphabetically. Currently they are the
+camera application's entities:
+
+```{entity-type-table}
 ```
+
+## Elements
 
 ```{config-tree}
 ```

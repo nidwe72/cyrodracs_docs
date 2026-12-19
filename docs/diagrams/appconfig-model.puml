@@ -12,7 +12,7 @@ class AppConfig {
 
 class DataForm {
   code
-  entity : DataFormEntityType
+  entity : String
   label : String
 }
 
@@ -37,12 +37,12 @@ class ViewNode {
 
 class EntityProvider {
   code
-  entityType : DataFormEntityType
+  entityType : String
 }
 
 class EntityRenderer {
   code
-  entityType : DataFormEntityType
+  entityType : String
   template : String
   searchFields : List<String>
 }

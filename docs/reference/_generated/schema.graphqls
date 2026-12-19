@@ -1,54 +1,6 @@
 scalar JSON
 scalar YearMonth
 
-enum DataFormEntityType {
-  CAMERA_PRODUCER
-  CAMERA_LENS_MOUNT
-  CAMERA_LENS_MOUNT_2_CAMERA_PRODUCER
-  CAMERA
-  PHOTO_EQUIPMENT_COMPANY
-  COMPANY_NAME
-  CAMERA_LENS_PRODUCER
-  CAMERA_LENS_MODEL
-  CAMERA_LENS
-  CAMERA_LENS_VERSION
-  CAMERA_LENS_MOUNT_GENERATION
-  CAMERA_LENS_SHUTTER_PRODUCER
-  CAMERA_LENS_SHUTTER
-  CAMERA_LENS_SHUTTER_SIZE
-  CAMERA_LENS_SHUTTER_OPTION
-  SOURCE
-  CAMERA_LENS_MARKET_PRICE
-  IMAGE_FORMAT
-  CAMERA_LENS_ADAPTER
-  CAMERA_LENS_MODEL_NAME
-  CAMERA_LENS_MODEL_RELATION
-  COMPANY_RELATION
-  BRAND
-  BRAND_OWNERSHIP
-  CAMERA_LENS_MODEL_BUILDER
-  FILTER_SYSTEM
-  CAMERA_LENS_VERSION_FILTER_SYSTEM
-  LENS_HOOD
-  FOCUS_DRIVE
-  CAMERA_LENS_NOTE
-  CAMERA_LENS_PRICE
-  CAMERA_LENS_CONSTRUCTION
-  CAMERA_LENS_CONSTRUCTION_TYPE
-  CAMERA_LENS_FEATURE
-  CAMERA_LENS_CONSTRUCTION_FEATURE
-  PATENT
-  CAMERA_LENS_CONSTRUCTION_PATENT
-  CAMERA_LENS_MODEL_CONSTRUCTION
-  CAMERA_LENS_SURFACE
-  CAMERA_LENS_ASPHERIC_COEFFICIENT
-  CAMERA_LENS_ZOOM_POSITION
-  CAMERA_LENS_ZOOM_GAP
-  CAMERA_LENS_LINE
-  CAMERA_LENS_LINE_MEMBER
-  SOURCE_KEY_HISTORY
-}
-
 enum DataFormElementType {
   INPUT_STRING
   INPUT_NUMBER
@@ -151,7 +103,7 @@ type ConfigIssue {
 type DataForm {
   code: String
   elements: [DataFormElement]
-  entity: DataFormEntityType
+  entity: String
   id: Int
   label: String
 }
@@ -180,7 +132,7 @@ type DataFormElement {
 
 type EntityProvider {
   code: String
-  entityType: DataFormEntityType
+  entityType: String
   filter: FilterNode
   filterInjectableRef: String
   id: Int
@@ -189,7 +141,7 @@ type EntityProvider {
 
 type EntityRenderer {
   code: String
-  entityType: DataFormEntityType
+  entityType: String
   id: Int
   searchFields: [String]
   sortFields: [SortField]
@@ -604,17 +556,17 @@ input UpdateDataFormElementFullInput {
 input UpdateDataFormInput {
     formId: Int!
     code: String
-    entity: DataFormEntityType
+    entity: String
 }
 input UpdateEntityProviderInput {
     providerId: Int!
     code: String
-    entityType: DataFormEntityType
+    entityType: String
 }
 input UpdateEntityRendererInput {
     rendererId: Int!
     code: String
-    entityType: DataFormEntityType
+    entityType: String
     template: String
 }
 input CompileCheckInput {

@@ -3,7 +3,6 @@ covers:
   cyrodracs:
     - src/main/java/sciens/cyrodracs/appconfig/AppConfig.java
     - src/main/java/sciens/cyrodracs/appconfig/AppConfigStore.java
-    - src/main/java/sciens/cyrodracs/appconfig/DataFormEntityType.java
     - src/main/java/sciens/cyrodracs/camera
   cyrodracs_frontend:
     - lib/home_page.dart
@@ -57,7 +56,7 @@ planned. Its configuration contains, among others:
 The framework is not yet completely separate from this example. The entity
 classes ({cls}`Camera`, {cls}`CameraProducer`, …) are Java code in the
 backend, and a few framework places name them directly, for example the
-list of entity types ({cls}`DataFormEntityType`).
+Java imports of expressions.
 {doc}`/dev/framework-vs-app` lists these places.
 ```
 

@@ -32,6 +32,13 @@ topic: "DataForm elements, field types, form rendering"
 
 ## DataFormEntityType Enum
 
+*Superseded 2026-12-19 (separation S2c, `specifications.md`): the enum is
+deleted. `DataForm.entity`, `EntityProvider.entityType` and
+`EntityRenderer.entityType` are `String`, the names come from
+`EntityTypeRegistry` (the JPA entities of `cyrodracs.app.model-package`),
+and the config type `DataFormEntityType` keeps its code with java_type
+`java.lang.String` (V0067). The text below is the original design.*
+
 - Package: `sciens.cyrodracs.appconfig`
 - Maps entity keys to their fully qualified class names.
 - Entries:

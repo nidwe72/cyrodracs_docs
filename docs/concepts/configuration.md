@@ -2,13 +2,12 @@
 covers:
   cyrodracs:
     - src/main/java/sciens/cyrodracs/appconfig/AppConfig.java
-    - src/main/java/sciens/cyrodracs/appconfig/DataFormEntityType.java
     - src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTreeBuilder.java
     - src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTypeSeeder.java
     - src/main/java/sciens/cyrodracs/appconfig/service/AppConfigMutationService.java
     - src/main/java/sciens/cyrodracs/appconfig/service/ViewDataService.java
 verified:
-  cyrodracs: 6d52b02
+  cyrodracs: 487adea
 ---
 
 # 0. The configuration
@@ -111,9 +110,12 @@ and are left out of the picture.
 
 Providers, renderers and forms say which kind of record they work with, by an
 **entity type** such as `CAMERA` or `CAMERA_PRODUCER`. Each entity type stands
-for one entity class. The list of entity types is fixed in the code today
-({cls}`DataFormEntityType`), so a new kind of record needs a developer; see
-{doc}`/dev/framework-vs-app`.
+for one entity class of the application: the backend finds them by itself
+({cls}`EntityTypeRegistry`) and names each after its class
+(`CameraProducer` → `CAMERA_PRODUCER`). A new kind of record still needs a
+developer, who writes the entity class; see {doc}`/dev/howtos`. A stored
+name that matches no entity class is listed under {ui}`Config issues`, and
+the configuration editor refuses to store one.
 
 ## Common misunderstandings
 
@@ -150,7 +152,7 @@ field is listed in {doc}`/reference/config`.
 | {cls}`AppConfigChangeService` | applies one change, rejects it if it adds a problem, then swaps in the new tree |
 | {cls}`ConfigIntegrityChecker` | finds the smaller problems listed in {ui}`Config issues` |
 | {cls}`AppConfig` | the root of the tree in memory |
-| {cls}`DataFormEntityType` | the fixed list of entity types |
+| {cls}`EntityTypeRegistry` | the entity types: the application's entity classes, by name |
 
 How the tree is loaded: {doc}`/dev/workflows/app-start`. How the editor
 changes it: {doc}`/dev/workflows/config-editor`.

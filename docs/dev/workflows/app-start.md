@@ -25,7 +25,7 @@ covers:
     - lib/app_config_editor/app_config_service.dart
     - lib/models/app_config_node.dart
 verified:
-  cyrodracs: b253707
+  cyrodracs: 487adea
   cyrodracs_frontend: 08389b4
 ---
 
@@ -150,7 +150,9 @@ seeder as a parameter only to make Spring run the seeder first. Its
   are built recursively.
 - Finally it checks that every {attribute}`reloadOnChangeOf <DataFormElement>`
   entry of a form element names an existing element of the same form.
-- Bad data never stops the start. An unknown enum value, a row without
+- Bad data never stops the start. An unknown enum value, an entity type
+  name that {cls}`EntityTypeRegistry` does not know (`UNKNOWN_ENTITY_TYPE`;
+  the form, provider or renderer then has none), a row without
   type, a second root or a broken `reloadOnChangeOf` entry is skipped; of
   two entries of one kind with the same code (view codes count across
   the whole tree), the later row wins. Each case is reported as a
@@ -292,9 +294,9 @@ From here, a double-click on an entry opens the view, see
   apply a database migration").
 - **Broken configuration does not stop the backend.** An entry of
   {attribute}`reloadOnChangeOf <DataFormElement>` that names no sibling
-  element, an unknown enum value or a duplicate code is skipped at start
-  and listed in the Admin tab's {ui}`Config issues`; an editor change that
-  would add such a problem is rejected.
+  element, an unknown enum value or entity type name, or a duplicate code
+  is skipped at start and listed in the Admin tab's {ui}`Config issues`; an
+  editor change that would add such a problem is rejected.
 - **The view tree has at most five levels.** The fragment `ViewNodeFields`
   in `app_config_service.dart` spells out five levels (GraphQL has no
   recursive fragments). Deeper views exist in the backend but never reach
@@ -322,10 +324,6 @@ From here, a double-click on an entry opens the view, see
   or the value of `--dart-define=BACKEND_URL=...` when the app was built.
   {cls}`AppConfigService` still has its own GraphQL client next to the one
   in `lib/graphql_client.dart`.
-- **The schema still names the camera entities once.** {cls}`GraphQLSchemaConfig`
-  registers no camera classes and has no camera queries, but the enum
-  {cls}`DataFormEntityType` in the schema lists the camera entity types; see
-  {doc}`../framework-vs-app`.
 
 ## Where to look in the code
 

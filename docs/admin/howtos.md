@@ -23,7 +23,7 @@ covers:
     - lib/app/app_view.dart
     - lib/widgets/filters/entity_ref_filter_input.dart
 verified:
-  cyrodracs: a2990ac
+  cyrodracs: 487adea
   cyrodracs_frontend: 08389b4
 ---
 
@@ -107,7 +107,8 @@ The backend checks every change before it saves it. A record whose type
 does not fit the parent (for example a `ReloadOnChangeOf` under an entity
 renderer) is rejected, and so is a record that would make the
 configuration invalid, for example a `ReloadOnChangeOf` naming an element
-that does not exist in the same form or an unknown enum value: the mutation
+that does not exist in the same form, an unknown enum value or an entity
+type that is not an entity of the application: the mutation
 reports an error and nothing is saved. Records of list fields (such as
 `ReloadOnChangeOf` or `EntityRendererSearchField`) cannot be removed from
 the editor. Make a backup first ({doc}`setup`).

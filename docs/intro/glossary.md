@@ -3,7 +3,6 @@ covers:
   cyrodracs:
     - src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTypeSeeder.java
     - src/main/java/sciens/cyrodracs/appconfig/AppConfigStore.java
-    - src/main/java/sciens/cyrodracs/appconfig/DataFormEntityType.java
     - src/main/java/sciens/cyrodracs/appconfig/service/ColumnRenderer.java
   cyrodracs_frontend:
     - lib/home_page.dart
@@ -11,8 +10,8 @@ covers:
     - lib/basic/form_renderer_view.dart
     - lib/models/app_config_node.dart
 verified:
-  cyrodracs: e54930d
-  cyrodracs_frontend: b3ac393
+  cyrodracs: 487adea
+  cyrodracs_frontend: 08389b4
 ---
 
 # Glossary
@@ -109,9 +108,10 @@ written: {doc}`/concepts/notation`.
 : Turns one related record into display text with a Mustache template; see
   {doc}`/concepts/showing-data`.
 
-**Entity type** ({cls}`DataFormEntityType`)
-: The fixed name by which the configuration refers to an entity class, e.g.
-  `CAMERA`; the list is currently fixed to the camera and lens catalog.
+**Entity type** ({cls}`EntityTypeRegistry`)
+: The name by which the configuration refers to an entity class, e.g.
+  `CAMERA` for `Camera`; the backend finds the entity classes of the
+  application's model package (today the camera and lens catalog).
 
 **Expression** ({cls}`Expression`)
 : A value or filter computed while the application runs, referred to by code;

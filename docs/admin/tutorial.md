@@ -8,7 +8,6 @@ covers:
     - src/main/java/sciens/cyrodracs/appconfig/service/DataFormPersistenceService.java
     - src/main/java/sciens/cyrodracs/appconfig/service/GridDataService.java
     - src/main/java/sciens/cyrodracs/appconfig/service/GridSurfaceResolver.java
-    - src/main/java/sciens/cyrodracs/appconfig/DataFormEntityType.java
   cyrodracs_frontend:
     - lib/admin/admin_tab.dart
     - lib/app_config_editor/app_config_editor_view.dart
@@ -18,7 +17,7 @@ covers:
     - lib/app/app_view.dart
     - lib/basic/form_renderer_view.dart
 verified:
-  cyrodracs: a2990ac
+  cyrodracs: 487adea
   cyrodracs_frontend: 08389b4
 ---
 
@@ -41,25 +40,12 @@ the configuration is and how its parts refer to each other:
 :class: note
 
 The configuration can only refer to entity classes that exist in the
-backend. Today these are fixed in the enum {cls}`DataFormEntityType`: the
-camera entities `CAMERA`, `CAMERA_PRODUCER`, `CAMERA_LENS_MOUNT` and
-`CAMERA_LENS_MOUNT_2_CAMERA_PRODUCER`, and the lens entities
-`PHOTO_EQUIPMENT_COMPANY`, `COMPANY_NAME`, `CAMERA_LENS_PRODUCER`,
-`CAMERA_LENS_MODEL`, `CAMERA_LENS`, `CAMERA_LENS_VERSION`,
-`CAMERA_LENS_MOUNT_GENERATION`, `CAMERA_LENS_SHUTTER_PRODUCER`,
-`CAMERA_LENS_SHUTTER`, `CAMERA_LENS_SHUTTER_SIZE`,
-`CAMERA_LENS_SHUTTER_OPTION`, `SOURCE`, `CAMERA_LENS_MARKET_PRICE`,
-`IMAGE_FORMAT`, `CAMERA_LENS_ADAPTER`, `CAMERA_LENS_MODEL_NAME`,
-`CAMERA_LENS_MODEL_RELATION`, `COMPANY_RELATION`, `BRAND`, `BRAND_OWNERSHIP`,
-`CAMERA_LENS_MODEL_BUILDER`, `FILTER_SYSTEM`,
-`CAMERA_LENS_VERSION_FILTER_SYSTEM`, `LENS_HOOD`, `FOCUS_DRIVE`,
-`CAMERA_LENS_NOTE`, `CAMERA_LENS_PRICE`, `CAMERA_LENS_CONSTRUCTION`,
-`CAMERA_LENS_CONSTRUCTION_TYPE`, `CAMERA_LENS_FEATURE`,
-`CAMERA_LENS_CONSTRUCTION_FEATURE`, `PATENT`,
-`CAMERA_LENS_CONSTRUCTION_PATENT`, `CAMERA_LENS_MODEL_CONSTRUCTION`,
-`CAMERA_LENS_SURFACE`, `CAMERA_LENS_ASPHERIC_COEFFICIENT`,
-`CAMERA_LENS_ZOOM_POSITION`, `CAMERA_LENS_ZOOM_GAP`, `CAMERA_LENS_LINE`,
-`CAMERA_LENS_LINE_MEMBER` and `SOURCE_KEY_HISTORY` (`lenses.md`). The
+backend: the JPA entities of the application's model package, each under a
+name derived from its class. Today these are the camera entities `CAMERA`,
+`CAMERA_PRODUCER`, `CAMERA_LENS_MOUNT` and
+`CAMERA_LENS_MOUNT_2_CAMERA_PRODUCER`, and the lens entities (lens models,
+versions, mounts, shutters, sources and more; the full list is in
+{doc}`../reference/config`). The
 configuration editor's drop-down {ui}`Entity` offers all of them in
 alphabetical order. This tutorial uses
 only the camera entities. A new kind of record (say, a book)

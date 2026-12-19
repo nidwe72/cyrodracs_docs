@@ -3,6 +3,7 @@
 Directives:
 
 ``{enum-table} FilterOperator``   values of a Java enum + explanations
+``{entity-type-table}``           the application's entity types (@Entity classes of the model package)
 ``{config-tree}``                 config types and fields from AppConfigTypeSeeder
 ``{graphql-schema}``              the GraphQL API from the committed SDL snapshot
 
@@ -98,6 +99,23 @@ class EnumTable(SphinxDirective):
         return [source, _table(["Value", "Meaning"], rows, [35, 65])]
 
 
+class EntityTypeTable(SphinxDirective):
+    def run(self):
+        ws = _workspace(self.env)
+        self.env.note_dependency(str(ws / codefacts.APP_PROPERTIES))
+        package, types = codefacts.entity_types(ws)
+        source = nodes.paragraph()
+        source += nodes.Text("The ")
+        source += _code("@Entity")
+        source += nodes.Text(" classes in ")
+        source += _code(package)
+        source += nodes.Text(" (setting ")
+        source += _code("cyrodracs.app.model-package")
+        source += nodes.Text(f"), {len(types)}, with the name the configuration stores.")
+        rows = [[_code(name), _code(cls)] for name, cls in types]
+        return [source, _table(["Entity type", "Class"], rows, [45, 55])]
+
+
 class ConfigTree(SphinxDirective):
     def run(self):
         ws = _workspace(self.env)
@@ -133,6 +151,8 @@ class ConfigTree(SphinxDirective):
                 if c.code in children:
                     kind = [nodes.Text("list of " if c.collection else ""),
                             nodes.reference("", c.code, refid=f"config-{c.code}")]
+                elif c.is_enum and c.java_type == "java.lang.String":
+                    kind = [nodes.Text("an "), nodes.reference("", "entity type", refid="entity-types")]
                 elif c.is_enum:
                     enum = c.java_type.rsplit(".", 1)[-1]
                     kind = [nodes.Text("one of "), _code(enum)]
@@ -167,6 +187,7 @@ class GraphqlSchema(SphinxDirective):
 def setup(app):
     app.add_config_value("cyrodracs_workspace", "", "env")
     app.add_directive("enum-table", EnumTable)
+    app.add_directive("entity-type-table", EntityTypeTable)
     app.add_directive("config-tree", ConfigTree)
     app.add_directive("graphql-schema", GraphqlSchema)
     return {"version": "1.0", "parallel_read_safe": True, "parallel_write_safe": True}

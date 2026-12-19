@@ -13,8 +13,8 @@ covers:
     - lib/app/app_view.dart
     - lib/widgets/grid/trina_grid_adapter.dart
 verified:
-  cyrodracs: 6d52b02
-  cyrodracs_frontend: b3ac393
+  cyrodracs: 487adea
+  cyrodracs_frontend: 08389b4
 ---
 
 # Rendering a list view
@@ -177,10 +177,10 @@ previous or next page number; the whole sequence from step 3 repeats.
   metadata and the current page again. The App tab is kept alive while
   another tab is shown, so the selected view, its page and its filters
   stay as they were.
-- **Entity types are currently camera-specific.** The entity class comes
-  from the enum {cls}`DataFormEntityType`, which lists the camera entities. A
-  new application currently has to extend this enum; see
-  {doc}`../framework-vs-app`.
+- **Entity types come from the model package.** The entity class comes
+  from {cls}`EntityTypeRegistry`, which finds the JPA entities of the
+  package named by `cyrodracs.app.model-package` (today the camera
+  entities); see {doc}`../framework-vs-app`.
 
 ## Where to look in the code
 

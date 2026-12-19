@@ -28,7 +28,7 @@ covers:
     - lib/app_config_editor/app_config_service.dart
     - lib/models/app_config_node.dart
 verified:
-  cyrodracs: a2990ac
+  cyrodracs: 487adea
   cyrodracs_frontend: 08389b4
 ---
 
@@ -571,9 +571,10 @@ and the list reloads.
   `GridDataService.getGridData` passes the user sort through
   `FilterExecutor.sortByShownText`; pending rows are compared by their
   display text as well.
-- **Entity types are currently camera-specific.** The entity class of a
-  form comes from the enum {cls}`DataFormEntityType`, which lists the camera
-  entities; see {doc}`../framework-vs-app`.
+- **Entity types come from the model package.** The entity class of a
+  form comes from {cls}`EntityTypeRegistry`, which finds the JPA entities of
+  the package named by `cyrodracs.app.model-package` (today the camera
+  entities); see {doc}`../framework-vs-app`.
 
 ## Where to look in the code
 

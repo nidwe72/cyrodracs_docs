@@ -8,7 +8,6 @@ covers:
     - tools/config-diff.sh
     - src/main/java/sciens/cyrodracs/camera/CameraLensMount.java
     - src/main/java/sciens/cyrodracs/camera/CameraLensMountRepository.java
-    - src/main/java/sciens/cyrodracs/appconfig/DataFormEntityType.java
     - src/main/java/sciens/cyrodracs/appconfig/EntityTypeRegistry.java
     - src/main/java/sciens/cyrodracs/appconfig/DataFormElementType.java
     - src/main/java/sciens/cyrodracs/appconfig/InjectableBaseClass.java
@@ -46,7 +45,7 @@ covers:
     - lib/app_config_editor/app_config_service.dart
     - lib/app_config_editor/expression_editor_dialog.dart
 verified:
-  cyrodracs: b253707
+  cyrodracs: 487adea
   cyrodracs_frontend: 08389b4
 ---
 
@@ -73,8 +72,8 @@ on every docs build. Two things still need a hand:
   lists values without one as MISSING.
 - The GraphQL schema on {doc}`/reference/graphql` is a snapshot. After
   **any** change that affects the schema (a query, a type, but also a new
-  value of an enum the schema uses, such as {cls}`DataFormEntityType`,
-  {cls}`DataFormElementType` or {cls}`InjectableBaseClass`), run
+  value of an enum the schema uses, such as {cls}`DataFormElementType` or
+  {cls}`InjectableBaseClass`), run
   `cyrodracs_docs/build.sh schema` and commit the new
   `docs/reference/_generated/schema.graphqls`.
 
@@ -138,38 +137,28 @@ is created in that copy on every test run; the snapshot stays unchanged.
 A Spring Data repository (like {cls}`CameraLensMountRepository`) is optional. The
 framework does not use repositories; only the tests do.
 
-### 2. Register the class in `DataFormEntityType`
+### 2. Its entity type follows from the class (nothing to register)
 
-Add a constant with the fully qualified class name to
-`appconfig/DataFormEntityType.java`:
-
-```java
-CAMERA_LENS_MOUNT("sciens.cyrodracs.camera.CameraLensMount"),
-```
-
-This enum ({cls}`DataFormEntityType`) is the only list of entity classes the
-framework knows. The configuration refers to an entity by this constant, the
-**entity type** ({attribute}`entity <DataForm>`,
+The configuration refers to an entity by its **entity type**, a name stored
+as text ({attribute}`entity <DataForm>`,
 {attribute}`entityType <EntityProvider>`,
-{attribute}`entityType <EntityRenderer>`). The services get the class for it
-from {cls}`EntityTypeRegistry` by the constant's name, never by loading a
-class name.
-
-Name the constant after the class's simple name in SCREAMING_SNAKE_CASE
+{attribute}`entityType <EntityRenderer>`). There is no list of entity types
+to extend: {cls}`EntityTypeRegistry` finds every JPA entity in the package
+named by the setting `cyrodracs.app.model-package` (sub-packages included)
+when the backend starts, and derives the name from the class's simple name:
+upper case, with an underscore between a lower-case letter or digit and an
+upper-case letter, and between a letter and a digit
 (`CameraLensMount2CameraProducer` → `CAMERA_LENS_MOUNT_2_CAMERA_PRODUCER`).
-`CompileCheckService.toPascalCase` turns the constant back into the class
-name when it checks expression code.
+The services get the class for a name from the registry, never by loading a
+class name. `CompileCheckService.toPascalCase` turns the name back into the
+class name when it checks expression code.
 
-The constant must also match the class's `@Table` name.
-{cls}`EntityTypeRegistry` finds every JPA entity in the package named by the
-setting `cyrodracs.app.model-package` (sub-packages included) and derives the
-same name from the class name: upper case, with an underscore between a
-lower-case letter or digit and an upper-case letter, and between a letter
-and a digit. `EntityTypeRegistryTest` fails until the enum and the entities
-of that package agree exactly, so an entity class there without a constant
-(or a constant without a class) is caught by the backend tests. An entity
-class outside that package is unknown to the registry, and forms, lists and
-tables of its entity type fail with "Unknown entity type".
+Give the class a `@Table` name equal to that derived name;
+`EntityTypeRegistryTest` fails for an entity whose table is named otherwise.
+An entity class outside the model package is unknown to the registry: a
+configuration naming its entity type is listed under {ui}`Config issues` as
+`UNKNOWN_ENTITY_TYPE` (the form, list or table has no entity type), and the
+configuration editor refuses to store such a name.
 
 ### 3. The configuration editor offers it by itself
 
@@ -197,11 +186,11 @@ to use the fully qualified class name:
 
 ### 5. Update the docs
 
-- Add the constant to the {cls}`DataFormEntityType` block in
-  `cyrodracs_docs/docs/reference/descriptions.yaml`.
-- Run `cyrodracs_docs/build.sh schema` (the enum is part of the schema).
 - If the entity belongs to the camera application, add it to
   `cyrodracs_docs/docs/diagrams/domain-entities.puml`.
+- Nothing else: the list of entity types in {doc}`/reference/config` is
+  generated from the model package on every docs build, and the GraphQL
+  schema does not list entity types (the fields are `String`).
 
 ### What you do not need
 

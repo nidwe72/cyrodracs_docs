@@ -16,7 +16,7 @@ covers:
     - lib/graphql_client.dart
     - lib/home_page.dart
 verified:
-  cyrodracs: b253707
+  cyrodracs: 487adea
   cyrodracs_frontend: 08389b4
 ---
 
@@ -131,9 +131,11 @@ is `cyrodracs`.
 
 `cyrodracs.app.model-package` names the Java package (sub-packages included)
 whose JPA entities are the application's entity types. The backend does not
-start without it, or when the package holds no entity. Today the framework
-still takes the list of entity types from the enum {cls}`DataFormEntityType`; a
-test checks that both agree.
+start without it, or when the package holds no entity. The configuration
+stores an entity type by name (the class name in upper case with
+underscores, `CameraLensMount` → `CAMERA_LENS_MOUNT`); a stored name that is
+not an entity of this package is listed under {ui}`Config issues` as
+`UNKNOWN_ENTITY_TYPE`, so after a change of the setting check that list.
 
 The test settings `cyrodracs/src/test/resources/application.properties`
 repeat both lines: the backend tests read only that file. A change takes

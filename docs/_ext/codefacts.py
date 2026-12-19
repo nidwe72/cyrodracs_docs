@@ -14,6 +14,7 @@ APPCONFIG_PKG = BACKEND_JAVA + "/sciens/cyrodracs/appconfig"
 SEEDER = APPCONFIG_PKG + "/service/AppConfigTypeSeeder.java"
 FRONTEND_ELEMENT_RENDERER = "cyrodracs_frontend/lib/basic/form_renderer_view.dart"
 SCHEMA_SNAPSHOT = "cyrodracs_docs/docs/reference/_generated/schema.graphqls"
+APP_PROPERTIES = "cyrodracs/src/main/resources/application.properties"
 
 
 def enum_path(name: str) -> str:
@@ -83,6 +84,43 @@ def sdl_blocks(sdl: str) -> list[tuple[str, str, str]]:
                          sdl, re.M | re.S):
         blocks.append((m.group(1), m.group(2), m.group(0).strip()))
     return blocks
+
+
+def model_package(properties: str) -> str:
+    """The setting cyrodracs.app.model-package of an application.properties text."""
+    m = re.search(r"^\s*cyrodracs\.app\.model-package\s*=\s*(\S+)", properties, re.M)
+    if not m:
+        raise ValueError("no cyrodracs.app.model-package setting")
+    return m.group(1)
+
+
+def entity_type_name(simple_class_name: str) -> str:
+    """Same rule as EntityTypeRegistry.nameFor: CameraLensMount2CameraProducer ->
+    CAMERA_LENS_MOUNT_2_CAMERA_PRODUCER."""
+    out = []
+    for i, c in enumerate(simple_class_name):
+        if i > 0:
+            p = simple_class_name[i - 1]
+            if (c.isupper() and (p.islower() or p.isdigit())) or (c.isdigit() and p.isalpha()):
+                out.append("_")
+        out.append(c.upper())
+    return "".join(out)
+
+
+def entity_types(workspace: Path) -> tuple[str, list[tuple[str, str]]]:
+    """(model package, [(entity type name, class name)]) sorted by name: the
+    @Entity classes in the model package and its sub-packages, as
+    EntityTypeRegistry finds them at runtime in the JPA metamodel."""
+    package = model_package(read(workspace, APP_PROPERTIES))
+    folder = workspace / BACKEND_JAVA / package.replace(".", "/")
+    if not folder.is_dir():
+        raise ValueError(f"model package folder {folder} not found")
+    found = []
+    for f in sorted(folder.rglob("*.java")):
+        if re.search(r"^@Entity\b", f.read_text(encoding="utf-8"), re.M):
+            rel = f.relative_to(workspace / BACKEND_JAVA).with_suffix("")
+            found.append((entity_type_name(f.stem), ".".join(rel.parts)))
+    return package, sorted(found)
 
 
 def read(workspace: Path, rel: str) -> str:

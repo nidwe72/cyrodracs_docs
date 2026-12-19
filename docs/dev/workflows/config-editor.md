@@ -27,7 +27,7 @@ covers:
     - lib/models/app_config_node.dart
     - lib/app/app_view.dart
 verified:
-  cyrodracs: a2990ac
+  cyrodracs: 487adea
   cyrodracs_frontend: 08389b4
 ---
 
@@ -156,7 +156,8 @@ not read from the backend:
 
 The backend also offers the queries `appConfigTypes` (all rows of
 `app_config_type`) and `appConfigTypeEnumValues(typeCode)` (the constants of
-the enum class of an enum type), but the editor does not use them.
+the enum class of an enum type; an empty list for the entity type fields,
+whose Java type is `String`), but the editor does not use them.
 
 ### 2. The detail panel
 
@@ -227,7 +228,8 @@ for table columns, filters and sort fields.
 `fetchBindingProposals` sends the query `bindingProposals(entityType,
 prefix)`. `EntityQueryController.bindingProposals` calls
 `DataBindingService.getProposals`. That service resolves the entity class
-from {cls}`DataFormEntityType`, follows the `prefix` path (for example
+from {cls}`EntityTypeRegistry` (an unknown name is answered with a
+`BAD_REQUEST` error naming it), follows the `prefix` path (for example
 {attribute}`producer <Camera>`) through the JPA metamodel and lists the attributes of the class
 it arrives at, except `id`:
 
@@ -279,7 +281,11 @@ by {cls}`AppConfigMutationService`:
 | `deleteNode` | deletes the row and all rows below it |
 
 `setChildValues` refuses list-valued types (such as `ReloadOnChangeOf`):
-they have no single row to update. The coarse mutations
+they have no single row to update. `addNode`, `updateNode` and
+`setChildValues` refuse a value of the types `DataFormEntityType`,
+`EntityProviderEntityType` and `EntityRendererEntityType` that is not an
+entity type name of {cls}`EntityTypeRegistry` before anything is written
+(`UnknownEntityTypeException`). The coarse mutations
 (`updateDataFormElementFull`, `updateDataForm`, …) still exist for other
 clients; their `upsertChild` goes through `setChildValues` as well.
 
@@ -293,7 +299,8 @@ in a single transaction:
    in id order, and builds the Java model ({cls}`AppConfig` with its
    {cls}`DataForm`, {cls}`EntityProvider`, {cls}`EntityRenderer`,
    {cls}`ViewNode` and {cls}`Expression` objects). It never fails on bad
-   data: an unknown enum value, a row without type, two elements with the
+   data: an unknown enum value, an entity type name the registry does not
+   know (`UNKNOWN_ENTITY_TYPE`), a row without type, two elements with the
    same code (view codes: in the whole tree) or a `ReloadOnChangeOf` entry
    naming no sibling element is skipped and reported as a
    {cls}`ConfigIssue`.
@@ -305,7 +312,8 @@ in a single transaction:
    `setAppConfigChildValues`, …) refuse a request themselves, for example
    a wrong parent type, that is reported as `BAD_REQUEST` too; this holds
    for every mutation that refuses its input with an
-   `IllegalArgumentException`. {cls}`GraphQlSourceConfig` wires the
+   `IllegalArgumentException`. An unknown entity type name is a
+   `BAD_REQUEST` in queries too (`bindingProposals`). {cls}`GraphQlSourceConfig` wires the
    exception resolvers into GraphQL; any other error reaches the client as
    `INTERNAL_ERROR` with the exception's message.
 4. {cls}`ConfigIntegrityChecker` then looks for problems that do not stop
@@ -383,15 +391,12 @@ a notice that the configuration changed, with {ui}`Reload form`.
   type, field or enum value in the backend needs a matching change in the
   editor. Only the entity type names come from the backend (query
   `entityTypeNames`). The backend queries `appConfigTypes` and
-  `appConfigTypeEnumValues` exist but are not used by the frontend.
+  `appConfigTypeEnumValues` exist but are not used by the frontend;
+  `appConfigTypeEnumValues` answers an empty list for the entity type
+  fields, whose Java type is `String`.
 - **Some fields are still missing in the editor.** It has no input for
   {attribute}`reloadOnChangeOf <DataFormElement>` and none for a renderer's search and sort fields or a
   filter's expression and value list.
-- **Entity types still pass through an enum.** The editor's entity
-  dropdown lists what the backend's registry finds, but the backend still
-  reads a stored entity type through the enum {cls}`DataFormEntityType`,
-  so binding proposals and the configuration tree know only its
-  constants. See {doc}`../framework-vs-app`.
 - **The backend URL is set at build time.** {cls}`AppConfigService` talks to
   `backendUrl` from `lib/backend_url.dart` (default `http://localhost:8080`,
   changed with `--dart-define=BACKEND_URL=...`).

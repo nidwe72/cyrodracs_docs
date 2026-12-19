@@ -546,6 +546,67 @@ importer 36, UI 173, all 0 failed, 0 skipped; UI `backend.log` "up to
 date (67 scripts)". No screenshot
 (nothing visible changed).
 
+**S2c — Done 2026-12-19.** `DataFormEntityType` deleted; entity-type
+fields are text (Q1, F1, F2, F10, F11; review 7 cold finding 8, blockA
+finding 13). Backend: `DataForm.entity`, `EntityProvider.entityType`,
+`EntityRenderer.entityType` are `String`; the 9 `resolveClass`/`classOf`
+helpers and the `.name()` call sites take the name directly.
+`AppConfigTreeBuilder` gets the registry and `BuildContext.entityTypeOf`
+reports `UNKNOWN_ENTITY_TYPE` (wording as `UNKNOWN_ENUM_VALUE`, value
+ignored) at the three places. `ConfigIntegrityChecker` `GRID_FORM_TYPE_MISMATCH`
+uses `Objects.equals` (F1; no other `==`/`!=` on the entity type found).
+Writes (F2): `AppConfigMutationService` checks the values of the types
+`DataFormEntityType`, `EntityProviderEntityType`, `EntityRendererEntityType`
+in `addNode`, `updateNode` and `setChildValues` with the new
+`EntityTypeRegistry.requireKnown` before writing, so `updateDataForm`
+(`AppConfigMutationController:149`), the provider/renderer updates and the
+editor's generic `setAppConfigChildValues` are all covered;
+`classOf` throws the new `EntityTypeRegistry.UnknownEntityTypeException`
+(an `IllegalArgumentException`), which `ConfigChangeExceptionResolver` turns
+into `BAD_REQUEST` with the name, also for the query `bindingProposals`
+(`EntityQueryController`/`DataBindingService` take a `String`). GraphQL
+inputs `UpdateDataFormInput.entity`, `UpdateEntityProviderInput.entityType`,
+`UpdateEntityRendererInput.entityType` are `String`; the schema snapshot
+loses the enum (no frontend change needed: variables are sent as whole input
+objects). `appConfigTypeEnumValues` answers `[]` for a type whose
+`java_type` is not an enum. DB: framework script `V0067__entity_type_kinds_text.py`
+(`# side: framework`, version from the file name, "already applied" and
+"predecessor present" by number, types by code, stops on an unexpected
+`java_type`) sets `java_type = java.lang.String` for the 3 types (ids 5, 10,
+12 in both DBs; `is_enum` stays 1); `AppConfigTypeSeeder` the same; dry
+run, backups (`backup.sh`, runner `pre_V0067`), applied to the dev DB and the
+snapshot (VACUUM), `snapshot.txt`. Enum file deleted; `FrameworkBoundaryTest`
+allow-list now `ExpressionTypeResolver`, `InjectableSourceBuilder`;
+`EntityTypeRegistryTest` and `EntityTypeNamesQueryTest` no longer compare
+with the enum (45 names, round trip, `requireKnown`); `GuideFindingsTest`
+and the camera tests (`FormRulesRunTest`, `LensModelDatingFormTest`,
+`YearRulesTest` via `registry.classOf`, 4 more `.name()` asserts) adapted.
+New `EntityTypeNameCheckTest` (6 tests): unknown names at load (3
+`UNKNOWN_ENTITY_TYPE`, values null), known names load as text, refused
+before writing in `addNode`/`setChildValues`/`updateNode` (row count and
+stored value unchanged), GraphQL `updateDataForm`/`updateEntityProvider`/
+`updateEntityRenderer` and `bindingProposals` with an unknown name are
+`BAD_REQUEST` naming it, `appConfigTypeEnumValues` empty for
+`DataFormEntityType`. Proofs: ConfigIntegrityChecker issue count on the dev
+DB and the snapshot (each plus `test-config.sql`) 1 before (S1 code on the
+pre-S2c backups) and 1 after (`LIST_VIEW_EXPRESSION_FILTER`);
+`config-diff` 0 differences; ledgers identical (68 rows), 0 pending on both.
+Docs: `reference/config.md` section "Entity types" with the new generated
+`{entity-type-table}` (`codefacts.entity_types`: `@Entity` classes of the
+model package from `application.properties`, names by the registry's rule)
+instead of `{enum-table} DataFormEntityType`; `{config-tree}` shows these
+fields as "an entity type"; `descriptions.yaml` block removed;
+`appconfig-model.puml` fields `String`; `dev/howtos.md` "Add a domain
+entity" step 2 (nothing to register) and step 5; `dev/framework-vs-app.md`
+(coupling text, rows 1, 4, 5 gone, rows renumbered 1–7, new section "Entity
+types: generic since the registry"); `concepts/configuration.md`,
+`concepts/building-a-form.md`, `admin/setup.md`, `admin/tutorial.md`,
+`admin/howtos.md`, `intro/glossary.md`, `intro/overview.md`,
+`dev/architecture.md`, `dev/workflows/config-editor.md`, `dev/workflows/forms.md`,
+`dev/workflows/list-view.md`, `dev/workflows/app-start.md`; superseded note in `dataForms.md`; the other
+STALE pages re-read and verified unchanged. `gate.sh full --strict`: backend 444, flutter 97, importer 36, UI 173, all 0 failed, 0 skipped (the first strict run had 3 timing failures in `YearPickerTest` under machine load, 247 ms instead of 300 ms and two timeouts; the class alone passed 3/3 and the rerun of the whole gate was green).
+No screenshot (nothing visible changed).
+
 ### ✅ UI tests (Playwright for Java)
 
 - **Done 2026-12-11** (`testing.md`): repo `photracs_tests_ui` with 17

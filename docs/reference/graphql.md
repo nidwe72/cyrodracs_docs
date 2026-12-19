@@ -16,7 +16,6 @@ covers:
     - src/main/java/sciens/cyrodracs/appconfig/DataFormData.java
     - src/main/java/sciens/cyrodracs/appconfig/DataFormElement.java
     - src/main/java/sciens/cyrodracs/appconfig/DataFormElementType.java
-    - src/main/java/sciens/cyrodracs/appconfig/DataFormEntityType.java
     - src/main/java/sciens/cyrodracs/appconfig/EditabilityRule.java
     - src/main/java/sciens/cyrodracs/appconfig/ElementState.java
     - src/main/java/sciens/cyrodracs/appconfig/EntityOption.java
@@ -44,7 +43,7 @@ covers:
     - src/main/java/sciens/cyrodracs/appconfig/ViewNodeType.java
     - src/main/java/sciens/cyrodracs/appconfig/VisibilityRule.java
 verified:
-  cyrodracs: a2990ac
+  cyrodracs: 487adea
 ---
 
 # GraphQL API
