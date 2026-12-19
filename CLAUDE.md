@@ -188,7 +188,12 @@ it). Any new style must fit this; add it to `concepts/notation.md` too.
 - Concept in plain words, **bold** at first mention on a page, followed by
   the class: `**entity provider** ({cls}`EntityProvider`)`.
 - {cls}`Name` — class in the code (blue framework / orange application,
-  decided by package). Unknown names fail the build.
+  decided by its source root: `codefacts.BACKEND_SOURCES` lists each backend
+  root with its owner, "by package" = below `notation.APP_PACKAGE`; the drift
+  check's `SOURCES` likewise takes a list of folders per repo). Unknown
+  names fail the build. The tools find the workspace by
+  `codefacts.find_workspace` (`$CYRODRACS_WORKSPACE`, else walk up to
+  `cyrodracs_db/`).
 - {cfg}`code <Type>` — configuration element; must exist in appConfig.db.
 - {rec}`Nikon <CameraProducer>` — a data record (plain, dotted underline).
 - {attribute}`producer.name <Camera>` — attribute: colour of its class, no background.

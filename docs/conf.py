@@ -60,7 +60,11 @@ def setup(app):
     # dataBinding.md uses ```mustache fences; Mustache is a subset of Handlebars.
     from pygments.lexers.templates import HandlebarsLexer
     app.add_lexer("mustache", HandlebarsLexer)
-cyrodracs_workspace = str(Path(__file__).resolve().parents[2])  # folder holding all repos
+import codefacts  # noqa: E402  (docs/_ext, on the path above)
+
+# Folder holding all repos: $CYRODRACS_WORKSPACE, else the first folder above
+# this one holding cyrodracs_db/ (dev/howtos.md, "Find the workspace from a script or test").
+cyrodracs_workspace = str(codefacts.find_workspace(Path(__file__).parent))
 cyrodracs_config_db = str(Path(cyrodracs_workspace) / "cyrodracs_db" / "appConfig.db")  # read-only
 # Demo leftovers in the configuration that are not part of the camera application.
 cyrodracs_demo_config = ["DataForm:testForm", "DataForm:testForm2"]

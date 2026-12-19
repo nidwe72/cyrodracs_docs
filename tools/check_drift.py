@@ -31,7 +31,6 @@ another covered file changed) keeps the page STALE for a re-read by hand.
 """
 from __future__ import annotations
 
-import os
 import re
 import subprocess
 import sys
@@ -40,9 +39,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "docs" / "_ext"))
 import frontmatter  # noqa: E402
+import codefacts  # noqa: E402
 
 DOCS = ROOT / "docs"
-WORKSPACE = Path(os.environ.get("CYRODRACS_WORKSPACE", ROOT.parent))
+WORKSPACE = codefacts.find_workspace(ROOT)  # $CYRODRACS_WORKSPACE, else walk up to cyrodracs_db/
 
 # Diagram words that are not code names.
 NOT_CODE = {"User", "SQLite", "query", "new"}
@@ -148,7 +148,6 @@ def set_verified(page_arg: str) -> int:
 def missing_descriptions() -> list[str]:
     """Enum values without an explanation in docs/reference/descriptions.yaml."""
     import yaml
-    import codefacts
     data = yaml.safe_load((DOCS / "reference" / "descriptions.yaml").read_text(encoding="utf-8")) or {}
     out = []
     for name, expl in (data.get("enums") or {}).items():
@@ -157,17 +156,21 @@ def missing_descriptions() -> list[str]:
     return out
 
 
-SOURCES = {
-    "cyrodracs": ("src/main/java", ".java"),
-    "cyrodracs_frontend": ("lib", ".dart"),
-    "photracs_tests_ui": ("testkit/src/main/java", ".java"),
+# Source folders per repo key, each with its file suffix (separation phase
+# S4c0: a list, so one repo can hold several roots; S4c1 adds
+# ("photracs/src/main/java", ".java") to "cyrodracs").
+SOURCES: dict[str, list[tuple[str, str]]] = {
+    "cyrodracs": [("src/main/java", ".java")],
+    "cyrodracs_frontend": [("lib", ".dart")],
+    "photracs_tests_ui": [("testkit/src/main/java", ".java")],
 }
 
 
 def missing_sources() -> list[str]:
     """Source folders of SOURCES that do not exist in the workspace."""
     return [f"source folder {WORKSPACE / repo / folder} not found (wrong CYRODRACS_WORKSPACE?)"
-            for repo, (folder, _) in SOURCES.items() if not (WORKSPACE / repo / folder).is_dir()]
+            for repo, roots in SOURCES.items() for folder, _ in roots
+            if not (WORKSPACE / repo / folder).is_dir()]
 
 
 def undocumented() -> list[str]:
@@ -180,7 +183,7 @@ def undocumented() -> list[str]:
             covered.setdefault(repo, []).extend(files)
         named |= set(re.findall(r"\{cls\}`([A-Za-z_]\w*)`", page.read_text(encoding="utf-8")))
     out = []
-    for repo, (folder, ext) in SOURCES.items():
+    for repo, folder, ext in ((r, fo, e) for r, roots in SOURCES.items() for fo, e in roots):
         base = WORKSPACE / repo
         for f in sorted((base / folder).rglob(f"*{ext}")):
             rel = f.relative_to(base).as_posix()

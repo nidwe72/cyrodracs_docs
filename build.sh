@@ -16,6 +16,20 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
+# --- workspace (docs/dev/howtos.md, "Find the workspace from a script or test")
+find_workspace() {
+  if [ -n "${CYRODRACS_WORKSPACE:-}" ]; then
+    (CDPATH= cd -- "$CYRODRACS_WORKSPACE" && pwd) && return
+    echo "build.sh: CYRODRACS_WORKSPACE=$CYRODRACS_WORKSPACE is not a folder" >&2; return 1
+  fi
+  local d="$PWD"
+  while [ "$d" != / ]; do
+    [ -d "$d/cyrodracs_db" ] && { echo "$d"; return 0; }
+    d="$(dirname "$d")"
+  done
+  echo "build.sh: workspace not found (no cyrodracs_db/ above $PWD; set CYRODRACS_WORKSPACE)" >&2; return 1
+}
+
 PYTHON=${PYTHON:-python3}
 PLANTUML_VERSION=1.2026.10
 PLANTUML_SHA256=e9bc9e6b2eb715e8c0c929f3dcb5fc1923be13f37599b09c293c66d354e88686
@@ -62,8 +76,10 @@ case "${1:-build}" in
   schema)
     # GraphQL schema snapshot for docs/reference/graphql.md, written by a backend test
     need_setup
-    (cd ../cyrodracs && ./mvnw -q test -Dtest=SchemaSnapshotTest -Dsurefire.failIfNoSpecifiedTests=false \
-       -Dschema.snapshot="$PWD/../cyrodracs_docs/docs/reference/_generated/schema.graphqls") >/dev/null
+    WS="$(find_workspace)" || exit 2
+    out="$PWD/docs/reference/_generated/schema.graphqls"
+    (cd "$WS/cyrodracs" && ./mvnw -q test -Dtest=SchemaSnapshotTest -Dsurefire.failIfNoSpecifiedTests=false \
+       -Dschema.snapshot="$out") >/dev/null
     echo "Wrote docs/reference/_generated/schema.graphqls"
     "$VENV/bin/python" tools/check_drift.py --verified reference/graphql
     ;;

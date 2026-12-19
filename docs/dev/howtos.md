@@ -46,7 +46,7 @@ covers:
     - lib/app_config_editor/app_config_service.dart
     - lib/app_config_editor/expression_editor_dialog.dart
 verified:
-  cyrodracs: fa4fab4
+  cyrodracs: a21de8a
   cyrodracs_frontend: e326686
 ---
 
@@ -626,6 +626,15 @@ Scripts come in two sets that share **one number sequence**:
    a number up to `LAST_LEGACY` the row is always written as `V<nnnn>`; a
    `.py` script that wrote `A<nnnn>` there gets its row renamed right
    after.
+
+   The runner works from any folder (relative database paths count from
+   the folder you call it in). It takes the framework scripts from its own
+   repo and the application's `A` scripts from `--app-folder <dir>`
+   (default: `src/main/resources/db/migrations-app` of the same repo), so
+   an application that keeps its scripts elsewhere names its folder:
+   `tools/apply-migrations.sh --app-folder <dir> <db> [--check]`. Backups go
+   to `cyrodracs_db/backups/` of the workspace (below), or to `$BACKUPS`
+   if set.
 4. **Check:** `tools/config-diff.sh` (dev vs snapshot, report only) and
    `./mvnw test`: `MigrationsAppliedTest` fails when the snapshot
    lags behind the scripts or a script was edited. At startup the backend
@@ -643,9 +652,20 @@ workspace folder (the folder holding `cyrodracs/`, `cyrodracs_frontend/`,
 2. else by walking up from the script's (or test's) own folder to the first
    folder that holds `cyrodracs_db/`.
 
-From there the repos are addressed by their fixed folder names. Many
-existing scripts still use relative paths such as `../cyrodracs_db`; write
-new ones with the rule above.
+From there the repos are addressed by their fixed folder names, so a script
+runs from any working directory and keeps working when its project moves
+one folder deeper. A script that finds no workspace stops with a message
+naming `CYRODRACS_WORKSPACE`. Where the rule is implemented:
+
+| Where | How |
+|---|---|
+| Shell scripts (`cyrodracs/tools/apply-migrations.sh` through its helper, `tools/config-diff.sh`, `tools/gate.sh`, `dev-app.sh`, `photracs_tests_ui/run.sh`, `cyrodracs_docs/build.sh`) | a small function `find_workspace` at the top of each script |
+| Backend tests | `Workspace.root()` / `Workspace.resolve("…")` in `sciens.cyrodracs.testsupport` (from the test's working directory); `TestDatabaseSession.snapshotFile` finds the snapshot with it |
+| Importer tests | `find_workspace()` in `tools/importer/tests/helpers.py` |
+| Docs build and checks | `codefacts.find_workspace` in `docs/_ext/codefacts.py` (`conf.py`, `check_refs.py`, `check_drift.py`) |
+
+Paths inside a script's own repo (its sibling files, `src/main/…`) stay
+relative to the script itself.
 
 ## Good to know
 

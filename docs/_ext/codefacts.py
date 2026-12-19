@@ -5,16 +5,37 @@ reference pages and the checks read the code the same way.
 """
 from __future__ import annotations
 
+import os
 import re
 from dataclasses import dataclass
 from pathlib import Path
 
-BACKEND_JAVA = "cyrodracs/src/main/java"
+BACKEND_JAVA = "cyrodracs/src/main/java"  # the framework's source root
+# All backend source roots with the owner of their classes (separation phase
+# S4c0): "framework", "application", or "by package" (application below
+# notation.APP_PACKAGE, framework elsewhere: today one root holds both).
+# S4c1 adds ("cyrodracs/photracs/src/main/java", "application").
+BACKEND_SOURCES: list[tuple[str, str]] = [(BACKEND_JAVA, "by package")]
 APPCONFIG_PKG = BACKEND_JAVA + "/sciens/cyrodracs/appconfig"
 SEEDER = APPCONFIG_PKG + "/service/AppConfigTypeSeeder.java"
 FRONTEND_ELEMENT_RENDERER = "cyrodracs_frontend/lib/basic/form_renderer_view.dart"
 SCHEMA_SNAPSHOT = "cyrodracs_docs/docs/reference/_generated/schema.graphqls"
 APP_PROPERTIES = "cyrodracs/src/main/resources/application.properties"
+
+
+def find_workspace(start: Path) -> Path:
+    """The workspace folder holding the repos side by side (docs/dev/howtos.md,
+    "Find the workspace from a script or test"): $CYRODRACS_WORKSPACE if set,
+    else the first folder at or above ``start`` that holds cyrodracs_db/."""
+    env = os.environ.get("CYRODRACS_WORKSPACE")
+    if env:
+        return Path(env).resolve()
+    start = start.resolve()
+    for d in (start, *start.parents):
+        if (d / "cyrodracs_db").is_dir():
+            return d
+    raise FileNotFoundError(f"workspace not found: no cyrodracs_db/ at or above {start} "
+                            "(set CYRODRACS_WORKSPACE)")
 
 
 def enum_path(name: str) -> str:
@@ -112,14 +133,16 @@ def entity_types(workspace: Path) -> tuple[str, list[tuple[str, str]]]:
     @Entity classes in the model package and its sub-packages, as
     EntityTypeRegistry finds them at runtime in the JPA metamodel."""
     package = model_package(read(workspace, APP_PROPERTIES))
-    folder = workspace / BACKEND_JAVA / package.replace(".", "/")
-    if not folder.is_dir():
-        raise ValueError(f"model package folder {folder} not found")
+    roots = [workspace / root for root, _ in BACKEND_SOURCES]
+    folders = [(r, r / package.replace(".", "/")) for r in roots if (r / package.replace(".", "/")).is_dir()]
+    if not folders:
+        raise ValueError(f"model package {package} not found in {', '.join(map(str, roots))}")
     found = []
-    for f in sorted(folder.rglob("*.java")):
-        if re.search(r"^@Entity\b", f.read_text(encoding="utf-8"), re.M):
-            rel = f.relative_to(workspace / BACKEND_JAVA).with_suffix("")
-            found.append((entity_type_name(f.stem), ".".join(rel.parts)))
+    for root, folder in folders:
+        for f in sorted(folder.rglob("*.java")):
+            if re.search(r"^@Entity\b", f.read_text(encoding="utf-8"), re.M):
+                rel = f.relative_to(root).with_suffix("")
+                found.append((entity_type_name(f.stem), ".".join(rel.parts)))
     return package, sorted(found)
 
 

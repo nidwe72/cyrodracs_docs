@@ -3,7 +3,7 @@
 Roles (MyST: {cls}`EntityProvider`):
 
 {cls}`EntityProvider`                 class or type in the code. Blue if framework,
-                                      orange if application (package camera).
+                                      orange if application (by source root, BACKEND).
                                       Must exist in the backend or frontend sources.
 {cfg}`nikonCameras <EntityProvider>`  configuration element (a stored row with a code)
                                       and its type. Must exist in appConfig.db.
@@ -32,9 +32,15 @@ from pathlib import Path
 from docutils import nodes
 from sphinx.util import logging
 
+import codefacts
+
 logger = logging.getLogger(__name__)
 
-BACKEND = "cyrodracs/src/main/java"
+# Backend source roots (relative to the workspace) and the owner of their
+# classes: "framework", "application", or "by package" = application below
+# APP_PACKAGE, framework elsewhere (separation phase S4c0; the list lives in
+# codefacts.BACKEND_SOURCES, shared with the reference pages).
+BACKEND = codefacts.BACKEND_SOURCES
 APP_PACKAGE = "sciens/cyrodracs/camera/"
 FRONTEND = "cyrodracs_frontend/lib"
 _TARGET = re.compile(r"^(.*?)\s*<([^<>]+)>$", re.S)
@@ -82,11 +88,16 @@ def _class_index(ws: Path) -> dict[str, tuple[str, str]]:
     """Class name -> (owner 'framework' | 'application', where: Java package or Dart file)."""
     if "classes" not in _cache:
         found = {}
-        for f in (ws / BACKEND).rglob("*.java"):
-            rel = f.relative_to(ws / BACKEND).as_posix()
-            owner = "application" if rel.startswith(APP_PACKAGE) else "framework"
-            found[f.stem] = (owner, "Java · " + rel.rsplit("/", 1)[0].replace("/", "."))
-            _cache.setdefault("files", {})[f.stem] = f
+        for root, root_owner in BACKEND:
+            if not (ws / root).is_dir():
+                logger.warning(f"backend source root {ws / root} not found (wrong CYRODRACS_WORKSPACE?)",
+                               type="notation")
+                continue
+            for f in sorted((ws / root).rglob("*.java")):
+                rel = f.relative_to(ws / root).as_posix()
+                owner = _owner(root_owner, rel)
+                found[f.stem] = (owner, "Java · " + rel.rsplit("/", 1)[0].replace("/", "."))
+                _cache.setdefault("files", {})[f.stem] = f
         for f in (ws / FRONTEND).rglob("*.dart"):
             for m in re.finditer(r"^(?:abstract |sealed )?(?:class|enum|mixin) ([A-Za-z_]\w*)",
                                  f.read_text(encoding="utf-8"), re.M):
@@ -94,6 +105,15 @@ def _class_index(ws: Path) -> dict[str, tuple[str, str]]:
                 _cache.setdefault("files", {}).setdefault(m.group(1), f)
         _cache["classes"] = found
     return _cache["classes"]
+
+
+def _owner(root_owner: str, rel: str) -> str:
+    """'framework' | 'application' of a Java file at ``rel`` below a source root."""
+    if root_owner == "by package":
+        return "application" if rel.startswith(APP_PACKAGE) else "framework"
+    if root_owner not in ("framework", "application"):
+        raise ValueError(f"unknown owner {root_owner!r} in BACKEND")
+    return root_owner
 
 
 def _classes(ws: Path) -> dict[str, str]:

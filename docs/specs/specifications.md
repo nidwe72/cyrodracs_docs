@@ -711,6 +711,51 @@ pages stay STALE and are re-read by hand. On the real docs `--moved` finds
 nothing (0 notes). Docs: `dev/testing.md` (commit order: the `--moved`
 exception), `cyrodracs_docs/CLAUDE.md` (Done rule, commands).
 
+**S4c0 — Done 2026-12-19.** Workspace locator in scripts and tests; docs
+tools with several source roots (review 6b F7, F11; review 7 cold finding
+7). Shell scripts: one `find_workspace` function (`$CYRODRACS_WORKSPACE`,
+else walk up from the script to the folder holding `cyrodracs_db/`; no
+workspace = exit 2 with a message) in `tools/config-diff.sh`,
+`photracs_tests_ui/run.sh` (a relative `PHOTRACS_SNAPSHOT` counts from the
+caller's folder), `cyrodracs_docs/build.sh` (`schema`); in `gate.sh` and
+`dev-app.sh` the existing function now really stops (`|| exit 2`; before,
+`exit` only left the subshell) and makes the variable absolute.
+`apply-migrations.sh` calls its helper by its own folder;
+`tools/apply_migrations.py` finds the backups folder by the locator and
+takes the A folder as `--app-folder DIR` (default the repo's
+`db/migrations-app`; a missing folder is exit 1). Backend tests: new test
+helper `testsupport/Workspace` (`root()`, `resolve(…)`), used by
+`TestDatabaseSession.snapshotFile` (was `besideRepo` with `user.dir/..`;
+callers `SchemaDriftTest`, `SeederTypesMatchSnapshotTest`,
+`TestDatabaseSessionTest`), `FrontendOperationsTest` (its own copy of the
+rule removed) and `MigrationsAppliedTest` (runner path); `WorkspaceTest`
+(4). `MigrationsAppliedTest` +1: the wrapper from a temp folder with
+`--app-folder` agrees (0 pending), with an empty A folder it refuses
+(exit 4). Importer tests: `helpers.find_workspace`, `MIGRATIONS_APP` (also
+used by `test_import.py`), new `test_workspace.py` (2). Docs tools:
+`codefacts.find_workspace` used by `conf.py`, `check_refs.py`,
+`check_drift.py` (were `parents[2]` / `ROOT.parent`);
+`codefacts.BACKEND_SOURCES` = list of (source root, owner) with owner
+`framework`, `application` or `by package` (today one root, by
+`notation.APP_PACKAGE`), used by `notation.py` (`BACKEND`; a missing root
+is a build warning) and `codefacts.entity_types`; `check_drift.SOURCES`
+takes a list of (folder, suffix) per repo key; `check_refs.CODE_DIRS`
+unchanged. New `tools/test_source_roots.py` (8; `build.sh test` 20): the
+real docs classify `Camera` as application and `EntityProvider` as
+framework, a second root with owner `application`, model package found in
+a second root, drift scans and checks every root, locator rules. The built
+HTML still colours `Camera` orange (`cy-application`). Docs:
+`dev/howtos.md` (runner from any folder, `--app-folder`, table "where the
+rule is implemented"), `dev/testing.md` (`TestDatabaseSession` finds the
+snapshot by `Workspace`), `cyrodracs_docs/CLAUDE.md` (notation source
+roots); `admin/setup.md` re-read, verified unchanged. The first `gate.sh
+full` ran from `/tmp` (gate, `run.sh`, `apply-migrations.sh`,
+`config-diff.sh` all from another folder): backend 456, flutter 101,
+importer 38, UI 174, all 0 failed, 0 skipped; only the docs check was red
+(4 STALE pages before the commits). `gate.sh full --strict` (from `/tmp`):
+backend 456, flutter 101, importer 38, UI 174, all 0 failed, 0 skipped. No screenshot (nothing
+visible changed).
+
 ### ✅ UI tests (Playwright for Java)
 
 - **Done 2026-12-11** (`testing.md`): repo `photracs_tests_ui` with 17

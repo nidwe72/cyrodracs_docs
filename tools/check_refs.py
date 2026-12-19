@@ -10,16 +10,16 @@ missing (a wrong workspace must not pass silently).
 """
 from __future__ import annotations
 
-import os
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "docs" / "_ext"))
 import specids  # noqa: E402
+import codefacts  # noqa: E402
 
 SPEC_DIR = ROOT / "docs" / "specs"
-WORKSPACE = Path(os.environ.get("CYRODRACS_WORKSPACE", ROOT.parent))
+WORKSPACE = codefacts.find_workspace(ROOT)  # $CYRODRACS_WORKSPACE, else walk up to cyrodracs_db/
 
 # Code locations that cite specs (relative to the workspace).
 CODE_DIRS = [

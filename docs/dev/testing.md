@@ -2,6 +2,7 @@
 covers:
   cyrodracs:
     - src/test/java/sciens/cyrodracs/testsupport/TestDatabaseSession.java
+    - src/test/java/sciens/cyrodracs/testsupport/Workspace.java
     - src/test/java/sciens/cyrodracs/expression/ReadOnlyTx.java
     - src/test/java/sciens/cyrodracs/expression/StoredExpressionsCompileTest.java
     - src/test/java/sciens/cyrodracs/camera/FormRulesRunTest.java
@@ -26,9 +27,9 @@ covers:
     - testkit/src/main/java/cyrodracs/testkit
     - suite/src/test/java/photracs/tests/ui
 verified:
-  cyrodracs: fa4fab4
+  cyrodracs: a21de8a
   cyrodracs_frontend: e326686
-  photracs_tests_ui: f62c225
+  photracs_tests_ui: 5324261
 ---
 
 # Testing
@@ -368,8 +369,9 @@ up, deletes that range first, and looks types up by name.
 
 The backend tests (`./mvnw test`) work the same way: before any test
 runs, `TestDatabaseSession` copies the one test database, the UI-test
-snapshot `photracs_tests_ui/snapshot/photracs.db` (found next to the
-backend repository), into a temporary folder, applies the same
+snapshot `photracs_tests_ui/snapshot/photracs.db` (found in the workspace
+by the test helper `Workspace`, see "Find the workspace from a script or
+test" in the how-tos), into a temporary folder, applies the same
 `test-config.sql`, and points the tests at the copy. The snapshot is never
 written; the temporary folder is deleted when the test JVM exits.
 `TestDatabaseSession` is a
