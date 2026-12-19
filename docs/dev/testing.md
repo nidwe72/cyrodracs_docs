@@ -63,9 +63,7 @@ runs all of them together with the data and docs checks: the gate (below).
 The backend has two Maven projects in two repos side by side in the
 workspace: the framework `cyrodracs` (a library jar) and the photo app
 `photracs`, which uses the framework as the jar installed in the local
-Maven repository (`~/.m2`), not its sources. (Until the repo split is
-finished, an old copy of the photo app is still in `cyrodracs/photracs/`;
-no script uses it any more.) The framework's own
+Maven repository (`~/.m2`), not its sources. The framework's own
 tests are only unit tests. Every test that needs a Spring context or the
 snapshot lives in `photracs/src/test`, framework tests included (they keep
 their packages, such as `sciens.cyrodracs.appconfig`): today the framework's
@@ -86,7 +84,7 @@ cd cyrodracs && ./mvnw install      # framework: unit tests, jar into ~/.m2
 cd ../photracs && ./mvnw verify     # photo app on that jar: tests, then its jar
 ```
 
-`./mvnw test` at the repo root runs only the framework's unit tests; they
+`./mvnw test` in `cyrodracs` runs only the framework's unit tests; they
 need neither the photo app nor the snapshot. The Spring tests of the
 framework (configuration, queries, mutations, expressions, migrations) run
 only in `photracs`, because they need the photo app's entities and
@@ -617,8 +615,9 @@ breaks the tests, so treat them as an interface:
 
 ### Order of commits when a change spans several repos
 
-Commit the code repos first (backend `cyrodracs`, frontend
-`cyrodracs_frontend`, UI tests `photracs_tests_ui`), the docs last: in
+Commit the code repos first (backend `cyrodracs` and `photracs`, frontend
+`cyrodracs_frontend` and `photracs_frontend`, UI tests `photracs_tests_ui`),
+the docs last: in
 `cyrodracs_docs` mark the re-checked guide pages with `./build.sh verified
 <page>` after the code commits, so they point at those commits. Then run
 `photracs/tools/gate.sh full --strict` (see "The gate" above) before the
@@ -628,8 +627,9 @@ A guide page is marked verified only after its code was read again. One
 exception: a covered file that only **moved**. After the code commits,
 `cyrodracs_docs/build.sh moved` looks at every guide page whose covered
 file or folder no longer exists, finds the new place with git's rename
-detection (in the same repo, also in a sub-folder such as
-`cyrodracs/photracs/`), and rewrites `covers:` to it. If the content is
+detection in the same repo, or in another repo through the list
+`CROSS_MOVES` in `tools/check_drift.py` (the repo split moved
+`cyrodracs:photracs/…` to `photracs:…`), and rewrites `covers:` to it. If the content is
 byte-identical apart from the `package` line of a Java file, and no other
 covered file of that repo changed, it also sets the page's `verified`
 commit for that repo to HEAD. Everything else stays STALE for a re-read:
@@ -685,7 +685,7 @@ framework's sources hold no `photracs` folder, no framework main file may
 name the model package `photracs.model`, `photracs` or the model
 package's former name `sciens.cyrodracs.camera`, and no framework unit test
 may name either model package. A new test that needs camera entities
-belongs in `cyrodracs/photracs/src/test`, under `photracs.model`.
+belongs in `photracs/src/test`, under `photracs.model`.
 
 Two boot classes start the Spring tests: a `@SpringBootTest` finds the
 `@SpringBootConfiguration` by walking up its own package. The tests in

@@ -43,7 +43,7 @@ Generated from the `shipped` dates in the specs' front matter.
    final list of 17 phases for blocks A–D after review 7 on 2026-12-18;
    **blocks A–D done 2026-12-19**; the repo split E and the docs split F
    come now, before the playground (FS, 2026-12-19; plan approved PA,
-   phases E0–E6, F1–F4, then publishing P on the user's word; **E0–E5b done
+   phases E0–E6, F1–F4, then publishing P on the user's word; **E0–E6 done
    2026-12-19**); the playground is a later topic, not scheduled)
 7. Lens model update (added 2026-12-15, after CW51A): the lens domain
    model aligned with the terms of the lens data-gathering project
@@ -1329,6 +1329,34 @@ the override, "No screens of its own", web app row), `dev/howtos.md` (new
 the version rule, `--strict`), re-read and verified. Library still equal to
 the tag `v0.1.0` (`git diff --quiet v0.1.0 HEAD -- lib pubspec.yaml
 pubspec.lock`). Checks: docs build, `check --strict` 0 STALE, `build.sh test` 25; `photracs/tools/gate.sh full --strict` (from `/tmp`): backend 461, flutter 102, webapp 1, importer 38, UI 174, all 0 failed, 0 skipped; release check green, tag on GitHub not checked (not pushed). Dev DB and snapshot sha256 unchanged.
+
+**E6 — Done 2026-12-19.** Guides and workspace texts after the split.
+Start record E6 (cyrodracs `4884962`, cyrodracs_frontend `18c5cff`,
+cyrodracs_docs `69acf24`, photracs_tests_ui `d96fb83`, photracs `44555e9`,
+photracs_frontend `13f2b2b`, all clean); `check` at the start: 0 STALE, so
+no page needed a re-read for code changes. Path prose (plan-ef section 4.6):
+every `cyrodracs/photracs/…` in the guides became `photracs/…`
+(`admin/setup.md`, `admin/howtos.md`, `dev/howtos.md` incl. `../mvnw` →
+`./mvnw` in photracs, `dev/testing.md` incl. the old-copy sentence, the
+commit order with both new repos and the `build.sh moved` sentence with
+`CROSS_MOVES`, `dev/framework-vs-app.md` with the seven repos,
+`dev/architecture.md`, `dev/workflows/app-start.md`); specs keep their old
+paths as history (OR). `admin/setup.md`: the parts table with framework and
+application backend and both docs repos; "Setting up from scratch" clones
+seven repos (the three new ones exist on GitHub only after P, `photracs_docs`
+from F1), `cyrodracs_db/` as before, and the override file
+`photracs_frontend/pubspec_overrides.yaml` (written by `prepare-build.sh`).
+photracs (`4a56e6e`): new `CLAUDE.md`; README names all sibling repos.
+Workspace `CLAUDE.md` (not a repo): repo table with seven repos, DB, backup
+and running paths on `photracs/`, both gates, frontend tests and releases;
+`cyrodracs_docs/CLAUDE.md` names the web app. Memory notes (copied first to
+`photracs/.cache/memory-before-E6/`): `project_structure`, `dev_app`,
+`separation_decisions`, `open_todos`, `lens_model_update_state`,
+`lens_research_owner`, `MEMORY.md`; history notes and the spec location
+unchanged (F3). Checks: docs build, `check --strict` 0 STALE, `build.sh test`
+25; `photracs/tools/gate.sh full --strict` (from `/tmp`): backend 461,
+flutter 102, webapp 1, importer 38, UI 174, all 0 failed, 0 skipped;
+release check green. Dev DB and snapshot sha256 unchanged.
 
 ### ✅ UI tests (Playwright for Java)
 

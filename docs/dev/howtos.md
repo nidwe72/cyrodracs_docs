@@ -543,7 +543,7 @@ Scripts come in two sets that share **one number sequence**:
 | Set | Name | Folder | What it may change |
 |---|---|---|---|
 | framework | `V<nnnn>__<what>` | `cyrodracs/src/main/resources/db/migrations/` (in the framework jar) | framework kinds only (configuration types, ledger, generic tables). Rows of the application are changed only generically, by kind (all rows of a type), never by an application code |
-| application (photracs) | `A<nnnn>__<what>` | `cyrodracs/photracs/src/main/resources/db/migrations-app/` | the application's tables, configuration and data |
+| application (photracs) | `A<nnnn>__<what>` | `photracs/src/main/resources/db/migrations-app/` (the photracs repo) | the application's tables, configuration and data |
 
 - The next script takes the **next free number**, whichever folder it
   goes into: after `A0017` comes `V0018` or `A0018`, never a second `0017`.
@@ -553,7 +553,7 @@ Scripts come in two sets that share **one number sequence**:
   scripts before and after it.
 - A file's letter must match its folder (`V` only in `db/migrations/`,
   `A` only in `db/migrations-app/`). A number found twice, also a stale
-  copy in `target/classes` after a script was moved (run `mvnw clean` in that project: `./mvnw clean` at the repo root, `../mvnw clean` in `photracs/`),
+  copy in `target/classes` after a script was moved (run `./mvnw clean` in that project, `cyrodracs` or `photracs`),
   stops the apply script and makes {cls}`MigrationLedger` fail.
 - The application scripts up to `0066` were written as `V` scripts and
   later moved unchanged into `db/migrations-app/`; the folder's `README.md`
@@ -621,8 +621,8 @@ Scripts come in two sets that share **one number sequence**:
 3. **Apply it** to both databases:
 
    ```bash
-   cyrodracs/photracs/tools/apply-migrations.sh cyrodracs_db/appConfig.db
-   cyrodracs/photracs/tools/apply-migrations.sh photracs_tests_ui/snapshot/photracs.db
+   photracs/tools/apply-migrations.sh cyrodracs_db/appConfig.db
+   photracs/tools/apply-migrations.sh photracs_tests_ui/snapshot/photracs.db
    sqlite3 photracs_tests_ui/snapshot/photracs.db VACUUM   # keeps the committed file small
    ```
 
@@ -657,7 +657,7 @@ Scripts come in two sets that share **one number sequence**:
    (used above) passes its own folder. Backups go to `cyrodracs_db/backups/`
    of the workspace (below), or to `$BACKUPS` if set.
 4. **Check:** `photracs/tools/config-diff.sh` (dev vs snapshot, report only) and
-   the photo app's tests (`cd photracs && ../mvnw test`): `MigrationsAppliedTest` fails when the snapshot
+   the photo app's tests (`cd photracs && ./mvnw test`): `MigrationsAppliedTest` fails when the snapshot
    lags behind the scripts or a script was edited. At startup the backend
    logs a warning when the development database lags
    ({cls}`MigrationStartupCheck`).

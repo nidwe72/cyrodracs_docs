@@ -105,8 +105,8 @@ annotation) check the result: 45 entity types, 48 repositories (45 of
 the application, 3 of the framework), one `DataSource`, one `GraphQlSource`.
 Each of the three boot classes starts its own Spring context (the second and
 third about 0.6 s each on top of the backend tests). All three run in the
-application's project `cyrodracs/photracs/` (they need its database); the
-framework at the repo root has only unit tests (see {doc}`testing`).
+application's repo `photracs` (they need its database); the
+framework repo `cyrodracs` has only unit tests (see {doc}`testing`).
 
 ## The concepts and how they connect
 

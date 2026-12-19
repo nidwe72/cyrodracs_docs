@@ -59,7 +59,7 @@ value**. The backend's GraphQL API can add such a record directly, and the
 backend ships with GraphiQL, a query page in the browser.
 
 1. Open `http://localhost:8090/graphiql` while the backend runs (started
-   with `cyrodracs/photracs/dev-app.sh start`).
+   with `photracs/dev-app.sh start`).
 2. Find the id of the element that gets the field. For form elements:
 
    ```graphql
@@ -576,5 +576,5 @@ renderer without search fields gives its column none.
 ## Good to know
 
 - **No undo in the editor.** Changes are saved immediately. Use
-  `cyrodracs/photracs/tools/backup.sh` (or its shortcut `cyrodracs_db/backup.sh`)
+  `photracs/tools/backup.sh` (or its shortcut `cyrodracs_db/backup.sh`)
   before larger changes ({doc}`setup`).

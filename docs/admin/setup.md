@@ -51,11 +51,12 @@ Do not expose it on a network.
 
 | Part | Folder | What it is |
 |---|---|---|
-| Backend | `cyrodracs/` | Java (Spring Boot). The folder holds two Maven projects: the framework at its root (a library jar) and the application `cyrodracs/photracs/` (the camera catalog), which is the program that runs. It holds the data and the configuration, and answers GraphQL requests (port 8090 when started with `photracs/dev-app.sh`; Spring's default 8080 otherwise). |
+| Framework backend | `cyrodracs/` | Java (Spring Boot). The framework: a library jar with the configuration model, the GraphQL API, the expressions and the framework's database scripts. It does not run on its own. |
+| Application backend | `photracs/` | Java (Spring Boot). The application photracs (the camera and lens catalog) on the installed framework jar: the program that runs. It holds the data and the configuration, and answers GraphQL requests (port 8090 when started with `photracs/dev-app.sh`; Spring's default 8080 otherwise). Its `tools/` folder holds the database scripts, the backup, the importer and the gate. |
 | Frontend | `cyrodracs_frontend/`, `photracs_frontend/` | Flutter web application, runs in Chrome. Shows the application and the config editor. `cyrodracs_frontend` is the framework's library with all screens; `photracs_frontend` is the photo app's web app that starts it (its name, page title and icons). |
 | Databases | `cyrodracs_db/` | SQLite files: the data and configuration, plus a small "bootstrap" file that says which database to use; the backups in `backups/`, and `backup.sh`, a shortcut to the application's backup script. Not a git repository. |
 | UI tests | `photracs_tests_ui/` | Browser tests of the photo app and its test database (the snapshot). |
-| Documentation | `cyrodracs_docs/` | This documentation. |
+| Documentation | `cyrodracs_docs/`, `photracs_docs/` | This documentation (framework guides and specifications) and the photo app's own documentation. |
 
 All of them sit side by side in one parent folder, the **workspace** (here
 `~/development/cyrodracs/`). The scripts find the workspace by walking up
@@ -82,14 +83,20 @@ test run the browsers of Playwright; all need internet once.
 
 ## Setting up from scratch
 
-1. **Clone the four repositories** side by side into the workspace folder:
+1. **Clone the seven repositories** side by side into the workspace folder:
+   the framework (`cyrodracs`, `cyrodracs_frontend`, `cyrodracs_docs`) and
+   the photo app (`photracs`, `photracs_frontend`, `photracs_tests_ui`,
+   `photracs_docs`):
 
    ```bash
    mkdir -p ~/development/cyrodracs && cd ~/development/cyrodracs
    git clone git@github.com:nidwe72/cyrodracs.git
    git clone git@github.com:nidwe72/cyrodracs_frontend.git
    git clone git@github.com:nidwe72/cyrodracs_docs.git
+   git clone git@github.com:nidwe72/photracs.git
+   git clone git@github.com:nidwe72/photracs_frontend.git
    git clone https://github.com/nidwe72/photracs_tests_ui.git
+   git clone git@github.com:nidwe72/photracs_docs.git
    ```
 
 2. **Create `cyrodracs_db/`** next to them. It is not in git: copy it from an
@@ -110,7 +117,7 @@ test run the browsers of Playwright; all need internet once.
    its first start.
 
 3. **Adjust the paths** in
-   `cyrodracs/photracs/src/main/resources/application.properties`
+   `photracs/src/main/resources/application.properties`
    (`app.bootstrap.path`, `app.default-db.url`, see
    [The databases](#the-databases)) to your workspace.
 
@@ -121,6 +128,23 @@ test run the browsers of Playwright; all need internet once.
    cd cyrodracs && ./mvnw install      # framework: unit tests, jar into ~/.m2
    cd ../photracs && ./mvnw verify     # photo app (its own repo): tests, then its jar
    ```
+
+   The web app needs no step of its own: `photracs_frontend` names a released
+   version of the library `cyrodracs_frontend` in its `pubspec.yaml`, and
+   for local work the **override file** `photracs_frontend/pubspec_overrides.yaml`
+   (git-ignored) points it to the cloned library folder instead.
+   `photracs_frontend/tools/prepare-build.sh` writes that file at the first
+   build when it is missing and the library folder exists (`dev-app.sh`,
+   the UI tests and `start-frontend.sh` call it); it contains:
+
+   ```yaml
+   dependency_overrides:
+     cyrodracs_frontend:
+       path: ../cyrodracs_frontend
+   ```
+
+   Without the override the web app is built on the released library
+   version from GitHub (see [Starting](#starting)).
 
 5. **Run the UI tests** once to check the whole chain (backend jar, web
    app, browser): `photracs_tests_ui/run.sh` (see {doc}`/dev/testing`). They
@@ -155,7 +179,7 @@ There are two SQLite files the backend uses:
   `camera_lens_mount`, `camera_lens_mount_2_camera_producer`).
 
 The backend finds the bootstrap file through `app.bootstrap.path` in
-`cyrodracs/photracs/src/main/resources/application.properties`. The paths there are
+`photracs/src/main/resources/application.properties`. The paths there are
 absolute, so they must be adjusted after moving the folders:
 
 ```properties
@@ -183,7 +207,7 @@ When the backend starts, it adds any **missing configuration types** to
 change the database structure: Hibernate leaves tables and columns alone
 (`ddl-auto=none`). The backend changes no other data at start: changes of
 the structure and of stored rows come as numbered migration scripts that a
-developer applies with `cyrodracs/photracs/tools/apply-migrations.sh`; the
+developer applies with `photracs/tools/apply-migrations.sh`; the
 backend log says at start whether the database has all of them ("Database
 migrations: up to date", otherwise a warning).
 
@@ -197,7 +221,7 @@ database dialect is set to SQLite in `application.properties`.
 
 ## Settings
 
-Besides the database paths, `cyrodracs/photracs/src/main/resources/application.properties`
+Besides the database paths, `photracs/src/main/resources/application.properties`
 holds the application's name and its model package:
 
 ```properties
@@ -220,7 +244,7 @@ Expressions import the same package (`import <package>.*;`), so they name
 its classes by their simple names; after a change of the setting check that
 the expressions still compile (the expression editor's {ui}`Check`).
 
-The test settings `cyrodracs/photracs/src/test/resources/application.properties`
+The test settings `photracs/src/test/resources/application.properties`
 repeat both lines: the backend tests read only that file. They differ from
 the main settings in one point: the tests let Hibernate add missing tables
 and columns (`ddl-auto=update`) on their temporary copy. A change takes
@@ -230,8 +254,8 @@ effect at the next backend start.
 
 There is one test database: the UI-test snapshot
 `photracs_tests_ui/snapshot/photracs.db`, versioned in git with the UI
-tests. The backend's automated tests that need a database (`../mvnw test` in
-`cyrodracs/photracs/`) and the UI tests both start from it, so tests never touch the real data: each test run works on a
+tests. The backend's automated tests that need a database (`./mvnw test` in
+`photracs/`) and the UI tests both start from it, so tests never touch the real data: each test run works on a
 fresh temporary copy with the test configuration
 (`photracs_tests_ui/snapshot/test-config.sql`) applied, and the snapshot
 itself is never written. The development database and the snapshot are
@@ -313,7 +337,7 @@ so nothing is lost when stopping.
 
 ## Backup and restore
 
-`cyrodracs/photracs/tools/backup.sh` copies `appConfig.db` and
+`photracs/tools/backup.sh` copies `appConfig.db` and
 `appConfigBootstrap.db` into `cyrodracs_db/backups/`, with a time stamp in the
 file name, e.g. `appConfig_20260425_033449.db`. It uses SQLite's own backup
 command, so it is safe while the backend is running. It finds `cyrodracs_db/`
@@ -321,8 +345,8 @@ like the other scripts: `$CYRODRACS_WORKSPACE`, else the folder above it that
 holds `cyrodracs_db/`.
 
 ```bash
-cyrodracs/photracs/tools/backup.sh              # back up, keep all older backups
-cyrodracs/photracs/tools/backup.sh --prune 5    # back up, keep only the 5 newest per file
+photracs/tools/backup.sh              # back up, keep all older backups
+photracs/tools/backup.sh --prune 5    # back up, keep only the 5 newest per file
 ```
 
 `--prune` deletes only the script's own time-stamped backups
@@ -331,8 +355,7 @@ backups the apply script makes before a database script (`…_pre_V<nnnn>.db`,
 `…_pre_A<nnnn>.db`) and backups you renamed are never pruned.
 
 `cyrodracs_db/backup.sh` is a shortcut that runs the application's script with
-the same arguments (it looks for `photracs/tools/backup.sh` in the workspace,
-then `cyrodracs/photracs/tools/backup.sh`).
+the same arguments (`photracs/tools/backup.sh` of the workspace).
 
 The test database (the UI-test snapshot) is not included: it is versioned
 in git.
@@ -351,8 +374,8 @@ A restored backup may be behind the current database scripts. Bring it
 forward before you start the backend:
 
 ```bash
-cyrodracs/photracs/tools/apply-migrations.sh cyrodracs_db/appConfig.db --check   # last line: "<n> pending"
-cyrodracs/photracs/tools/apply-migrations.sh cyrodracs_db/appConfig.db           # applies the pending scripts
+photracs/tools/apply-migrations.sh cyrodracs_db/appConfig.db --check   # last line: "<n> pending"
+photracs/tools/apply-migrations.sh cyrodracs_db/appConfig.db           # applies the pending scripts
 ```
 
 This runs the framework's runner `cyrodracs/tools/apply-migrations.sh` with
@@ -361,7 +384,7 @@ the framework's scripts and refuses a photracs database. Before it changes
 anything it copies the database to `cyrodracs_db/backups/` (a file ending in
 `_pre_<script>.db`).
 
-The other photo-app tools are in `cyrodracs/photracs/tools/` too:
+The other photo-app tools are in `photracs/tools/` too:
 `config-diff.sh` compares the configuration of the development database with
 the snapshot, `importer/` reads lens data deliveries, and
 `ensure-framework.sh` installs the framework jar when it changed, and

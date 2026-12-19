@@ -78,7 +78,7 @@ how the configuration is stored in tables is shown in the storage model on
 ### 1. Finding the database
 
 `application.properties` (of the application, in
-`cyrodracs/photracs/src/main/resources/`) does not name the database
+`photracs/src/main/resources/`) does not name the database
 directly. It holds two settings, both required (they have no default, so a
 missing setting stops the start):
 
@@ -344,7 +344,7 @@ From here, a double-click on an entry opens the view, see
 
 | What | Where |
 |---|---|
-| Path of the bootstrap database | `cyrodracs/photracs/src/main/resources/application.properties` (`app.bootstrap.path`, `app.default-db.url`) |
+| Path of the bootstrap database | `photracs/src/main/resources/application.properties` (`app.bootstrap.path`, `app.default-db.url`) |
 | Bootstrap database, data source | `BootstrapDataSourceConfig.dataSource`, `ensureBootstrapDbExists` |
 | Configuration types, empty root | `AppConfigTypeSeeder.seedTypes`, `seedDefaultRootIfAbsent` |
 | Entity types of the application's model package (setting `cyrodracs.app.model-package`; built at start, the backend stops if the package is missing or empty; the services get every entity class from it) | {cls}`EntityTypeRegistry` |
