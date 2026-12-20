@@ -1,0 +1,49 @@
+@startuml framework-end-state
+' End state of the framework / application separation, for dev/framework-vs-app.md.
+' Hand-written from cyrodracs/pom.xml + jitpack.yml, cyrodracs_frontend/pubspec.yaml,
+' photracs/pom.xml + tools/ensure-framework.sh, photracs_frontend/pubspec.yaml + tools/prepare-build.sh.
+' Neutral boxes; colours only in the names (docs/_static/notation.css):
+' framework blue #0550AE, application orange #B35900.
+!include style.iuml
+skinparam RectangleBackgroundColor #F6F8FA
+skinparam RectangleBorderColor #8C959F
+skinparam PackageBorderColor #8C959F
+skinparam CloudBackgroundColor #FFFFFF
+skinparam CloudBorderColor #8C959F
+skinparam DatabaseBackgroundColor #F6F8FA
+skinparam DatabaseBorderColor #8C959F
+set separator none
+top to bottom direction
+
+package "GitHub: public repos, code and tags" {
+  package "Framework: one version, a release tags both libraries vX.Y.Z" {
+    rectangle "<color:#0550AE>cyrodracs</color>\nbackend library jar\nversion in pom.xml, tag vX.Y.Z" as fb
+    rectangle "<color:#0550AE>cyrodracs_frontend</color>\nFlutter library\nversion in pubspec.yaml, tag vX.Y.Z" as ff
+    rectangle "<color:#0550AE>cyrodracs_docs</color>" as fd
+  }
+  package "Application photracs: names one framework version, no tags" {
+    rectangle "<color:#B35900>photracs</color>\nbackend: pom.xml names\ncom.github.nidwe72:cyrodracs:vX.Y.Z" as ab
+    rectangle "<color:#B35900>photracs_frontend</color>\nweb app: pubspec.yaml names tag vX.Y.Z\n+ committed pubspec.lock" as af
+    rectangle "<color:#B35900>photracs_tests_ui</color>\nUI tests, snapshot DB" as at
+    rectangle "<color:#B35900>photracs_docs</color>" as ad
+  }
+}
+
+cloud "JitPack\nbuilds the jar from a pushed tag" as jp
+
+package "Your workspace folder (local mode)" {
+  rectangle "<color:#0550AE>cyrodracs</color> folder\ninstalled into the local\nMaven repository" as lb
+  rectangle "<color:#0550AE>cyrodracs_frontend</color> folder" as lf
+  rectangle "<color:#B35900>photracs</color> folder\n+ private switch .mvn/maven.config\n(git-ignored)" as la
+  rectangle "<color:#B35900>photracs_frontend</color> folder\n+ private switch pubspec_overrides.yaml\n(git-ignored)" as laf
+  database "cyrodracs_db\ndev databases, no repo" as db
+}
+
+fb --> jp : pushed tag = release
+ab ..> jp : release mode: the jar of vX.Y.Z
+af ..> ff : release mode: the library at tag vX.Y.Z
+la --> lb : local mode: the jar you installed
+laf --> lf : local mode: the library folder
+fb -[hidden]-> la
+ff -[hidden]-> laf
+@enduml

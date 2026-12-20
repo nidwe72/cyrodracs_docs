@@ -18,12 +18,14 @@ covers:
     - pom.xml
     - src/main/java/sciens/cyrodracs/graphql/GraphQlSourceConfig.java
     - src/main/java/sciens/cyrodracs/migration/MigrationLedger.java
+    - jitpack.yml
   cyrodracs_frontend:
     - lib/app_config_editor/app_config_detail_panel.dart
     - lib/app_config_editor/expression_editor_dialog.dart
     - lib/app/app_view.dart
     - lib/cyrodracs_frontend.dart
     - lib/cyrodracs_app.dart
+    - pubspec.yaml
   photracs:
     - src/main/java/photracs/PhotracsApplication.java
     - src/main/java/photracs/model
@@ -88,6 +90,60 @@ provide.
   more: the framework project does not depend on the application, and
   the framework unit test `FrameworkBoundaryTest` also keeps names in
   comments and strings out of framework code and framework unit tests.
+
+## Repos, versions and releases
+
+Seven repos, all public on GitHub, in two families. The **framework**:
+`cyrodracs` (the backend library jar with the framework's migration
+scripts), `cyrodracs_frontend` (the Flutter library with all screens) and
+`cyrodracs_docs`. The **application** photracs: `photracs` (backend, its
+migration scripts and tools, the framework's Spring tests),
+`photracs_frontend` (the thin web app), `photracs_tests_ui` (UI tests and
+their snapshot database) and `photracs_docs`. The databases you work with
+(`cyrodracs_db/`) are in no repo.
+
+```{uml} ../diagrams/framework-end-state.puml
+:caption: Who uses what: release mode (dashed, what is committed) and local mode (solid, your workspace)
+:alt: The framework repos cyrodracs and cyrodracs_frontend carry the release tags vX.Y.Z; JitPack builds the backend jar from a pushed tag. In release mode photracs takes the jar from JitPack and photracs_frontend the library at the tag; in local mode the two private switches point them to the framework folders of the workspace.
+```
+
+An application finds the framework in one of two ways:
+
+- **Release mode** is what is committed and pushed. `photracs/pom.xml`
+  names a released framework, `com.github.nidwe72:cyrodracs:vX.Y.Z` from
+  the repository `https://jitpack.io`, which builds the jar from the
+  pushed tag (`cyrodracs/jitpack.yml`); `photracs_frontend/pubspec.yaml`
+  names the library `cyrodracs_frontend` at the git tag `vX.Y.Z`, and the
+  app's committed `pubspec.lock` fixes every other package. So anybody can
+  clone the application alone and build exactly what was tested.
+- **Local mode** is your daily work in the workspace. Two git-ignored
+  files, the **private switches**, say "use my framework folder instead":
+  `photracs/.mvn/maven.config` sets the framework dependency to the jar
+  installed from `../cyrodracs` (written by
+  `photracs/tools/ensure-framework.sh`), and
+  `photracs_frontend/pubspec_overrides.yaml` points the library dependency
+  to `../cyrodracs_frontend` (written by
+  `photracs_frontend/tools/prepare-build.sh`). Framework and app change
+  together, and `photracs/dev-app.sh`, the UI tests and the gate all use
+  your latest framework code. The switches are never committed.
+
+**What gets tagged:** only the two framework libraries, `cyrodracs` and
+`cyrodracs_frontend`, and always together with the same tag: they have one
+version number (`<version>` in `cyrodracs/pom.xml` equals `version:` in
+`cyrodracs_frontend/pubspec.yaml`), and a release tags both repos `vX.Y.Z`
+even if one did not change. The application repos and the docs get no
+tags; the application names the same framework version on both sides,
+which the gate checks. Between releases you commit and push framework and
+app changes freely: the pushed apps keep naming the last release and keep
+building; the gate's release checks stop an app state that would need
+unreleased framework code.
+
+How to release: [Release a framework version](howtos.md#release-a-framework-version)
+(both libraries, the backend jar, the push order) and
+[Release a framework frontend version](howtos.md#release-a-framework-frontend-version)
+(the library tag and the app's lock in detail). The decisions behind this
+layout and the history of the split are in the spec
+`frameworkSeparation.md`.
 
 ## What belongs where
 
