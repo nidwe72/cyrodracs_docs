@@ -37,11 +37,11 @@ covers:
     - test/smoke_test.dart
     - tools/prepare-build.sh
 verified:
-  cyrodracs: d23b010
+  cyrodracs: 57ecbcb
   cyrodracs_frontend: 18c5cff
   photracs_tests_ui: 1c8c37f
-  photracs: 1eb8b29
-  photracs_frontend: 072b2a9
+  photracs: e65cee1
+  photracs_frontend: 8223f4a
 ---
 
 # Testing
@@ -62,8 +62,11 @@ runs all of them together with the data and docs checks: the gate (below).
 
 The backend has two Maven projects in two repos side by side in the
 workspace: the framework `cyrodracs` (a library jar) and the photo app
-`photracs`, which uses the framework as the jar installed in the local
-Maven repository (`~/.m2`), not its sources. The framework's own
+`photracs`, which uses the framework as a jar, not its sources: committed
+is a released version (`com.github.nidwe72:cyrodracs:vX.Y.Z` from JitPack),
+locally the jar installed in the local Maven repository (`~/.m2`) through
+the private switch `photracs/.mvn/maven.config` ({doc}`howtos`, "Release a
+framework version"). The framework's own
 tests are only unit tests. Every test that needs a Spring context or the
 snapshot lives in `photracs/src/test`, framework tests included (they keep
 their packages, such as `sciens.cyrodracs.appconfig`): today the framework's
@@ -72,8 +75,11 @@ application exists. So after a framework change, install the framework
 first: `photracs/tools/ensure-framework.sh` finds the `cyrodracs` repo in
 the workspace and runs `./mvnw install -DskipTests` there, but only when
 that repo changed since its last install (key: its commit, uncommitted
-changes and new files, stored in `photracs/.cache/framework.key`); the
-gate, `run.sh` and `photracs/dev-app.sh` call it themselves.
+changes and new files, stored in `photracs/.cache/framework.key`), and
+writes the switch `photracs/.mvn/maven.config` (git-ignored) that points
+the photo app's build to the installed jar (`sciens:cyrodracs`, the version
+of `cyrodracs/pom.xml`); the gate, `run.sh` and `photracs/dev-app.sh` call
+it themselves.
 
 ## Build order and running the backend tests by hand
 
@@ -81,7 +87,7 @@ The framework is built first, the photo app second:
 
 ```bash
 cd cyrodracs && ./mvnw install      # framework: unit tests, jar into ~/.m2
-cd ../photracs && ./mvnw verify     # photo app on that jar: tests, then its jar
+cd ../photracs && tools/ensure-framework.sh && ./mvnw verify   # photo app on that jar (the switch): tests, then its jar
 ```
 
 `./mvnw test` in `cyrodracs` runs only the framework's unit tests; they
@@ -194,6 +200,36 @@ The full gate's steps:
 
    The cheap checks run in every gate; the release check and the package
    versions only with the frontend tests.
+
+   3d. **Backend version rule and release check** (same idea for the
+   backend, {doc}`howtos`, "Release a framework version"):
+   - `photracs/.mvn/maven.config`, the private switch, is not tracked.
+   - `photracs/pom.xml` names a release: `cyrodracs.groupId`
+     `com.github.nidwe72` and `cyrodracs.version` `vX.Y.Z`, and that is the
+     same version as the library tag in `photracs_frontend/pubspec.yaml`
+     (one framework version for both framework repos).
+   - The tag `vX.Y.Z` exists in `cyrodracs` and its `pom.xml` has version
+     `X.Y.Z`. Before the tag is created (in the piece of work that makes
+     the release) the framework's working tree must carry `X.Y.Z`; the
+     gate notes that and checks that state instead.
+   - The framework's `src/main`, `pom.xml` and `jitpack.yml` equal the
+     tag: else a note, with an explicit `--strict` a failure, as for the
+     library.
+   - **Release check** (in `full` always, in `fast` when the framework, the
+     app, the version or the tag changed since the last green gate; key in
+     `photracs/.cache/gate.release.key`): offline, in a scratch Maven
+     repository in the run's log folder (`-Dmaven.repo.local`; `~/.m2` is
+     only read, as `-Dmaven.repo.local.tail`, and gets nothing). The
+     framework at the tag (`git archive`) is installed there under the
+     coordinates JitPack serves (`com.github.nidwe72:cyrodracs:vX.Y.Z`),
+     then a copy of the photo app's working tree, without the switch, is
+     packaged there (`./mvnw package -DskipTests`: main and test code
+     compile) and its boot jar must hold `cyrodracs-vX.Y.Z.jar`. Log:
+     `backend-release.log`.
+   - Once `photracs` is pushed naming a release, that tag must exist on
+     the framework's remote (`git ls-remote`); whether JitPack already
+     serves the jar is a note (its first build after the tag push takes
+     minutes).
 4. **Importer tests** (`photracs/tools/importer/tests`).
 5. **No pending migration** in the development database and in the
    snapshot: `photracs/tools/apply-migrations.sh --check` on a copy of each must end with

@@ -26,10 +26,10 @@ covers:
     - pubspec.yaml
     - web/index.html
 verified:
-  cyrodracs: d23b010
+  cyrodracs: 57ecbcb
   cyrodracs_frontend: 18c5cff
-  photracs: 1eb8b29
-  photracs_frontend: 072b2a9
+  photracs: e65cee1
+  photracs_frontend: 8223f4a
 ---
 
 # Setup and operation
@@ -126,8 +126,17 @@ test run the browsers of Playwright; all need internet once.
 
    ```bash
    cd cyrodracs && ./mvnw install      # framework: unit tests, jar into ~/.m2
-   cd ../photracs && ./mvnw verify     # photo app (its own repo): tests, then its jar
+   cd ../photracs && tools/ensure-framework.sh && ./mvnw verify   # photo app (its own repo): tests, then its jar
    ```
+
+   `photracs/pom.xml` names a **released framework version**
+   (`com.github.nidwe72:cyrodracs:v0.1.0`, which Maven downloads from
+   JitPack), so the photo app's repo alone builds. For local work
+   `tools/ensure-framework.sh` writes the git-ignored **switch**
+   `photracs/.mvn/maven.config`, which makes every build in `photracs` use
+   the jar installed from the cloned `cyrodracs` folder instead; the
+   scripts below call it themselves. Without the switch a build uses the
+   release (and needs the network once).
 
    The web app needs no step of its own: `photracs_frontend` names a released
    version of the library `cyrodracs_frontend` in its `pubspec.yaml`, and
@@ -283,7 +292,8 @@ Then open `http://localhost:8383` in the browser. `start` does, in order:
 3. builds the backend jar and the web app, each only when its code changed
    since the last build (otherwise a start takes a few seconds). For the
    backend that means: install the framework jar from the `cyrodracs` repo
-   when the framework changed (`photracs/tools/ensure-framework.sh`), then
+   when the framework changed and keep the switch `photracs/.mvn/maven.config`
+   pointing to it (`photracs/tools/ensure-framework.sh`), then
    build the photracs jar (`./mvnw package` in `photracs`) when either repo,
    `cyrodracs` or `photracs`, changed: the jar holds both. The web app is
    built from `photracs_frontend` with `BACKEND_URL=http://localhost:8090`
@@ -393,7 +403,8 @@ anything it copies the database to `cyrodracs_db/backups/` (a file ending in
 The other photo-app tools are in `photracs/tools/` too:
 `config-diff.sh` compares the configuration of the development database with
 the snapshot, `importer/` reads lens data deliveries, and
-`ensure-framework.sh` installs the framework jar when it changed, and
+`ensure-framework.sh` installs the framework jar when it changed (and
+writes the switch `.mvn/maven.config` that points the build to it), and
 `backup.sh` makes the backups described above.
 
 This works for every backup that has the ledger table `db_migration`

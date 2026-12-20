@@ -1,6 +1,8 @@
 ---
 covers:
   cyrodracs:
+    - pom.xml
+    - jitpack.yml
     - src/main/java/sciens/cyrodracs/migration/MigrationLedger.java
     - src/main/java/sciens/cyrodracs/migration/MigrationStartupCheck.java
     - tools/apply-migrations.sh
@@ -43,6 +45,8 @@ covers:
     - lib/app_config_editor/expression_editor_dialog.dart
     - pubspec.yaml
   photracs:
+    - pom.xml
+    - tools/ensure-framework.sh
     - tools/apply-migrations.sh
     - tools/config-diff.sh
     - tools/gate.sh
@@ -54,10 +58,10 @@ covers:
     - tools/prepare-build.sh
     - tools/update-lock.sh
 verified:
-  cyrodracs: d23b010
+  cyrodracs: 57ecbcb
   cyrodracs_frontend: 18c5cff
-  photracs: 1eb8b29
-  photracs_frontend: 072b2a9
+  photracs: e65cee1
+  photracs_frontend: 8223f4a
 ---
 
 # How-to guides
@@ -65,7 +69,7 @@ verified:
 Recipes for extending the framework: a new domain entity, a new form element
 type, a new configuration field, a new GraphQL query and a new expression
 base class; then how to write a database migration and how to release a
-version of the frontend library. Each recipe lists
+framework version (backend and frontend library together). Each recipe lists
 the files to change, in order. Paths are relative to the backend repository
 `cyrodracs/` (framework Java code under `src/main/java/sciens/cyrodracs/`,
 the photo app in its own Maven project `photracs/`, with its Java code under
@@ -73,7 +77,9 @@ the photo app in its own Maven project `photracs/`, with its Java code under
 `cyrodracs_frontend/`. After a framework change the photo app sees it once
 the framework jar is installed again (`photracs/tools/ensure-framework.sh`;
 the gate, `run.sh` and `photracs/dev-app.sh` do that themselves; see
-{doc}`testing`).
+{doc}`testing`). Locally the app always uses the framework folders through
+two private switches; what is committed names a released framework version
+(below, "Release a framework version").
 
 Some steps exist only because the framework still names the camera
 application in a few places; {doc}`framework-vs-app` lists them all. The
@@ -665,7 +671,97 @@ Scripts come in two sets that share **one number sequence**:
    ({cls}`MigrationStartupCheck`).
 5. Commit the script together with the changed snapshot.
 
+## Release a framework version
+
+The framework is two repos, the backend `cyrodracs` (a Java library jar)
+and the frontend library `cyrodracs_frontend`. They have **one version
+number**: `<version>` in `cyrodracs/pom.xml` equals `version:` in
+`cyrodracs_frontend/pubspec.yaml`, and a release tags both repos with the
+same tag `vX.Y.Z`, even if one of them did not change. An application names
+that version twice, and what it commits always names a release:
+
+| | Committed (release) | Local work (private switch, never committed) |
+|---|---|---|
+| Backend `photracs/pom.xml` | `com.github.nidwe72:cyrodracs:vX.Y.Z` from the repository `https://jitpack.io` (properties `cyrodracs.groupId`, `cyrodracs.version`) | `photracs/.mvn/maven.config` with `-Dcyrodracs.groupId=sciens -Dcyrodracs.version=<version in cyrodracs/pom.xml>`: the jar installed from `../cyrodracs` |
+| Web app `photracs_frontend/pubspec.yaml` | `ref: vX.Y.Z` of `cyrodracs_frontend` from GitHub, plus the committed `pubspec.lock` | `pubspec_overrides.yaml`: the folder `../cyrodracs_frontend` |
+
+**Where the backend jar comes from.** Maven cannot build a dependency from
+source on GitHub; it needs the jar on a package server. For the framework
+that is [JitPack](https://jitpack.io): the first time a build asks for
+`com.github.nidwe72:cyrodracs:vX.Y.Z`, JitPack clones the public repo at
+the tag, builds it as `cyrodracs/jitpack.yml` says (Java 17,
+`./mvnw install -DskipTests`), keeps the jar and serves it from then on,
+under its own coordinates (group `com.github.nidwe72`, version = the tag
+name, `v` included). Nothing is uploaded by hand.
+
+**The private switch.** Maven reads `.mvn/maven.config` in the project
+folder on every build (`./mvnw`, also the IDE) and takes its `-D`
+properties before the ones in `pom.xml`. `photracs/tools/ensure-framework.sh`
+writes the file (the version is read from `cyrodracs/pom.xml`) and installs
+the framework jar into `~/.m2` when the framework code changed;
+`photracs/dev-app.sh`, `photracs_tests_ui/run.sh` and the gate call it. The
+file is git-ignored, so a clone of `photracs` alone has no switch and builds
+on the release. To try the release locally, delete the file; the next
+`ensure-framework.sh` writes it again.
+
+So you commit and push framework and app changes as often as you like: the
+apps on GitHub keep naming the last release and keep building. A release is
+only needed when an app should build from GitHub with newer framework code.
+The gate stops the one thing that would break that: an app state that needs
+unreleased framework code (its release checks build the app without the
+switches, see {doc}`testing`, "The gate", steps 3 and 3d).
+
+To release version X.Y.Z (0.x: raise the minor number for a new or changed
+API, the patch number for a fix):
+
+1. Finish the work with the switches on; `photracs/tools/gate.sh full` is
+   green.
+2. Set the version in both framework repos: `<version>X.Y.Z</version>` in
+   `cyrodracs/pom.xml`, `version: X.Y.Z` in
+   `cyrodracs_frontend/pubspec.yaml`. Commit each.
+3. Tag both commits locally:
+   `git tag -a vX.Y.Z -m "cyrodracs X.Y.Z"` in `cyrodracs` and
+   `git tag -a vX.Y.Z -m "cyrodracs_frontend X.Y.Z"` in `cyrodracs_frontend`.
+4. Move the app to the new version: in `photracs/pom.xml`
+   `<cyrodracs.version>vX.Y.Z</cyrodracs.version>`; in
+   `photracs_frontend/pubspec.yaml` `ref: vX.Y.Z`, then regenerate the
+   app's lock with `photracs_frontend/tools/update-lock.sh` (details in
+   "Release a framework frontend version" below). Run
+   `photracs/tools/ensure-framework.sh` (the switch follows the new
+   version). Commit `pom.xml` in `photracs` and `pubspec.yaml` with
+   `pubspec.lock` in `photracs_frontend`.
+5. Run `photracs/tools/gate.sh full --strict`. Besides the tests it checks
+   that the app names the same version on both sides; the backend release
+   check installs the framework from the tag under the release coordinates
+   into a scratch Maven repository and builds `photracs` there without the
+   switch (offline, the tag needs no push for it); the frontend release
+   check builds the web app on the library tag without the override; with
+   `--strict`, framework and library must equal their tags.
+6. Push, in this order (pushing is a separate decision; tags are not
+   pushed by default):
+   1. `git push origin main vX.Y.Z` in `cyrodracs`;
+   2. warm up JitPack: request
+      `https://jitpack.io/com/github/nidwe72/cyrodracs/vX.Y.Z/cyrodracs-vX.Y.Z.pom`
+      (browser or `curl`) until it answers; the first build takes a few
+      minutes, its log is `https://jitpack.io/com/github/nidwe72/cyrodracs/vX.Y.Z/build.log`;
+   3. `git push origin main vX.Y.Z` in `cyrodracs_frontend`;
+   4. then the app repos (`photracs`, `photracs_frontend`, and the others
+      that changed).
+
+   Once the app is pushed, the gate checks that both tags exist on the
+   framework remotes and notes whether JitPack serves the jar.
+7. Proof from GitHub alone: `git clone https://github.com/nidwe72/photracs.git`
+   into an empty folder, then `./mvnw package -DskipTests` there (the
+   app's tests need the workspace, they run on the UI-test snapshot).
+
+A pushed tag is never moved or deleted: other clones and JitPack's stored
+jar already use it. Fix a mistake forward with a new version. A tag that
+was only created locally may be deleted (`git tag -d vX.Y.Z`) when the
+change is undone.
+
 ## Release a framework frontend version
+
+The frontend half of "Release a framework version" above, in detail.
 
 The web app of an application (photracs: `photracs_frontend`) does not use
 the frontend library `cyrodracs_frontend` from its folder, but a **released
@@ -704,10 +800,11 @@ without the override (see {doc}`testing`, "The gate", step 3). To release:
 
 1. Finish the library change with its tests; the gate is green with the
    override (the app uses the library's working copy).
-2. In `cyrodracs_frontend/pubspec.yaml` raise `version:` (0.x: the minor
-   number for a new or changed API, the patch number for a fix) and commit.
+2. In `cyrodracs_frontend/pubspec.yaml` raise `version:` to the new
+   framework version X.Y.Z, the same as in `cyrodracs/pom.xml` (one version
+   for both framework repos), and commit.
 3. Tag that commit: `git tag -a vX.Y.Z -m "cyrodracs_frontend X.Y.Z"` in
-   `cyrodracs_frontend`.
+   `cyrodracs_frontend` (and `cyrodracs` with the same tag, above).
 4. In `photracs_frontend/pubspec.yaml` set `ref: vX.Y.Z`, then regenerate
    the app's lock against the new tag with
    `photracs_frontend/tools/update-lock.sh` (offline, from the local
@@ -733,9 +830,9 @@ locally may be deleted (`git tag -d vX.Y.Z`) when the change is undone.
 
 Good to know: the backend test `FrontendOperationsTest` checks the GraphQL
 documents of the library's working copy (`cyrodracs_frontend/lib/`) against
-the schema, not those of the released tag. The backend has no release of
-this kind: photracs builds on the framework jar installed from the local
-`cyrodracs` repo.
+the schema, not those of the released tag. The backend side of a release
+(jar from JitPack, private switch `photracs/.mvn/maven.config`) is described
+in "Release a framework version" above.
 
 ## Find the workspace from a script or test
 

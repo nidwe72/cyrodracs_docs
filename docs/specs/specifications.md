@@ -44,7 +44,7 @@ Generated from the `shipped` dates in the specs' front matter.
    **blocks A–D done 2026-12-19**; the repo split E and the docs split F
    come now, before the playground (FS, 2026-12-19; plan approved PA,
    phases E0–E6, F1–F4, then publishing P on the user's word; **E0–E6,
-   F1–F4 done 2026-12-19; published P 2026-12-20, all seven repos public**; follow-up DP1 2026-12-20: the app's lock committed, fresh clones build); the playground is a later topic, not scheduled)
+   F1–F4 done 2026-12-19; published P 2026-12-20, all seven repos public**; follow-up DP1 2026-12-20: the app's lock committed, fresh clones build; VR1 2026-12-20: photracs names the released framework 0.1.0 via JitPack, one framework version, private switch); the playground is a later topic, not scheduled)
 7. Lens model update (added 2026-12-15, after CW51A): the lens domain
    model aligned with the terms of the lens data-gathering project
    (family, line/series, variant, adapter systems, milestone and dating
@@ -71,7 +71,7 @@ Generated from the `shipped` dates in the specs' front matter.
   (`covers:` front matter vs. code changes), checked identifiers in
   diagrams, and the "done" rule in CLAUDE.md.
 
-### ✅ Framework / application separation (blocks A–D done 2026-12-19; E/F done 2026-12-19; published 2026-12-20)
+### ✅ Framework / application separation (blocks A–D done 2026-12-19; E/F done 2026-12-19; published 2026-12-20; backend releases VR1 2026-12-20)
 
 **Discussed and decided 2026-12-14** (parley topic
 `application-framework-separation`, rounds 1–12; inventory
@@ -339,11 +339,13 @@ parley `review-6-*.md`): list of 17 phases for A–F, 73–101 h,
 - ~~`cyrodracs_db/backup.sh` is not versioned in any repo~~ — decided by
   BS (2026-12-19) and done in E0: the script is versioned as
   `photracs/tools/backup.sh`; `cyrodracs_db/backup.sh` is a pointer.
-- **Backend releases** (ED, 2026-12-19): releasing the framework backend
+- ~~**Backend releases** (ED, 2026-12-19): releasing the framework backend
   through a package host (a Maven repository) is a later topic; until
   then photracs builds on the locally installed framework jar
   (`photracs/tools/ensure-framework.sh`). Only the frontend library gets
-  released versions now (git tags, ED).
+  released versions now (git tags, ED).~~ — decided by VM, VN, VH
+  (2026-12-20) and built in VR1: JitPack, one framework version, private
+  switch.
 
 **Blocks E and F: decisions of 2026-12-19** (parley
 `application-framework-separation`, rounds 32–53; plan `plan-ef.md`
@@ -375,7 +377,8 @@ revision 3 after the cold review `review-ef.md` and rubber duck 2
   an ignored `pubspec_overrides.yaml` points to `../cyrodracs_frontend`;
   the app's `pubspec.lock` was ignored and derived from the library's
   lock (changed by **DP**: committed); the gate checks with a release check that the app builds against
-  the tag alone. Backend releases: later topic (Open).
+  the tag alone. Backend releases: later topic (Open); *decided by VM, VN,
+  VH (2026-12-20), built in VR1.*
 - **EF** — `photracs_docs` gets the app specs (`lenses.md`,
   `domainEntities.md`), the `domain-entities` diagram and one guide page
   "Running photracs"; the framework guides keep photracs as their
@@ -390,6 +393,25 @@ revision 3 after the cold review `review-ef.md` and rubber duck 2
   override, `prepare-build.sh --restore` puts the committed lock back after
   every override build; the gate checks the committed lock against the tag.
   Phase DP1.
+- **VM** (2026-12-20, question `vm.html`, blocks `versions.html`,
+  `end-state.html`) — A: the backend follows the frontend's rule. What is
+  committed names a released framework version (`photracs/pom.xml`:
+  `com.github.nidwe72:cyrodracs:vX.Y.Z`); local work uses a private switch,
+  the git-ignored `photracs/.mvn/maven.config` written by
+  `tools/ensure-framework.sh` (`-Dcyrodracs.groupId=sciens
+  -Dcyrodracs.version=<cyrodracs pom version>`, the locally installed jar);
+  the full gate proves that photracs builds from the release without the
+  switch. Tags (= releases) only on the user's word. Phase VR1.
+- **VN** (2026-12-20, question `vn.html`) — A: one version for the whole
+  framework: `cyrodracs/pom.xml` = `cyrodracs_frontend/pubspec.yaml`
+  (0.1.0 first); a release tags both repos `vX.Y.Z`, even one that did not
+  change; the gate checks that the app names the same version on both
+  sides (pom = pubspec tag).
+- **VH** (2026-12-20, question `vh.html`) — A: the released framework jar
+  comes from JitPack, built from the pushed tag (`cyrodracs/jitpack.yml`:
+  Java 17, `./mvnw install -DskipTests`); the app's `pom.xml` adds the
+  repository `https://jitpack.io`. Moving to Maven Central later changes
+  one line in the app.
 - **PA** — plan approved; **IM** — one chain E0 → F4, each phase commits
   locally when all its checks are green, no push; publishing (P) only on
   the user's explicit word afterwards.
@@ -1550,6 +1572,51 @@ a framework frontend version" (step 4 regenerates and commits the lock),
 (backend 461, flutter 102, webapp 1, importer 38, UI 174, all 0 failed,
 0 skipped; release check green); both docs sites `build` and
 `check --strict`, 0 STALE. Dev DB and snapshot sha256 unchanged.
+
+**VR1 — Done 2026-12-20.** Decisions VM = A, VN = A, VH = A (above).
+Start record VR1. `cyrodracs/pom.xml` version `0.1.0` (= the library's
+`pubspec.yaml`, VN); new `cyrodracs/jitpack.yml` (JDK `openjdk17`,
+`./mvnw -B install -DskipTests`: JitPack's default is Java 8 and its own
+Maven). `photracs/pom.xml` names `com.github.nidwe72:cyrodracs:v0.1.0`
+(properties `cyrodracs.groupId`, `cyrodracs.version`; repository
+`https://jitpack.io`). Coordinates per JitPack's docs (single module:
+`com.github.User:Repo:Tag`); a sample JitPack pom showed the version
+replaced by the tag; the groupId is confirmed by the first JitPack build
+after the tag push (how-to step 6). Private switch: the git-ignored
+`photracs/.mvn/maven.config` (Maven reads it on every build, also the IDE;
+its `-D` user properties win over the pom's), written by
+`tools/ensure-framework.sh` with `sciens` and the version of
+`../cyrodracs/pom.xml`; the script reads that version instead of the fixed
+`0.0.1-SNAPSHOT`. Gate step 3d: switch not tracked; pom version = pubspec
+tag (VN); framework tag with pom version X.Y.Z (before the tag: working
+tree, a note); framework `src/main`, `pom.xml`, `jitpack.yml` ahead of the
+tag red with `--strict`; **backend release check** (full always, fast when
+changed): the framework at the tag installed under the release coordinates
+into a scratch Maven repo (`-Dmaven.repo.local`, `~/.m2` only read as
+`-Dmaven.repo.local.tail`), the app's working tree without the switch
+packaged offline there (main + test code, boot jar holds
+`cyrodracs-v0.1.0.jar`); once the pushed app names a release: its tag on
+the framework's remote, JitPack as a note. Proofs: a clone of `photracs`
+alone (no switch, no sibling) packages offline on the release installed in
+a scratch repo; without it the build fails on
+`com.github.nidwe72:cyrodracs:jar:v0.1.0`; `dev-app.sh start` rebuilt the
+backend through the switch (jar holds `cyrodracs-0.1.0.jar` from
+`../cyrodracs`), left running. `~/.m2` got only the local install
+`sciens/cyrodracs/0.1.0`. Docs: how-to "Release a framework version"
+(`dev/howtos.md`: both repos tagged together, apps moved, lock via
+`update-lock.sh`, full check, push order cyrodracs tag first, JitPack
+warm-up, then the app repos), `dev/testing.md` (step 3d),
+`dev/framework-vs-app.md`, `admin/setup.md`, the `photracs_docs` page "Running photracs"
+("The framework version rule"); READMEs/CLAUDE.md of `photracs`,
+`cyrodracs`, `photracs_frontend` (the History of `photracs` notes the
+former `0.0.1-SNAPSHOT`). Checks: `gate.sh full --strict` green (backend
+461, flutter 102, webapp 1, importer 38, UI 174, all 0 failed, 0 skipped;
+both release checks green), both docs sites `build` and `check --strict`,
+0 STALE; dev DB and snapshot sha256 unchanged. Tag `v0.1.0` in `cyrodracs`
+created **locally only** as the last step; nothing pushed (release = push
+of the tag, on the user's word; then JitPack's first build). Not changed:
+the workspace `CLAUDE.md` (its build lines `cd photracs && ./mvnw verify`
+now build on the release unless `tools/ensure-framework.sh` ran first).
 
 ### ✅ UI tests (Playwright for Java)
 

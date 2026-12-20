@@ -38,10 +38,10 @@ covers:
     - pubspec.yaml
     - tools/prepare-build.sh
 verified:
-  cyrodracs: d23b010
+  cyrodracs: 57ecbcb
   cyrodracs_frontend: 18c5cff
-  photracs: 1eb8b29
-  photracs_frontend: 072b2a9
+  photracs: e65cee1
+  photracs_frontend: 8223f4a
 ---
 
 # Framework vs. application
@@ -110,7 +110,7 @@ provide.
 
 | Part | Where |
 |---|---|
-| Project | `photracs/pom.xml`: Spring Boot application on the framework jar `sciens:cyrodracs` (installed by `photracs/tools/ensure-framework.sh`); builds the runnable jar `photracs/target/photracs-*.jar` |
+| Project | `photracs/pom.xml`: Spring Boot application on the framework jar, the release `com.github.nidwe72:cyrodracs:v0.1.0` from JitPack (locally `sciens:cyrodracs` installed by `photracs/tools/ensure-framework.sh`, through the ignored switch `photracs/.mvn/maven.config`); builds the runnable jar `photracs/target/photracs-*.jar` |
 | Boot class | `photracs/src/main/java/photracs/PhotracsApplication.java`: `@SpringBootApplication` and {cls}`EnableCyrodracs` (see "How an application plugs in" below) |
 | JPA entities and repositories | `photracs/src/main/java/photracs/model/` (the model package): {cls}`Camera`, {cls}`CameraProducer`, {cls}`CameraLensMount`, {cls}`CameraLensMount2CameraProducer`, the lens entities {cls}`PhotoEquipmentCompany`, {cls}`CompanyName`, {cls}`CameraLensProducer`, {cls}`CameraLensModel`, {cls}`CameraLensVersion`, {cls}`CameraLens`, {cls}`CameraLensMountGeneration`, {cls}`CameraLensShutterProducer`, {cls}`CameraLensShutter`, {cls}`CameraLensShutterSize`, {cls}`CameraLensShutterOption`, the sources {cls}`Source`, {cls}`SourceKeyHistory`, {cls}`CameraLensMarketPrice`, {cls}`ImageFormat`, {cls}`CameraLensAdapter`, {cls}`CameraLensModelName`, {cls}`CameraLensModelRelation`, {cls}`CompanyRelation`, {cls}`Brand`, {cls}`BrandOwnership`, {cls}`CameraLensModelBuilder`, {cls}`FilterSystem`, {cls}`CameraLensVersionFilterSystem`, {cls}`LensHood`, {cls}`FocusDrive`, {cls}`CameraLensNote` and {cls}`CameraLensPrice`, the constructions {cls}`CameraLensConstruction`, {cls}`CameraLensConstructionType`, {cls}`CameraLensFeature`, {cls}`CameraLensConstructionFeature`, {cls}`Patent`, {cls}`CameraLensConstructionPatent` and {cls}`CameraLensModelConstruction`, the lens setup {cls}`CameraLensSurface`, {cls}`CameraLensAsphericCoefficient`, {cls}`CameraLensZoomPosition` and {cls}`CameraLensZoomGap`, the lines {cls}`CameraLensLine` and {cls}`CameraLensLineMember` (`lenses.md`), their `*Repository` interfaces, the enums {cls}`PhotoEquipmentMarketSegment`, {cls}`CameraLensKind`, {cls}`FocalKind`, {cls}`CameraLensMountKind`, {cls}`Certainty`, {cls}`ApplicationArea`, {cls}`SourceKind`, {cls}`SourceKeyRecordType`, {cls}`CameraLensModelNameKind`, {cls}`CameraLensModelRelationKind`, {cls}`CompanyRelationKind`, {cls}`BrandOwnershipKind`, {cls}`FilterSystemKind`, {cls}`ApertureMechanism`, {cls}`ApertureScale`, {cls}`CameraLensNoteKind`, {cls}`CameraLensModelConstructionKind`, {cls}`CameraLensLineKind` |
 | Web app | `photracs_frontend`: `lib/main.dart` (`runCyrodracsApp(fallbackName: 'photracs')`), `web/` (page title and manifest photracs), `pubspec.yaml` with the library dependency on the release tag `v0.1.0`, `tools/prepare-build.sh` (local build on the library's working copy), the smoke test `test/smoke_test.dart` |
@@ -176,12 +176,23 @@ web app. photracs is built this way; the steps below are what it does.
    (`cyrodracs/pom.xml`) makes a plain library jar, `sciens:cyrodracs`, and
    `./mvnw install` at the repo root puts it into the local Maven repository
    (`~/.m2`). The application's `pom.xml` uses the Spring Boot parent, the
-   dependency `sciens:cyrodracs` and the Spring Boot plugin, which builds
-   the runnable jar (for photracs `photracs/target/photracs-*.jar`).
-   The application never sees the framework's sources, only the installed
-   jar, so after a framework change the jar is installed again first:
-   `photracs/tools/ensure-framework.sh` does that when the framework repo
-   changed (its commit, uncommitted edits or new files). One detail: the Spring Boot parent manages its own
+   framework dependency and the Spring Boot plugin, which builds the
+   runnable jar (for photracs `photracs/target/photracs-*.jar`). The
+   committed dependency is a **released framework version**,
+   `com.github.nidwe72:cyrodracs:vX.Y.Z` with the repository
+   `https://jitpack.io`, which builds the jar from the framework's tag
+   (`cyrodracs/jitpack.yml`); so a clone of the application alone builds.
+   Group and version are the properties `cyrodracs.groupId` and
+   `cyrodracs.version`. For local work the git-ignored
+   `photracs/.mvn/maven.config` (the private switch) sets them to the jar
+   installed from the framework folder, `sciens:cyrodracs` in the version
+   of `cyrodracs/pom.xml`. The application never sees the framework's
+   sources, only a jar, so after a framework change the jar is installed
+   again first: `photracs/tools/ensure-framework.sh` does that when the
+   framework repo changed (its commit, uncommitted edits or new files) and
+   writes the switch. The framework version is also the frontend library's
+   version, and the app names the same one in its web app's `pubspec.yaml`
+   ({doc}`howtos`, "Release a framework version"). One detail: the Spring Boot parent manages its own
    version of the SQLite driver, which would replace the framework's, so
    photracs pins the framework's version (`sqlite-jdbc` 3.47.1.0) in its
    `dependencyManagement`.
