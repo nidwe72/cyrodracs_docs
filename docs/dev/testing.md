@@ -39,9 +39,9 @@ covers:
 verified:
   cyrodracs: d23b010
   cyrodracs_frontend: 18c5cff
-  photracs_tests_ui: d96fb83
-  photracs: fae9db1
-  photracs_frontend: 13f2b2b
+  photracs_tests_ui: 1c8c37f
+  photracs: 1eb8b29
+  photracs_frontend: 072b2a9
 ---
 
 # Testing
@@ -155,16 +155,24 @@ The full gate's steps:
    Then it checks the **version rule** of the frontend (the app depends on
    a released library version, see "How an application plugs in" in
    {doc}`framework-vs-app`):
-   - `pubspec_overrides.yaml` and `pubspec.lock` are not tracked in
-     `photracs_frontend` (both are written locally).
+   - `pubspec_overrides.yaml` is not tracked in `photracs_frontend`
+     (written locally); `pubspec.lock` is tracked, and after the app's
+     tests the working tree holds the committed lock again
+     (`prepare-build.sh --restore`), not the override build's lock
+     (which records the library as a path).
    - The `ref` of the library dependency in `photracs_frontend/pubspec.yaml`
      is a tag `vX.Y.Z` that exists in the local `cyrodracs_frontend`, and
      the library's `version:` at that tag is `X.Y.Z`.
+   - The app's committed `pubspec.lock` (or an uncommitted new one, with
+     a note) names the library from git with the URL and `ref` of
+     `pubspec.yaml` and the tag's commit, and its package versions equal
+     the tag's `pubspec.lock` (shared packages).
    - **Release check:** a copy of the app's working tree (tracked and new
-     files, so uncommitted edits count, but no override and no lock) with
-     the tag's `pubspec.lock` and the git URL turned into
+     files, so uncommitted edits count, but no override) with the app's
+     committed `pubspec.lock`, the git URL in both files turned into
      `file://…/cyrodracs_frontend`, same `ref`. In it `flutter pub get
-     --offline`, `flutter analyze` and `flutter test` must pass. This fails
+     --offline --enforce-lockfile` (the lock is used as it is, nothing may
+     change), `flutter analyze` and `flutter test` must pass. This fails
      when the app uses something the released version does not have,
      even though the app builds on the library's working copy. The check
      uses a pub cache of its own in the run's log folder (it reads the
@@ -362,7 +370,9 @@ failed (build, start, database check).
    build `photracs_frontend/tools/prepare-build.sh` writes that file if it
    is missing (only when the library folder exists), copies the library's
    committed `pubspec.lock` into the app (same package versions as the
-   library's tests) and runs `flutter pub get`. The web key covers both
+   library's tests) and runs `flutter pub get`; after the build
+   `prepare-build.sh --restore` puts back the app's own committed lock, so
+   `git status` stays clean. The web key covers both
    repos, the override file's content and the build settings:
    `--dart-define=E2E=true` and
    `--dart-define=BACKEND_URL=http://localhost:8181`.

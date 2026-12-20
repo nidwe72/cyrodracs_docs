@@ -40,8 +40,8 @@ covers:
 verified:
   cyrodracs: d23b010
   cyrodracs_frontend: 18c5cff
-  photracs: fae9db1
-  photracs_frontend: 13f2b2b
+  photracs: 1eb8b29
+  photracs_frontend: 072b2a9
 ---
 
 # Framework vs. application
@@ -251,9 +251,11 @@ web app. photracs is built this way; the steps below are what it does.
    and a smoke test. Its `pubspec.yaml` depends on a **released version**
    of the library, a git tag (`ref: v0.1.0`). For local work an ignored
    `pubspec_overrides.yaml` points the dependency to the library's working
-   copy `../cyrodracs_frontend`, and the ignored `pubspec.lock` is copied
-   from the library's lock; `photracs_frontend/tools/prepare-build.sh`
-   does both before a build. The gate checks that the app also builds on
+   copy `../cyrodracs_frontend`; `photracs_frontend/tools/prepare-build.sh`
+   writes it and copies the library's lock in before a build, and puts
+   the app's own lock back afterwards. That lock is committed, resolved
+   against the tag, so a fresh clone builds with exactly the tested
+   package versions. The gate checks that the app also builds on
    the tag it names (release check, see {doc}`testing`); how to release a
    new library version: {doc}`howtos`, "Release a framework frontend
    version".

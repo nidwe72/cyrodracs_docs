@@ -44,7 +44,7 @@ Generated from the `shipped` dates in the specs' front matter.
    **blocks A–D done 2026-12-19**; the repo split E and the docs split F
    come now, before the playground (FS, 2026-12-19; plan approved PA,
    phases E0–E6, F1–F4, then publishing P on the user's word; **E0–E6,
-   F1–F4 done 2026-12-19; published P 2026-12-20, all seven repos public**); the playground is a later topic, not scheduled)
+   F1–F4 done 2026-12-19; published P 2026-12-20, all seven repos public**; follow-up DP1 2026-12-20: the app's lock committed, fresh clones build); the playground is a later topic, not scheduled)
 7. Lens model update (added 2026-12-15, after CW51A): the lens domain
    model aligned with the terms of the lens data-gathering project
    (family, line/series, variant, adapter systems, milestone and dating
@@ -373,8 +373,8 @@ revision 3 after the cold review `review-ef.md` and rubber duck 2
 - **ED** — the app takes the frontend library as a committed git
   dependency on a released library tag (`v0.1.0` first); for local work
   an ignored `pubspec_overrides.yaml` points to `../cyrodracs_frontend`;
-  the app's `pubspec.lock` is ignored and derived from the library's
-  lock; the gate checks with a release check that the app builds against
+  the app's `pubspec.lock` was ignored and derived from the library's
+  lock (changed by **DP**: committed); the gate checks with a release check that the app builds against
   the tag alone. Backend releases: later topic (Open).
 - **EF** — `photracs_docs` gets the app specs (`lenses.md`,
   `domainEntities.md`), the `domain-entities` diagram and one guide page
@@ -383,6 +383,13 @@ revision 3 after the cold review `review-ef.md` and rubber duck 2
 - **EN** — the photracs app shows "photracs" before the backend answers
   (fallback name), and as web title and manifest name; the backend's
   `cyrodracs.app.name` still wins (QF2).
+- **DP** (2026-12-20, changes ED, question `dp.html`) — A: the app's
+  `pubspec.lock` is committed, resolved against the release tag (library
+  from git, shared packages at the tag lock's versions), so a fresh clone
+  builds with a plain `flutter pub get`; local work keeps the ignored
+  override, `prepare-build.sh --restore` puts the committed lock back after
+  every override build; the gate checks the committed lock against the tag.
+  Phase DP1.
 - **PA** — plan approved; **IM** — one chain E0 → F4, each phase commits
   locally when all its checks are green, no push; publishing (P) only on
   the user's explicit word afterwards.
@@ -1517,7 +1524,32 @@ exists on the app's remote" active). **Open finding (cause only):** a plain
 `tools/prepare-build.sh` resolves `image 4.11.0`, which calls
 `ZLibDecoder.decodeLazy` missing in `archive 4.0.9` (an upstream package
 mismatch); with the library's lock (`image 4.8.0`) the build is green. The
-fix is the user's decision.
+fix is the user's decision. **Fixed in DP1** (decision DP = A, below).
+
+**DP1 — Done 2026-12-20.** Decision DP = A (question `dp.html`). `photracs_frontend/pubspec.lock`
+is committed (no longer ignored), resolved against tag `v0.1.0`: library
+from GitHub at `18c5cff`, all 70 shared packages at the tag lock's versions
+(`image 4.8.0`). `tools/prepare-build.sh --restore` puts the committed lock
+back after an override build (only a lock that records the library as a
+path); `dev-app.sh`, `run.sh` and the gate call it after their builds,
+before the web key is taken, `start-frontend.sh` on exit. New
+`tools/update-lock.sh` regenerates the lock against the tag in
+`pubspec.yaml` (offline, `file://` to the local library, seeded with the
+tag's lock; it reproduces the committed lock byte for byte). Gate step 3c:
+override not tracked, lock tracked and no override lock in the working
+tree; the lock names the library from git with the pubspec's URL, `ref`
+and the tag's commit; its versions equal the tag's lock; the release check
+runs on the committed lock (`pub get --offline --enforce-lockfile`). Proof:
+a clone of the local repo without a sibling library and with a new scratch
+`PUB_CACHE`: plain `flutter pub get` + `flutter test` green (also
+`flutter build web`); `git status` of `photracs_frontend` clean after
+`dev-app.sh start`, `run.sh` and `start-frontend.sh`. Docs: how-to "Release
+a framework frontend version" (step 4 regenerates and commits the lock),
+`dev/testing.md`, `dev/framework-vs-app.md`, `admin/setup.md`,
+`photracs_docs` page "Running photracs". Checks: `gate.sh full --strict` green
+(backend 461, flutter 102, webapp 1, importer 38, UI 174, all 0 failed,
+0 skipped; release check green); both docs sites `build` and
+`check --strict`, 0 STALE. Dev DB and snapshot sha256 unchanged.
 
 ### ✅ UI tests (Playwright for Java)
 

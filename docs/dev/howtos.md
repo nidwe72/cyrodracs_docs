@@ -52,11 +52,12 @@ covers:
   photracs_frontend:
     - pubspec.yaml
     - tools/prepare-build.sh
+    - tools/update-lock.sh
 verified:
   cyrodracs: d23b010
   cyrodracs_frontend: 18c5cff
-  photracs: fae9db1
-  photracs_frontend: 13f2b2b
+  photracs: 1eb8b29
+  photracs_frontend: 072b2a9
 ---
 
 # How-to guides
@@ -682,10 +683,20 @@ For local work the app's `pubspec_overrides.yaml` (never committed;
 `photracs_frontend/tools/prepare-build.sh` writes it when it is missing and
 `../cyrodracs_frontend` exists) points the dependency to the library's
 working copy, so `photracs/dev-app.sh`, `photracs_tests_ui/run.sh` and the
-gate's frontend tests use your latest library code without a release. The
-app's `pubspec.lock` is not committed either: `prepare-build.sh` copies the
-library's committed lock before `flutter pub get`, so both resolve the same
-package versions.
+gate's frontend tests use your latest library code without a release.
+For that build `prepare-build.sh` copies the library's committed lock in
+before `flutter pub get`, so both resolve the same package versions.
+
+The app's own `pubspec.lock` **is committed**: it is resolved against the
+tag (the library from git, every other package at the version of the
+tag's lock), so a fresh clone builds with a plain `flutter pub get`
+exactly what was tested, even when newer, broken versions of a package
+appear on pub.dev. An override build rewrites the lock (it records the
+library as a path); `prepare-build.sh --restore` puts the committed one
+back after each build of `dev-app.sh`, `run.sh`, `start-frontend.sh` and
+the gate, so `git status` stays clean. If you ran `flutter pub get` by hand
+with the override, run `photracs_frontend/tools/prepare-build.sh --restore`
+before committing.
 
 A library change is done when the app also builds on a **new release**
 that holds it. The gate's release check builds the app against the tag,
@@ -697,10 +708,15 @@ without the override (see {doc}`testing`, "The gate", step 3). To release:
    number for a new or changed API, the patch number for a fix) and commit.
 3. Tag that commit: `git tag -a vX.Y.Z -m "cyrodracs_frontend X.Y.Z"` in
    `cyrodracs_frontend`.
-4. In `photracs_frontend/pubspec.yaml` set `ref: vX.Y.Z` and commit.
-5. Run the gate (`photracs/tools/gate.sh full --strict`): the release check
-   builds the app against the tag, without the override, with the tag's
-   lock; the tag's `version:` must be `X.Y.Z`.
+4. In `photracs_frontend/pubspec.yaml` set `ref: vX.Y.Z`, then regenerate
+   the app's lock against the new tag with
+   `photracs_frontend/tools/update-lock.sh` (offline, from the local
+   library through `file://`, seeded with the tag's lock; works before the
+   tag is pushed) and commit `pubspec.yaml` and `pubspec.lock` together.
+5. Run the gate (`photracs/tools/gate.sh full --strict`): the app's lock
+   must name the tag and its commit and have the tag lock's versions; the
+   release check builds the app against the tag, without the override,
+   with the app's committed lock; the tag's `version:` must be `X.Y.Z`.
 6. Check that the library's `lib/`, `pubspec.yaml` and `pubspec.lock` did
    not change after the tag:
    `git -C cyrodracs_frontend diff --quiet vX.Y.Z HEAD -- lib pubspec.yaml pubspec.lock`

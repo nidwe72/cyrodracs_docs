@@ -26,10 +26,10 @@ covers:
     - pubspec.yaml
     - web/index.html
 verified:
-  cyrodracs: 4884962
+  cyrodracs: d23b010
   cyrodracs_frontend: 18c5cff
-  photracs: 0d1cc47
-  photracs_frontend: 13f2b2b
+  photracs: 1eb8b29
+  photracs_frontend: 072b2a9
 ---
 
 # Setup and operation
@@ -295,6 +295,8 @@ Then open `http://localhost:8383` in the browser. `start` does, in order:
    `photracs_frontend/tools/prepare-build.sh` writes that file when it is
    missing (only if the library folder exists, and says so), copies the
    library's `pubspec.lock` into the web app and runs `flutter pub get`;
+   after the build it puts back the web app's committed `pubspec.lock`
+   (`prepare-build.sh --restore`), so `git status` stays clean;
 4. runs the backend from its own copy of the jar,
    `photracs/.cache/dev-backend.jar`, on port 8090, logging to
    `photracs/backend.log`. Tests and builds (the backend tests, the
@@ -310,7 +312,8 @@ port, never by a process or class name. GraphiQL, an interactive query
 browser, is at `http://localhost:8090/graphiql` while the backend runs.
 
 For frontend work with hot reload, `photracs_frontend/start-frontend.sh`
-(`prepare-build.sh`, then `flutter run -d chrome`) is still there; it
+(`prepare-build.sh`, then `flutter run -d chrome`, and on exit
+`prepare-build.sh --restore`) is still there; it
 builds on the library folder like `dev-app.sh`, and talks to
 `http://localhost:8080`, so it needs a backend on that port.
 
