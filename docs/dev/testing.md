@@ -52,12 +52,12 @@ covers:
     - test/smoke_test.dart
     - tools/prepare-build.sh
 verified:
-  cyrodracs: 4d458c4
+  cyrodracs: 467241c
   cyrodracs_frontend: a6e9412
   photracs_tests_ui: f2fb3a3
   photracs: fc5a536
   photracs_frontend: 2718df4
-  cyrodracs_demo: 787cc35
+  cyrodracs_demo: 01a8665
 ---
 
 # Testing
@@ -278,10 +278,14 @@ demo app ({doc}`demo-app`). It runs:
    would test the released framework, not your working copy); then
    `./mvnw test` in `cyrodracs_demo` (counted as the suite `demo`). Then
    the demo's release check: `tools/app-release-check.sh cyrodracs_demo
-   cyrodracs_demo_frontend`, the same script as in the full gate (section
-   "The release check"), offline, JitPack is never asked. `full` alone
-   does not make "ahead of the tag" red (the framework is ahead of its tag
-   during most work); only an explicit `--strict` does.
+   cyrodracs_demo_frontend cyrodracs_demo/ui-tests`, the same script as in
+   the full gate (section "The release check"), offline, JitPack is never
+   asked. `full` alone does not make "ahead of the tag" red (the framework
+   is ahead of its tag during most work); only an explicit `--strict` does.
+   `full` only: the demo's browser tests `cyrodracs_demo/ui-tests/run.sh`
+   (suite `demo-ui`; ports 8191/8292, a database built fresh from the
+   demo's dump, see {doc}`demo-app`) and the `backend.log` of that run,
+   which must say `Database migrations: up to date (`.
 5. `cyrodracs_docs/build.sh build` and `check` (`--strict` with `--strict`
    or `full`). The docs check also reads the photo app's repos, so the
    small gate needs them too.
@@ -369,8 +373,9 @@ Backend (the app's Maven project on the framework jar):
   dependencies such as `cyrodracs-test-support` resolve) and its boot jar
   must hold `cyrodracs-vX.Y.Z.jar`.
 
-UI tests (only when the third argument names the app's UI-test project;
-photracs' gate passes `photracs_tests_ui`, the demo has none yet):
+UI tests (only when the third argument names the app's UI-test project, a
+repo of its own or a folder of the backend repo; photracs' gate passes
+`photracs_tests_ui`, the small gate `cyrodracs_demo/ui-tests`):
 
 - Its private switch `.mvn/maven.config` is not tracked.
 - Its `pom.xml` names the same `cyrodracs.groupId` and `cyrodracs.version`

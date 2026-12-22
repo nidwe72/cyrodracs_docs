@@ -87,6 +87,24 @@ photracs_tests_ui/
   `.mvn/maven.config` written by `photracs/tools/ensure-framework.sh`
   (`run.sh` calls it); the release check compiles it without the switch
   on the released testkit.
+- **The demo's browser tests** (playground phase D9a, 2026-12-22): the
+  framework's second application has its own UI tests on the released
+  testkit, in the folder `cyrodracs_demo/ui-tests/` (own `pom.xml`, not a
+  module of the demo's, so the demo's `./mvnw test` never starts a
+  browser; package `demo.tests.ui`; own private switch
+  `ui-tests/.mvn/maven.config` written by `cyrodracs_demo/tools/ensure-framework.sh`).
+  `ui-tests/run.sh` works like photracs' (T5) on ports 8191/8292, on a
+  database built fresh from the demo's dump (`db/demo-db.sh build`) plus
+  the demo's test-only configuration. First tests: `AppLoadsTest` and the
+  walk-through (T10) on the demo's configuration. The small framework gate
+  runs them in `full` (suite `demo-ui`) and passes the folder to the
+  release check (U1-U3). Testkit gaps they show (left out or pinned in
+  the suite, testkit unchanged since 0.3.0): the library reads the view
+  tree 5 levels deep (the test configuration's `tLevel5` on level 6 is not
+  in the menu); the walker fills no field behind a visibility rule (no new
+  contact); it finds a new record through a `<reference>.<key>` column
+  even when that column is a reference itself (registrations); its lock
+  check ignores a configured `Editable` false (`contactForm.created`).
 - Until the framework/application split, the backend and frontend are
   built from `cyrodracs` and `cyrodracs_frontend`; `run.sh` finds them
   through the workspace folder (`..`), not through absolute paths.

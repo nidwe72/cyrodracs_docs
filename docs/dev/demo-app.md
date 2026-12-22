@@ -12,6 +12,10 @@ covers:
     - src/test/java/demo/DemoApplicationTests.java
     - src/test/java/demo/TestConfigurationTests.java
     - src/test/resources/test-config.sql
+    - ui-tests/pom.xml
+    - ui-tests/run.sh
+    - ui-tests/src/test/java/demo/tests/ui/AppLoadsTest.java
+    - ui-tests/src/test/java/demo/tests/ui/WalkThroughTest.java
     - src/test/java/sciens/cyrodracs/CyrodracsTestApplication.java
     - src/main/java/demo/model/Event.java
     - src/test/java/sciens/cyrodracs/EnableCyrodracsTest.java
@@ -54,8 +58,8 @@ covers:
     - tools/prepare-build.sh
     - tools/update-lock.sh
 verified:
-  cyrodracs: aad7197
-  cyrodracs_demo: 787cc35
+  cyrodracs: 467241c
+  cyrodracs_demo: 01a8665
   cyrodracs_demo_frontend: 023a37f
 ---
 
@@ -299,6 +303,46 @@ the app, write the whole tree again with consecutive ids and check the
 result with `SliceConfigurationTests` (forms, providers, renderers and
 menu in their order).
 
+## Browser tests
+
+The demo has its own browser tests, like photracs' `photracs_tests_ui`,
+but in a folder of the backend repo: `cyrodracs_demo/ui-tests/`. It is a
+Maven project of its own (not a module of the demo's `pom.xml`, so
+`./mvnw test` in the demo never starts a browser) on the framework's UI
+testkit `cyrodracs-testkit`, the same release as the backend and the web
+app (`v0.3.0`); locally its own private switch
+`ui-tests/.mvn/maven.config`, which `tools/ensure-framework.sh` writes
+together with the demo's, points it at the testkit installed from
+`../cyrodracs`.
+
+```bash
+cyrodracs_demo/ui-tests/run.sh                    # all tests, prints a summary
+cyrodracs_demo/ui-tests/run.sh -- WalkThroughTest # only one class
+cyrodracs_demo/ui-tests/run.sh --help             # options (--rebuild, --keep-running, --headed)
+```
+
+`run.sh` builds the demo jar and the web app (on the library's working
+copy, with the test IDs switched on) only when their code changed, builds
+a fresh database from the dump with `db/demo-db.sh build`, applies the
+test-only configuration `src/test/resources/test-config.sql`, starts the
+backend on **8191** and the web app on **8292** (the dev app keeps 8091 /
+8384, photracs' UI tests 8181 / 8282), runs the tests headless and stops
+everything. Logs and the screenshot and trace of a failed test are in
+`ui-tests/artifacts/<run>/`.
+
+The tests so far: `AppLoadsTest` (every menu node, the app's name in the
+title, the seed in the contact list) and `WalkThroughTest`, the
+configuration-driven walk-through of {doc}`testing` ("The walk-through")
+on the demo's lists, forms and tables. What the walker of framework 0.3.0
+cannot do yet is left out or pinned there, with the reason: the library
+reads the menu only 5 levels deep, so the test list `tLevel5` (level 6)
+is not shown; a new contact is not created (its mandatory fields sit
+behind the visibility rule by kind, and the walker fills no such field);
+a new registration is not searched for again (the walker filters the
+column `event.organiser` as if it were text); `contactForm.created` is
+locked on purpose (`Editable` false), which the walker's lock check
+reports as a known gap.
+
 ## In the gate
 
 The small framework gate `cyrodracs/tools/gate.sh` runs the demo's tests
@@ -306,7 +350,10 @@ on the framework's working copy and then the demo's release check, the
 same `cyrodracs/tools/app-release-check.sh` that photracs' full gate runs
 for photracs: switches not tracked, the web app's lock on the library tag,
 the same version on both sides, the web app and the backend built offline
-on the released library and framework without the switches. Photracs'
+on the released library and framework without the switches, and the
+browser tests compiled without their switch on the released testkit. In
+`full` the small gate also runs the browser tests (`ui-tests/run.sh`, suite
+`demo-ui`). Photracs'
 full gate `photracs/tools/gate.sh` starts with the small gate, so the demo
 is checked there too. The steps are listed in {doc}`testing`, "The small
 framework gate" and "The release check".

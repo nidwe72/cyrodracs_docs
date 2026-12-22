@@ -171,7 +171,9 @@ enum values, delete guard, "+" on lists, pending dotted paths; the test
 move is complete) and D8a (the UI testkit a framework module,
 `cyrodracs/testkit/`, with its own versions and tests) and D8b (release
 0.3.0 with local tags; photracs' UI tests on the released testkit, all
-apps on 0.3.0); the demo's browser tests follow.
+apps on 0.3.0) and D9a (the demo's browser tests `cyrodracs_demo/ui-tests`
+on the released testkit: app loads and the walk-through, run by the small
+framework gate `full`); the UI items of the coverage list follow (D9b).
 - Tags of the app repos (photracs releases), GitHub Actions, a license:
   not decided, to be taken up in later topics.
 - The first push of the framework tag `v0.1.0` (`cyrodracs`, created

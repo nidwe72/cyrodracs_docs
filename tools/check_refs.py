@@ -50,6 +50,8 @@ CODE_DIRS = [
     "cyrodracs_demo/src",  # the demo, the framework's own application (playground phase D1e)
     "cyrodracs_demo/tools",
     "cyrodracs_demo/dev-app.sh",
+    "cyrodracs_demo/ui-tests/src",  # the demo's browser tests (playground phase D9a)
+    "cyrodracs_demo/ui-tests/run.sh",
     "cyrodracs_demo_frontend/lib",  # the demo's web app
     "cyrodracs_demo_frontend/test",
     "cyrodracs_demo_frontend/tools",
