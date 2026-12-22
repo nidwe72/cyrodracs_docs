@@ -43,8 +43,8 @@ Generated from the `shipped` dates in the specs' front matter.
    and the repo/docs split E/F done 2026-12-19; published 2026-12-20;
    follow-ups DP1, VR1 and the clean-up CS1 done 2026-12-20): summary
    below, decisions and phase history in `frameworkSeparation.md`; the
-   playground runs as the demo app (topic cyrodracs-demo, chain D1a–D10;
-   stage 1, the first slice "Contacts", built 2026-12-22, local only;
+   playground ran as the demo app (topic cyrodracs-demo, chain D1a–D10,
+   **done 2026-12-22**, local only, push PD on the user's word; stage 1, the first slice "Contacts", built 2026-12-22, local only;
    stage 2 started: the framework repo is a Maven reactor, module
    `framework/`, D2a; module `test-support/` and the ISO date converters,
    D2b; one shared release check for all apps, D2c; framework 0.2.0
@@ -66,7 +66,9 @@ Generated from the `shipped` dates in the specs' front matter.
    photracs holds no framework test of the camera model any more; the UI
    testkit a module of the framework reactor with its own JUnit 5.12.2,
    D8a; framework 0.3.0 released with local tags, photracs' UI tests on
-   the released testkit, all apps on 0.3.0, D8b)
+   the released testkit, all apps on 0.3.0, D8b; stage 5: the demo's
+   browser tests, D9a, D9b; clean-up: photracs holds no framework test
+   package, D10)
 7. Lens model update (added 2026-12-15, after CW51A): the lens domain
    model aligned with the terms of the lens data-gathering project
    (family, line/series, variant, adapter systems, milestone and dating
@@ -135,51 +137,36 @@ in the Developer Guide, `dev/framework-vs-app.md`.
 
 **Open:**
 
-- The playground (a small domain-free app of the framework's own, so the
-  framework tests itself without photracs; backlog PG, GE, FT, R5-R3 in
-  `frameworkSeparation.md`, "Open"): in progress as the demo app (repos
-  `cyrodracs_demo`, `cyrodracs_demo_frontend`, local; parley topic
-  cyrodracs-demo): stage 1, the first slice "Contacts" on framework 0.1.0,
-  built 2026-12-22 (D1a–D1e); stage 2 began with D2a (the framework repo
-  became a Maven reactor: parent `sciens:cyrodracs-parent`, the framework
-  jar `sciens:cyrodracs` in the module `framework/`), D2b added the module
-  `test-support/` (`sciens:cyrodracs-test-support`) and the date converters
-  (ISO text, not used yet), D2c the shared release check
-  `cyrodracs/tools/app-release-check.sh` (both gates), D3 released 0.2.0
-  (local tags; photracs on the reactor coordinates
-  `com.github.nidwe72.cyrodracs` and on `cyrodracs-test-support`); stage 3
-  began with D4a (the demo on 0.2.0 and its test support; the event
-  entities and the contact dates in the dump through the new
-  `db/demo-db.sh add-column`) and ended with D4b (the event forms, the
-  Events menu with its filter examples, the rest of the seed; every form
-  and list of model v5 opens and saves); stage 4 began with D5 (photracs'
-  gate runs the framework gate first, in the same mode, and drops its own
-  framework test step, schema check and framework docs check) and went on
-  with D6a (the demo's test-only configuration and test boot class, the
-  four app-only framework tests moved from photracs into the demo) and
-  D6b (the nine split classes: framework halves in the demo, photracs'
-  guards in `photracs.guards`) and D6c (new tests in the demo; framework
-  bug FB11 found and pinned) and D7a (batch 1 of the 27 framework tests
-  on the camera model moved to the demo: compile check, config editor,
-  safety net, entity type name check, guide findings) and D7b (batch 2:
-form values, editability, validity rules, visibility evaluation, year
-picker, enum options) and D7c (batch 3: grid surface, grid data, row
-forms, parent references, pending children, read-only tables) and D7d
-(batch 4: filtered, locked and searchable selects, column pickers) and D7e
-(batch 5: list filters and sorting, list views on expression providers,
-enum values, delete guard, "+" on lists, pending dotted paths; the test
-move is complete) and D8a (the UI testkit a framework module,
-`cyrodracs/testkit/`, with its own versions and tests) and D8b (release
-0.3.0 with local tags; photracs' UI tests on the released testkit, all
-apps on 0.3.0) and D9a (the demo's browser tests `cyrodracs_demo/ui-tests`
-on the released testkit: app loads and the walk-through, run by the small
-framework gate `full`) and D9b (the UI items of the coverage list: check
-boxes, toggle, slider, rating, the date, time and date-time pickers, a
-static page; the menu depth is gap 19 of the demo's limits page).
+- ✅ **Playground backlog** (PG, GE, FT, R5-R3 in `frameworkSeparation.md`,
+  "Open"): done 2026-12-22 as the demo app, a contact book in the repos
+  `cyrodracs_demo` and `cyrodracs_demo_frontend` (local, not pushed; parley
+  topic cyrodracs-demo, chain D1a–D10; guide page `dev/demo-app.md`). The
+  framework repo is a Maven reactor (`framework/`, `test-support/`,
+  `testkit/`), released as 0.2.0 and 0.3.0 with local tags; the framework's
+  Spring tests (demo 244) and browser tests of the framework's features
+  (demo-ui 40, 7 skipped by testkit gaps) run in the demo, in the framework
+  gate, which photracs' gate runs first; one release check
+  (`cyrodracs/tools/app-release-check.sh`) for both apps, with their UI
+  tests; photracs keeps its app tests and app-side guards
+  (`photracs.guards`, its boundary checked by `PackageBoundaryTest`). Phase
+  history in `frameworkSeparation.md`.
+- **Open after the playground** (list with details in
+  `frameworkSeparation.md`, "Open"): framework bugs FB10 (an entity select's
+  provider with only a filter expression sees no form) and FB11 (a row
+  without its type row stops the reload); library gap B3 (the menu reads 5
+  levels, demo gap 19); testkit gaps TK1–TK5 (walker: fields behind a
+  visibility rule, reference key columns, `Editable` false; `Field` methods
+  for check boxes, sliders, ratings, pickers; slow `EntityForm.save`); the
+  runner's `.py` predecessor rule; JitPack serving the reactor modules,
+  unverified until the push PD; a gate warning when the demo's dump lags
+  behind a new `V` script (model v5 5.6, not built); the demo's gap 16
+  does not occur and can be closed; first app tags (D11).
 - Tags of the app repos (photracs releases), GitHub Actions, a license:
   not decided, to be taken up in later topics.
-- The first push of the framework tag `v0.1.0` (`cyrodracs`, created
-  locally in VR1) and JitPack's first build: on the user's word.
+- The first push of the framework tags `v0.1.0` (`cyrodracs`, created
+  locally in VR1), `v0.2.0` and `v0.3.0` (both framework repos, local since
+  the playground), of the app repos and of the two demo repos, and
+  JitPack's first build: on the user's word (PD).
 
 ### ✅ UI tests (Playwright for Java)
 
@@ -505,7 +492,9 @@ in a grid; a new organisation and its phone deleted on both paths).
   Config* test tree (`admin/config_view.dart`, `/api/tree`); decide on
   the unused `user` package. Rename where names mislead (e.g.
   `ColumnRenderer` vs. `EntityRenderer`). Then update
-  `cyrodracs_demo_config` in `docs/conf.py` and the guide page
+  `cyrodracs_leftover_config` in `docs/conf.py` (named
+  `cyrodracs_demo_config` until playground phase D10; "demo" here means
+  these old test forms, not the demo app `cyrodracs_demo`) and the guide page
   dev/architecture ("Which classes matter", "Not to be confused with").
 
 - **Docs round 2: didactics (done, 2026-12-11).** Shared *Concepts* section

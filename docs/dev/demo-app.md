@@ -54,14 +54,18 @@ covers:
     - src/test/java/sciens/cyrodracs/appconfig/DeleteGuardTest.java
     - src/test/java/sciens/cyrodracs/appconfig/ViewNodeAllowAddTest.java
     - src/test/java/sciens/cyrodracs/appconfig/PendingDotPathResolverServiceTest.java
+  photracs:
+    - src/test/java/photracs/guards/PackageBoundaryTest.java
+    - src/test/java/photracs/guards/PhotoAppDataTest.java
   cyrodracs_demo_frontend:
     - pubspec.yaml
     - lib/main.dart
     - tools/prepare-build.sh
     - tools/update-lock.sh
 verified:
-  cyrodracs: 467241c
-  cyrodracs_demo: 0ccd19d
+  photracs: 48bd8e3
+  cyrodracs: 4e3353c
+  cyrodracs_demo: 128ad98
   cyrodracs_demo_frontend: 023a37f
 ---
 
@@ -81,10 +85,10 @@ and a page that lists what the framework cannot do yet) and the menu group
 registrations of persons, three tables deep, with filter examples and
 example data; a contact also has a birth date and a creation time. Dates
 and clock times are stored as ISO text (`1990-04-01`, `18:30`,
-`2026-06-01T18:30:00`). The framework's own Spring tests are moving from
-photracs into the demo (the tests that need only an application and the
-framework halves of the split tests are there already, see "Framework
-tests in the demo" below); the others still run in photracs.
+`2026-06-01T18:30:00`). The framework's own Spring tests and its browser
+tests of the framework's features run in the demo (see "Framework tests in
+the demo" and "Browser tests" below); photracs keeps only its app tests and
+app-side guards.
 
 ## Two repos, the same shape as photracs
 
@@ -174,7 +178,7 @@ the test-only boot class `sciens.cyrodracs.CyrodracsTestApplication`:
 like an application's, it switches the framework on with
 `@EnableCyrodracs` and takes the model package `demo.model` from the
 setting. The demo's own tests in the package `demo` start
-`demo.DemoApplication`. In the demo so far: `AppInfoQueryTest`,
+`demo.DemoApplication`. In the demo: `AppInfoQueryTest`,
 `ExpressionImportsQueryTest`, `SchemaFrameworkOnlyTest`,
 `EnableCyrodracsAloneTest` (in `sciens.enablecheck`, a boot class outside
 both packages), and the framework halves of nine tests that photracs
@@ -211,7 +215,11 @@ lists, delete guard, dotted paths). What those tests also checked of the
 photo app's own data (the producer labels, the 130 lens mounts, the
 camera counts, the filtered producer views, the referrers of a producer
 and a mapping, the market segments, the mount inventors) photracs keeps
-in its guard `photracs.guards.PhotoAppDataTest`.
+in its guard `photracs.guards.PhotoAppDataTest`. photracs has no test in
+the framework's packages any more: its tests live in `photracs.model` and
+`photracs.guards`, and `photracs.guards.PackageBoundaryTest` fails when a
+source file of photracs (main or test) declares a package outside
+`photracs…`.
 
 | Test | On the demo |
 |---|---|
@@ -292,6 +300,16 @@ case:
 It never renames or removes a column: that, and values for existing rows,
 stay hand edits of the dump. Update the header comment of the dump, then
 `dev-app.sh reset` so the dev database gets the new schema.
+
+### A new framework migration script
+
+The demo has no migration scripts of its own (no `A` folder): its schema
+and configuration are the dump. A new framework `V` script reaches every
+demo database by itself, because `db/demo-db.sh build` applies the `V`
+scripts newer than the dump's ledger. To keep the dump current, write it
+back once the script is in: `db/demo-db.sh build` into a scratch file,
+`db/demo-db.sh dump` from it, commit `db/demo.sql`. Nothing warns yet
+when the dump lags behind the newest `V` script.
 
 ### Configuration rows are read in id order
 

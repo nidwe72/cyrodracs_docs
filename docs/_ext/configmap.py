@@ -12,7 +12,7 @@ every build, so it always shows the current example configuration.
     :alt: …
     ```
 
-Elements listed in the config value ``cyrodracs_demo_config`` (demo leftovers,
+Elements listed in the config value ``cyrodracs_leftover_config`` (the old test forms,
 not part of the example application) are left out.
 """
 from __future__ import annotations
@@ -404,7 +404,7 @@ class ConfigMap(UmlDirective):
         for f in focus:
             if f not in known:
                 logger.warning(f"config-map: no element {f!r} in {db.name}", location=(env.docname, self.lineno))
-        exclude = set(env.config.cyrodracs_demo_config)
+        exclude = set(env.config.cyrodracs_leftover_config)
         style = Path(env.srcdir) / "diagrams" / "style.iuml"
         self.arguments = []
         if per_view:
@@ -428,6 +428,6 @@ class ConfigMap(UmlDirective):
 
 def setup(app):
     app.add_config_value("cyrodracs_config_db", "", "env")
-    app.add_config_value("cyrodracs_demo_config", [], "env")
+    app.add_config_value("cyrodracs_leftover_config", [], "env")
     app.add_directive("config-map", ConfigMap)
     return {"version": "1.0", "parallel_read_safe": True, "parallel_write_safe": True}

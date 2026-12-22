@@ -32,7 +32,7 @@ covers:
     - src/test/java/photracs/guards/StoredExpressionsCompileTest.java
     - src/test/java/photracs/model/FormRulesRunTest.java
     - src/test/java/photracs/guards/SchemaDriftTest.java
-    - src/test/java/sciens/cyrodracs/CyrodracsTestApplication.java
+    - src/test/java/photracs/guards/PackageBoundaryTest.java
     - src/test/java/photracs/PhotracsApplicationTests.java
     - src/test/java/photracs/guards/FrontendOperationsTest.java
     - src/test/java/photracs/guards/PhotoAppDataTest.java
@@ -52,12 +52,12 @@ covers:
     - test/smoke_test.dart
     - tools/prepare-build.sh
 verified:
-  cyrodracs: 467241c
+  cyrodracs: 4e3353c
   cyrodracs_frontend: a6e9412
   photracs_tests_ui: f2fb3a3
-  photracs: fc5a536
+  photracs: 48bd8e3
   photracs_frontend: 2718df4
-  cyrodracs_demo: 01a8665
+  cyrodracs_demo: 128ad98
 ---
 
 # Testing
@@ -898,18 +898,18 @@ package's former name `sciens.cyrodracs.camera`, and no framework unit test
 may name either model package. A new test that needs camera entities
 belongs in `photracs/src/test`, under `photracs.model`.
 
-Two boot classes start the Spring tests: a `@SpringBootTest` finds the
-`@SpringBootConfiguration` by walking up its own package. The tests in
-`photracs` and `photracs.model` start the application's
-`PhotracsApplication` (`PhotracsApplicationTests` checks that context;
-the guards in `photracs.guards` use it too);
-the one test left below `sciens.cyrodracs`, the app test
-`ProducerViewsTest`, starts the test-only
-`CyrodracsTestApplication` (`photracs/src/test/java/sciens/cyrodracs/`), which like
-an application switches the framework on with `@EnableCyrodracs` and gets
-the model package from the setting. Both contexts use the same temporary
-database copy. The demo `cyrodracs_demo` has the same two boot classes
-(`demo.DemoApplication` and its own `CyrodracsTestApplication`); the
+A `@SpringBootTest` finds the `@SpringBootConfiguration` by walking up
+its own package. All of photracs' tests live in `photracs…`
+(`photracs.model`, `photracs.guards`) and start the application's
+`PhotracsApplication` (`PhotracsApplicationTests` checks that context),
+on the temporary database copy; photracs has no test below
+`sciens.cyrodracs` and no test-only boot class, and
+`photracs.guards.PackageBoundaryTest` fails when a photracs source file
+declares a package outside `photracs…`. The demo `cyrodracs_demo` has two
+boot classes: `demo.DemoApplication` for its own tests and the test-only
+`CyrodracsTestApplication` below `sciens.cyrodracs`, which like an
+application switches the framework on with `@EnableCyrodracs` and gets
+the model package from the setting; the
 framework tests that need only an application, not the camera model,
 run there: `AppInfoQueryTest`, `ExpressionImportsQueryTest`,
 `SchemaFrameworkOnlyTest`, `EnableCyrodracsTest` (the framework package

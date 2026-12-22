@@ -251,5 +251,5 @@ fixed values on grey, free values in quotes, screen text (`label`) in
 typewriter font (`value_parts()`, shared with the tooltips). Hand-written diagrams use the same
 colours (framework blue, application orange, configuration green). Options: `:overview:`
 (names only, grouped by area), `:focus: ViewNode:Nikon` + `:depth:`,
-`:per-view:` (one small map per list view). Demo leftovers to leave out:
-`cyrodracs_demo_config` in `docs/conf.py`.
+`:per-view:` (one small map per list view). Old test forms to leave out:
+`cyrodracs_leftover_config` in `docs/conf.py` (not the demo app `cyrodracs_demo`).

@@ -46,9 +46,9 @@ covers:
     - pubspec.yaml
     - tools/prepare-build.sh
 verified:
-  cyrodracs: aad7197
+  cyrodracs: 4e3353c
   cyrodracs_frontend: a6e9412
-  photracs: fc5a536
+  photracs: 48bd8e3
   photracs_frontend: 2718df4
 ---
 
@@ -181,7 +181,7 @@ layout and the history of the split are in the spec
 | Web app | `photracs_frontend`: `lib/main.dart` (`runCyrodracsApp(fallbackName: 'photracs')`), `web/` (page title and manifest photracs), `pubspec.yaml` with the library dependency on the release tag `v0.3.0`, `tools/prepare-build.sh` (local build on the library's working copy), the smoke test `test/smoke_test.dart` |
 | Data and configuration | `cyrodracs_db/appConfig.db`: tables `camera`, `camera_producer`, `camera_lens_mount`, `camera_lens_mount_2_camera_producer`, plus all configuration rows (views such as {cfg}`cameras <ViewNode>`, forms such as {cfg}`camera <DataForm>`, expressions such as {cfg}`cameraMountFilter <Expression>`) |
 | Settings, scripts, tools | `photracs/src/main/resources/application.properties` (database paths, `cyrodracs.app.name`, `cyrodracs.app.model-package`), the migration scripts `photracs/src/main/resources/db/migrations-app/`, and `photracs/tools/`: the lens data importer `importer/`, the lens sources `migrations/lenses/`, `config-diff.sh`, `apply-migrations.sh`, `ensure-framework.sh`; `photracs/dev-app.sh` starts the development app |
-| Tests | `photracs/src/test/java/photracs/model/` (insert tests, lens data and lens configuration tests, the data fit of the year rules, of the lens model form and of the focal rules of the lens form, a run of every form rule on a stored record; they start {cls}`PhotracsApplication`), `photracs/src/test/java/photracs/PhotracsApplicationTests.java`, the app test `ProducerViewsTest` in `photracs/src/test/java/sciens/cyrodracs/` (the producer views' cameras; it starts the test-only boot class `CyrodracsTestApplication`), the app-side guards in `photracs/src/test/java/photracs/guards/` (what only the photo app has, next to the framework halves in the demo: its 45 entity types, its `A` migration scripts and snapshot ledger, its schema and configuration, its web app's GraphQL documents, and in `PhotoAppDataTest` the camera data the framework tests used to check). The framework's Spring tests (for example `ListFilterAndSortTest`, `EnumValuesServiceTest`, `DeleteGuardTest`) run in the demo app `cyrodracs_demo` since playground phase D7e, see {doc}`demo-app`. The photo app's tests use the camera configuration in a temporary copy of the UI-test snapshot `photracs_tests_ui/snapshot/photracs.db` made for each test run; the UI tests in `photracs_tests_ui` click through the camera screens, with extra test forms and views from `snapshot/test-config.sql` (see {doc}`testing`) |
+| Tests | `photracs/src/test/java/photracs/model/` (insert tests, the producer views' cameras, lens data and lens configuration tests, the data fit of the year rules, of the lens model form and of the focal rules of the lens form, a run of every form rule on a stored record; they start {cls}`PhotracsApplication`), `photracs/src/test/java/photracs/PhotracsApplicationTests.java`, the app-side guards in `photracs/src/test/java/photracs/guards/` (what only the photo app has, next to the framework halves in the demo: its 45 entity types, its `A` migration scripts and snapshot ledger, its schema and configuration, its web app's GraphQL documents, and in `PhotoAppDataTest` the camera data the framework tests used to check). The framework's Spring tests (for example `ListFilterAndSortTest`, `EnumValuesServiceTest`, `DeleteGuardTest`) run in the demo app `cyrodracs_demo` since playground phase D7e, see {doc}`demo-app`. The photo app's tests use the camera configuration in a temporary copy of the UI-test snapshot `photracs_tests_ui/snapshot/photracs.db` made for each test run; the UI tests in `photracs_tests_ui` click through the camera screens, with extra test forms and views from `snapshot/test-config.sql` (see {doc}`testing`) |
 
 Application data and framework configuration share one database
 (`appConfig.db`): the application's migration scripts create the entity
@@ -226,7 +226,7 @@ publishers) instead of camera classes.
 | # | Place | What a new application has to do |
 |---|---|---|
 | 2 | `cyrodracs_db/appConfig.db` and the test database `photracs_tests_ui/snapshot/photracs.db` | Contain the camera tables and the camera configuration. A new application starts with its own database (selected in `appConfigBootstrap.db`); the configuration types are created on startup by {cls}`AppConfigTypeSeeder` |
-| 3 | Backend tests in `photracs/src/test/java/sciens/cyrodracs/` | Only the app test `ProducerViewsTest` is left there. The framework's Spring tests used camera entities and camera configuration until they moved to the framework's own small application, the demo app `cyrodracs_demo` (playground phases D6–D7e); a new application needs none of them, only its own tests and, like photracs' `photracs.guards`, checks of what only it has |
+| 3 | Backend tests in `photracs/src/test/java/sciens/cyrodracs/` | None are left there (`photracs.guards.PackageBoundaryTest` keeps it so). The framework's Spring tests used camera entities and camera configuration until they moved to the framework's own small application, the demo app `cyrodracs_demo` (playground phases D6–D7e); a new application needs none of them, only its own tests and, like photracs' `photracs.guards`, checks of what only it has |
 | 4 | `photracs_docs/docs/diagrams/domain-entities.puml` (shown on `domainEntities.md`) | Describes the camera entities in the application's docs; a new application draws its own. The list of entity types in {doc}`/reference/config` is generated from the model package |
 
 ## How an application plugs in

@@ -66,8 +66,9 @@ import codefacts  # noqa: E402  (docs/_ext, on the path above)
 # this one holding cyrodracs_db/ (dev/howtos.md, "Find the workspace from a script or test").
 cyrodracs_workspace = str(codefacts.find_workspace(Path(__file__).parent))
 cyrodracs_config_db = str(Path(cyrodracs_workspace) / "cyrodracs_db" / "appConfig.db")  # read-only
-# Demo leftovers in the configuration that are not part of the camera application.
-cyrodracs_demo_config = ["DataForm:testForm", "DataForm:testForm2"]
+# Old test forms (testForm, testForm2) in the configuration that are not part of the camera
+# application; called cyrodracs_demo_config before playground phase D10 (review5 N1: not the demo app).
+cyrodracs_leftover_config = ["DataForm:testForm", "DataForm:testForm2"]
 
 # The other docs site (repo split F2): the application's specs live in the
 # sibling repo photracs_docs. References to them resolve with the same text and
