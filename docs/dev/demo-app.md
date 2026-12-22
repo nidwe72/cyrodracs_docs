@@ -1,0 +1,125 @@
+---
+covers:
+  cyrodracs:
+    - tools/gate.sh
+  cyrodracs_demo:
+    - pom.xml
+    - dev-app.sh
+    - db/demo-db.sh
+    - tools/ensure-framework.sh
+    - src/main/java/demo/DemoApplication.java
+    - src/main/resources/application.properties
+    - src/test/java/demo/DemoTestDatabase.java
+  cyrodracs_demo_frontend:
+    - pubspec.yaml
+    - lib/main.dart
+    - tools/prepare-build.sh
+    - tools/update-lock.sh
+verified:
+  cyrodracs: 635a4ce
+  cyrodracs_demo: 41dfdc8
+  cyrodracs_demo_frontend: 5c6cc5b
+---
+
+# The demo app
+
+The **cyrodracs demo** is a small contact book built on the framework:
+persons and organisations, their addresses and phone numbers, countries,
+tags and employments. It is the framework's own application next to the
+camera catalog photracs. Everybody knows the domain, so it shows the
+framework's ideas without camera knowledge, and the framework gate runs it
+on every change (see {doc}`testing`, "The small framework gate").
+
+Today it holds the slice **Contacts**: the seven entities above, their
+forms, lists, filter examples, a welcome page with a short tour for
+administrators and a page that lists what the framework cannot do yet.
+The framework's own Spring tests still run in photracs.
+
+## Two repos, the same shape as photracs
+
+| Repo | What | photracs counterpart |
+|---|---|---|
+| `cyrodracs_demo` | the backend: a Maven project on the framework jar, boot class `demo.DemoApplication`, entities in the package `demo.model`, the database dump `db/demo.sql` with `db/demo-db.sh`, `dev-app.sh`, `tools/ensure-framework.sh`, its tests | `photracs` |
+| `cyrodracs_demo_frontend` | the thin Flutter web app: `lib/main.dart` calls `runCyrodracsApp(fallbackName: 'cyrodracs demo')`, everything else comes from the library `cyrodracs_frontend` | `photracs_frontend` |
+
+The demo has no docs repo of its own; this page is its documentation. Both
+repos sit next to the others in the workspace and find it the same way
+(`CYRODRACS_WORKSPACE`, else the folder above that holds `cyrodracs_db/`).
+
+The demo finds the framework exactly as photracs does (see
+{doc}`framework-vs-app`, "Repos, versions and releases"): committed is a
+**release** (`pom.xml` names `com.github.nidwe72:cyrodracs:vX.Y.Z` from
+JitPack, `pubspec.yaml` the library tag `vX.Y.Z` with a committed
+`pubspec.lock`); for local work the git-ignored private switches point to
+the workspace. `cyrodracs_demo/tools/ensure-framework.sh` installs the
+framework from `../cyrodracs` when it changed and writes
+`cyrodracs_demo/.mvn/maven.config`; `cyrodracs_demo_frontend/tools/prepare-build.sh`
+writes `pubspec_overrides.yaml` (path `../cyrodracs_frontend`) and
+`prepare-build.sh --restore` puts the committed lock back. After moving
+the web app to a new library tag, `tools/update-lock.sh` makes the lock
+against that tag offline. Both sides always name the same version; the
+framework gate checks that.
+
+## Running it
+
+```bash
+cyrodracs_demo/dev-app.sh start    # backend on 8091, web app on http://localhost:8384
+cyrodracs_demo/dev-app.sh status   # what listens on 8091 / 8384
+cyrodracs_demo/dev-app.sh stop     # stop both
+cyrodracs_demo/dev-app.sh reset    # build the dev database again from the dump
+cyrodracs_demo/dev-app.sh dump     # write the dump back from the dev database
+```
+
+The demo runs next to photracs' dev app (8090 / 8383) and never touches
+those ports. `start` builds the dev database `cyrodracs_db/demo.db` from
+the dump when it is missing, runs `tools/ensure-framework.sh`, builds the
+backend jar and the web app only when their code changed, runs the backend
+from its own copy `cyrodracs_demo/.cache/dev-backend.jar` (so builds and
+tests never touch the running jar) and serves the web app, built on the
+library's working copy. The backend's settings are in
+`cyrodracs_demo/src/main/resources/application.properties`: port 8091, the
+name `cyrodracs demo`, the model package `demo.model`, the dev database
+`cyrodracs_db/demo.db` and its own bootstrap file
+`cyrodracs_db/demoBootstrap.db` (never photracs' bootstrap file: the
+bootstrap file, once created, decides which database the backend opens).
+
+For hot reload, `cyrodracs_demo_frontend/start-frontend.sh` opens Chrome
+and talks to the backend on 8091.
+
+## The database is a dump in git
+
+The demo's database is not versioned as a file; its text dump
+`cyrodracs_demo/db/demo.sql` is. It holds the schema, the configuration,
+the hand-written example data and the migration ledger. The demo has no
+migration scripts of its own.
+
+- `db/demo-db.sh build <db>` reads the dump into a new file and then applies
+  the framework's migration scripts that are newer than the dump (the
+  framework's runner `cyrodracs/tools/apply-migrations.sh`, backups into a
+  temporary folder).
+- `db/demo-db.sh dump <db>` writes the dump back after a change made through
+  the app. It refuses test rows (ids from 100000) and a `sqlite3` version
+  other than the pinned one, because the dump format changes between
+  versions. Commit `db/demo.sql` afterwards.
+- The dump is the backup: `photracs/tools/backup.sh` does not cover the
+  demo databases, and `dev-app.sh reset` simply builds the dev database
+  again.
+
+The demo's tests build their own database from the dump into a temporary
+folder before any Spring context starts (the test listener
+`DemoTestDatabase`), so they never touch the dev database.
+
+## In the gate
+
+The small framework gate `cyrodracs/tools/gate.sh` runs the demo's tests
+on the framework's working copy and checks the demo's release state
+(switches not tracked, the web app's lock on the library tag, the same
+version on both sides, the demo packages offline without the switch). The
+steps are listed in {doc}`testing`, "The small framework gate".
+
+## Related pages
+
+- {doc}`framework-vs-app`: how an application plugs into the framework, and
+  the release and local modes.
+- {doc}`testing`: the gates and the test layers.
+- {doc}`howtos`: adding an entity and the other recipes.

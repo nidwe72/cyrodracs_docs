@@ -46,13 +46,23 @@ CODE_DIRS = [
     "photracs_tests_ui/testkit/src",
     "photracs_tests_ui/suite/src",
     "photracs_tests_ui/run.sh",
+    "cyrodracs_demo/src",  # the demo, the framework's own application (playground phase D1e)
+    "cyrodracs_demo/tools",
+    "cyrodracs_demo/dev-app.sh",
+    "cyrodracs_demo_frontend/lib",  # the demo's web app
+    "cyrodracs_demo_frontend/test",
+    "cyrodracs_demo_frontend/tools",
+    "cyrodracs_demo_frontend/start-frontend.sh",
 ]
 # Never scanned (relative to the workspace): data and pinned sources that may
 # never change, so a reference in them could not be fixed (plan-ef I4): the
-# importer's export YAMLs and the lens sources read by the A migrations.
+# importer's export YAMLs and the lens sources read by the A migrations;
+# the demo's database folder (the dump db/demo.sql is data, written back by
+# db/demo-db.sh dump; a guard in case a CODE_DIRS entry ever covers it).
 CODE_EXCLUDE = [
     "photracs/tools/importer/exports",
     "photracs/tools/migrations",
+    "cyrodracs_demo/db",
 ]
 # Never scanned either: the migration folders (V and A scripts are never edited,
 # ledger sha256; plan-ef I2), in any repo: <repo>/src/main/resources/db/migrations*/.

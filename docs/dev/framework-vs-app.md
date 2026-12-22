@@ -100,7 +100,10 @@ scripts), `cyrodracs_frontend` (the Flutter library with all screens) and
 migration scripts and tools, the framework's Spring tests),
 `photracs_frontend` (the thin web app), `photracs_tests_ui` (UI tests and
 their snapshot database) and `photracs_docs`. The databases you work with
-(`cyrodracs_db/`) are in no repo.
+(`cyrodracs_db/`) are in no repo. Next to them sit the two repos of the
+framework's own small application, the demo app (`cyrodracs_demo`,
+`cyrodracs_demo_frontend`, see {doc}`demo-app`), which finds the framework
+the same way as photracs; they are not on GitHub yet.
 
 ```{uml} ../diagrams/framework-end-state.puml
 :caption: Who uses what: release mode (dashed, what is committed) and local mode (solid, your workspace)

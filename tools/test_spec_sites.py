@@ -96,7 +96,8 @@ class UnionIndexTest(unittest.TestCase):
             write(ws / "cyrodracs/src/main/java/A.java", "// lenses.md L1.1, F1.2\n")
             index, errors, scanned = check_refs.check(ws)
             self.assertEqual([], errors)
-            self.assertEqual(1 + 3, scanned)  # A.java and the three .sh files
+            n_sh = sum(1 for rel in check_refs.CODE_DIRS if rel.endswith(".sh"))
+            self.assertEqual(1 + n_sh, scanned)  # A.java and the .sh files of CODE_DIRS
 
 
 class CodeScanTest(unittest.TestCase):
@@ -134,6 +135,16 @@ class CodeScanTest(unittest.TestCase):
             with self.subTest(rel):
                 self.assertEqual([], self.scan(rel))
 
+    def test_demo_code_is_reported_and_its_dump_never(self):
+        self.assertEqual(2, len(self.scan("cyrodracs_demo/dev-app.sh")))
+        self.assertEqual(2, len(self.scan("cyrodracs_demo/src/main/java/demo/X.java")))
+        self.assertEqual(2, len(self.scan("cyrodracs_demo_frontend/lib/main.dart")))
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = workspace(tmp)
+            dump = ws / "cyrodracs_demo/db/demo.sql"
+            write(dump, self.BAD)
+            self.assertTrue(check_refs.excluded(dump, ws))
+
     def test_other_resources_are_still_scanned(self):
         self.assertEqual(2, len(self.scan("photracs/src/main/resources/application.yaml")))
 
@@ -142,7 +153,9 @@ class CodeScanTest(unittest.TestCase):
         rels = {p.relative_to(check_refs.WORKSPACE).as_posix() for p in files}
         self.assertIn("photracs_tests_ui/run.sh", rels)
         self.assertIn("photracs/tools/importer/lens_import.py", rels)
-        self.assertFalse([r for r in rels if "/db/migrations" in r or "/importer/exports/" in r])
+        self.assertIn("cyrodracs_demo/dev-app.sh", rels)
+        self.assertFalse([r for r in rels if "/db/migrations" in r or "/importer/exports/" in r
+                          or r.startswith("cyrodracs_demo/db/")])
 
 
 class SphinxCrossSiteTest(unittest.TestCase):

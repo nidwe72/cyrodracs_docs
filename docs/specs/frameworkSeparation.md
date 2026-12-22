@@ -2,7 +2,7 @@
 area: infrastructure
 status: done
 topic: "Framework / application separation: decisions, phases S0a–F4, publishing P, DP1, VR1, CS1 (history)"
-status_note: "framework repos cyrodracs + cyrodracs_frontend, app photracs in four repos; one framework version, released by tags; open: playground backlog"
+status_note: "framework repos cyrodracs + cyrodracs_frontend, app photracs in four repos; one framework version, released by tags; open: playground backlog (in progress since 2026-12-22 as the demo app, topic cyrodracs-demo)"
 shipped: 2026-12-20
 ---
 
@@ -237,7 +237,14 @@ parley `review-6-*.md`): list of 17 phases for A–F, 73–101 h,
 **Open:**
 
 - **Playground backlog** (PG, GE, FT; written in S4c2, its own topic, not
-  specified yet). The playground is a small domain-free application of
+  specified yet). *In progress since 2026-12-22 as the demo app* (parley
+  topic cyrodracs-demo, phase chain D1a–D10, plan `plan-final.md` there):
+  not in the framework repo but in two app repos of its own,
+  `cyrodracs_demo` and `cyrodracs_demo_frontend` (local, not pushed); stage 1,
+  the first slice "Contacts" on framework 0.1.0, built in D1a–D1e (the
+  framework gate runs the demo's tests and a light release check; guide page
+  `dev/demo-app.md`). The pieces below are still open; they follow in the
+  later stages of the chain. The playground is a small domain-free application of
   the framework's own, in the framework repo, so the framework can test
   itself without photracs. Its pieces:
   - *Port the framework's Spring tests.* 41 test classes live in

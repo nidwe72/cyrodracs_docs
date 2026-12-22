@@ -43,7 +43,8 @@ Generated from the `shipped` dates in the specs' front matter.
    and the repo/docs split E/F done 2026-12-19; published 2026-12-20;
    follow-ups DP1, VR1 and the clean-up CS1 done 2026-12-20): summary
    below, decisions and phase history in `frameworkSeparation.md`; the
-   playground is a later topic, not scheduled
+   playground runs as the demo app (topic cyrodracs-demo, chain D1a–D10;
+   stage 1, the first slice "Contacts", built 2026-12-22, local only)
 7. Lens model update (added 2026-12-15, after CW51A): the lens domain
    model aligned with the terms of the lens data-gathering project
    (family, line/series, variant, adapter systems, milestone and dating
@@ -114,7 +115,11 @@ in the Developer Guide, `dev/framework-vs-app.md`.
 
 - The playground (a small domain-free app of the framework's own, so the
   framework tests itself without photracs; backlog PG, GE, FT, R5-R3 in
-  `frameworkSeparation.md`, "Open"): its own topic, not scheduled.
+  `frameworkSeparation.md`, "Open"): in progress as the demo app (repos
+  `cyrodracs_demo`, `cyrodracs_demo_frontend`, local; parley topic
+  cyrodracs-demo): stage 1, the first slice "Contacts" on framework 0.1.0,
+  built 2026-12-22 (D1a–D1e); stages 2–7 (framework 0.2.0 and 0.3.0, the
+  full model, the test move, browser tests) follow.
 - Tags of the app repos (photracs releases), GitHub Actions, a license:
   not decided, to be taken up in later topics.
 - The first push of the framework tag `v0.1.0` (`cyrodracs`, created

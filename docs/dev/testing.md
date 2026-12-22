@@ -37,7 +37,7 @@ covers:
     - test/smoke_test.dart
     - tools/prepare-build.sh
 verified:
-  cyrodracs: 57ecbcb
+  cyrodracs: 635a4ce
   cyrodracs_frontend: 18c5cff
   photracs_tests_ui: 1c8c37f
   photracs: e65cee1
@@ -126,13 +126,15 @@ needs is missing).
 photracs/tools/gate.sh fast            # during the work, about 2 min
 photracs/tools/gate.sh full --strict   # at the end of a piece of work, before its commits, about 25-30 min
 photracs/tools/gate.sh start <name>    # at the start of a piece of work
-cyrodracs/tools/gate.sh fast           # framework only, about 20 s
+cyrodracs/tools/gate.sh fast           # framework and its demo app, about 30 s
 ```
 
 The full gate needs seven repos side by side in the workspace (`cyrodracs`,
 `cyrodracs_frontend`, `cyrodracs_docs`, `photracs_tests_ui`, `photracs`,
 `photracs_frontend`, `photracs_docs`) and refuses to run when one is missing. Its list is written out in the
-script, not searched for.
+script, not searched for. Its docs check also reads the two repos of the
+demo app (`cyrodracs_demo`, `cyrodracs_demo_frontend`, see {doc}`demo-app`),
+so they must be there too.
 
 The full gate's steps:
 
@@ -276,7 +278,8 @@ that changed without a migration shows up.
 ### The small framework gate
 
 `cyrodracs/tools/gate.sh fast` (or `full`) is for work on the framework
-alone. It runs:
+alone. It needs five repos: the three framework repos and the two of the
+demo app ({doc}`demo-app`). It runs:
 
 1. `./mvnw verify` in `cyrodracs`: the framework's unit tests and the
    library jar; the run also writes the GraphQL schema to a scratch file.
@@ -284,7 +287,20 @@ alone. It runs:
    `cyrodracs_docs/docs/reference/_generated/schema.graphqls`.
 3. `flutter test` in `cyrodracs_frontend`, when the frontend changed since
    the last green small gate (`full`: always).
-4. `cyrodracs_docs/build.sh build` and `check` (`--strict` with `--strict`
+4. The demo app, the framework's own small application:
+   `cyrodracs_demo/tools/ensure-framework.sh` installs the framework when it
+   changed and must leave the demo's private switch on (otherwise the demo
+   would test the released framework, not your working copy); then
+   `./mvnw test` in `cyrodracs_demo` (counted as the suite `demo`). Then a
+   light release check: the switch `.mvn/maven.config` is not tracked; in
+   `cyrodracs_demo_frontend` `pubspec_overrides.yaml` is not tracked and
+   `pubspec.lock` is, without a path source and naming the library tag of
+   `pubspec.yaml` and that tag's commit; the demo's `pom.xml` and its web
+   app name the same framework version; and the demo's working tree,
+   copied without the switch, packages offline against the released
+   framework (a scratch Maven repository that reads `~/.m2` but never writes
+   it; JitPack is never asked), with `cyrodracs-vX.Y.Z.jar` in its boot jar.
+5. `cyrodracs_docs/build.sh build` and `check` (`--strict` with `--strict`
    or `full`). The docs check also reads the photo app's repos, so the
    small gate needs them too.
 

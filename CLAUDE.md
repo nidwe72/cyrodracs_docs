@@ -3,7 +3,9 @@
 Documentation and the development specifications for cyrodracs
 (framework `../cyrodracs`, the application photracs `../photracs`, frontend
 library `../cyrodracs_frontend`, the photracs web app `../photracs_frontend`,
-UI tests `../photracs_tests_ui`, DBs `../cyrodracs_db`).
+UI tests `../photracs_tests_ui`, DBs `../cyrodracs_db`; the framework's own
+demo app `../cyrodracs_demo` + `../cyrodracs_demo_frontend`, guide page
+`dev/demo-app.md`).
 Sphinx + MyST Markdown + Furo, built locally only.
 
 ## Working agreements
