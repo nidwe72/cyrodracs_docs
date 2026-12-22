@@ -61,7 +61,7 @@ covers:
     - tools/prepare-build.sh
     - tools/update-lock.sh
 verified:
-  cyrodracs: 3a2aead
+  cyrodracs: b7f9b2c
   cyrodracs_frontend: 964b2bf
   photracs: 752b218
   photracs_frontend: f7d3bc6

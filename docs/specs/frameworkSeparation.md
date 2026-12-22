@@ -288,7 +288,17 @@ parley `review-6-*.md`): list of 17 phases for A–F, 73–101 h,
   library's flutter suite, the schema snapshot and the `cyrodracs_docs`
   build and check are gone (the framework gate does them), so its suite
   `backend` counts the photracs Spring tests alone; its start record also
-  lists the framework gate's last green counts. The pieces below are still open; they follow in the
+  lists the framework gate's last green counts. D6a (2026-12-22) began the
+  test move (model v5 4.5, section 3): the demo got its test setup (the
+  test-only configuration `src/test/resources/test-config.sql` with the
+  forms tFields, tSearch, tValidity, tLockedPrice, tFilterValues and
+  tListValue and the menu group "Framework tests", applied through the
+  surefire setting `test.config.sql` and checked by
+  `TestConfigurationTests`; the test boot class `CyrodracsTestApplication`)
+  and the four app-only classes `AppInfoQueryTest`,
+  `ExpressionImportsQueryTest`, `SchemaFrameworkOnlyTest` and
+  `EnableCyrodracsAloneTest`, which left photracs (the framework gate runs
+  them in the demo). The pieces below are still open; they follow in the
   later stages of the chain. The playground is a small domain-free application of
   the framework's own, in the framework repo, so the framework can test
   itself without photracs. Its pieces:

@@ -10,6 +10,9 @@ covers:
     - src/main/java/demo/DemoApplication.java
     - src/main/resources/application.properties
     - src/test/java/demo/DemoApplicationTests.java
+    - src/test/java/demo/TestConfigurationTests.java
+    - src/test/resources/test-config.sql
+    - src/test/java/sciens/cyrodracs/CyrodracsTestApplication.java
     - src/main/java/demo/model/Event.java
   cyrodracs_demo_frontend:
     - pubspec.yaml
@@ -17,8 +20,8 @@ covers:
     - tools/prepare-build.sh
     - tools/update-lock.sh
 verified:
-  cyrodracs: 3a2aead
-  cyrodracs_demo: c6bac91
+  cyrodracs: b7f9b2c
+  cyrodracs_demo: f4c4d4b
   cyrodracs_demo_frontend: d680b96
 ---
 
@@ -38,8 +41,10 @@ and a page that lists what the framework cannot do yet) and the menu group
 registrations of persons, three tables deep, with filter examples and
 example data; a contact also has a birth date and a creation time. Dates
 and clock times are stored as ISO text (`1990-04-01`, `18:30`,
-`2026-06-01T18:30:00`). The framework's own Spring tests still run in
-photracs.
+`2026-06-01T18:30:00`). The framework's own Spring tests are moving from
+photracs into the demo (the four tests that need only an application are
+there already, see "Framework tests in the demo" below); the others still
+run in photracs.
 
 ## Two repos, the same shape as photracs
 
@@ -119,6 +124,33 @@ folder before any Spring context starts: the framework's test listener
 `src/test/resources/META-INF/services/`, runs the command that `pom.xml`
 gives it in the surefire setting `test.db.build`
 (`db/demo-db.sh build {db}`). So the tests never touch the dev database.
+
+### Framework tests in the demo
+
+The demo also runs the framework's own Spring tests, on the demo's model
+instead of the camera model. They sit in the packages of the framework
+(`sciens.cyrodracs…`) under `src/test/java`, like in photracs, and find
+the test-only boot class `sciens.cyrodracs.CyrodracsTestApplication`:
+like an application's, it switches the framework on with
+`@EnableCyrodracs` and takes the model package `demo.model` from the
+setting. The demo's own tests in the package `demo` start
+`demo.DemoApplication`. In the demo so far: `AppInfoQueryTest`,
+`ExpressionImportsQueryTest`, `SchemaFrameworkOnlyTest` and
+`EnableCyrodracsAloneTest` (in `sciens.enablecheck`, a boot class outside
+both packages).
+
+Where no form of the demo fits a test case, the test uses a form of the
+**test-only configuration** `src/test/resources/test-config.sql`:
+`TestDatabaseSession` applies it to the test database after building it
+from the dump (surefire setting `test.config.sql`); it is never in the
+dump or the dev database. Its rows have ids from 100000 (the script
+deletes that range first and checks its row count at the end), its codes
+start with `t` and a capital letter (`tFields`, `tSearch`, `tValidity`,
+…), and its lists sit under the menu group **Framework tests**, last in
+the menu. Every expression body is one line, because the listener splits
+the script at lines ending in `;`. `TestConfigurationTests` checks the
+rows: present, every expression compiles, every form and list opens, and
+only the two config issues they are meant to raise.
 
 ### A new entity or attribute
 

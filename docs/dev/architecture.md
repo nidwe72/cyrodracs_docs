@@ -99,14 +99,17 @@ auto-configurations and the framework's own `DataSource`
 The context tests `PhotracsApplicationTests` (the application's boot class),
 `EnableCyrodracsTest` (the framework tests' boot class
 `CyrodracsTestApplication` in `sciens.cyrodracs`, with
-`@EnableAutoConfiguration` and the annotation) and
-`EnableCyrodracsAloneTest` (a boot class outside both packages with only the
-annotation) check the result: 45 entity types, 48 repositories (45 of
-the application, 3 of the framework), one `DataSource`, one `GraphQlSource`.
+`@EnableAutoConfiguration` and the annotation) check the result in photracs:
+45 entity types, 48 repositories (45 of the application, 3 of the
+framework), one `DataSource`, one `GraphQlSource`. `EnableCyrodracsAloneTest`
+(a boot class outside both packages with only the annotation) checks the
+same in the demo app `cyrodracs_demo` (10 entity types, the framework's 3
+repositories).
 Each of the three boot classes starts its own Spring context (the second and
-third about 0.6 s each on top of the backend tests). All three run in the
-application's repo `photracs` (they need its database); the
-framework repo `cyrodracs` has only unit tests (see {doc}`testing`).
+third about 0.6 s each on top of the backend tests). They run in an
+application's repo (they need its database): the first two in `photracs`,
+the third in `cyrodracs_demo`; the framework repo `cyrodracs` has only unit
+tests (see {doc}`testing`).
 
 ## The concepts and how they connect
 

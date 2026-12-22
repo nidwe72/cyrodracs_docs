@@ -33,19 +33,22 @@ covers:
     - src/test/java/sciens/cyrodracs/CyrodracsTestApplication.java
     - src/test/java/photracs/PhotracsApplicationTests.java
     - src/test/java/sciens/cyrodracs/graphql/FrontendOperationsTest.java
-    - src/test/java/sciens/cyrodracs/graphql/SchemaFrameworkOnlyTest.java
     - tools/ensure-framework.sh
     - tools/gate.sh
+  cyrodracs_demo:
+    - src/test/java/sciens/cyrodracs/graphql/SchemaFrameworkOnlyTest.java
+    - src/test/java/sciens/enablecheck/EnableCyrodracsAloneTest.java
   photracs_frontend:
     - lib/main.dart
     - test/smoke_test.dart
     - tools/prepare-build.sh
 verified:
-  cyrodracs: 3a2aead
+  cyrodracs: b7f9b2c
   cyrodracs_frontend: 964b2bf
   photracs_tests_ui: 1c8c37f
-  photracs: 752b218
+  photracs: c9d7e02
   photracs_frontend: f7d3bc6
+  cyrodracs_demo: f4c4d4b
 ---
 
 # Testing
@@ -673,9 +676,9 @@ same version), which photracs uses as a test-scope dependency. It holds:
   on once (packages registered once, the expected number of entity types
   and Spring Data repositories, one data source, the framework's own
   GraphQL source), with the application's counts as parameters. photracs'
-  three context tests (`PhotracsApplicationTests`, `EnableCyrodracsTest`,
-  `EnableCyrodracsAloneTest`) call it with 45 entity types and 48
-  repositories.
+  two context tests (`PhotracsApplicationTests`, `EnableCyrodracsTest`)
+  call it with 45 entity types and 48 repositories, the demo's
+  (`DemoApplicationTests`, `EnableCyrodracsAloneTest`) with 10 and 3.
 
 Tests check facts that do not change with ordinary data entry ("camera
 214 is the Nikon F2S from 1973-01"), or they ask the backend for the
@@ -837,10 +840,16 @@ Two boot classes start the Spring tests: a `@SpringBootTest` finds the
 the framework tests below `sciens.cyrodracs` start the test-only
 `CyrodracsTestApplication` (`photracs/src/test/java/sciens/cyrodracs/`), which like
 an application switches the framework on with `@EnableCyrodracs` and gets
-the model package from the setting. Both contexts (and the one of
-`EnableCyrodracsAloneTest`) use the same temporary database copy.
+the model package from the setting. Both contexts use the same temporary
+database copy. The demo `cyrodracs_demo` has the same two boot classes
+(`demo.DemoApplication` and its own `CyrodracsTestApplication`); the
+framework tests that need only an application, not the camera model,
+run there since playground phase D6a: `AppInfoQueryTest`,
+`ExpressionImportsQueryTest`, `SchemaFrameworkOnlyTest` and
+`EnableCyrodracsAloneTest` (a boot class outside both packages, a third
+context). See {doc}`demo-app`, "Framework tests in the demo".
 `SchemaSnapshotTest` (framework unit test) writes the GraphQL schema for
-the API reference; `SchemaFrameworkOnlyTest` (in `photracs/src/test`)
+the API reference; `SchemaFrameworkOnlyTest` (in `cyrodracs_demo/src/test`)
 checks that the schema is framework-only: no type, field or argument has
 the simple name of a class of the model package (setting
 `cyrodracs.app.model-package`).
