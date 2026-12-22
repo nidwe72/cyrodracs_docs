@@ -80,8 +80,13 @@ photracs_tests_ui/
   released as `com.github.nidwe72.cyrodracs:cyrodracs-testkit`, package
   unchanged), with its own versions (JUnit 5.12.2 over Spring Boot's 6.0.3,
   Gson 2.13.1, Playwright 1.65.2) and its own unit tests (no browser), run
-  by the framework gate. `photracs_tests_ui/testkit` is its old copy until
-  release 0.3.0 (D8b), when `photracs_tests_ui` depends on the artifact.
+  by the framework gate. Since release 0.3.0 (D8b, 2026-12-22, local tags)
+  `photracs_tests_ui` has no copy any more: its `pom.xml` names
+  `${cyrodracs.groupId}:cyrodracs-testkit:${cyrodracs.version}`
+  (`com.github.nidwe72.cyrodracs`, `v0.3.0`), with its own private switch
+  `.mvn/maven.config` written by `photracs/tools/ensure-framework.sh`
+  (`run.sh` calls it); the release check compiles it without the switch
+  on the released testkit.
 - Until the framework/application split, the backend and frontend are
   built from `cyrodracs` and `cyrodracs_frontend`; `run.sh` finds them
   through the workspace folder (`..`), not through absolute paths.

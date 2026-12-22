@@ -183,7 +183,7 @@ SOURCES: dict[str, list[tuple[str, str]]] = {
     "cyrodracs_frontend": [("lib", ".dart")],
     # photracs_tests_ui/testkit is no root since D8a: the testkit moved to the
     # framework (cross-repo, so covers: were re-pointed by hand, review5 S5);
-    # its old copy there is deleted in D8b.
+    # its old copy there was deleted in D8b (release 0.3.0).
 }
 
 

@@ -64,11 +64,11 @@ covers:
     - src/test/java/sciens/cyrodracs/graphql/FrontendOperationsTest.java
     - src/test/java/sciens/cyrodracs/migration/MigrationsAppliedTest.java
 verified:
-  cyrodracs: b2e128f
-  cyrodracs_frontend: 964b2bf
-  photracs: c416079
-  photracs_frontend: f7d3bc6
-  cyrodracs_demo: 2657f10
+  cyrodracs: aad7197
+  cyrodracs_frontend: a6e9412
+  photracs: fc5a536
+  photracs_frontend: 2718df4
+  cyrodracs_demo: 787cc35
 ---
 
 # How-to guides
@@ -328,8 +328,7 @@ configuration; no database change is needed.
    automatically; it shows **not rendered** if step 3 is missing.
 11. **Walk-through value.** The UI tests' walk-through fills every field of
    a new record by type (`FieldValues.fill` in
-   `cyrodracs/testkit/src/main/java/cyrodracs/testkit/FieldValues.java`;
-   until release 0.3.0 the copy in `photracs_tests_ui/testkit` too);
+   `cyrodracs/testkit/src/main/java/cyrodracs/testkit/FieldValues.java`);
    a type without a case there fails with "no value for element type". Add
    what a user would type, e.g. the current year for `YEAR_PICKER`.
 
@@ -702,7 +701,7 @@ that version twice, and what it commits always names a release:
 
 | | Committed (release) | Local work (private switch, never committed) |
 |---|---|---|
-| Backend `photracs/pom.xml` | `com.github.nidwe72.cyrodracs:cyrodracs:vX.Y.Z` (tests also `cyrodracs-test-support`) from the repository `https://jitpack.io` (properties `cyrodracs.groupId`, `cyrodracs.version`) | `photracs/.mvn/maven.config` with `-Dcyrodracs.groupId=sciens -Dcyrodracs.version=<version in cyrodracs/pom.xml>`: the jar installed from `../cyrodracs` |
+| Backend `photracs/pom.xml` (UI tests `photracs_tests_ui/pom.xml`: `cyrodracs-testkit`, own switch) | `com.github.nidwe72.cyrodracs:cyrodracs:vX.Y.Z` (tests also `cyrodracs-test-support`) from the repository `https://jitpack.io` (properties `cyrodracs.groupId`, `cyrodracs.version`) | `photracs/.mvn/maven.config` with `-Dcyrodracs.groupId=sciens -Dcyrodracs.version=<version in cyrodracs/pom.xml>`: the jar installed from `../cyrodracs` |
 | Web app `photracs_frontend/pubspec.yaml` | `ref: vX.Y.Z` of `cyrodracs_frontend` from GitHub, plus the committed `pubspec.lock` | `pubspec_overrides.yaml`: the folder `../cyrodracs_frontend` |
 
 **Where the backend jar comes from.** Maven cannot build a dependency from
@@ -748,14 +747,18 @@ API, the patch number for a fix):
 3. Tag both commits locally:
    `git tag -a vX.Y.Z -m "cyrodracs X.Y.Z"` in `cyrodracs` and
    `git tag -a vX.Y.Z -m "cyrodracs_frontend X.Y.Z"` in `cyrodracs_frontend`.
-4. Move the app to the new version: in `photracs/pom.xml`
+4. Move the app to the new version: in `photracs/pom.xml` and
+   `photracs_tests_ui/pom.xml` (the UI tests' testkit)
    `<cyrodracs.version>vX.Y.Z</cyrodracs.version>`; in
    `photracs_frontend/pubspec.yaml` `ref: vX.Y.Z`, then regenerate the
    app's lock with `photracs_frontend/tools/update-lock.sh` (details in
    "Release a framework frontend version" below). Run
    `photracs/tools/ensure-framework.sh` (the switch follows the new
-   version). Commit `pom.xml` in `photracs` and `pubspec.yaml` with
-   `pubspec.lock` in `photracs_frontend`.
+   version, for `photracs` and `photracs_tests_ui`). Commit `pom.xml` in
+   `photracs` and `photracs_tests_ui` and `pubspec.yaml` with
+   `pubspec.lock` in `photracs_frontend`. The demo (`cyrodracs_demo`,
+   `cyrodracs_demo_frontend`, with its own `tools/ensure-framework.sh` and
+   `tools/update-lock.sh`) moves the same way.
 5. Run `photracs/tools/gate.sh full --strict`. Besides the tests it runs
    the shared release check `cyrodracs/tools/app-release-check.sh` (also
    run for the demo by `cyrodracs/tools/gate.sh`; {doc}`testing`, "The
@@ -767,7 +770,8 @@ API, the patch number for a fix):
    release coordinates into a scratch Maven repository and builds the app
    there without the switch (offline, the tag needs no push for it); the
    frontend release build builds the web app on the library tag without
-   the override; with `--strict`, framework (every module's `src/main` and
+   the override; the UI tests name the same version and compile without
+   their switch on the released testkit; with `--strict`, framework (every module's `src/main` and
    `pom.xml`) and library must equal their tags.
 6. Push, in this order (pushing is a separate decision; tags are not
    pushed by default):

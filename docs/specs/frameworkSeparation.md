@@ -368,7 +368,17 @@ parley `review-6-*.md`): list of 17 phases for A–F, 73–101 h,
   parent's) with its first own tests (14: test IDs, known gaps, run
   settings, GraphQL and `ScreenConfig` against a local HTTP server), run by
   the framework gate; comments no longer name photo-app screens;
-  `photracs_tests_ui` keeps its copy until release 0.3.0 (D8b). The pieces below are still open; they follow in the
+  `photracs_tests_ui` keeps its copy until release 0.3.0 (D8b). D8b
+  (2026-12-22) released framework 0.3.0, local tags `v0.3.0` in `cyrodracs`
+  and `cyrodracs_frontend` (not pushed; whether JitPack serves the modules
+  under the group `com.github.nidwe72.cyrodracs` is seen only at the push):
+  `photracs_tests_ui` deleted its testkit copy and names
+  `com.github.nidwe72.cyrodracs:cyrodracs-testkit:v0.3.0` with its own
+  private switch (written by `photracs/tools/ensure-framework.sh`); the
+  shared release check takes the app's UI tests as an optional third
+  argument (switch not tracked, the same release as the backend, compiled
+  without the switch on the released testkit); photracs, its web app and
+  the demo with its web app name v0.3.0. The pieces below are still open; they follow in the
   later stages of the chain. The playground is a small domain-free application of
   the framework's own, in the framework repo, so the framework can test
   itself without photracs. Its pieces:
@@ -397,7 +407,8 @@ parley `review-6-*.md`): list of 17 phases for A–F, 73–101 h,
     framework-generic but has no consumer in the framework repo until the
     playground has UI tests; decide then whether it moves to the framework
     or goes with the UI suite to photracs (S7b). Decided in the playground
-    topic (QU = A): to the framework, module `cyrodracs/testkit/` since D8a.
+    topic (QU = A): to the framework, module `cyrodracs/testkit/` since D8a;
+    the copy in `photracs_tests_ui` deleted with release 0.3.0 (D8b).
   - *Playground database built by a script* (old Q3): the playground's
     test database is created on each run from the framework's V scripts
     plus the playground's own scripts and configuration, instead of a

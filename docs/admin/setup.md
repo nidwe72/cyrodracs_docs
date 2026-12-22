@@ -26,10 +26,10 @@ covers:
     - pubspec.yaml
     - web/index.html
 verified:
-  cyrodracs: b2e128f
-  cyrodracs_frontend: 964b2bf
-  photracs: c416079
-  photracs_frontend: f7d3bc6
+  cyrodracs: aad7197
+  cyrodracs_frontend: a6e9412
+  photracs: fc5a536
+  photracs_frontend: 2718df4
 ---
 
 # Setup and operation
@@ -130,7 +130,7 @@ test run the browsers of Playwright; all need internet once.
    ```
 
    `photracs/pom.xml` names a **released framework version**
-   (`com.github.nidwe72.cyrodracs:cyrodracs:v0.2.0`, which Maven downloads from
+   (`com.github.nidwe72.cyrodracs:cyrodracs:v0.3.0`, which Maven downloads from
    JitPack), so the photo app's repo alone builds. For local work
    `tools/ensure-framework.sh` writes the git-ignored **switch**
    `photracs/.mvn/maven.config`, which makes every build in `photracs` use
@@ -403,8 +403,9 @@ anything it copies the database to `cyrodracs_db/backups/` (a file ending in
 The other photo-app tools are in `photracs/tools/` too:
 `config-diff.sh` compares the configuration of the development database with
 the snapshot, `importer/` reads lens data deliveries, and
-`ensure-framework.sh` installs the framework jar when it changed (and
-writes the switch `.mvn/maven.config` that points the build to it), and
+`ensure-framework.sh` installs the framework jars when they changed (and
+writes the switch `.mvn/maven.config` that points the build to them, in
+`photracs` and in the UI tests `photracs_tests_ui`), and
 `backup.sh` makes the backups described above.
 
 This works for every backup that has the ledger table `db_migration`

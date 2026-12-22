@@ -23,6 +23,7 @@ covers:
     - test/boundary_test.dart
   photracs_tests_ui:
     - run.sh
+    - pom.xml
     - snapshot/test-config.sql
     - suite/src/test/java/photracs/tests/ui
   photracs:
@@ -51,12 +52,12 @@ covers:
     - test/smoke_test.dart
     - tools/prepare-build.sh
 verified:
-  cyrodracs: b2e128f
-  cyrodracs_frontend: 964b2bf
-  photracs_tests_ui: 1c8c37f
-  photracs: c416079
-  photracs_frontend: f7d3bc6
-  cyrodracs_demo: 2657f10
+  cyrodracs: aad7197
+  cyrodracs_frontend: a6e9412
+  photracs_tests_ui: f2fb3a3
+  photracs: fc5a536
+  photracs_frontend: 2718df4
+  cyrodracs_demo: 787cc35
 ---
 
 # Testing
@@ -196,8 +197,8 @@ The full gate's steps:
    `pubspec.lock` back.
 
    3r. **The release check of photracs**: the framework's
-   `cyrodracs/tools/app-release-check.sh photracs photracs_frontend`
-   (section "The release check" below; the small gate runs the same script
+   `cyrodracs/tools/app-release-check.sh photracs photracs_frontend
+   photracs_tests_ui` (section "The release check" below; the small gate runs the same script
    for the demo). Its lines become the gate's own. "Ahead of the tag" is
    red only with an explicit `--strict`. In `full` both release builds
    run always, in `fast` only when their key changed (keys in
@@ -297,7 +298,7 @@ checks is repeated there.
 ### The release check
 
 `cyrodracs/tools/app-release-check.sh <app backend> <app frontend>
-[--strict] [--logs DIR] [--keys DIR [--fast]]` checks that an application of
+[<app ui tests>] [--strict] [--logs DIR] [--keys DIR [--fast]]` checks that an application of
 the framework builds on a **released** framework version, as a clone of the
 app's repos alone would: without the private switch `.mvn/maven.config`,
 without `pubspec_overrides.yaml`. Both gates call it (photracs' full gate
@@ -310,8 +311,8 @@ The framework comes in two **shapes**, decided by the root `pom.xml` at the
 tag: a single jar (up to v0.1.0; JitPack serves
 `com.github.nidwe72:cyrodracs:vX.Y.Z`) or a Maven reactor (from v0.2.0,
 `<packaging>pom</packaging>` with `<modules>`; JitPack serves every module
-as `com.github.nidwe72.cyrodracs:<artifactId>:vX.Y.Z`, for example
-`cyrodracs` and `cyrodracs-test-support`).
+as `com.github.nidwe72.cyrodracs:<artifactId>:vX.Y.Z`: `cyrodracs`,
+`cyrodracs-test-support` and, from v0.3.0, `cyrodracs-testkit`).
 
 Frontend (the app's web app on the library):
 
@@ -368,11 +369,25 @@ Backend (the app's Maven project on the framework jar):
   dependencies such as `cyrodracs-test-support` resolve) and its boot jar
   must hold `cyrodracs-vX.Y.Z.jar`.
 
+UI tests (only when the third argument names the app's UI-test project;
+photracs' gate passes `photracs_tests_ui`, the demo has none yet):
+
+- Its private switch `.mvn/maven.config` is not tracked.
+- Its `pom.xml` names the same `cyrodracs.groupId` and `cyrodracs.version`
+  as the app's backend `pom.xml`, so backend, web app and UI tests name
+  one framework version.
+- **UI tests release build:** after the backend release build, a copy of
+  its working tree without the switch is compiled in the same scratch
+  repository (`mvn -o test-compile`), so against the testkit installed
+  from the tag under the release coordinates
+  (`com.github.nidwe72.cyrodracs:cyrodracs-testkit:vX.Y.Z`). The browser
+  tests themselves run on the local install (`run.sh`).
+
 With `--keys DIR` a green build writes its key (framework, library and app
 code, version and tag) to `DIR/release-frontend-<app>.key` and
-`DIR/release-backend-<app>.key`; with `--fast` a build whose key is
+`DIR/release-backend-<app>.key` (this one also over the UI tests' code); with `--fast` a build whose key is
 unchanged is skipped (a note). Logs: `frontend-release.log`,
-`backend-release.log` in the log folder. That JitPack really builds the
+`backend-release.log`, `ui-tests-release.log` in the log folder. That JitPack really builds the
 reactor and names the artifacts this way is only seen after the first push
 of a reactor tag; the check imitates it.
 
@@ -501,7 +516,11 @@ failed (build, start, database check).
    server for the web app on port 8282. The bootstrap database is created
    by the backend in the temporary folder, pointing at the copy;
    `run.sh` checks that before the tests start.
-4. Runs the tests, stops both servers and prints the summary.
+4. Runs `photracs/tools/ensure-framework.sh` (installs the framework with
+   its testkit when the framework changed, writes the private switch
+   `photracs_tests_ui/.mvn/maven.config`), then the tests (`mvn test`, on
+   the testkit installed from `../cyrodracs`), stops both servers and
+   prints the summary.
 
 Every run starts from the same data, and the development database is
 never touched.
@@ -735,9 +754,15 @@ testkit is a module of the framework repo, `cyrodracs/testkit/` (artifact
 app's UI tests use it with test scope). It keeps its own versions, not the
 ones Spring Boot manages for the framework: JUnit 5.12.2, Gson 2.13.1,
 Playwright 1.65.2 (`./mvnw -pl testkit dependency:tree` in `cyrodracs`
-shows them). Until the release 0.3.0 the photo app's UI tests still build
-their own copy, `photracs_tests_ui/testkit`; until then a change goes into
-both.
+shows them). The photo app's UI tests in `photracs_tests_ui` name the
+released testkit in their `pom.xml`
+(`com.github.nidwe72.cyrodracs:cyrodracs-testkit:vX.Y.Z`, the same version
+as `photracs/pom.xml`); their own private switch
+`photracs_tests_ui/.mvn/maven.config`, written by
+`photracs/tools/ensure-framework.sh` (which `run.sh` calls), makes them use
+the testkit installed from `../cyrodracs` instead. A testkit change
+therefore reaches the photo app's UI tests at once locally, and through
+a release on GitHub.
 
 | Class | For |
 |---|---|

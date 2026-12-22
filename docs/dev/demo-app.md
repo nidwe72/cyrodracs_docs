@@ -54,9 +54,9 @@ covers:
     - tools/prepare-build.sh
     - tools/update-lock.sh
 verified:
-  cyrodracs: b7f9b2c
-  cyrodracs_demo: 2657f10
-  cyrodracs_demo_frontend: d680b96
+  cyrodracs: aad7197
+  cyrodracs_demo: 787cc35
+  cyrodracs_demo_frontend: 023a37f
 ---
 
 # The demo app

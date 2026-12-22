@@ -65,7 +65,8 @@ Generated from the `shipped` dates in the specs' front matter.
    D7d; batch 5 (lists, delete guard, dotted paths: 6 classes), D7e:
    photracs holds no framework test of the camera model any more; the UI
    testkit a module of the framework reactor with its own JUnit 5.12.2,
-   D8a)
+   D8a; framework 0.3.0 released with local tags, photracs' UI tests on
+   the released testkit, all apps on 0.3.0, D8b)
 7. Lens model update (added 2026-12-15, after CW51A): the lens domain
    model aligned with the terms of the lens data-gathering project
    (family, line/series, variant, adapter systems, milestone and dating
@@ -168,8 +169,9 @@ forms, parent references, pending children, read-only tables) and D7d
 (batch 5: list filters and sorting, list views on expression providers,
 enum values, delete guard, "+" on lists, pending dotted paths; the test
 move is complete) and D8a (the UI testkit a framework module,
-`cyrodracs/testkit/`, with its own versions and tests); release 0.3.0 and
-the browser tests follow.
+`cyrodracs/testkit/`, with its own versions and tests) and D8b (release
+0.3.0 with local tags; photracs' UI tests on the released testkit, all
+apps on 0.3.0); the demo's browser tests follow.
 - Tags of the app repos (photracs releases), GitHub Actions, a license:
   not decided, to be taken up in later topics.
 - The first push of the framework tag `v0.1.0` (`cyrodracs`, created

@@ -45,7 +45,6 @@ CODE_DIRS = [
     "photracs_frontend/test",
     "photracs_frontend/tools",
     "photracs_frontend/start-frontend.sh",
-    "photracs_tests_ui/testkit/src",  # old copy of the testkit until D8b deletes it
     "photracs_tests_ui/suite/src",
     "photracs_tests_ui/run.sh",
     "cyrodracs_demo/src",  # the demo, the framework's own application (playground phase D1e)
