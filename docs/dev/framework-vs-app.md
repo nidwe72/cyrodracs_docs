@@ -46,7 +46,7 @@ covers:
     - pubspec.yaml
     - tools/prepare-build.sh
 verified:
-  cyrodracs: b7f9b2c
+  cyrodracs: b2e128f
   cyrodracs_frontend: 964b2bf
   photracs: c416079
   photracs_frontend: f7d3bc6
@@ -243,8 +243,11 @@ web app. photracs is built this way; the steps below are what it does.
    `cyrodracs/framework/` makes a plain library jar, `sciens:cyrodracs`;
    a second module, `cyrodracs/test-support/`, makes
    `sciens:cyrodracs-test-support`, helpers for an application's tests
-   (see {doc}`testing`; photracs uses it with test scope). `./mvnw install` at
-   the repo root puts both into the local Maven repository (`~/.m2`). The application's `pom.xml` uses the Spring Boot parent, the
+   (see {doc}`testing`; photracs uses it with test scope); a third,
+   `cyrodracs/testkit/`, makes `sciens:cyrodracs-testkit`, the Playwright
+   helpers for an application's browser tests (with its own JUnit 5.12.2,
+   from release 0.3.0 on). `./mvnw install` at
+   the repo root puts all of them into the local Maven repository (`~/.m2`). The application's `pom.xml` uses the Spring Boot parent, the
    framework dependency and the Spring Boot plugin, which builds the
    runnable jar (for photracs `photracs/target/photracs-*.jar`). The
    committed dependency is a **released framework version**,

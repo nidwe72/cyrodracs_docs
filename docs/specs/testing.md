@@ -75,6 +75,13 @@ photracs_tests_ui/
 - `testkit` later moves to the framework (its own repo or a module of
   `cyrodracs`) and is reused by the demo application's tests;
   `photracs_tests_ui` then depends on it. That is a move, not a rewrite.
+  **Status:** since playground phase D8a the testkit is the module
+  `cyrodracs/testkit/` of the framework reactor (`sciens:cyrodracs-testkit`,
+  released as `com.github.nidwe72.cyrodracs:cyrodracs-testkit`, package
+  unchanged), with its own versions (JUnit 5.12.2 over Spring Boot's 6.0.3,
+  Gson 2.13.1, Playwright 1.65.2) and its own unit tests (no browser), run
+  by the framework gate. `photracs_tests_ui/testkit` is its old copy until
+  release 0.3.0 (D8b), when `photracs_tests_ui` depends on the artifact.
 - Until the framework/application split, the backend and frontend are
   built from `cyrodracs` and `cyrodracs_frontend`; `run.sh` finds them
   through the workspace folder (`..`), not through absolute paths.

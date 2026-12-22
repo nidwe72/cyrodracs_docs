@@ -34,6 +34,7 @@ SITES = [
 CODE_DIRS = [
     "cyrodracs/framework/src",  # the framework module of the reactor (playground D2a)
     "cyrodracs/test-support/src",  # the test support module for apps (playground D2b)
+    "cyrodracs/testkit/src",  # the UI testkit module for apps (playground D8a)
     "cyrodracs/tools",
     "photracs/src",  # the application, its own repo since repo split phase E4
     "photracs/tools",
@@ -44,7 +45,7 @@ CODE_DIRS = [
     "photracs_frontend/test",
     "photracs_frontend/tools",
     "photracs_frontend/start-frontend.sh",
-    "photracs_tests_ui/testkit/src",
+    "photracs_tests_ui/testkit/src",  # old copy of the testkit until D8b deletes it
     "photracs_tests_ui/suite/src",
     "photracs_tests_ui/run.sh",
     "cyrodracs_demo/src",  # the demo, the framework's own application (playground phase D1e)

@@ -177,10 +177,13 @@ def missing_descriptions() -> list[str]:
 # the framework and the application photracs are separate repos).
 SOURCES: dict[str, list[tuple[str, str]]] = {
     "cyrodracs": [("framework/src/main/java", ".java"),  # a Maven reactor since playground D2a
-                  ("test-support/src/main/java", ".java")],  # module test-support since playground D2b
+                  ("test-support/src/main/java", ".java"),  # module test-support since playground D2b
+                  ("testkit/src/main/java", ".java")],  # the UI testkit, a module since playground D8a
     "photracs": [("src/main/java", ".java")],
     "cyrodracs_frontend": [("lib", ".dart")],
-    "photracs_tests_ui": [("testkit/src/main/java", ".java")],
+    # photracs_tests_ui/testkit is no root since D8a: the testkit moved to the
+    # framework (cross-repo, so covers: were re-pointed by hand, review5 S5);
+    # its old copy there is deleted in D8b.
 }
 
 

@@ -361,7 +361,14 @@ parley `review-6-*.md`): list of 17 phases for A–F, 73–101 h,
   checked (also that of D7d's selects) in the guard `PhotoAppDataTest`
   (demo tests 217 → 244, photracs backend tests 241 → 226). photracs now
   holds no framework test of the camera model; `ProducerViewsTest` stays
-  as an app test (to the package `photracs` in D10). The pieces below are still open; they follow in the
+  as an app test (to the package `photracs` in D10). D8a (2026-12-22)
+  made the UI testkit a module of the framework reactor: `cyrodracs/testkit/`
+  (`sciens:cyrodracs-testkit`, package `cyrodracs.testkit` unchanged, its
+  own versions JUnit 5.12.2, Gson 2.13.1, Playwright 1.65.2 over the Boot
+  parent's) with its first own tests (14: test IDs, known gaps, run
+  settings, GraphQL and `ScreenConfig` against a local HTTP server), run by
+  the framework gate; comments no longer name photo-app screens;
+  `photracs_tests_ui` keeps its copy until release 0.3.0 (D8b). The pieces below are still open; they follow in the
   later stages of the chain. The playground is a small domain-free application of
   the framework's own, in the framework repo, so the framework can test
   itself without photracs. Its pieces:
@@ -389,7 +396,8 @@ parley `review-6-*.md`): list of 17 phases for A–F, 73–101 h,
     `FlutterUi`, `EntityList`, `EntityForm`, `GraphQl`, …) is
     framework-generic but has no consumer in the framework repo until the
     playground has UI tests; decide then whether it moves to the framework
-    or goes with the UI suite to photracs (S7b).
+    or goes with the UI suite to photracs (S7b). Decided in the playground
+    topic (QU = A): to the framework, module `cyrodracs/testkit/` since D8a.
   - *Playground database built by a script* (old Q3): the playground's
     test database is created on each run from the framework's V scripts
     plus the playground's own scripts and configuration, instead of a

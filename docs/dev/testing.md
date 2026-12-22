@@ -10,6 +10,8 @@ covers:
     - tools/app-release-check.sh
     - test-support/pom.xml
     - test-support/src/main/java/sciens/cyrodracs/testsupport
+    - testkit/pom.xml
+    - testkit/src/main/java/cyrodracs/testkit
   cyrodracs_frontend:
     - lib/widgets/test_id.dart
     - lib/backend_url.dart
@@ -22,7 +24,6 @@ covers:
   photracs_tests_ui:
     - run.sh
     - snapshot/test-config.sql
-    - testkit/src/main/java/cyrodracs/testkit
     - suite/src/test/java/photracs/tests/ui
   photracs:
     - pom.xml
@@ -50,7 +51,7 @@ covers:
     - test/smoke_test.dart
     - tools/prepare-build.sh
 verified:
-  cyrodracs: b7f9b2c
+  cyrodracs: b2e128f
   cyrodracs_frontend: 964b2bf
   photracs_tests_ui: 1c8c37f
   photracs: c416079
@@ -66,7 +67,7 @@ tested through the browser.
 
 | Layer | Where | Run | Tests |
 |---|---|---|---|
-| Backend, framework | `cyrodracs/framework/src/test`, `cyrodracs/test-support/src/test` | `cd cyrodracs && ./mvnw test` | unit tests of the framework: no Spring context, no database, nothing outside the module folder `cyrodracs/framework/`; the test support module's own tests (workspace rule, test database session) |
+| Backend, framework | `cyrodracs/framework/src/test`, `cyrodracs/test-support/src/test`, `cyrodracs/testkit/src/test` | `cd cyrodracs && ./mvnw test` | unit tests of the framework: no Spring context, no database, nothing outside the module folder `cyrodracs/framework/`; the test support module's own tests (workspace rule, test database session); the UI testkit's own tests (test IDs, known gaps, run settings, GraphQL and the screen configuration against a small local HTTP server; no browser) |
 | Backend, with the application | `photracs/src/test`, `cyrodracs_demo/src/test` | `photracs/tools/ensure-framework.sh`, then `cd photracs && ./mvnw test`; the demo: `cyrodracs_demo/tools/ensure-framework.sh`, then `cd cyrodracs_demo && ./mvnw test` | configuration, schema, queries and mutations, expressions, migrations: in photracs against a copy of the UI-test snapshot (Spring tests of the framework and the photo app's own tests), in the demo against a database built from its dump (the framework tests that need only an application, see {doc}`demo-app`) |
 | Frontend | `cyrodracs_frontend/test` (library), `photracs_frontend/test` (web app) | `cd cyrodracs_frontend && flutter test`, the same in `photracs_frontend` | Dart logic and widgets without a backend, e.g. how the configuration response is parsed, how each form field type behaves; the web app has one smoke test (its fallback name without a backend) |
 | UI | `photracs_tests_ui` | `photracs_tests_ui/run.sh` | the core functions of the photo app, clicked through in a real browser |
@@ -351,7 +352,7 @@ Backend (the app's Maven project on the framework jar):
   the tag (a note).
 - **Framework ahead of the tag:** `src/main`, `pom.xml`, `jitpack.yml` and,
   for every module at the tag or in the working tree, `<module>/src/main`
-  and `<module>/pom.xml` (so `framework/` and `test-support/`) equal the
+  and `<module>/pom.xml` (so `framework/`, `test-support/` and `testkit/`) equal the
   tag, new untracked files included. Else a note naming the first changed
   files, with `--strict` a failure.
 - **Backend release build:** in a scratch Maven repository in the log
@@ -728,7 +729,15 @@ class CameraListTest {
 ```
 
 The classes in `testkit` (package `cyrodracs.testkit`) know nothing about
-the photo app; they work for any application built on cyrodracs:
+the photo app; they work for any application built on cyrodracs. The
+testkit is a module of the framework repo, `cyrodracs/testkit/` (artifact
+`cyrodracs-testkit`, released with the framework in the same version; an
+app's UI tests use it with test scope). It keeps its own versions, not the
+ones Spring Boot manages for the framework: JUnit 5.12.2, Gson 2.13.1,
+Playwright 1.65.2 (`./mvnw -pl testkit dependency:tree` in `cyrodracs`
+shows them). Until the release 0.3.0 the photo app's UI tests still build
+their own copy, `photracs_tests_ui/testkit`; until then a change goes into
+both.
 
 | Class | For |
 |---|---|

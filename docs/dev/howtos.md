@@ -64,11 +64,11 @@ covers:
     - src/test/java/sciens/cyrodracs/graphql/FrontendOperationsTest.java
     - src/test/java/sciens/cyrodracs/migration/MigrationsAppliedTest.java
 verified:
-  cyrodracs: b7f9b2c
+  cyrodracs: b2e128f
   cyrodracs_frontend: 964b2bf
-  photracs: 2278521
+  photracs: c416079
   photracs_frontend: f7d3bc6
-  cyrodracs_demo: 198b94f
+  cyrodracs_demo: 2657f10
 ---
 
 # How-to guides
@@ -328,7 +328,8 @@ configuration; no database change is needed.
    automatically; it shows **not rendered** if step 3 is missing.
 11. **Walk-through value.** The UI tests' walk-through fills every field of
    a new record by type (`FieldValues.fill` in
-   `photracs_tests_ui/testkit/src/main/java/cyrodracs/testkit/FieldValues.java`);
+   `cyrodracs/testkit/src/main/java/cyrodracs/testkit/FieldValues.java`;
+   until release 0.3.0 the copy in `photracs_tests_ui/testkit` too);
    a type without a case there fails with "no value for element type". Add
    what a user would type, e.g. the current year for `YEAR_PICKER`.
 
@@ -712,7 +713,8 @@ repo at the tag, builds it as `cyrodracs/jitpack.yml` says (Java 17,
 `./mvnw install -DskipTests`), keeps the jars of all modules and serves
 them from then on, under its own coordinates: for a Maven reactor (from
 0.2.0) the group `com.github.nidwe72.cyrodracs` with each module's
-artifactId (`cyrodracs`, `cyrodracs-test-support`), version = the tag
+artifactId (`cyrodracs`, `cyrodracs-test-support`, from 0.3.0
+`cyrodracs-testkit`), version = the tag
 name, `v` included; the single jar up to 0.1.0 was
 `com.github.nidwe72:cyrodracs`. Nothing is uploaded by hand.
 
@@ -741,7 +743,7 @@ API, the patch number for a fix):
 2. Set the version in both framework repos: `<version>X.Y.Z</version>` in
    `cyrodracs/pom.xml` (the reactor parent) and the same version in every
    module's `<parent>` (`cyrodracs/framework/pom.xml`,
-   `cyrodracs/test-support/pom.xml`), `version: X.Y.Z` in
+   `cyrodracs/test-support/pom.xml`, `cyrodracs/testkit/pom.xml`), `version: X.Y.Z` in
    `cyrodracs_frontend/pubspec.yaml`. Commit each.
 3. Tag both commits locally:
    `git tag -a vX.Y.Z -m "cyrodracs X.Y.Z"` in `cyrodracs` and
