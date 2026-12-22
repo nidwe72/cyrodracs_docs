@@ -52,7 +52,7 @@ covers:
     - test/smoke_test.dart
     - tools/prepare-build.sh
 verified:
-  cyrodracs: aad7197
+  cyrodracs: 4d458c4
   cyrodracs_frontend: a6e9412
   photracs_tests_ui: f2fb3a3
   photracs: fc5a536
@@ -378,7 +378,8 @@ photracs' gate passes `photracs_tests_ui`, the demo has none yet):
   one framework version.
 - **UI tests release build:** after the backend release build, a copy of
   its working tree without the switch is compiled in the same scratch
-  repository (`mvn -o test-compile`), so against the testkit installed
+  repository (`test-compile`, offline, with the framework's Maven wrapper,
+  as the UI tests have none), so against the testkit installed
   from the tag under the release coordinates
   (`com.github.nidwe72.cyrodracs:cyrodracs-testkit:vX.Y.Z`). The browser
   tests themselves run on the local install (`run.sh`).
