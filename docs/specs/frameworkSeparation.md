@@ -308,7 +308,15 @@ parley `review-6-*.md`): list of 17 phases for A–F, 73–101 h,
   demo (demo tests 33 → 60); photracs keeps app-side guards of eight of
   them in the package `photracs.guards` and its switch-on check with its
   own counts in `PhotracsApplicationTests` (photracs backend tests 387 →
-  376). The pieces below are still open; they follow in the
+  376). D6c (2026-12-22) added the new tests of model v5 6.1 to the demo
+  (demo tests 60 → 77): `UniqueConstraintSaveTest` (the four unique
+  constraints; two pending events of one series with the same year are
+  refused by the save check too, so gap 16 does not occur),
+  `DateRoundTripTest` (form, list and filter), `NewRecordDefaultsTest`
+  (pins gap 11), `ConfigIssueCodesTest` (four of the five untested codes;
+  `MISSING_TYPE` is unreachable and its row stops the reload: framework
+  bug FB11, pinned), `partOfNoCycle` in `SliceConfigurationTests` and the
+  seed format in `SeedTests`. The pieces below are still open; they follow in the
   later stages of the chain. The playground is a small domain-free application of
   the framework's own, in the framework repo, so the framework can test
   itself without photracs. Its pieces:

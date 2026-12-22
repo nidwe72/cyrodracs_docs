@@ -17,6 +17,10 @@ covers:
     - src/test/java/sciens/cyrodracs/EnableCyrodracsTest.java
     - src/test/java/sciens/cyrodracs/migration/MigrationsAppliedTest.java
     - src/test/java/sciens/cyrodracs/migration/SchemaDriftTest.java
+    - src/test/java/sciens/cyrodracs/appconfig/UniqueConstraintSaveTest.java
+    - src/test/java/sciens/cyrodracs/appconfig/DateRoundTripTest.java
+    - src/test/java/sciens/cyrodracs/appconfig/NewRecordDefaultsTest.java
+    - src/test/java/sciens/cyrodracs/appconfig/ConfigIssueCodesTest.java
   cyrodracs_demo_frontend:
     - pubspec.yaml
     - lib/main.dart
@@ -24,7 +28,7 @@ covers:
     - tools/update-lock.sh
 verified:
   cyrodracs: b7f9b2c
-  cyrodracs_demo: 198b94f
+  cyrodracs_demo: 48b5079
   cyrodracs_demo_frontend: d680b96
 ---
 
@@ -154,6 +158,25 @@ keeps an app-side guard of (in `photracs.guards`):
 | `SeederTypesMatchSnapshotTest` | the type seeder adds no type to a fresh build of the dump | the same for its snapshot |
 | `StoredExpressionsCompileTest` | every expression of the demo and the test-only configuration compiles; an unknown getter does not; only the two intended config issues | its configuration compiles, only its known warning |
 | `TestDatabaseSessionTest` | the run works on a fresh build of the dump with the test-only configuration; the dump holds no test rows | its snapshot copy |
+
+Tests written for the demo (no photracs counterpart), on its model and
+forms:
+
+| Test | What it checks |
+|---|---|
+| `UniqueConstraintSaveTest` | the save refuses a duplicate for each of the four unique constraints (event: series and year; event series: organiser and name; registration: event and attendee; contact tag: contact and tag) with the message "Duplicate: an entry with the same … already exists", also for an edit; a record saved with its own values is no duplicate; two **pending** events of one new series with the same year are refused too (the rows are inserted one after the other in the save's transaction, so the check of the second sees the first) and nothing of that save is stored |
+| `DateRoundTripTest` | a date, a time and a date-time saved through the form come back in the form, show in the lists and are found by list filters (equal, ranges) as ISO text; the column filter types `DATE` and `DATETIME` |
+| `NewRecordDefaultsTest` | pins the web app's new-record gap: a new contact sent with its untouched checkbox (`active` false) is saved inactive and lands in "Needs attention"; a field not sent keeps the entity's default |
+| `ConfigIssueCodesTest` | the config issue codes no other test names: a broken row each for `ORPHAN_ROW`, `WRONG_PARENT_TYPE`, `SEVERAL_ROOTS`, `INCOMPLETE_VALIDITY_RULE` is reported and the configuration still loads; `MISSING_TYPE` cannot be reached, a row whose type id names no type stops the reload (pins framework bug FB11) |
+
+The demo's own tests check its rules and its seed the same way:
+`SliceConfigurationTests` has `partOfNoCycle` refuse a circle (A → B → A
+and over three steps, in the check and in the save), and `SeedTests`
+reads every converted date column of the built database (found through
+the entities' `@Convert`) and requires the converter's ISO text, a
+date-time always with `T`. A test that pins a known bug says so in its
+name or comment ("pins gap 11", "pins FB11"), so it explains itself when
+the bug is fixed.
 
 Where no form of the demo fits a test case, the test uses a form of the
 **test-only configuration** `src/test/resources/test-config.sql`:

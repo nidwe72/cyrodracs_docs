@@ -55,7 +55,10 @@ Generated from the `shipped` dates in the specs' front matter.
    and drops its own framework steps, D5; the demo's test setup and the
    four app-only framework tests moved from photracs into the demo, D6a;
    the nine split test classes: framework halves in the demo, app-side
-   guards in photracs, D6b)
+   guards in photracs, D6b; new tests in the demo: the four unique
+   constraints, pending duplicates, the date round trip, new-record
+   defaults, the config issue codes, no partOf circle, the seed format,
+   D6c)
 7. Lens model update (added 2026-12-15, after CW51A): the lens domain
    model aligned with the terms of the lens data-gathering project
    (family, line/series, variant, adapter systems, milestone and dating
@@ -147,7 +150,8 @@ in the Developer Guide, `dev/framework-vs-app.md`.
   with D6a (the demo's test-only configuration and test boot class, the
   four app-only framework tests moved from photracs into the demo) and
   D6b (the nine split classes: framework halves in the demo, photracs'
-  guards in `photracs.guards`); the rest of the test move, testkit 0.3.0 and the browser tests follow.
+  guards in `photracs.guards`) and D6c (new tests in the demo; framework
+  bug FB11 found and pinned); the rest of the test move, testkit 0.3.0 and the browser tests follow.
 - Tags of the app repos (photracs releases), GitHub Actions, a license:
   not decided, to be taken up in later topics.
 - The first push of the framework tag `v0.1.0` (`cyrodracs`, created
