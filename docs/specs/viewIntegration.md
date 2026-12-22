@@ -295,7 +295,10 @@ Planned 2026-12-13 (`lenses.md` L12, D6). **Done for list views
 `ViewNodeFields` → `_ViewDef.allowAdd`, "+" only if `dataFormRef != null
 && allowAdd` (`app_view.dart`), admin editor checkbox "Allow add"
 (`configEditor.allowAdd`). Tests: `ViewNodeAllowAddTest`, UI
-`NavigationTest.noAddOnNikon`. `allowAdd` on GRIDs (V5.1) is done:
+`NavigationTest.noAddOnNikon`. Since playground phase D7e
+`ViewNodeAllowAddTest` runs in the demo app (its filtered lists hide "+",
+the main lists keep it); photracs' guard `PhotoAppDataTest` keeps the
+check of the camera views. `allowAdd` on GRIDs (V5.1) is done:
 built by `gridElement.md` G9 (phase G9c1, type `GridAllowAdd`).
 
 **Problem.** Every `ENTITY_LIST` with a `dataFormRef` shows "+"

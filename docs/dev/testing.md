@@ -33,9 +33,12 @@ covers:
     - src/test/java/sciens/cyrodracs/CyrodracsTestApplication.java
     - src/test/java/photracs/PhotracsApplicationTests.java
     - src/test/java/photracs/guards/FrontendOperationsTest.java
+    - src/test/java/photracs/guards/PhotoAppDataTest.java
+    - src/test/java/photracs/model/LensDataTest.java
     - tools/ensure-framework.sh
     - tools/gate.sh
   cyrodracs_demo:
+    - src/test/java/sciens/cyrodracs/appconfig/DeleteGuardTest.java
     - src/test/java/sciens/cyrodracs/graphql/SchemaFrameworkOnlyTest.java
     - src/test/java/sciens/enablecheck/EnableCyrodracsAloneTest.java
     - src/test/java/sciens/cyrodracs/EnableCyrodracsTest.java
@@ -50,9 +53,9 @@ verified:
   cyrodracs: b7f9b2c
   cyrodracs_frontend: 964b2bf
   photracs_tests_ui: 1c8c37f
-  photracs: 518a91f
+  photracs: c416079
   photracs_frontend: f7d3bc6
-  cyrodracs_demo: 5f95d39
+  cyrodracs_demo: 2657f10
 ---
 
 # Testing
@@ -105,9 +108,10 @@ cd ../photracs && tools/ensure-framework.sh && ./mvnw verify   # photo app on th
 `./mvnw test` in `cyrodracs` runs only the framework's unit tests; they
 need neither the photo app nor the snapshot. The Spring tests of the
 framework (configuration, queries, mutations, expressions, migrations) run
-in an application: in the demo `cyrodracs_demo` where they need only an
-application, in `photracs` where they still use the photo app's entities
-and data. Nothing gets lost
+in an application: since playground phase D7e all of them in the demo
+`cyrodracs_demo`, on the demo's model and data; `photracs` runs its own
+app tests and the app-side guards of what only the photo app has
+(`photracs.guards`). Nothing gets lost
 on the way: the full gate (below) always runs both projects (the
 framework's through the small framework gate it starts first) and also
 runs the frontend, importer, UI and docs checks, so every change is tested
@@ -116,8 +120,10 @@ against all of them.
 During the work, `photracs/tools/ensure-framework.sh && (cd photracs &&
 ./mvnw test)` is enough for the Spring tests: the install is skipped when
 the framework did not change. A single test class:
-`./mvnw test -Dtest=DeleteGuardTest` in `photracs` (framework
-unit test: `./mvnw test -Dtest=FrameworkBoundaryTest` at the root).
+`./mvnw test -Dtest=LensDataTest` in `photracs` (a framework Spring test:
+`./mvnw test -Dtest=DeleteGuardTest` in `cyrodracs_demo`; a framework
+unit test: `./mvnw test -Dtest=FrameworkBoundaryTest` at the root of
+`cyrodracs`).
 
 ## The gate
 
@@ -857,7 +863,8 @@ Two boot classes start the Spring tests: a `@SpringBootTest` finds the
 `photracs` and `photracs.model` start the application's
 `PhotracsApplication` (`PhotracsApplicationTests` checks that context;
 the guards in `photracs.guards` use it too);
-the framework tests below `sciens.cyrodracs` start the test-only
+the one test left below `sciens.cyrodracs`, the app test
+`ProducerViewsTest`, starts the test-only
 `CyrodracsTestApplication` (`photracs/src/test/java/sciens/cyrodracs/`), which like
 an application switches the framework on with `@EnableCyrodracs` and gets
 the model package from the setting. Both contexts use the same temporary
@@ -868,9 +875,9 @@ run there: `AppInfoQueryTest`, `ExpressionImportsQueryTest`,
 `SchemaFrameworkOnlyTest`, `EnableCyrodracsTest` (the framework package
 registered twice gives single beans), the framework halves of the split
 tests above and `EnableCyrodracsAloneTest` (a boot class outside both
-packages, a third context). The framework tests that photracs runs on the
-camera model move to the demo batch by batch, rewritten on the demo's
-forms; already there: `CompileCheckServiceTest`,
+packages, a third context). The framework tests that photracs ran on the
+camera model moved to the demo in five batches, rewritten on the demo's
+forms: `CompileCheckServiceTest`,
 `ConfigEditorBackendTest`, `ConfigSafetyNetTest`,
 `EntityTypeNameCheckTest` and `GuideFindingsTest` (batch 1),
 `FormValuesEndToEndTest`, `EditabilityTest`, `ValidityRuleTest`,
@@ -879,7 +886,13 @@ forms; already there: `CompileCheckServiceTest`,
 `GridDataEndToEndTest`, `GridRowFormTest`, `ParentReferenceTest`,
 `PendingChildrenSaveTest` and `ReadOnlyGridTest` (batch 3),
 `FilteredEntitySelectEndToEndTest`, `LockedSelectEvaluationTest`,
-`SearchableSelectTest` and `PickerCandidatesEndToEndTest` (batch 4). See {doc}`demo-app`,
+`SearchableSelectTest` and `PickerCandidatesEndToEndTest` (batch 4),
+`ListFilterAndSortTest`, `ListViewExpressionFilterTest`,
+`EnumValuesServiceTest`, `DeleteGuardTest`, `ViewNodeAllowAddTest` and
+`PendingDotPathResolverServiceTest` (batch 5). The photo app's own data
+those tests used to check (producer labels, mount and camera counts, the
+filtered producer views, referrers, market segments, mount inventors)
+stays checked in photracs by the guard `PhotoAppDataTest`. See {doc}`demo-app`,
 "Framework tests in the demo".
 `SchemaSnapshotTest` (framework unit test) writes the GraphQL schema for
 the API reference; `SchemaFrameworkOnlyTest` (in `cyrodracs_demo/src/test`)

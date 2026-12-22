@@ -348,7 +348,20 @@ parley `review-6-*.md`): list of 17 phases for A–F, 73–101 h,
   locked, `SearchableSelectTest` on `tSearch`, `PickerCandidatesEndToEndTest`
   on `contactForm.staff` and `contactForm.registrations` (36 tests; no
   test-config rows added); photracs deleted its copies (demo tests 181 →
-  217, photracs backend tests 272 → 241). The pieces below are still open; they follow in the
+  217, photracs backend tests 272 → 241). D7e (2026-12-22) moved batch 5
+  (lists, delete guard, dotted paths): `ListFilterAndSortTest` on the
+  demo's lists and filter examples (every operator, both groups, the
+  renderers' shown-text sort fields), `ListViewExpressionFilterTest` on
+  `tExpressionProviderList`, `EnumValuesServiceTest` on the `type` column
+  of `employments`, `DeleteGuardTest` (contacts, countries,
+  `contactForm.addresses` / `phones`), `ViewNodeAllowAddTest` on the
+  filtered lists, `PendingDotPathResolverServiceTest` on the rows of
+  `contactForm.staff` and `REGISTRATION` (27 tests; no test-config rows
+  added); photracs deleted its copies and keeps the photo app's data they
+  checked (also that of D7d's selects) in the guard `PhotoAppDataTest`
+  (demo tests 217 → 244, photracs backend tests 241 → 226). photracs now
+  holds no framework test of the camera model; `ProducerViewsTest` stays
+  as an app test (to the package `photracs` in D10). The pieces below are still open; they follow in the
   later stages of the chain. The playground is a small domain-free application of
   the framework's own, in the framework repo, so the framework can test
   itself without photracs. Its pieces:

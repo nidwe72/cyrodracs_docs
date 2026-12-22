@@ -42,6 +42,12 @@ covers:
     - src/test/java/sciens/cyrodracs/appconfig/LockedSelectEvaluationTest.java
     - src/test/java/sciens/cyrodracs/appconfig/SearchableSelectTest.java
     - src/test/java/sciens/cyrodracs/appconfig/PickerCandidatesEndToEndTest.java
+    - src/test/java/sciens/cyrodracs/appconfig/ListFilterAndSortTest.java
+    - src/test/java/sciens/cyrodracs/appconfig/ListViewExpressionFilterTest.java
+    - src/test/java/sciens/cyrodracs/appconfig/EnumValuesServiceTest.java
+    - src/test/java/sciens/cyrodracs/appconfig/DeleteGuardTest.java
+    - src/test/java/sciens/cyrodracs/appconfig/ViewNodeAllowAddTest.java
+    - src/test/java/sciens/cyrodracs/appconfig/PendingDotPathResolverServiceTest.java
   cyrodracs_demo_frontend:
     - pubspec.yaml
     - lib/main.dart
@@ -49,7 +55,7 @@ covers:
     - tools/update-lock.sh
 verified:
   cyrodracs: b7f9b2c
-  cyrodracs_demo: 5f95d39
+  cyrodracs_demo: 2657f10
   cyrodracs_demo_frontend: d680b96
 ---
 
@@ -190,12 +196,16 @@ forms:
 | `NewRecordDefaultsTest` | pins the web app's new-record gap: a new contact sent with its untouched checkbox (`active` false) is saved inactive and lands in "Needs attention"; a field not sent keeps the entity's default |
 | `ConfigIssueCodesTest` | the config issue codes no other test names: a broken row each for `ORPHAN_ROW`, `WRONG_PARENT_TYPE`, `SEVERAL_ROOTS`, `INCOMPLETE_VALIDITY_RULE` is reported and the configuration still loads; `MISSING_TYPE` cannot be reached, a row whose type id names no type stops the reload (pins framework bug FB11) |
 
-The framework's Spring tests that photracs ran on the camera model move to
-the demo in five batches (playground phases D7a–D7e), each rewritten on
-the demo's forms; photracs deletes its copy once the demo's is green.
-Moved so far (batch 1, config and editor; batch 2, form values and
-rules; batch 3, grids and parent references; batch 4, selects and
-pickers):
+The framework's Spring tests that photracs ran on the camera model moved
+to the demo in five batches (playground phases D7a–D7e), each rewritten on
+the demo's forms; photracs deleted its copy once the demo's was green
+(batch 1, config and editor; batch 2, form values and rules; batch 3,
+grids and parent references; batch 4, selects and pickers; batch 5,
+lists, delete guard, dotted paths). What those tests also checked of the
+photo app's own data (the producer labels, the 130 lens mounts, the
+camera counts, the filtered producer views, the referrers of a producer
+and a mapping, the market segments, the mount inventors) photracs keeps
+in its guard `photracs.guards.PhotoAppDataTest`.
 
 | Test | On the demo |
 |---|---|
@@ -220,6 +230,12 @@ pickers):
 | `LockedSelectEvaluationTest` | `employmentForm` as opened from `contactForm.staff`, the employer locked: shown as text with no option list (stored, missing, empty), the open `employee` select still gets its options and the locked employer still filters `workplace`; without the lock the employer gets its options |
 | `SearchableSelectTest` | on `tSearch`: `tAnyCountry` over the 249 countries is searched by typing (any case, trimmed, `%` and `_` literal, at most 50 a page, also over GraphQL), `tAnyTag` keeps its plain list of 6; `tCountryBare`, whose renderer has no search fields, is hinted until it gets one; the unsaved employer filters `employmentForm.workplace` |
 | `PickerCandidatesEndToEndTest` | the column pickers of `contactForm.staff` (9 Donau Software): `employee` and `workplace` offer only the values of the table's rows, narrowed by the other columns' filters but not by their own, found by name or by the e-mail the label does not show; `employee.nationality` (`RestrictByVisibleRows` false) offers all 249 countries; `contactForm.registrations`' `event.series.organiser` walks two relations; for an unsaved organisation the pickers are empty unless pending rows name values (also through the dotted column); a string column or an unknown key is refused |
+| `ListFilterAndSortTest` | `%` and `_` in a text filter are plain text (only person 40 "a_b, Alex" has a `_`); the filter examples use every filter operator, `AND_GROUP` and `OR_GROUP` (`newsletter` 16, `attention` 9, `atEmails`, `oldOrganisations`, `germanSpeaking` with `IN`, `former`, `partTime`, `withFee`, `large`, `euCountries`), user filters `>=` and `<=` on `workloadPercent`; `employments.employer` and `registrations.event` (a renderer without sort fields, over two relations) sort by the text they show; the shown-text sort fields of a renderer with two sort keys (`eventCaption`), without any (`addressCaption`, sections and the inverted section skipped) and over two relations (`eventWithOrganiser`) |
+| `ListViewExpressionFilterTest` | the test list `tExpressionProviderList` on `addressesOfEmployer` (only an expression filter) shows all 45 addresses; expression conditions are left out of a list view's filter, an emptied group disappears |
+| `EnumValuesServiceTest` | the ENUM column `type` of `employments`: all four employment types without a filter, only those of the filtered employer's rows (Donau: EMPLOYEE; Nordlicht: EMPLOYEE, FREELANCER; the chess federation: all four), pending values added in declaration order, an unknown pending value dropped |
+| `DeleteGuardTest` | deleting the Alpine Hiking Association (4) from `contacts` is refused naming six referrer kinds, its member among them (the same type); Austria (14) from `countries` names three kinds with the "…" form; the workplace address 17 is refused in the grid `contactForm.addresses`; a new organisation with a pending phone is refused until the phone is deleted in `contactForm.phones`, then deleted |
+| `ViewNodeAllowAddTest` | the filtered lists (`persons`, `organisations`, the filter examples, `euCountries`) hide "+" by a `ViewNodeAllowAdd` row, the main lists have no row and keep it |
+| `PendingDotPathResolverServiceTest` | pending rows of `contactForm.staff` (`EMPLOYMENT`): the direct column `employee`, the related column `employee.nationality` ("Austria (AT)"), two rows in one call, no id, a row without the first segment, no renderer, the table scope; `REGISTRATION`'s `event.series.organiser` over two relations |
 
 All of them build their rows at runtime and delete them afterwards; the
 tests that save records go through `DataFormSaveService` and delete new

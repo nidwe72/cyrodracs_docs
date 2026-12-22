@@ -62,7 +62,8 @@ Generated from the `shipped` dates in the specs' front matter.
    moved to the demo's forms (config, editor: 5 classes), D7a; batch 2
    (form values, rules: 6 classes), D7b; batch 3 (grids, parent
    references: 6 classes), D7c; batch 4 (selects, pickers: 4 classes),
-   D7d)
+   D7d; batch 5 (lists, delete guard, dotted paths: 6 classes), D7e:
+   photracs holds no framework test of the camera model any more)
 7. Lens model update (added 2026-12-15, after CW51A): the lens domain
    model aligned with the terms of the lens data-gathering project
    (family, line/series, variant, adapter systems, milestone and dating
@@ -161,7 +162,10 @@ in the Developer Guide, `dev/framework-vs-app.md`.
 form values, editability, validity rules, visibility evaluation, year
 picker, enum options) and D7c (batch 3: grid surface, grid data, row
 forms, parent references, pending children, read-only tables) and D7d
-(batch 4: filtered, locked and searchable selects, column pickers); the rest of the test move, testkit 0.3.0 and the browser tests follow.
+(batch 4: filtered, locked and searchable selects, column pickers) and D7e
+(batch 5: list filters and sorting, list views on expression providers,
+enum values, delete guard, "+" on lists, pending dotted paths; the test
+move is complete); testkit 0.3.0 and the browser tests follow.
 - Tags of the app repos (photracs releases), GitHub Actions, a license:
   not decided, to be taken up in later topics.
 - The first push of the framework tag `v0.1.0` (`cyrodracs`, created
@@ -467,7 +471,10 @@ SDL). Frontend: the list shows the message in a dialog
 (`list.deleteError`) and keeps the list (before, the whole view was
 replaced by "Delete failed"); the GRID already showed it
 (`grid.deleteError`). Tests: `DeleteGuardTest` (4; all red without the
-guard), UI `DeleteRefusedTest` (2).
+guard), UI `DeleteRefusedTest` (2). Since playground phase D7e
+`DeleteGuardTest` runs in the demo app (a contact with six referrer kinds,
+its own type among them; Austria with the "…" form; a workplace address
+in a grid; a new organisation and its phone deleted on both paths).
 
 ### Small open items (no new spec needed)
 
@@ -756,7 +763,9 @@ search; the frontend sends `likeContains(text)` (`like_pattern.dart`).
 pending grid rows compare related columns by display text. CF2.4 corrected,
 `entityProviderRef` removed from `ColumnFilterMeta` (Java, SDL generated,
 Dart model, both queries) and CF3.1. Tests: `ListFilterAndSortTest`,
-`test/models/like_pattern_test.dart`.
+`test/models/like_pattern_test.dart`. Since playground phase D7e
+`ListFilterAndSortTest` and `ListViewExpressionFilterTest` run in the
+demo app (its lists and filter examples).
 
 #### Phase B6: Navigation and state
 
