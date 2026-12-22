@@ -105,6 +105,20 @@ photracs_tests_ui/
   contact); it finds a new record through a `<reference>.<key>` column
   even when that column is a reference itself (registrations); its lock
   check ignores a configured `Editable` false (`contactForm.created`).
+  Phase D9b (2026-12-22) added `FormWidgetsTest`, the "UI" items of the
+  playground's coverage list: CHECKBOX, TOGGLE, SLIDER, RATING,
+  DATE_PICKER (date_picker_plus calendar), TIME_PICKER and
+  DATE_TIME_PICKER (Material dialogs, the time typed in their text mode),
+  locked and dotted values, a refused save (`endTimeAfterStart`), the
+  new-form defaults (pins gap 11), and a static page in `AppLoadsTest`.
+  More testkit gaps: `Field` has no methods for these widgets (the demo's
+  `Widgets` helper drives them through the semantics tree; a RATING's
+  filled stars are not in it, so the saved value is checked); a picker's
+  text is in its input only while focused (T4.3); `EntityForm.save` and
+  `FlutterUi.scrollIntoWindow` wheel over the middle of the form, where a
+  table takes the wheel, and want the Submit button 60 px above the lower
+  edge, which a button at the end of a long form never reaches (15 s
+  per save on `contactForm`).
 - Until the framework/application split, the backend and frontend are
   built from `cyrodracs` and `cyrodracs_frontend`; `run.sh` finds them
   through the workspace folder (`..`), not through absolute paths.

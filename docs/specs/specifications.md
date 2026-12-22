@@ -173,7 +173,9 @@ move is complete) and D8a (the UI testkit a framework module,
 0.3.0 with local tags; photracs' UI tests on the released testkit, all
 apps on 0.3.0) and D9a (the demo's browser tests `cyrodracs_demo/ui-tests`
 on the released testkit: app loads and the walk-through, run by the small
-framework gate `full`); the UI items of the coverage list follow (D9b).
+framework gate `full`) and D9b (the UI items of the coverage list: check
+boxes, toggle, slider, rating, the date, time and date-time pickers, a
+static page; the menu depth is gap 19 of the demo's limits page).
 - Tags of the app repos (photracs releases), GitHub Actions, a license:
   not decided, to be taken up in later topics.
 - The first push of the framework tag `v0.1.0` (`cyrodracs`, created

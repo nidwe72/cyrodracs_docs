@@ -15,7 +15,9 @@ covers:
     - ui-tests/pom.xml
     - ui-tests/run.sh
     - ui-tests/src/test/java/demo/tests/ui/AppLoadsTest.java
+    - ui-tests/src/test/java/demo/tests/ui/FormWidgetsTest.java
     - ui-tests/src/test/java/demo/tests/ui/WalkThroughTest.java
+    - ui-tests/src/test/java/demo/tests/ui/Widgets.java
     - src/test/java/sciens/cyrodracs/CyrodracsTestApplication.java
     - src/main/java/demo/model/Event.java
     - src/test/java/sciens/cyrodracs/EnableCyrodracsTest.java
@@ -59,7 +61,7 @@ covers:
     - tools/update-lock.sh
 verified:
   cyrodracs: 467241c
-  cyrodracs_demo: 01a8665
+  cyrodracs_demo: 0ccd19d
   cyrodracs_demo_frontend: 023a37f
 ---
 
@@ -330,8 +332,13 @@ backend on **8191** and the web app on **8292** (the dev app keeps 8091 /
 everything. Logs and the screenshot and trace of a failed test are in
 `ui-tests/artifacts/<run>/`.
 
-The tests so far: `AppLoadsTest` (every menu node, the app's name in the
-title, the seed in the contact list) and `WalkThroughTest`, the
+The tests: `AppLoadsTest` (every menu node, the app's name in the
+title, the seed in the contact list, the text of a static page),
+`FormWidgetsTest` (the form widgets only a browser shows: CHECKBOX and
+TOGGLE, SLIDER, RATING, DATE_PICKER, TIME_PICKER and DATE_TIME_PICKER,
+also locked; each changed on a record of the seed, saved, and checked in
+what the backend stored; a time before the start is refused; a new form
+starts unticked and the slider at 0, gap 11) and `WalkThroughTest`, the
 configuration-driven walk-through of {doc}`testing` ("The walk-through")
 on the demo's lists, forms and tables. What the walker of framework 0.3.0
 cannot do yet is left out or pinned there, with the reason: the library
@@ -341,7 +348,12 @@ behind the visibility rule by kind, and the walker fills no such field);
 a new registration is not searched for again (the walker filters the
 column `event.organiser` as if it were text); `contactForm.created` is
 locked on purpose (`Editable` false), which the walker's lock check
-reports as a known gap.
+reports as a known gap. The testkit's `Field` has no methods for check
+boxes, slider, rating and the picker dialogs yet: the demo's helper
+`Widgets` drives them (candidates for the testkit), and saves long forms
+itself, because `EntityForm.save` wheels over a table there and needs
+15 s to reach the Submit button. The menu depth is a library gap, not a
+test gap: the limits page names it as gap 19.
 
 ## In the gate
 
