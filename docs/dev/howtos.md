@@ -21,6 +21,9 @@ covers:
     - framework/src/main/java/sciens/cyrodracs/appconfig/service/ConfigIntegrityChecker.java
     - framework/src/main/java/sciens/cyrodracs/appconfig/value/ValueConverter.java
     - framework/src/main/java/sciens/cyrodracs/appconfig/value/YearMonthConverter.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/value/LocalDateConverter.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/value/LocalTimeConverter.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/value/LocalDateTimeConverter.java
     - framework/src/main/java/sciens/cyrodracs/appconfig/DataFormElement.java
     - framework/src/main/java/sciens/cyrodracs/graphql/GraphQLSchemaConfig.java
     - framework/src/main/java/sciens/cyrodracs/graphql/JavaSchemaGenerator.java
@@ -58,7 +61,7 @@ covers:
     - tools/prepare-build.sh
     - tools/update-lock.sh
 verified:
-  cyrodracs: f8ed21d
+  cyrodracs: 5005b3c
   cyrodracs_frontend: 18c5cff
   photracs: 362ffac
   photracs_frontend: 8223f4a
@@ -152,6 +155,17 @@ What the framework relies on:
 - **`YearMonth` fields** need `@Convert(converter = YearMonthConverter.class)`
   (the framework's converter {cls}`YearMonthConverter` in
   `sciens.cyrodracs.appconfig.value` stores the month as `"yyyy-MM"` text).
+- **Dates and clock times** (`LocalDate`, `LocalTime`, `LocalDateTime`)
+  are stored as ISO text through the converters of the same package, each
+  named in an explicit `@Convert`: {cls}`LocalDateConverter` writes
+  `1990-04-01`, {cls}`LocalTimeConverter` `18:30` (with seconds only when
+  they are not zero), {cls}`LocalDateTimeConverter` `2026-06-01T18:30:00`
+  (always with `T` and seconds). List filters compare the stored text
+  (the filter value goes through the same converter), so ISO text of one
+  form sorts and filters like the dates. Text written into the database by
+  hand must have the same form: a blank instead of the `T`
+  (`2026-06-01 18:30`) cannot be read. `Instant` and zoned date-times
+  have no converter.
 
 The table comes from a migration script of the application (see "Write
 and apply a database migration" below), applied to the development
@@ -718,7 +732,8 @@ API, the patch number for a fix):
    green.
 2. Set the version in both framework repos: `<version>X.Y.Z</version>` in
    `cyrodracs/pom.xml` (the reactor parent) and the same version in every
-   module's `<parent>` (`cyrodracs/framework/pom.xml`), `version: X.Y.Z` in
+   module's `<parent>` (`cyrodracs/framework/pom.xml`,
+   `cyrodracs/test-support/pom.xml`), `version: X.Y.Z` in
    `cyrodracs_frontend/pubspec.yaml`. Commit each.
 3. Tag both commits locally:
    `git tag -a vX.Y.Z -m "cyrodracs X.Y.Z"` in `cyrodracs` and

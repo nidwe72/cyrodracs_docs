@@ -247,7 +247,13 @@ parley `review-6-*.md`): list of 17 phases for A–F, 73–101 h,
   reactor: parent `pom.xml` `sciens:cyrodracs-parent` with the version, the
   framework jar `sciens:cyrodracs` in the module `framework/` (`git mv src
   framework/src`); runner, both gates' test counts and the docs tools follow
-  the new paths. The pieces below are still open; they follow in the
+  the new paths. D2b (2026-12-22) added the module `test-support/`
+  (`sciens:cyrodracs-test-support`: `Workspace`, the generic
+  `TestDatabaseSession` with `test.db.source` or `test.db.build`,
+  `FrameworkSwitchOnCheck`) and the ISO text converters
+  `LocalDateConverter`, `LocalTimeConverter`, `LocalDateTimeConverter`
+  (decision QT); nothing uses them yet (photracs from 0.2.0, the demo in
+  D4). The pieces below are still open; they follow in the
   later stages of the chain. The playground is a small domain-free application of
   the framework's own, in the framework repo, so the framework can test
   itself without photracs. Its pieces:

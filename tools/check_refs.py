@@ -33,6 +33,7 @@ SITES = [
 # Code locations that cite specs (relative to the workspace): folders or single files.
 CODE_DIRS = [
     "cyrodracs/framework/src",  # the framework module of the reactor (playground D2a)
+    "cyrodracs/test-support/src",  # the test support module for apps (playground D2b)
     "cyrodracs/tools",
     "photracs/src",  # the application, its own repo since repo split phase E4
     "photracs/tools",

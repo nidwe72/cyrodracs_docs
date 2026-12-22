@@ -7,6 +7,8 @@ covers:
     - framework/src/test/java/sciens/cyrodracs/graphql/SchemaSnapshotTest.java
     - framework/src/main/java/sciens/cyrodracs/expression/InjectableExecutor.java
     - tools/gate.sh
+    - test-support/pom.xml
+    - test-support/src/main/java/sciens/cyrodracs/testsupport
   cyrodracs_frontend:
     - lib/widgets/test_id.dart
     - lib/backend_url.dart
@@ -38,7 +40,7 @@ covers:
     - test/smoke_test.dart
     - tools/prepare-build.sh
 verified:
-  cyrodracs: f8ed21d
+  cyrodracs: 5005b3c
   cyrodracs_frontend: 18c5cff
   photracs_tests_ui: 1c8c37f
   photracs: 362ffac
@@ -53,7 +55,7 @@ tested through the browser.
 
 | Layer | Where | Run | Tests |
 |---|---|---|---|
-| Backend, framework | `cyrodracs/framework/src/test` | `cd cyrodracs && ./mvnw test` | unit tests of the framework: no Spring context, no database, nothing outside the module folder `cyrodracs/framework/` |
+| Backend, framework | `cyrodracs/framework/src/test`, `cyrodracs/test-support/src/test` | `cd cyrodracs && ./mvnw test` | unit tests of the framework: no Spring context, no database, nothing outside the module folder `cyrodracs/framework/`; the test support module's own tests (workspace rule, test database session) |
 | Backend, with the application | `photracs/src/test` | `photracs/tools/ensure-framework.sh`, then `cd photracs && ./mvnw test` | configuration, schema, queries and mutations, expressions, migrations, against a copy of the UI-test snapshot (Spring tests of the framework and the photo app's own tests) |
 | Frontend | `cyrodracs_frontend/test` (library), `photracs_frontend/test` (web app) | `cd cyrodracs_frontend && flutter test`, the same in `photracs_frontend` | Dart logic and widgets without a backend, e.g. how the configuration response is parsed, how each form field type behaves; the web app has one smoke test (its fallback name without a backend) |
 | UI | `photracs_tests_ui` | `photracs_tests_ui/run.sh` | the core functions of the photo app, clicked through in a real browser |
@@ -605,6 +607,29 @@ JUnit `LauncherSessionListener`, registered in
 `photracs/src/test/resources/META-INF/services/`, so it runs once per test run,
 before any Spring context starts. The system properties `test.db.source`
 and `test.config.sql` replace the two input files.
+
+The framework repo also builds a generic version of these helpers for any
+application, the module `cyrodracs/test-support/` (artifact
+`sciens:cyrodracs-test-support`, package `sciens.cyrodracs.testsupport`,
+meant as a test-scope dependency). No application uses it yet; photracs
+still has its own copies in `photracs/src/test`. It holds:
+
+- `Workspace`: the workspace rule, as above.
+- `TestDatabaseSession`, without any default: the application names its
+  test database by system properties, either `test.db.source` (a database
+  file to copy) or `test.db.build` (a command that builds it, split at
+  blanks, `{db}` standing for the target file, e.g.
+  `db/demo-db.sh build {db}`; a failing command stops the run with its
+  output), plus an optional `test.config.sql` with the same row-count check.
+  It writes the database into a temporary folder and sets
+  `app.default-db.url` and `app.bootstrap.path`. The jar registers no
+  listener: each application lists the class in its own
+  `src/test/resources/META-INF/services/org.junit.platform.launcher.LauncherSessionListener`.
+- `FrameworkSwitchOnCheck.assertSwitchedOn(context, entityTypes,
+  repositories)`: the check that `@EnableCyrodracs` switched the framework
+  on once (packages registered once, the expected number of entity types
+  and Spring Data repositories, one data source, the framework's own
+  GraphQL source), with the application's counts as parameters.
 
 Tests check facts that do not change with ordinary data entry ("camera
 214 is the Nikon F2S from 1973-01"), or they ask the backend for the

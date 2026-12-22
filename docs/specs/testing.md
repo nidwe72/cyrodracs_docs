@@ -275,7 +275,13 @@ FAIL CameraFormTest.opensStoredValues
   backend repository (`../photracs_tests_ui/snapshot/`), the test
   `application.properties` has no database lines, and the former
   `cyrodracs_db/test/` was backed up (`backups/test_appConfig_*_retired.db`)
-  and deleted.
+  and deleted. **Generic for any app (2026-12-22, playground D2b, model
+  v5 4.5):** the framework module `cyrodracs/test-support/`
+  (`sciens:cyrodracs-test-support`) holds `Workspace`, a
+  `TestDatabaseSession` without app default (`test.db.source` to copy
+  or `test.db.build` with `{db}`, optional `test.config.sql`) and
+  `FrameworkSwitchOnCheck`; photracs moves onto it with 0.2.0 (D3), until
+  then it keeps its own copy.
 - **Read-only tests assert stable facts, not counts:** "Nikon is in the
   producer list", "camera 214 shows release year 1973-01". When a count
   is needed, the test asks GraphQL for it and compares it with the screen
