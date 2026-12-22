@@ -18,7 +18,7 @@ covers:
     - tools/update-lock.sh
 verified:
   cyrodracs: 6a87a8a
-  cyrodracs_demo: 2118b3f
+  cyrodracs_demo: b67e43b
   cyrodracs_demo_frontend: d680b96
 ---
 
