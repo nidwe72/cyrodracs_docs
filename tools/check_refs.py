@@ -32,7 +32,7 @@ SITES = [
 
 # Code locations that cite specs (relative to the workspace): folders or single files.
 CODE_DIRS = [
-    "cyrodracs/src",
+    "cyrodracs/framework/src",  # the framework module of the reactor (playground D2a)
     "cyrodracs/tools",
     "photracs/src",  # the application, its own repo since repo split phase E4
     "photracs/tools",
@@ -65,7 +65,9 @@ CODE_EXCLUDE = [
     "cyrodracs_demo/db",
 ]
 # Never scanned either: the migration folders (V and A scripts are never edited,
-# ledger sha256; plan-ef I2), in any repo: <repo>/src/main/resources/db/migrations*/.
+# ledger sha256; plan-ef I2), in any repo and any module of it:
+# <repo>/[<module>/]src/main/resources/db/migrations*/ (the framework's V
+# scripts live in cyrodracs/framework/ since playground D2a).
 MIGRATIONS = "src/main/resources/db/"
 CODE_SUFFIXES = {".java", ".dart", ".kt", ".properties", ".sql", ".yaml", ".yml", ".graphqls",
                  ".py", ".sh"}
@@ -96,8 +98,12 @@ def excluded(path: Path, workspace: Path | None = None) -> bool:
     if any(rel == e or rel.startswith(e + "/") for e in CODE_EXCLUDE):
         return True
     repo_rel = rel.partition("/")[2]
-    return (repo_rel.startswith(MIGRATIONS + "migrations")
-            and "/" in repo_rel[len(MIGRATIONS):])
+    parts = repo_rel.split("/")
+    for i in (0, 1):  # the repo root or one module folder below it
+        rest = "/".join(parts[i:])
+        if rest.startswith(MIGRATIONS + "migrations") and "/" in rest[len(MIGRATIONS):]:
+            return True
+    return False
 
 
 def spec_sites(workspace: Path) -> list[specids.SpecSite]:

@@ -176,7 +176,7 @@ def missing_descriptions() -> list[str]:
 # S4c0: a list, so one repo can hold several roots; since repo split phase E4
 # the framework and the application photracs are separate repos).
 SOURCES: dict[str, list[tuple[str, str]]] = {
-    "cyrodracs": [("src/main/java", ".java")],
+    "cyrodracs": [("framework/src/main/java", ".java")],  # a Maven reactor since playground D2a
     "photracs": [("src/main/java", ".java")],
     "cyrodracs_frontend": [("lib", ".dart")],
     "photracs_tests_ui": [("testkit/src/main/java", ".java")],

@@ -286,7 +286,7 @@ entity provider, or a dotted binding while not editable, it computes an
   provider has an expression filter
   ({attribute}`filterInjectableRef <EntityProvider>`), that filter
   sees the editor entity. Above
-  {codeval}`50 <cyrodracs/src/main/java/sciens/cyrodracs/appconfig/service/EntitySelectService.java SEARCH_THRESHOLD>`
+  {codeval}`50 <cyrodracs/framework/src/main/java/sciens/cyrodracs/appconfig/service/EntitySelectService.java SEARCH_THRESHOLD>`
   candidates no options are sent: the state is `searchable`, with
   `totalCount` and the text of the current value (`label`), and the field
   becomes a search field that asks `entitySelectCandidates` with the typed

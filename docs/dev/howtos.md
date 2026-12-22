@@ -58,9 +58,9 @@ covers:
     - tools/prepare-build.sh
     - tools/update-lock.sh
 verified:
-  cyrodracs: a21191c
+  cyrodracs: f8ed21d
   cyrodracs_frontend: 18c5cff
-  photracs: e65cee1
+  photracs: 362ffac
   photracs_frontend: 8223f4a
 ---
 
@@ -550,7 +550,7 @@ Scripts come in two sets that share **one number sequence**:
 
 | Set | Name | Folder | What it may change |
 |---|---|---|---|
-| framework | `V<nnnn>__<what>` | `cyrodracs/src/main/resources/db/migrations/` (in the framework jar) | framework kinds only (configuration types, ledger, generic tables). Rows of the application are changed only generically, by kind (all rows of a type), never by an application code |
+| framework | `V<nnnn>__<what>` | `cyrodracs/framework/src/main/resources/db/migrations/` (in the framework jar) | framework kinds only (configuration types, ledger, generic tables). Rows of the application are changed only generically, by kind (all rows of a type), never by an application code |
 | application (photracs) | `A<nnnn>__<what>` | `photracs/src/main/resources/db/migrations-app/` (the photracs repo) | the application's tables, configuration and data |
 
 - The next script takes the **next free number**, whichever folder it
@@ -657,7 +657,7 @@ Scripts come in two sets that share **one number sequence**:
 
    The runner works from any folder (relative database paths count from
    the folder you call it in). It takes the framework scripts from its own
-   repo and the application's `A` scripts from `--app-folder <dir>`
+   repo (the module `cyrodracs/framework/`) and the application's `A` scripts from `--app-folder <dir>`
    (`cyrodracs/tools/apply-migrations.sh --app-folder <dir> <db> [--check]`).
    Without `--app-folder` it knows only the framework scripts, so on a
    photo-app database it refuses (the ledger rows of the `A` scripts match
@@ -717,7 +717,8 @@ API, the patch number for a fix):
 1. Finish the work with the switches on; `photracs/tools/gate.sh full` is
    green.
 2. Set the version in both framework repos: `<version>X.Y.Z</version>` in
-   `cyrodracs/pom.xml`, `version: X.Y.Z` in
+   `cyrodracs/pom.xml` (the reactor parent) and the same version in every
+   module's `<parent>` (`cyrodracs/framework/pom.xml`), `version: X.Y.Z` in
    `cyrodracs_frontend/pubspec.yaml`. Commit each.
 3. Tag both commits locally:
    `git tag -a vX.Y.Z -m "cyrodracs X.Y.Z"` in `cyrodracs` and

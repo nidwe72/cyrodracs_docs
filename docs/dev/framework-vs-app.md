@@ -16,6 +16,7 @@ covers:
     - framework/src/main/java/sciens/cyrodracs/expression/CompileCheckService.java
     - framework/src/main/java/sciens/cyrodracs/appconfig/value/YearMonthConverter.java
     - pom.xml
+    - framework/pom.xml
     - framework/src/main/java/sciens/cyrodracs/graphql/GraphQlSourceConfig.java
     - framework/src/main/java/sciens/cyrodracs/migration/MigrationLedger.java
     - jitpack.yml
@@ -40,9 +41,9 @@ covers:
     - pubspec.yaml
     - tools/prepare-build.sh
 verified:
-  cyrodracs: a21191c
+  cyrodracs: f8ed21d
   cyrodracs_frontend: 18c5cff
-  photracs: e65cee1
+  photracs: 362ffac
   photracs_frontend: 8223f4a
 ---
 
@@ -154,15 +155,15 @@ layout and the history of the split are in the spec
 
 | Part | Where | What it does |
 |---|---|---|
-| Configuration model | `cyrodracs/src/main/java/sciens/cyrodracs/appconfig/` | Java classes of the configuration ({cls}`AppConfig`, {cls}`ViewNode`, {cls}`DataForm`, {cls}`EntityProvider`, …) and their enums |
+| Configuration model | `cyrodracs/framework/src/main/java/sciens/cyrodracs/appconfig/` | Java classes of the configuration ({cls}`AppConfig`, {cls}`ViewNode`, {cls}`DataForm`, {cls}`EntityProvider`, …) and their enums |
 | Configuration storage | `appconfig/persistence/`, `appconfig/service/AppConfigTypeSeeder.java`, `AppConfigTreeBuilder.java`, `AppConfigMutationService.java`, `AppConfigChangeService.java`, `ConfigIntegrityChecker.java` | Stores the configuration as rows in `app_config_type` / `app_config_object`, builds the in-memory tree ({cls}`AppConfigStore`) and checks it |
 | Data services | `appconfig/service/` ({cls}`ViewDataService`, {cls}`GridDataService`, {cls}`FilterExecutor`, {cls}`ColumnRenderer`, {cls}`DataFormSaveService`, {cls}`DataFormPersistenceService`, {cls}`EntitySelectService`, {cls}`PickerCandidatesService`, …) and `appconfig/value/` ({cls}`ValueConverter`, the JPA converter {cls}`YearMonthConverter` for `YearMonth` fields) | Read, filter, render, save and delete entities of **any** JPA class through the `EntityManager` and the JPA metamodel; the class comes from the configuration |
-| Expressions | `cyrodracs/src/main/java/sciens/cyrodracs/expression/` | Compiles and runs injectable Java code with Janino |
-| GraphQL | `cyrodracs/src/main/java/sciens/cyrodracs/graphql/` | Schema generation ({cls}`JavaSchemaGenerator`, {cls}`GraphQLSchemaConfig`) and controllers, all generic; the query `appInfo` serves the application's name from the setting `cyrodracs.app.name` |
-| Database selection | `cyrodracs/src/main/java/sciens/cyrodracs/bootstrap/` | Reads the active database from `appConfigBootstrap.db` |
-| Migrations | `cyrodracs/src/main/java/sciens/cyrodracs/migration/`, `cyrodracs/src/main/resources/db/migrations/`, `cyrodracs/tools/apply-migrations.sh` | The framework's own scripts (configuration kinds only), the runner that applies them together with an application's scripts, and the start check against the ledger ({cls}`MigrationLedger`) |
-| Switch-on | `cyrodracs/src/main/java/sciens/cyrodracs/EnableCyrodracs.java` | The annotation an application's boot class carries (see "How an application plugs in") |
-| Users | `cyrodracs/src/main/java/sciens/cyrodracs/user/` | Default user |
+| Expressions | `cyrodracs/framework/src/main/java/sciens/cyrodracs/expression/` | Compiles and runs injectable Java code with Janino |
+| GraphQL | `cyrodracs/framework/src/main/java/sciens/cyrodracs/graphql/` | Schema generation ({cls}`JavaSchemaGenerator`, {cls}`GraphQLSchemaConfig`) and controllers, all generic; the query `appInfo` serves the application's name from the setting `cyrodracs.app.name` |
+| Database selection | `cyrodracs/framework/src/main/java/sciens/cyrodracs/bootstrap/` | Reads the active database from `appConfigBootstrap.db` |
+| Migrations | `cyrodracs/framework/src/main/java/sciens/cyrodracs/migration/`, `cyrodracs/framework/src/main/resources/db/migrations/`, `cyrodracs/tools/apply-migrations.sh` | The framework's own scripts (configuration kinds only), the runner that applies them together with an application's scripts, and the start check against the ledger ({cls}`MigrationLedger`) |
+| Switch-on | `cyrodracs/framework/src/main/java/sciens/cyrodracs/EnableCyrodracs.java` | The annotation an application's boot class carries (see "How an application plugs in") |
+| Users | `cyrodracs/framework/src/main/java/sciens/cyrodracs/user/` | Default user |
 | Frontend | `cyrodracs_frontend/lib/` | `app/app_view.dart` (view tree, list views, form editing), `basic/form_renderer_view.dart` (form widgets), `app_config_editor/` (configuration editor), `widgets/` (filters, grid) |
 
 ### Camera application
@@ -231,8 +232,10 @@ configuration, and a few settings; the framework brings everything else:
 the GraphQL API, the services behind lists, forms and expressions, and the
 web app. photracs is built this way; the steps below are what it does.
 
-1. **A Maven project on the framework jar.** The framework's own build
-   (`cyrodracs/pom.xml`) makes a plain library jar, `sciens:cyrodracs`, and
+1. **A Maven project on the framework jar.** The framework repo is a
+   Maven reactor: the parent `cyrodracs/pom.xml` (`sciens:cyrodracs-parent`,
+   packaging `pom`) carries the one framework version, and its module
+   `cyrodracs/framework/` makes a plain library jar, `sciens:cyrodracs`;
    `./mvnw install` at the repo root puts it into the local Maven repository
    (`~/.m2`). The application's `pom.xml` uses the Spring Boot parent, the
    framework dependency and the Spring Boot plugin, which builds the

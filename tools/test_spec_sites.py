@@ -93,7 +93,7 @@ class UnionIndexTest(unittest.TestCase):
     def test_check_resolves_references_across_sites(self):
         with tempfile.TemporaryDirectory() as tmp:
             ws = workspace(tmp)
-            write(ws / "cyrodracs/src/main/java/A.java", "// lenses.md L1.1, F1.2\n")
+            write(ws / "cyrodracs/framework/src/main/java/A.java", "// lenses.md L1.1, F1.2\n")
             index, errors, scanned = check_refs.check(ws)
             self.assertEqual([], errors)
             n_sh = sum(1 for rel in check_refs.CODE_DIRS if rel.endswith(".sh"))
@@ -124,8 +124,8 @@ class CodeScanTest(unittest.TestCase):
     def test_migration_scripts_are_never_reported(self):
         for rel in ("photracs/src/main/resources/db/migrations-app/A0047__texts.py",
                     "photracs/src/main/resources/db/migrations-app/A0001__x.sql",
-                    "cyrodracs/src/main/resources/db/migrations/V0067__kinds.py",
-                    "cyrodracs/src/main/resources/db/migrations/V0001__x.sql"):
+                    "cyrodracs/framework/src/main/resources/db/migrations/V0067__kinds.py",
+                    "cyrodracs/framework/src/main/resources/db/migrations/V0001__x.sql"):
             with self.subTest(rel):
                 self.assertEqual([], self.scan(rel))
 

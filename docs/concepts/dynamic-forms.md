@@ -173,9 +173,9 @@ The only thing the code receives is the **injection context**
   the rows added there but not saved yet.
 
 The code runs on one of
-{codeval}`4 <cyrodracs/src/main/java/sciens/cyrodracs/expression/InjectableExecutor.java POOL_SIZE>`
+{codeval}`4 <cyrodracs/framework/src/main/java/sciens/cyrodracs/expression/InjectableExecutor.java POOL_SIZE>`
 threads kept for expressions and must finish within
-{codeval}`100 <cyrodracs/src/main/java/sciens/cyrodracs/expression/InjectableExecutor.java TIMEOUT_MS>`
+{codeval}`100 <cyrodracs/framework/src/main/java/sciens/cyrodracs/expression/InjectableExecutor.java TIMEOUT_MS>`
 ms, or the request fails with a message naming the expression. An
 expression only answers a question: it must not change data, and the
 backend runs it only in a read-only transaction, so a change it makes is

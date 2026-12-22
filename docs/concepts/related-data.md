@@ -282,7 +282,7 @@ id).
 ### Searchable: type to find
 
 A selection list with **more than
-{codeval}`50 <cyrodracs/src/main/java/sciens/cyrodracs/appconfig/service/EntitySelectService.java SEARCH_THRESHOLD>`
+{codeval}`50 <cyrodracs/framework/src/main/java/sciens/cyrodracs/appconfig/service/EntitySelectService.java SEARCH_THRESHOLD>`
 candidates** becomes a search field ({ui}`Type to search`). Typing narrows
 the candidates by the **search fields** of the element's renderer
 ({attribute}`searchFields <EntityRenderer>`): a candidate matches when one

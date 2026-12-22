@@ -2,6 +2,7 @@
 covers:
   cyrodracs:
     - framework/src/test/java/sciens/cyrodracs/expression/ReadOnlyTx.java
+    - pom.xml
     - framework/src/test/java/sciens/cyrodracs/FrameworkBoundaryTest.java
     - framework/src/test/java/sciens/cyrodracs/graphql/SchemaSnapshotTest.java
     - framework/src/main/java/sciens/cyrodracs/expression/InjectableExecutor.java
@@ -37,10 +38,10 @@ covers:
     - test/smoke_test.dart
     - tools/prepare-build.sh
 verified:
-  cyrodracs: a21191c
+  cyrodracs: f8ed21d
   cyrodracs_frontend: 18c5cff
   photracs_tests_ui: 1c8c37f
-  photracs: e65cee1
+  photracs: 362ffac
   photracs_frontend: 8223f4a
 ---
 
@@ -52,7 +53,7 @@ tested through the browser.
 
 | Layer | Where | Run | Tests |
 |---|---|---|---|
-| Backend, framework | `cyrodracs/src/test` | `cd cyrodracs && ./mvnw test` | unit tests of the framework: no Spring context, no database, nothing outside the repo root |
+| Backend, framework | `cyrodracs/framework/src/test` | `cd cyrodracs && ./mvnw test` | unit tests of the framework: no Spring context, no database, nothing outside the module folder `cyrodracs/framework/` |
 | Backend, with the application | `photracs/src/test` | `photracs/tools/ensure-framework.sh`, then `cd photracs && ./mvnw test` | configuration, schema, queries and mutations, expressions, migrations, against a copy of the UI-test snapshot (Spring tests of the framework and the photo app's own tests) |
 | Frontend | `cyrodracs_frontend/test` (library), `photracs_frontend/test` (web app) | `cd cyrodracs_frontend && flutter test`, the same in `photracs_frontend` | Dart logic and widgets without a backend, e.g. how the configuration response is parsed, how each form field type behaves; the web app has one smoke test (its fallback name without a backend) |
 | UI | `photracs_tests_ui` | `photracs_tests_ui/run.sh` | the core functions of the photo app, clicked through in a real browser |
@@ -147,8 +148,9 @@ The full gate's steps:
    `photracs/dev-app.sh` serves the application. The gate finds it by the port, not
    by the process name.
 2. **Backend tests**: the framework's unit tests (`./mvnw test` in
-   `cyrodracs`; this run also writes the GraphQL schema to a scratch file,
-   step 9), then `photracs/tools/ensure-framework.sh` and the tests of
+   `cyrodracs`, a Maven reactor: the counts of all its modules,
+   `*/target/surefire-reports`, are added up; this run also writes the
+   GraphQL schema to a scratch file, step 9), then `photracs/tools/ensure-framework.sh` and the tests of
    `photracs` (`./mvnw test`). Both counts are added up; each project must
    pass at least one test.
 3. **Frontend tests and the release check**, but only when something on
@@ -281,8 +283,10 @@ that changed without a migration shows up.
 alone. It needs five repos: the three framework repos and the two of the
 demo app ({doc}`demo-app`). It runs:
 
-1. `./mvnw verify` in `cyrodracs`: the framework's unit tests and the
-   library jar; the run also writes the GraphQL schema to a scratch file.
+1. `./mvnw verify` in `cyrodracs`, a Maven reactor (parent `pom.xml`, the
+   framework in the module `framework/`): the unit tests of every module,
+   counted together over `*/target/surefire-reports`, and the library jar;
+   the run also writes the GraphQL schema to a scratch file.
 2. That schema must equal
    `cyrodracs_docs/docs/reference/_generated/schema.graphqls`.
 3. `flutter test` in `cyrodracs_frontend`, when the frontend changed since

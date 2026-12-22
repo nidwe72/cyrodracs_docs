@@ -27,6 +27,8 @@ from docutils import nodes
 from docutils.parsers.rst import directives
 from docutils.statemachine import StringList
 from sphinx.util import logging
+
+import codefacts
 from sphinxcontrib.plantuml import UmlDirective
 
 logger = logging.getLogger(__name__)
@@ -258,9 +260,9 @@ def join_parts(parts: list[tuple[str, str]], render) -> str:
 
 def unknown_fields(elements: list[Element], workspace: Path) -> list[str]:
     """Keys shown in the boxes that are not fields of the element's class in
-    cyrodracs/src/main/java/sciens/cyrodracs/appconfig/ (form element codes excepted)."""
+    the framework's appconfig package (codefacts.APPCONFIG_PKG; form element codes excepted)."""
     out = []
-    base = workspace / "cyrodracs/src/main/java/sciens/cyrodracs/appconfig"
+    base = workspace / codefacts.APPCONFIG_PKG
     for e in elements:
         src = base / f"{e.kind}.java"
         fields = set(re.findall(r"private\s+[\w<>, ]+?\s+(\w+)\s*[;=]", src.read_text(encoding="utf-8"))) if src.exists() else set()

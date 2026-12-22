@@ -243,7 +243,11 @@ parley `review-6-*.md`): list of 17 phases for A–F, 73–101 h,
   `cyrodracs_demo` and `cyrodracs_demo_frontend` (local, not pushed); stage 1,
   the first slice "Contacts" on framework 0.1.0, built in D1a–D1e (the
   framework gate runs the demo's tests and a light release check; guide page
-  `dev/demo-app.md`). The pieces below are still open; they follow in the
+  `dev/demo-app.md`). D2a (2026-12-22) made the framework repo a Maven
+  reactor: parent `pom.xml` `sciens:cyrodracs-parent` with the version, the
+  framework jar `sciens:cyrodracs` in the module `framework/` (`git mv src
+  framework/src`); runner, both gates' test counts and the docs tools follow
+  the new paths. The pieces below are still open; they follow in the
   later stages of the chain. The playground is a small domain-free application of
   the framework's own, in the framework repo, so the framework can test
   itself without photracs. Its pieces:

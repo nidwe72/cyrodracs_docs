@@ -337,7 +337,7 @@ it, click {ui}`Save` in the dialog and then {ui}`Save` in the panel. See
 
 An expression only reads: it gets the record to look at, never changes
 data, and runs in a read-only transaction. A run that takes longer than
-{codeval}`100 <cyrodracs/src/main/java/sciens/cyrodracs/expression/InjectableExecutor.java TIMEOUT_MS>`
+{codeval}`100 <cyrodracs/framework/src/main/java/sciens/cyrodracs/expression/InjectableExecutor.java TIMEOUT_MS>`
 ms fails with an error naming the expression; its result is not used
 (Java cannot stop a running loop safely, so an endless loop keeps one of
 the expression threads busy). A changed expression
@@ -380,7 +380,7 @@ not exist.
 one.
 
 There is nothing to switch on: a selection list with more than
-{codeval}`50 <cyrodracs/src/main/java/sciens/cyrodracs/appconfig/service/EntitySelectService.java SEARCH_THRESHOLD>`
+{codeval}`50 <cyrodracs/framework/src/main/java/sciens/cyrodracs/appconfig/service/EntitySelectService.java SEARCH_THRESHOLD>`
 candidates becomes a search field by itself. It shows the first 50 matches
 and {ui}`N more, type to narrow`; the provider's filters still apply. What
 you configure is **where the typed text is looked for**: the search fields

@@ -35,7 +35,7 @@ that split from the start (T3).
 
 | Layer | Where | Tests | Speed |
 |---|---|---|---|
-| Backend unit | `cyrodracs/src/test` (JUnit 5, framework only: no Spring context, no database) | framework logic: name rules, value conversion, schema writer, boundary scan | fast |
+| Backend unit | `cyrodracs/framework/src/test` (JUnit 5, framework only: no Spring context, no database) | framework logic: name rules, value conversion, schema writer, boundary scan | fast |
 | Backend integration | `cyrodracs/photracs/src/test` (JUnit 5, Spring context, copy of the snapshot; since separation phase S4c1, on the installed framework jar) | config → schema → query/mutation → data; expressions; caches; migrations | fast |
 | Frontend unit + widget | `cyrodracs_frontend/test` (`flutter test`, no backend) | pure Dart logic: config parsing, value mapping, visibility | fast |
 | UI tests | `photracs_tests_ui` (Playwright for Java) | core functions end to end: browser → Flutter → GraphQL → backend → DB | slow |

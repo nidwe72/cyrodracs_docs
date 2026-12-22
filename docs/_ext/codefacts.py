@@ -10,7 +10,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-BACKEND_JAVA = "cyrodracs/src/main/java"  # the framework's source root
+BACKEND_JAVA = "cyrodracs/framework/src/main/java"  # the framework's source root (module framework/ of the reactor, playground D2a)
 APP_JAVA = "photracs/src/main/java"  # the application: the photracs repo (repo split phase E4)
 # All backend source roots with the owner of their classes (separation phase
 # S4c0): "framework", "application", or "by package" (application below

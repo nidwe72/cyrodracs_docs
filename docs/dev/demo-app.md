@@ -16,8 +16,8 @@ covers:
     - tools/prepare-build.sh
     - tools/update-lock.sh
 verified:
-  cyrodracs: 635a4ce
-  cyrodracs_demo: 41dfdc8
+  cyrodracs: f8ed21d
+  cyrodracs_demo: 436fec4
   cyrodracs_demo_frontend: 5c6cc5b
 ---
 

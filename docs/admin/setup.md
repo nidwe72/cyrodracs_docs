@@ -26,9 +26,9 @@ covers:
     - pubspec.yaml
     - web/index.html
 verified:
-  cyrodracs: a21191c
+  cyrodracs: f8ed21d
   cyrodracs_frontend: 18c5cff
-  photracs: e65cee1
+  photracs: 362ffac
   photracs_frontend: 8223f4a
 ---
 

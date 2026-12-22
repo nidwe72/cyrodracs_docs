@@ -63,7 +63,7 @@ are cited in code comments and **must never change**.
   build and the check (`specrefs_sibling` in `docs/conf.py`).
 - The build fails on a reference to a missing spec or section; `./build.sh check` does
   the same for the specs of both sites and the code repos (`.java`, `.dart`, `.py`,
-  `.sh`, … in `cyrodracs/src`, `cyrodracs/tools`, `photracs/src`, `photracs/tools`,
+  `.sh`, … in `cyrodracs/framework/src`, `cyrodracs/tools`, `photracs/src`, `photracs/tools`,
   `photracs/dev-app.sh`, `cyrodracs_frontend/lib`, `cyrodracs_frontend/test`,
   `photracs_frontend/lib`, `test`, `tools`, `start-frontend.sh`,
   `photracs_tests_ui/testkit/src`, `suite/src`, `run.sh`). Never scanned: the
