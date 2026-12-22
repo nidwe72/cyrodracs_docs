@@ -316,7 +316,14 @@ parley `review-6-*.md`): list of 17 phases for A–F, 73–101 h,
   (pins gap 11), `ConfigIssueCodesTest` (four of the five untested codes;
   `MISSING_TYPE` is unreachable and its row stops the reload: framework
   bug FB11, pinned), `partOfNoCycle` in `SliceConfigurationTests` and the
-  seed format in `SeedTests`. The pieces below are still open; they follow in the
+  seed format in `SeedTests`. D7a (2026-12-22) moved the first batch of
+  the 27 shape classes (model v5 4.5, D7) onto the demo's forms:
+  `CompileCheckServiceTest`, `ConfigEditorBackendTest`,
+  `ConfigSafetyNetTest`, `EntityTypeNameCheckTest` and `GuideFindingsTest`
+  (36 tests; the editability and binding cases of `GuideFindingsTest` on
+  the test-only form `tFields`, its context binding on the grid
+  `contactForm.addresses`); photracs deleted its copies (demo tests 77 →
+  113, photracs backend tests 376 → 340). The pieces below are still open; they follow in the
   later stages of the chain. The playground is a small domain-free application of
   the framework's own, in the framework repo, so the framework can test
   itself without photracs. Its pieces:

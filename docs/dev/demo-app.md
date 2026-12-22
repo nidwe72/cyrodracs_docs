@@ -21,6 +21,11 @@ covers:
     - src/test/java/sciens/cyrodracs/appconfig/DateRoundTripTest.java
     - src/test/java/sciens/cyrodracs/appconfig/NewRecordDefaultsTest.java
     - src/test/java/sciens/cyrodracs/appconfig/ConfigIssueCodesTest.java
+    - src/test/java/sciens/cyrodracs/expression/CompileCheckServiceTest.java
+    - src/test/java/sciens/cyrodracs/appconfig/ConfigEditorBackendTest.java
+    - src/test/java/sciens/cyrodracs/appconfig/ConfigSafetyNetTest.java
+    - src/test/java/sciens/cyrodracs/appconfig/EntityTypeNameCheckTest.java
+    - src/test/java/sciens/cyrodracs/appconfig/GuideFindingsTest.java
   cyrodracs_demo_frontend:
     - pubspec.yaml
     - lib/main.dart
@@ -28,7 +33,7 @@ covers:
     - tools/update-lock.sh
 verified:
   cyrodracs: b7f9b2c
-  cyrodracs_demo: 48b5079
+  cyrodracs_demo: 2956e9b
   cyrodracs_demo_frontend: d680b96
 ---
 
@@ -168,6 +173,21 @@ forms:
 | `DateRoundTripTest` | a date, a time and a date-time saved through the form come back in the form, show in the lists and are found by list filters (equal, ranges) as ISO text; the column filter types `DATE` and `DATETIME` |
 | `NewRecordDefaultsTest` | pins the web app's new-record gap: a new contact sent with its untouched checkbox (`active` false) is saved inactive and lands in "Needs attention"; a field not sent keeps the entity's default |
 | `ConfigIssueCodesTest` | the config issue codes no other test names: a broken row each for `ORPHAN_ROW`, `WRONG_PARENT_TYPE`, `SEVERAL_ROOTS`, `INCOMPLETE_VALIDITY_RULE` is reported and the configuration still loads; `MISSING_TYPE` cannot be reached, a row whose type id names no type stops the reload (pins framework bug FB11) |
+
+The framework's Spring tests that photracs ran on the camera model move to
+the demo in five batches (playground phases D7a–D7e), each rewritten on
+the demo's forms; photracs deletes its copy once the demo's is green.
+Moved so far (batch 1, config and editor):
+
+| Test | On the demo |
+|---|---|
+| `CompileCheckServiceTest` | the expression editor's compile check: line numbers counted from the user's code, the warning when a class names another entity than the form's (`Address.class` on a `CONTACT` form); the source builder imports `demo.model` and resolves `PhoneNumber` and the enum `ContactKind` through the model's class loader |
+| `ConfigEditorBackendTest` | the config editor's mutations on views and forms built at runtime (`b3…`): values set, changed and cleared in place, older duplicate rows removed, wrong parent types and view codes used twice (`contacts`) refused, dangling references and unknown attributes reported (`nationality.noSuchAttribute` on a `CONTACT` form) |
+| `ConfigSafetyNetTest` | a broken row never stops the configuration, a change that would add a problem is rolled back, a valid one swaps in with a new version; deleting an element removes the `ReloadOnChangeOf` rows naming it (elements `employer` and `fromMonth`, as in `employmentForm`); `employmentForm`'s elements are built in the order of creation |
+| `EntityTypeNameCheckTest` | an unknown entity type name is reported at load and refused at write and over GraphQL (on `contactForm` and the first provider and renderer) |
+| `GuideFindingsTest` | on `tFields`: a rule must name a boolean expression, an editability rule sees the stored record or a new record's values (`jobTitle` starting with "ok"), a broken binding is never written, a refused mutation is a bad request; a renderer without sort fields sorts by its template's paths (`contact.nationality.name`); a `ContextBinding` without values on the grid `contactForm.addresses` is hinted |
+
+All of them build their rows at runtime and delete them afterwards.
 
 The demo's own tests check its rules and its seed the same way:
 `SliceConfigurationTests` has `partOfNoCycle` refuse a circle (A → B → A

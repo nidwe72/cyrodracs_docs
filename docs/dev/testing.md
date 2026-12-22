@@ -50,9 +50,9 @@ verified:
   cyrodracs: b7f9b2c
   cyrodracs_frontend: 964b2bf
   photracs_tests_ui: 1c8c37f
-  photracs: 2278521
+  photracs: a475496
   photracs_frontend: f7d3bc6
-  cyrodracs_demo: 198b94f
+  cyrodracs_demo: 2956e9b
 ---
 
 # Testing
@@ -868,8 +868,12 @@ run there: `AppInfoQueryTest`, `ExpressionImportsQueryTest`,
 `SchemaFrameworkOnlyTest`, `EnableCyrodracsTest` (the framework package
 registered twice gives single beans), the framework halves of the split
 tests above and `EnableCyrodracsAloneTest` (a boot class outside both
-packages, a third context). See {doc}`demo-app`, "Framework tests in the
-demo".
+packages, a third context). The framework tests that photracs runs on the
+camera model move to the demo batch by batch, rewritten on the demo's
+forms; already there: `CompileCheckServiceTest`,
+`ConfigEditorBackendTest`, `ConfigSafetyNetTest`,
+`EntityTypeNameCheckTest` and `GuideFindingsTest`. See {doc}`demo-app`,
+"Framework tests in the demo".
 `SchemaSnapshotTest` (framework unit test) writes the GraphQL schema for
 the API reference; `SchemaFrameworkOnlyTest` (in `cyrodracs_demo/src/test`)
 checks that the schema is framework-only: no type, field or argument has
