@@ -1,19 +1,19 @@
 ---
 covers:
   cyrodracs:
-    - src/main/java/sciens/cyrodracs/appconfig/DataForm.java
-    - src/main/java/sciens/cyrodracs/appconfig/DataFormElement.java
-    - src/main/java/sciens/cyrodracs/appconfig/DataFormElementType.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/DataBindingService.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/DataFormPersistenceService.java
-    - src/main/java/sciens/cyrodracs/graphql/controller/DataMutationController.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/DataForm.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/DataFormElement.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/DataFormElementType.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/DataBindingService.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/DataFormPersistenceService.java
+    - framework/src/main/java/sciens/cyrodracs/graphql/controller/DataMutationController.java
   cyrodracs_frontend:
     - lib/app/app_view.dart
     - lib/basic/form_renderer_view.dart
     - lib/models/data_form_element.dart
     - lib/app_config_editor/app_config_detail_panel.dart
 verified:
-  cyrodracs: fa4fab4
+  cyrodracs: a21191c
   cyrodracs_frontend: e326686
 ---
 

@@ -1,16 +1,16 @@
 ---
 covers:
   cyrodracs:
-    - src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTypeSeeder.java
-    - src/main/java/sciens/cyrodracs/appconfig/AppConfigStore.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/ColumnRenderer.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTypeSeeder.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/AppConfigStore.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/ColumnRenderer.java
   cyrodracs_frontend:
     - lib/home_page.dart
     - lib/admin/admin_tab.dart
     - lib/basic/form_renderer_view.dart
     - lib/models/app_config_node.dart
 verified:
-  cyrodracs: 4884962
+  cyrodracs: a21191c
   cyrodracs_frontend: 18c5cff
 ---
 

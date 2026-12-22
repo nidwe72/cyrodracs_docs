@@ -1,21 +1,21 @@
 ---
 covers:
   cyrodracs:
-    - src/main/java/sciens/cyrodracs/graphql/GraphQlSourceConfig.java
-    - src/main/java/sciens/cyrodracs/graphql/controller/AppConfigMutationController.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/AppConfigChangeService.java
-    - src/main/java/sciens/cyrodracs/graphql/controller/AppConfigQueryController.java
-    - src/main/java/sciens/cyrodracs/graphql/controller/EntityQueryController.java
-    - src/main/java/sciens/cyrodracs/graphql/GraphQLSchemaConfig.java
-    - src/main/java/sciens/cyrodracs/graphql/JavaSchemaGenerator.java
-    - src/main/java/sciens/cyrodracs/graphql/ConfigChangeExceptionResolver.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/AppConfigMutationService.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/DataBindingService.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTreeBuilder.java
-    - src/main/java/sciens/cyrodracs/appconfig/AppConfigStore.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/ConfigIntegrityChecker.java
-    - src/main/java/sciens/cyrodracs/appconfig/web/ChildValue.java
-    - src/main/java/sciens/cyrodracs/appconfig/EntityTypeRegistry.java
+    - framework/src/main/java/sciens/cyrodracs/graphql/GraphQlSourceConfig.java
+    - framework/src/main/java/sciens/cyrodracs/graphql/controller/AppConfigMutationController.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/AppConfigChangeService.java
+    - framework/src/main/java/sciens/cyrodracs/graphql/controller/AppConfigQueryController.java
+    - framework/src/main/java/sciens/cyrodracs/graphql/controller/EntityQueryController.java
+    - framework/src/main/java/sciens/cyrodracs/graphql/GraphQLSchemaConfig.java
+    - framework/src/main/java/sciens/cyrodracs/graphql/JavaSchemaGenerator.java
+    - framework/src/main/java/sciens/cyrodracs/graphql/ConfigChangeExceptionResolver.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/AppConfigMutationService.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/DataBindingService.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTreeBuilder.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/AppConfigStore.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/ConfigIntegrityChecker.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/web/ChildValue.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/EntityTypeRegistry.java
   cyrodracs_frontend:
     - lib/home_page.dart
     - lib/admin/admin_tab.dart
@@ -27,7 +27,7 @@ covers:
     - lib/models/app_config_node.dart
     - lib/app/app_view.dart
 verified:
-  cyrodracs: 4884962
+  cyrodracs: a21191c
   cyrodracs_frontend: 18c5cff
 ---
 

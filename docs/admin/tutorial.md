@@ -1,13 +1,13 @@
 ---
 covers:
   cyrodracs:
-    - src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTypeSeeder.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTreeBuilder.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/AppConfigMutationService.java
-    - src/main/java/sciens/cyrodracs/graphql/controller/AppConfigMutationController.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/DataFormPersistenceService.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/GridDataService.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/GridSurfaceResolver.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTypeSeeder.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTreeBuilder.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/AppConfigMutationService.java
+    - framework/src/main/java/sciens/cyrodracs/graphql/controller/AppConfigMutationController.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/DataFormPersistenceService.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/GridDataService.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/GridSurfaceResolver.java
   cyrodracs_frontend:
     - lib/admin/admin_tab.dart
     - lib/app_config_editor/app_config_editor_view.dart
@@ -17,7 +17,7 @@ covers:
     - lib/app/app_view.dart
     - lib/basic/form_renderer_view.dart
 verified:
-  cyrodracs: fa4fab4
+  cyrodracs: a21191c
   cyrodracs_frontend: e326686
 ---
 

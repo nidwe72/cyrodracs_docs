@@ -1,10 +1,10 @@
 ---
 covers:
   cyrodracs:
-    - src/main/java/sciens/cyrodracs/appconfig/EntityTypeRegistry.java
-    - src/main/java/sciens/cyrodracs/bootstrap/BootstrapDataSourceConfig.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTypeSeeder.java
-    - src/main/java/sciens/cyrodracs/graphql/CorsConfig.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/EntityTypeRegistry.java
+    - framework/src/main/java/sciens/cyrodracs/bootstrap/BootstrapDataSourceConfig.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTypeSeeder.java
+    - framework/src/main/java/sciens/cyrodracs/graphql/CorsConfig.java
     - tools/apply_migrations.py
     - tools/apply-migrations.sh
     - pom.xml
@@ -26,7 +26,7 @@ covers:
     - pubspec.yaml
     - web/index.html
 verified:
-  cyrodracs: 57ecbcb
+  cyrodracs: a21191c
   cyrodracs_frontend: 18c5cff
   photracs: e65cee1
   photracs_frontend: 8223f4a

@@ -1,15 +1,15 @@
 ---
 covers:
   cyrodracs:
-    - src/main/java/sciens/cyrodracs/appconfig/FilterNodeType.java
-    - src/main/java/sciens/cyrodracs/appconfig/FilterOperator.java
-    - src/main/java/sciens/cyrodracs/appconfig/ColumnFilterType.java
-    - src/main/java/sciens/cyrodracs/appconfig/SortDirection.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/FilterExecutor.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/ColumnFilterMetadataService.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/FilterNodeType.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/FilterOperator.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/ColumnFilterType.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/SortDirection.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/FilterExecutor.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/ColumnFilterMetadataService.java
   cyrodracs_frontend: [lib/app/app_view.dart, lib/widgets/filters/column_filter_input.dart]
 verified:
-  cyrodracs: fa4fab4
+  cyrodracs: a21191c
   cyrodracs_frontend: e326686
 ---
 

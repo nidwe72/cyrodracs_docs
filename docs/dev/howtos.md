@@ -3,37 +3,37 @@ covers:
   cyrodracs:
     - pom.xml
     - jitpack.yml
-    - src/main/java/sciens/cyrodracs/migration/MigrationLedger.java
-    - src/main/java/sciens/cyrodracs/migration/MigrationStartupCheck.java
+    - framework/src/main/java/sciens/cyrodracs/migration/MigrationLedger.java
+    - framework/src/main/java/sciens/cyrodracs/migration/MigrationStartupCheck.java
     - tools/apply-migrations.sh
     - tools/apply_migrations.py
-    - src/main/java/sciens/cyrodracs/appconfig/EntityTypeRegistry.java
-    - src/main/java/sciens/cyrodracs/appconfig/DataFormElementType.java
-    - src/main/java/sciens/cyrodracs/appconfig/InjectableBaseClass.java
-    - src/main/java/sciens/cyrodracs/appconfig/EntityOption.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/DataBindingService.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/DataFormPersistenceService.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/DataFormEvaluationService.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/FilterExecutor.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTypeSeeder.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTreeBuilder.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/AppConfigMutationService.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/ConfigIntegrityChecker.java
-    - src/main/java/sciens/cyrodracs/appconfig/value/ValueConverter.java
-    - src/main/java/sciens/cyrodracs/appconfig/value/YearMonthConverter.java
-    - src/main/java/sciens/cyrodracs/appconfig/DataFormElement.java
-    - src/main/java/sciens/cyrodracs/graphql/GraphQLSchemaConfig.java
-    - src/main/java/sciens/cyrodracs/graphql/JavaSchemaGenerator.java
-    - src/main/java/sciens/cyrodracs/graphql/controller/EntityQueryController.java
-    - src/main/java/sciens/cyrodracs/graphql/controller/AppConfigSchemaController.java
-    - src/main/java/sciens/cyrodracs/expression/FilterInjectable.java
-    - src/main/java/sciens/cyrodracs/expression/BooleanInjectable.java
-    - src/main/java/sciens/cyrodracs/expression/InjectableExecutor.java
-    - src/main/java/sciens/cyrodracs/expression/ExpressionResolver.java
-    - src/main/java/sciens/cyrodracs/expression/InjectableSourceBuilder.java
-    - src/main/java/sciens/cyrodracs/expression/ExpressionTypeResolver.java
-    - src/main/java/sciens/cyrodracs/expression/CompileCheckService.java
-    - src/test/java/sciens/cyrodracs/graphql/SchemaSnapshotTest.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/EntityTypeRegistry.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/DataFormElementType.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/InjectableBaseClass.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/EntityOption.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/DataBindingService.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/DataFormPersistenceService.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/DataFormEvaluationService.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/FilterExecutor.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTypeSeeder.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTreeBuilder.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/AppConfigMutationService.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/ConfigIntegrityChecker.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/value/ValueConverter.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/value/YearMonthConverter.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/DataFormElement.java
+    - framework/src/main/java/sciens/cyrodracs/graphql/GraphQLSchemaConfig.java
+    - framework/src/main/java/sciens/cyrodracs/graphql/JavaSchemaGenerator.java
+    - framework/src/main/java/sciens/cyrodracs/graphql/controller/EntityQueryController.java
+    - framework/src/main/java/sciens/cyrodracs/graphql/controller/AppConfigSchemaController.java
+    - framework/src/main/java/sciens/cyrodracs/expression/FilterInjectable.java
+    - framework/src/main/java/sciens/cyrodracs/expression/BooleanInjectable.java
+    - framework/src/main/java/sciens/cyrodracs/expression/InjectableExecutor.java
+    - framework/src/main/java/sciens/cyrodracs/expression/ExpressionResolver.java
+    - framework/src/main/java/sciens/cyrodracs/expression/InjectableSourceBuilder.java
+    - framework/src/main/java/sciens/cyrodracs/expression/ExpressionTypeResolver.java
+    - framework/src/main/java/sciens/cyrodracs/expression/CompileCheckService.java
+    - framework/src/test/java/sciens/cyrodracs/graphql/SchemaSnapshotTest.java
   cyrodracs_frontend:
     - lib/models/data_form_element.dart
     - lib/models/app_config_node.dart
@@ -58,7 +58,7 @@ covers:
     - tools/prepare-build.sh
     - tools/update-lock.sh
 verified:
-  cyrodracs: 57ecbcb
+  cyrodracs: a21191c
   cyrodracs_frontend: 18c5cff
   photracs: e65cee1
   photracs_frontend: 8223f4a

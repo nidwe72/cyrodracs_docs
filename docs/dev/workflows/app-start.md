@@ -1,22 +1,22 @@
 ---
 covers:
   cyrodracs:
-    - src/main/java/sciens/cyrodracs/appconfig/EntityTypeRegistry.java
-    - src/main/java/sciens/cyrodracs/bootstrap/BootstrapDataSourceConfig.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTypeSeeder.java
-    - src/main/java/sciens/cyrodracs/appconfig/AppConfigStore.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTreeBuilder.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/ConfigIntegrityChecker.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/AppConfigChangeService.java
-    - src/main/java/sciens/cyrodracs/appconfig/ConfigIssue.java
-    - src/main/java/sciens/cyrodracs/graphql/GraphQLSchemaConfig.java
-    - src/main/java/sciens/cyrodracs/graphql/GraphQlSourceConfig.java
-    - src/main/java/sciens/cyrodracs/graphql/JavaSchemaGenerator.java
-    - src/main/java/sciens/cyrodracs/graphql/controller/AppConfigQueryController.java
-    - src/main/java/sciens/cyrodracs/appconfig/AppInfo.java
-    - src/main/java/sciens/cyrodracs/graphql/controller/AppConfigSchemaController.java
-    - src/main/java/sciens/cyrodracs/graphql/controller/AppConfigMutationController.java
-    - src/main/java/sciens/cyrodracs/migration/MigrationStartupCheck.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/EntityTypeRegistry.java
+    - framework/src/main/java/sciens/cyrodracs/bootstrap/BootstrapDataSourceConfig.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTypeSeeder.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/AppConfigStore.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTreeBuilder.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/ConfigIntegrityChecker.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/AppConfigChangeService.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/ConfigIssue.java
+    - framework/src/main/java/sciens/cyrodracs/graphql/GraphQLSchemaConfig.java
+    - framework/src/main/java/sciens/cyrodracs/graphql/GraphQlSourceConfig.java
+    - framework/src/main/java/sciens/cyrodracs/graphql/JavaSchemaGenerator.java
+    - framework/src/main/java/sciens/cyrodracs/graphql/controller/AppConfigQueryController.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/AppInfo.java
+    - framework/src/main/java/sciens/cyrodracs/graphql/controller/AppConfigSchemaController.java
+    - framework/src/main/java/sciens/cyrodracs/graphql/controller/AppConfigMutationController.java
+    - framework/src/main/java/sciens/cyrodracs/migration/MigrationStartupCheck.java
   cyrodracs_frontend:
     - lib/cyrodracs_app.dart
     - lib/home_page.dart
@@ -28,7 +28,7 @@ covers:
   photracs_frontend:
     - lib/main.dart
 verified:
-  cyrodracs: 4884962
+  cyrodracs: a21191c
   cyrodracs_frontend: 18c5cff
   photracs: 0d1cc47
   photracs_frontend: 13f2b2b

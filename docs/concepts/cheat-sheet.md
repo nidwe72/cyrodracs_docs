@@ -1,23 +1,23 @@
 ---
 covers:
   cyrodracs:
-    - src/main/java/sciens/cyrodracs/appconfig/ViewNode.java
-    - src/main/java/sciens/cyrodracs/appconfig/TableColumn.java
-    - src/main/java/sciens/cyrodracs/appconfig/EntityProvider.java
-    - src/main/java/sciens/cyrodracs/appconfig/EntityRenderer.java
-    - src/main/java/sciens/cyrodracs/appconfig/DataForm.java
-    - src/main/java/sciens/cyrodracs/appconfig/DataFormElement.java
-    - src/main/java/sciens/cyrodracs/appconfig/ContextBinding.java
-    - src/main/java/sciens/cyrodracs/appconfig/FilterNode.java
-    - src/main/java/sciens/cyrodracs/appconfig/SortField.java
-    - src/main/java/sciens/cyrodracs/appconfig/VisibilityRule.java
-    - src/main/java/sciens/cyrodracs/appconfig/Expression.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTypeSeeder.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/ViewNode.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/TableColumn.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/EntityProvider.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/EntityRenderer.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/DataForm.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/DataFormElement.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/ContextBinding.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/FilterNode.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/SortField.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/VisibilityRule.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/Expression.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTypeSeeder.java
   cyrodracs_frontend:
     - lib/app_config_editor/app_config_detail_panel.dart
     - lib/models/app_config_node.dart
 verified:
-  cyrodracs: fa4fab4
+  cyrodracs: a21191c
   cyrodracs_frontend: e326686
 ---
 

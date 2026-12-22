@@ -1,10 +1,10 @@
 ---
 covers:
   cyrodracs:
-    - src/test/java/sciens/cyrodracs/expression/ReadOnlyTx.java
-    - src/test/java/sciens/cyrodracs/FrameworkBoundaryTest.java
-    - src/test/java/sciens/cyrodracs/graphql/SchemaSnapshotTest.java
-    - src/main/java/sciens/cyrodracs/expression/InjectableExecutor.java
+    - framework/src/test/java/sciens/cyrodracs/expression/ReadOnlyTx.java
+    - framework/src/test/java/sciens/cyrodracs/FrameworkBoundaryTest.java
+    - framework/src/test/java/sciens/cyrodracs/graphql/SchemaSnapshotTest.java
+    - framework/src/main/java/sciens/cyrodracs/expression/InjectableExecutor.java
     - tools/gate.sh
   cyrodracs_frontend:
     - lib/widgets/test_id.dart
@@ -37,7 +37,7 @@ covers:
     - test/smoke_test.dart
     - tools/prepare-build.sh
 verified:
-  cyrodracs: 635a4ce
+  cyrodracs: a21191c
   cyrodracs_frontend: 18c5cff
   photracs_tests_ui: 1c8c37f
   photracs: e65cee1

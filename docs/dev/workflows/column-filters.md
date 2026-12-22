@@ -1,19 +1,19 @@
 ---
 covers:
   cyrodracs:
-    - src/main/java/sciens/cyrodracs/graphql/controller/ColumnFilterController.java
-    - src/main/java/sciens/cyrodracs/graphql/controller/ViewQueryController.java
-    - src/main/java/sciens/cyrodracs/appconfig/ColumnFilterMeta.java
-    - src/main/java/sciens/cyrodracs/appconfig/ColumnFilterType.java
-    - src/main/java/sciens/cyrodracs/appconfig/TableColumn.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/ColumnFilterMetadataService.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/PickerCandidatesService.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/EnumValuesService.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/GridSurfaceResolver.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/UserFilterInputs.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/ViewDataService.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/FilterExecutor.java
-    - src/main/java/sciens/cyrodracs/appconfig/value/ValueConverter.java
+    - framework/src/main/java/sciens/cyrodracs/graphql/controller/ColumnFilterController.java
+    - framework/src/main/java/sciens/cyrodracs/graphql/controller/ViewQueryController.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/ColumnFilterMeta.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/ColumnFilterType.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/TableColumn.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/ColumnFilterMetadataService.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/PickerCandidatesService.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/EnumValuesService.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/GridSurfaceResolver.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/UserFilterInputs.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/ViewDataService.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/FilterExecutor.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/value/ValueConverter.java
   cyrodracs_frontend:
     - lib/app/app_view.dart
     - lib/models/column_filter_meta.dart
@@ -33,7 +33,7 @@ covers:
     - lib/widgets/grid/trina_grid_adapter.dart
     - lib/widgets/grid/trina_grid_header.dart
 verified:
-  cyrodracs: fa4fab4
+  cyrodracs: a21191c
   cyrodracs_frontend: e326686
 ---
 

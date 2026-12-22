@@ -1,16 +1,16 @@
 ---
 covers:
   cyrodracs:
-    - src/main/java/sciens/cyrodracs/appconfig/ViewNode.java
-    - src/main/java/sciens/cyrodracs/appconfig/ViewNodeType.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTreeBuilder.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/ViewNode.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/ViewNodeType.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTreeBuilder.java
   cyrodracs_frontend:
     - lib/app/app_view.dart
     - lib/models/editor_stack.dart
     - lib/app_config_editor/app_config_service.dart
     - lib/basic/form_renderer_view.dart
 verified:
-  cyrodracs: fa4fab4
+  cyrodracs: a21191c
   cyrodracs_frontend: e326686
 ---
 

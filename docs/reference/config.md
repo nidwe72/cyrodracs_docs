@@ -1,8 +1,8 @@
 ---
 covers:
-  cyrodracs: [src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTypeSeeder.java, src/main/java/sciens/cyrodracs/appconfig/EntityTypeRegistry.java]
+  cyrodracs: [framework/src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTypeSeeder.java, framework/src/main/java/sciens/cyrodracs/appconfig/EntityTypeRegistry.java]
 verified:
-  cyrodracs: fa4fab4
+  cyrodracs: a21191c
 ---
 
 # Configuration elements

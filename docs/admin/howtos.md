@@ -1,19 +1,19 @@
 ---
 covers:
   cyrodracs:
-    - src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTreeBuilder.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/AppConfigMutationService.java
-    - src/main/java/sciens/cyrodracs/graphql/controller/AppConfigMutationController.java
-    - src/main/java/sciens/cyrodracs/graphql/controller/DataMutationController.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/DataFormEvaluationService.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/DataFormPersistenceService.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/EntitySelectService.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/FilterExecutor.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/ColumnFilterMetadataService.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/PickerCandidatesService.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/GridSurfaceResolver.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/ConfigIntegrityChecker.java
-    - src/main/java/sciens/cyrodracs/expression/ExpressionResolver.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTreeBuilder.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/AppConfigMutationService.java
+    - framework/src/main/java/sciens/cyrodracs/graphql/controller/AppConfigMutationController.java
+    - framework/src/main/java/sciens/cyrodracs/graphql/controller/DataMutationController.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/DataFormEvaluationService.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/DataFormPersistenceService.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/EntitySelectService.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/FilterExecutor.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/ColumnFilterMetadataService.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/PickerCandidatesService.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/GridSurfaceResolver.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/ConfigIntegrityChecker.java
+    - framework/src/main/java/sciens/cyrodracs/expression/ExpressionResolver.java
   cyrodracs_frontend:
     - lib/app_config_editor/app_config_detail_panel.dart
     - lib/app_config_editor/app_config_service.dart
@@ -24,7 +24,7 @@ covers:
   photracs:
     - src/main/resources/application.properties
 verified:
-  cyrodracs: b543dda
+  cyrodracs: a21191c
   cyrodracs_frontend: e326686
   photracs: 8b224af
 ---

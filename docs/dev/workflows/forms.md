@@ -1,24 +1,24 @@
 ---
 covers:
   cyrodracs:
-    - src/main/java/sciens/cyrodracs/graphql/controller/AppConfigQueryController.java
-    - src/main/java/sciens/cyrodracs/graphql/controller/DataFormQueryController.java
-    - src/main/java/sciens/cyrodracs/graphql/controller/DataMutationController.java
-    - src/main/java/sciens/cyrodracs/graphql/controller/ViewQueryController.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/DataFormPersistenceService.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/DataFormEvaluationService.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/EntitySelectService.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/GridDataService.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/GridSurfaceResolver.java
-    - src/main/java/sciens/cyrodracs/expression/EditorEntityBuilder.java
-    - src/main/java/sciens/cyrodracs/appconfig/value/ValueConverter.java
-    - src/main/java/sciens/cyrodracs/appconfig/DataFormElement.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/DataFormSaveService.java
-    - src/main/java/sciens/cyrodracs/appconfig/EditabilityRule.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/ConfigIntegrityChecker.java
-    - src/main/java/sciens/cyrodracs/appconfig/ValidityRule.java
-    - src/main/java/sciens/cyrodracs/appconfig/ValidityResult.java
-    - src/main/java/sciens/cyrodracs/appconfig/value/InvalidValueException.java
+    - framework/src/main/java/sciens/cyrodracs/graphql/controller/AppConfigQueryController.java
+    - framework/src/main/java/sciens/cyrodracs/graphql/controller/DataFormQueryController.java
+    - framework/src/main/java/sciens/cyrodracs/graphql/controller/DataMutationController.java
+    - framework/src/main/java/sciens/cyrodracs/graphql/controller/ViewQueryController.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/DataFormPersistenceService.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/DataFormEvaluationService.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/EntitySelectService.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/GridDataService.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/GridSurfaceResolver.java
+    - framework/src/main/java/sciens/cyrodracs/expression/EditorEntityBuilder.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/value/ValueConverter.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/DataFormElement.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/DataFormSaveService.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/EditabilityRule.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/ConfigIntegrityChecker.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/ValidityRule.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/ValidityResult.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/value/InvalidValueException.java
   cyrodracs_frontend:
     - lib/app/app_view.dart
     - lib/basic/form_renderer_view.dart
@@ -28,7 +28,7 @@ covers:
     - lib/app_config_editor/app_config_service.dart
     - lib/models/app_config_node.dart
 verified:
-  cyrodracs: fa4fab4
+  cyrodracs: a21191c
   cyrodracs_frontend: e326686
 ---
 

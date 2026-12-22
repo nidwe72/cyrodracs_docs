@@ -1,11 +1,11 @@
 ---
 covers:
   cyrodracs:
-    - src/main/java/sciens/cyrodracs/appconfig/ExpressionType.java
-    - src/main/java/sciens/cyrodracs/appconfig/InjectableBaseClass.java
-    - src/main/java/sciens/cyrodracs/expression/ExpressionResolver.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/ExpressionType.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/InjectableBaseClass.java
+    - framework/src/main/java/sciens/cyrodracs/expression/ExpressionResolver.java
 verified:
-  cyrodracs: c7f4d38
+  cyrodracs: a21191c
 ---
 
 # Expression types

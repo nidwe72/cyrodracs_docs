@@ -1,17 +1,17 @@
 ---
 covers:
   cyrodracs:
-    - src/main/java/sciens/cyrodracs/appconfig/DataFormElement.java
-    - src/main/java/sciens/cyrodracs/appconfig/DataForm.java
-    - src/main/java/sciens/cyrodracs/appconfig/ContextBinding.java
-    - src/main/java/sciens/cyrodracs/appconfig/PendingChild.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/EntitySelectService.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/GridDataService.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/GridSurfaceResolver.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/DataFormPersistenceService.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/DataFormEvaluationService.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/ConfigIntegrityChecker.java
-    - src/main/java/sciens/cyrodracs/graphql/controller/EntityQueryController.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/DataFormElement.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/DataForm.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/ContextBinding.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/PendingChild.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/EntitySelectService.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/GridDataService.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/GridSurfaceResolver.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/DataFormPersistenceService.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/DataFormEvaluationService.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/ConfigIntegrityChecker.java
+    - framework/src/main/java/sciens/cyrodracs/graphql/controller/EntityQueryController.java
   cyrodracs_frontend:
     - lib/basic/form_renderer_view.dart
     - lib/app/app_view.dart
@@ -20,7 +20,7 @@ covers:
     - lib/widgets/filters/entity_ref_filter_input.dart
     - lib/app_config_editor/app_config_detail_panel.dart
 verified:
-  cyrodracs: fa4fab4
+  cyrodracs: a21191c
   cyrodracs_frontend: e326686
 ---
 

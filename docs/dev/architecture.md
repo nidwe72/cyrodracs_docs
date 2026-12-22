@@ -1,26 +1,26 @@
 ---
 covers:
   cyrodracs:
-    - src/main/java/sciens/cyrodracs/appconfig/AppConfigStore.java
-    - src/main/java/sciens/cyrodracs/appconfig/EntityTypeRegistry.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTreeBuilder.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/AppConfigMutationService.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/AppConfigChangeService.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/ConfigIntegrityChecker.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/DataFormSaveService.java
-    - src/main/java/sciens/cyrodracs/appconfig/value/ValueConverter.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/ViewDataService.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/FilterExecutor.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/ColumnRenderer.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/DataFormPersistenceService.java
-    - src/main/java/sciens/cyrodracs/appconfig/service/DataFormEvaluationService.java
-    - src/main/java/sciens/cyrodracs/expression/ExpressionResolver.java
-    - src/main/java/sciens/cyrodracs/expression/InjectableExecutor.java
-    - src/main/java/sciens/cyrodracs/graphql/GraphQLSchemaConfig.java
-    - src/main/java/sciens/cyrodracs/user/UserSeeder.java
-    - src/main/java/sciens/cyrodracs/EnableCyrodracs.java
-    - src/main/java/sciens/cyrodracs/CyrodracsConfiguration.java
-    - src/main/java/sciens/cyrodracs/CyrodracsPackagesRegistrar.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/AppConfigStore.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/EntityTypeRegistry.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTreeBuilder.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/AppConfigMutationService.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/AppConfigChangeService.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/ConfigIntegrityChecker.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/DataFormSaveService.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/value/ValueConverter.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/ViewDataService.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/FilterExecutor.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/ColumnRenderer.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/DataFormPersistenceService.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/DataFormEvaluationService.java
+    - framework/src/main/java/sciens/cyrodracs/expression/ExpressionResolver.java
+    - framework/src/main/java/sciens/cyrodracs/expression/InjectableExecutor.java
+    - framework/src/main/java/sciens/cyrodracs/graphql/GraphQLSchemaConfig.java
+    - framework/src/main/java/sciens/cyrodracs/user/UserSeeder.java
+    - framework/src/main/java/sciens/cyrodracs/EnableCyrodracs.java
+    - framework/src/main/java/sciens/cyrodracs/CyrodracsConfiguration.java
+    - framework/src/main/java/sciens/cyrodracs/CyrodracsPackagesRegistrar.java
   cyrodracs_frontend:
     - lib/cyrodracs_app.dart
     - lib/cyrodracs_frontend.dart
@@ -33,7 +33,7 @@ covers:
   photracs:
     - src/main/java/photracs/PhotracsApplication.java
 verified:
-  cyrodracs: 4884962
+  cyrodracs: a21191c
   cyrodracs_frontend: 18c5cff
   photracs: 0d1cc47
 ---
