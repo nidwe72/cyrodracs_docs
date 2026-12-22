@@ -41,10 +41,10 @@ covers:
     - test/smoke_test.dart
     - tools/prepare-build.sh
 verified:
-  cyrodracs: 6a87a8a
+  cyrodracs: 3a2aead
   cyrodracs_frontend: 964b2bf
   photracs_tests_ui: 1c8c37f
-  photracs: b54d201
+  photracs: 752b218
   photracs_frontend: f7d3bc6
 ---
 
@@ -100,9 +100,10 @@ framework (configuration, queries, mutations, expressions, migrations) run
 only in `photracs`, because they need the photo app's entities and
 data. That stays so until the framework gets a small test application of
 its own (the playground, planned after the separation). Nothing gets lost
-on the way: the gate (below) always runs both projects, adds their counts
-up, and also runs the frontend, importer, UI and docs checks, so every
-change is tested against all of them.
+on the way: the full gate (below) always runs both projects (the
+framework's through the small framework gate it starts first) and also
+runs the frontend, importer, UI and docs checks, so every change is tested
+against all of them.
 
 During the work, `photracs/tools/ensure-framework.sh && (cd photracs &&
 ./mvnw test)` is enough for the Spring tests: the install is skipped when
@@ -119,15 +120,18 @@ needs is missing).
 
 - **The full gate** `photracs/tools/gate.sh` runs every check a change has
   to pass: framework and photo app, frontend, importer, databases, UI tests
-  and docs. It lives in the photo app's repo because most of what it checks
-  belongs to the application. Logs of each run are in
-  `photracs/.cache/gate/<run>/`, the test counts in
-  `photracs/.cache/gate.counts`.
+  and docs. It starts with the small framework gate (in the same mode) and
+  then checks only the photo app's part. It lives in the photo app's repo
+  because most of what it checks belongs to the application. Logs of each
+  run are in `photracs/.cache/gate/<run>/` (the small gate's output in
+  `framework-gate.log`), the test counts in `photracs/.cache/gate.counts`.
 - **The small framework gate** `cyrodracs/tools/gate.sh` checks only what
-  the framework repos hold (section "The small framework gate" below).
+  the framework repos hold (section "The small framework gate" below). Run
+  alone it is the quick check during framework work; inside the full gate
+  it is step 2.
 
 ```bash
-photracs/tools/gate.sh fast            # during the work, about 2 min
+photracs/tools/gate.sh fast            # during the work, about 2-3 min
 photracs/tools/gate.sh full --strict   # at the end of a piece of work, before its commits, about 25-30 min
 photracs/tools/gate.sh start <name>    # at the start of a piece of work
 cyrodracs/tools/gate.sh fast           # framework and its demo app, about 30 s
@@ -136,9 +140,9 @@ cyrodracs/tools/gate.sh fast           # framework and its demo app, about 30 s
 The full gate needs seven repos side by side in the workspace (`cyrodracs`,
 `cyrodracs_frontend`, `cyrodracs_docs`, `photracs_tests_ui`, `photracs`,
 `photracs_frontend`, `photracs_docs`) and refuses to run when one is missing. Its list is written out in the
-script, not searched for. Its docs check also reads the two repos of the
-demo app (`cyrodracs_demo`, `cyrodracs_demo_frontend`, see {doc}`demo-app`),
-so they must be there too.
+script, not searched for. The small framework gate it starts needs the two
+repos of the demo app too (`cyrodracs_demo`, `cyrodracs_demo_frontend`, see
+{doc}`demo-app`); without them that step is red.
 
 The full gate's steps:
 
@@ -150,21 +154,29 @@ The full gate's steps:
    backend started from a jar is fine, so the gate runs while
    `photracs/dev-app.sh` serves the application. The gate finds it by the port, not
    by the process name.
-2. **Backend tests**: the framework's unit tests (`./mvnw test` in
-   `cyrodracs`, a Maven reactor: the counts of all its modules,
-   `*/target/surefire-reports`, are added up; this run also writes the
-   GraphQL schema to a scratch file, step 9), then `photracs/tools/ensure-framework.sh` and the tests of
-   `photracs` (`./mvnw test`). Both counts are added up; each project must
-   pass at least one test.
-3. **Frontend tests**, but only when something on
+2. **The small framework gate**: `cyrodracs/tools/gate.sh` in the same
+   mode (`fast` or `full`; `--strict` only when the full gate got it),
+   section "The small framework gate" below: the framework's unit tests,
+   the GraphQL schema snapshot, the library's `flutter test`, the demo
+   app's tests and release check, and the `cyrodracs_docs` build and
+   check. Its PASS, FAIL and SKIP lines become the full gate's own,
+   prefixed `framework gate:`; it keeps its logs and counts in
+   `cyrodracs/.cache/`. If it refuses to run, that is a FAIL.
+
+   2b. **Backend tests of the photo app**: `photracs/tools/ensure-framework.sh`
+   and the tests of `photracs` (`./mvnw test`, suite `backend`; the Spring
+   tests of the framework and the photo app's own). They must pass at
+   least one test.
+3. **Web app tests**, but only when something on
    the frontend side changed since the last green gate: the library
    `cyrodracs_frontend`, the web app `photracs_frontend`, the app's
    `pubspec_overrides.yaml` or the release tag the app names. The gate keys
    the code like `run.sh` does (commit, uncommitted diff, new files) and
    stores the key in `photracs/.cache/gate.frontend.key`. It runs
-   `flutter test` in the library (suite `flutter`) and, after
-   `photracs_frontend/tools/prepare-build.sh`, in the app (suite `webapp`;
-   the app is built on the library's working copy through the override).
+   `flutter test` in the app after
+   `photracs_frontend/tools/prepare-build.sh` (suite `webapp`;
+   the app is built on the library's working copy through the override;
+   the library's own tests ran in step 2).
    Afterwards `prepare-build.sh --restore` puts the app's committed
    `pubspec.lock` back.
 
@@ -197,18 +209,15 @@ The full gate's steps:
 7. **No configuration drift** between them (`photracs/tools/config-diff.sh`).
 8. **Snapshot unchanged:** `photracs_tests_ui/snapshot/` has no
    uncommitted changes.
-9. **Schema snapshot up to date:** the schema from step 2 equals
-   `cyrodracs_docs/docs/reference/_generated/schema.graphqls`; otherwise run
-   `cyrodracs_docs/build.sh schema`.
-10. **Docs:** `cyrodracs_docs/build.sh build` and `check`, and
-    `photracs_docs/build.sh build` and `check` (the photo app's docs site,
-    built and checked with the tools of `cyrodracs_docs`; its check runs the
-    drift check over that site's own guide pages too). The check resolves every spec reference in
-    the specs of both sites and in the code of all repos (`.java`, `.dart`,
-    `.py`, `.sh`, …), but never in the migration scripts or the importer's
-    export data, which may not be edited.
+9. **Docs of the photo app:** `photracs_docs/build.sh build` and `check`
+   (built and checked with the tools of `cyrodracs_docs`; its check runs
+   the drift check over that site's own guide pages too). The check
+   resolves every spec reference in the specs of both sites and in the
+   code of all repos (`.java`, `.dart`, `.py`, `.sh`, …), but never in the
+   migration scripts or the importer's export data, which may not be
+   edited. `cyrodracs_docs` and the schema snapshot were checked in step 2.
 
-**`full`** runs `fast` with the frontend tests and both release builds always, then the UI tests
+**`full`** runs `fast` with the small gate in `full`, the web app tests and both release builds always, then the UI tests
 (`photracs_tests_ui/run.sh`), and checks that the backend log of that run
 says `Database migrations: up to date (` and never `lags behind` (`run.sh`
 itself does not look at this line). In `full` the docs check is always
@@ -220,13 +229,16 @@ at the end), so `fast` only lists them, unless you pass `--strict`.
 
 **Test counts** are never compared with fixed numbers, because they grow
 with every feature. Each suite must have 0 failed and more than 0 passed
-tests, and as many skipped tests as in the newest start record.
+tests, and as many skipped tests as in the newest start record. The suites
+of the small gate (`framework`, `flutter`, `demo`) are judged by the small
+gate itself.
 
 **`start <name>`** appends a start record to
 `parley/projects/cyrodracs/application-framework-separation/start-records.md`
 (next to the workspace): the commit of each of the seven repos and whether
 it has uncommitted changes, the checksums of both databases, the newest
-file in `cyrodracs_db/backups/`, and the test counts of the last gate run.
+file in `cyrodracs_db/backups/`, the test counts of the last gate run and
+those of the last green small gate (`cyrodracs/.cache/gate.counts`).
 Later gates compare their skipped counts with it, and a database checksum
 that changed without a migration shows up.
 
@@ -264,7 +276,8 @@ the last green small gate. It writes no start records (`start` refers you
 to the full gate). The small gate does not replace the full gate: the
 Spring tests of the framework run only in `photracs`, so a framework
 change is finished only when `photracs/tools/gate.sh full --strict` is
-green.
+green. The full gate runs the small gate as its step 2, so nothing it
+checks is repeated there.
 
 ### The release check
 

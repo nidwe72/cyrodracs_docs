@@ -51,7 +51,8 @@ Generated from the `shipped` dates in the specs' front matter.
    released with local tags, photracs on it and on `cyrodracs-test-support`,
    D3; stage 3 built: the demo on 0.2.0, the event entities in its dump,
    D4a; the events configuration, the Events menu and the rest of the
-   seed, D4b)
+   seed, D4b; stage 4 began: photracs' gate runs the framework gate first
+   and drops its own framework steps, D5)
 7. Lens model update (added 2026-12-15, after CW51A): the lens domain
    model aligned with the terms of the lens data-gathering project
    (family, line/series, variant, adapter systems, milestone and dating
@@ -137,8 +138,10 @@ in the Developer Guide, `dev/framework-vs-app.md`.
   entities and the contact dates in the dump through the new
   `db/demo-db.sh add-column`) and ended with D4b (the event forms, the
   Events menu with its filter examples, the rest of the seed; every form
-  and list of model v5 opens and saves); stages 4–7 (the test move,
-  testkit 0.3.0, browser tests) follow.
+  and list of model v5 opens and saves); stage 4 began with D5 (photracs'
+  gate runs the framework gate first, in the same mode, and drops its own
+  framework test step, schema check and framework docs check); the test
+  move, testkit 0.3.0 and the browser tests follow.
 - Tags of the app repos (photracs releases), GitHub Actions, a license:
   not decided, to be taken up in later topics.
 - The first push of the framework tag `v0.1.0` (`cyrodracs`, created

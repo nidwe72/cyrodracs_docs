@@ -17,7 +17,7 @@ covers:
     - tools/prepare-build.sh
     - tools/update-lock.sh
 verified:
-  cyrodracs: 6a87a8a
+  cyrodracs: 3a2aead
   cyrodracs_demo: c6bac91
   cyrodracs_demo_frontend: d680b96
 ---
@@ -163,9 +163,10 @@ on the framework's working copy and then the demo's release check, the
 same `cyrodracs/tools/app-release-check.sh` that photracs' full gate runs
 for photracs: switches not tracked, the web app's lock on the library tag,
 the same version on both sides, the web app and the backend built offline
-on the released library and framework without the switches. The steps are
-listed in {doc}`testing`, "The small framework gate" and "The release
-check".
+on the released library and framework without the switches. Photracs'
+full gate `photracs/tools/gate.sh` starts with the small gate, so the demo
+is checked there too. The steps are listed in {doc}`testing`, "The small
+framework gate" and "The release check".
 
 ## Related pages
 

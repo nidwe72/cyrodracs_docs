@@ -280,7 +280,15 @@ parley `review-6-*.md`): list of 17 phases for A–F, 73–101 h,
   `FilterInjectableRef`, so a `FilterExpressionRef` with a context path,
   such as `venuesOfOrganiser`, sees no editor without it), the Events menu
   and the rest of the seed (4 series, 8 events, 40 registrations, birth
-  dates, creation times); config rows renumbered into tree order. The pieces below are still open; they follow in the
+  dates, creation times); config rows renumbered into tree order. D5
+  (2026-12-22, stage 4 begins) wired the gates per QG = A (model v5 4.6):
+  photracs' gate `photracs/tools/gate.sh fast|full` first runs the framework
+  gate `cyrodracs/tools/gate.sh` in the same mode (`--strict` only when
+  given) and takes its lines over; its own framework unit-test step, the
+  library's flutter suite, the schema snapshot and the `cyrodracs_docs`
+  build and check are gone (the framework gate does them), so its suite
+  `backend` counts the photracs Spring tests alone; its start record also
+  lists the framework gate's last green counts. The pieces below are still open; they follow in the
   later stages of the chain. The playground is a small domain-free application of
   the framework's own, in the framework repo, so the framework can test
   itself without photracs. Its pieces:
