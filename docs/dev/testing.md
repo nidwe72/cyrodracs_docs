@@ -7,6 +7,7 @@ covers:
     - framework/src/test/java/sciens/cyrodracs/graphql/SchemaSnapshotTest.java
     - framework/src/main/java/sciens/cyrodracs/expression/InjectableExecutor.java
     - tools/gate.sh
+    - tools/app-release-check.sh
     - test-support/pom.xml
     - test-support/src/main/java/sciens/cyrodracs/testsupport
   cyrodracs_frontend:
@@ -40,10 +41,10 @@ covers:
     - test/smoke_test.dart
     - tools/prepare-build.sh
 verified:
-  cyrodracs: 5005b3c
+  cyrodracs: 26fad10
   cyrodracs_frontend: 18c5cff
   photracs_tests_ui: 1c8c37f
-  photracs: 362ffac
+  photracs: 63f6a1f
   photracs_frontend: 8223f4a
 ---
 
@@ -155,7 +156,7 @@ The full gate's steps:
    GraphQL schema to a scratch file, step 9), then `photracs/tools/ensure-framework.sh` and the tests of
    `photracs` (`./mvnw test`). Both counts are added up; each project must
    pass at least one test.
-3. **Frontend tests and the release check**, but only when something on
+3. **Frontend tests**, but only when something on
    the frontend side changed since the last green gate: the library
    `cyrodracs_frontend`, the web app `photracs_frontend`, the app's
    `pubspec_overrides.yaml` or the release tag the app names. The gate keys
@@ -164,78 +165,28 @@ The full gate's steps:
    `flutter test` in the library (suite `flutter`) and, after
    `photracs_frontend/tools/prepare-build.sh`, in the app (suite `webapp`;
    the app is built on the library's working copy through the override).
-   Then it checks the **version rule** of the frontend (the app depends on
-   a released library version, see "How an application plugs in" in
-   {doc}`framework-vs-app`):
-   - `pubspec_overrides.yaml` is not tracked in `photracs_frontend`
-     (written locally); `pubspec.lock` is tracked, and after the app's
-     tests the working tree holds the committed lock again
-     (`prepare-build.sh --restore`), not the override build's lock
-     (which records the library as a path).
-   - The `ref` of the library dependency in `photracs_frontend/pubspec.yaml`
-     is a tag `vX.Y.Z` that exists in the local `cyrodracs_frontend`, and
-     the library's `version:` at that tag is `X.Y.Z`.
-   - The app's committed `pubspec.lock` (or an uncommitted new one, with
-     a note) names the library from git with the URL and `ref` of
-     `pubspec.yaml` and the tag's commit, and its package versions equal
-     the tag's `pubspec.lock` (shared packages).
-   - **Release check:** a copy of the app's working tree (tracked and new
-     files, so uncommitted edits count, but no override) with the app's
-     committed `pubspec.lock`, the git URL in both files turned into
-     `file://…/cyrodracs_frontend`, same `ref`. In it `flutter pub get
-     --offline --enforce-lockfile` (the lock is used as it is, nothing may
-     change), `flutter analyze` and `flutter test` must pass. This fails
-     when the app uses something the released version does not have,
-     even though the app builds on the library's working copy. The check
-     uses a pub cache of its own in the run's log folder (it reads the
-     downloaded packages of `~/.pub-cache`, or of `PUB_CACHE`, but writes
-     nothing there). Its log `release-check.log` names the app commit and
-     the tag.
-   - The package versions the release check resolved equal those of the
-     tag's `pubspec.lock` (shared packages; a dependency bump in the
-     library after the tag does not count until the next release).
-   - The library's `lib/`, `pubspec.yaml` and `pubspec.lock` equal the tag.
-     If not, the library has unreleased changes: during the work only a
-     note, with an explicit `--strict` (end of a piece of work, before a
-     push) a failure; release a new version first ({doc}`howtos`, "Release
-     a framework frontend version").
+   Afterwards `prepare-build.sh --restore` puts the app's committed
+   `pubspec.lock` back.
+
+   3r. **The release check of photracs**: the framework's
+   `cyrodracs/tools/app-release-check.sh photracs photracs_frontend`
+   (section "The release check" below; the small gate runs the same script
+   for the demo). Its lines become the gate's own. "Ahead of the tag" is
+   red only with an explicit `--strict`. In `full` both release builds
+   run always, in `fast` only when their key changed (keys in
+   `photracs/.cache/release-*.key`).
+
+   3p. **Pushed state** (needs the network; not part of the shared check):
    - Once `photracs_frontend` is pushed (its `origin` is a remote and has
      `main`), the tag named by `origin/main` must exist on the library's
-     remote (`git ls-remote`, needs the network). Before that the gate
-     notes that it did not check.
-
-   The cheap checks run in every gate; the release check and the package
-   versions only with the frontend tests.
-
-   3d. **Backend version rule and release check** (same idea for the
-   backend, {doc}`howtos`, "Release a framework version"):
-   - `photracs/.mvn/maven.config`, the private switch, is not tracked.
-   - `photracs/pom.xml` names a release: `cyrodracs.groupId`
-     `com.github.nidwe72` and `cyrodracs.version` `vX.Y.Z`, and that is the
-     same version as the library tag in `photracs_frontend/pubspec.yaml`
-     (one framework version for both framework repos).
-   - The tag `vX.Y.Z` exists in `cyrodracs` and its `pom.xml` has version
-     `X.Y.Z`. Before the tag is created (in the piece of work that makes
-     the release) the framework's working tree must carry `X.Y.Z`; the
-     gate notes that and checks that state instead.
-   - The framework's `src/main`, `pom.xml` and `jitpack.yml` equal the
-     tag: else a note, with an explicit `--strict` a failure, as for the
-     library.
-   - **Release check** (in `full` always, in `fast` when the framework, the
-     app, the version or the tag changed since the last green gate; key in
-     `photracs/.cache/gate.release.key`): offline, in a scratch Maven
-     repository in the run's log folder (`-Dmaven.repo.local`; `~/.m2` is
-     only read, as `-Dmaven.repo.local.tail`, and gets nothing). The
-     framework at the tag (`git archive`) is installed there under the
-     coordinates JitPack serves (`com.github.nidwe72:cyrodracs:vX.Y.Z`),
-     then a copy of the photo app's working tree, without the switch, is
-     packaged there (`./mvnw package -DskipTests`: main and test code
-     compile) and its boot jar must hold `cyrodracs-vX.Y.Z.jar`. Log:
-     `backend-release.log`.
+     remote (`git ls-remote`). Before that the gate notes that it did not
+     check.
    - Once `photracs` is pushed naming a release, that tag must exist on
      the framework's remote (`git ls-remote`); whether JitPack already
      serves the jar is a note (its first build after the tag push takes
-     minutes).
+     minutes). The group in the pushed `pom.xml` gives the JitPack path:
+     `com.github.nidwe72` up to v0.1.0, `com.github.nidwe72.cyrodracs`
+     from v0.2.0.
 4. **Importer tests** (`photracs/tools/importer/tests`).
 5. **No pending migration** in the development database and in the
    snapshot: `photracs/tools/apply-migrations.sh --check` on a copy of each must end with
@@ -257,13 +208,13 @@ The full gate's steps:
     `.py`, `.sh`, …), but never in the migration scripts or the importer's
     export data, which may not be edited.
 
-**`full`** runs `fast` with the frontend tests and the release check always, then the UI tests
+**`full`** runs `fast` with the frontend tests and both release builds always, then the UI tests
 (`photracs_tests_ui/run.sh`), and checks that the backend log of that run
 says `Database migrations: up to date (` and never `lags behind` (`run.sh`
 itself does not look at this line). In `full` the docs check is always
 strict: `build.sh check --strict` fails on every STALE guide page. An
 explicit `--strict` (`full --strict`, the check at the end of a piece of
-work) also turns a library that is ahead of its release tag red. During
+work) also turns a library or framework that is ahead of its release tag red. During
 the work STALE pages are normal (the code changed, the page is re-checked
 at the end), so `fast` only lists them, unless you pass `--strict`.
 
@@ -297,15 +248,12 @@ demo app ({doc}`demo-app`). It runs:
    `cyrodracs_demo/tools/ensure-framework.sh` installs the framework when it
    changed and must leave the demo's private switch on (otherwise the demo
    would test the released framework, not your working copy); then
-   `./mvnw test` in `cyrodracs_demo` (counted as the suite `demo`). Then a
-   light release check: the switch `.mvn/maven.config` is not tracked; in
-   `cyrodracs_demo_frontend` `pubspec_overrides.yaml` is not tracked and
-   `pubspec.lock` is, without a path source and naming the library tag of
-   `pubspec.yaml` and that tag's commit; the demo's `pom.xml` and its web
-   app name the same framework version; and the demo's working tree,
-   copied without the switch, packages offline against the released
-   framework (a scratch Maven repository that reads `~/.m2` but never writes
-   it; JitPack is never asked), with `cyrodracs-vX.Y.Z.jar` in its boot jar.
+   `./mvnw test` in `cyrodracs_demo` (counted as the suite `demo`). Then
+   the demo's release check: `tools/app-release-check.sh cyrodracs_demo
+   cyrodracs_demo_frontend`, the same script as in the full gate (section
+   "The release check"), offline, JitPack is never asked. `full` alone
+   does not make "ahead of the tag" red (the framework is ahead of its tag
+   during most work); only an explicit `--strict` does.
 5. `cyrodracs_docs/build.sh build` and `check` (`--strict` with `--strict`
    or `full`). The docs check also reads the photo app's repos, so the
    small gate needs them too.
@@ -317,6 +265,88 @@ to the full gate). The small gate does not replace the full gate: the
 Spring tests of the framework run only in `photracs`, so a framework
 change is finished only when `photracs/tools/gate.sh full --strict` is
 green.
+
+### The release check
+
+`cyrodracs/tools/app-release-check.sh <app backend> <app frontend>
+[--strict] [--logs DIR] [--keys DIR [--fast]]` checks that an application of
+the framework builds on a **released** framework version, as a clone of the
+app's repos alone would: without the private switch `.mvn/maven.config`,
+without `pubspec_overrides.yaml`. Both gates call it (photracs' full gate
+for `photracs`, the small gate for the demo), so the rule is written once.
+It works offline: a tag that is not pushed yet counts, and neither JitPack
+nor GitHub is asked. Each check prints a line `PASS`, `FAIL` or `SKIP` (a
+note); exit 0 means no `FAIL`.
+
+The framework comes in two **shapes**, decided by the root `pom.xml` at the
+tag: a single jar (up to v0.1.0; JitPack serves
+`com.github.nidwe72:cyrodracs:vX.Y.Z`) or a Maven reactor (from v0.2.0,
+`<packaging>pom</packaging>` with `<modules>`; JitPack serves every module
+as `com.github.nidwe72.cyrodracs:<artifactId>:vX.Y.Z`, for example
+`cyrodracs` and `cyrodracs-test-support`).
+
+Frontend (the app's web app on the library):
+
+- `pubspec_overrides.yaml` is not tracked; `pubspec.lock` is tracked, and
+  the working tree's lock is not an override build's lock (one that
+  records the library as a path).
+- The `ref` of the library dependency in the app's `pubspec.yaml` is a tag
+  `vX.Y.Z` of the local `cyrodracs_frontend`, and the library's `version:`
+  at that tag is `X.Y.Z`.
+- The app's committed `pubspec.lock` (or an uncommitted new one, with a
+  note) names the library from git with the URL and `ref` of
+  `pubspec.yaml` and the tag's commit; its package versions equal the
+  tag's `pubspec.lock` (shared packages).
+- **Frontend release build:** a copy of the app's working tree (tracked
+  and new files, so uncommitted edits count, but no override) with the
+  committed lock, the git URL in both files turned into
+  `file://…/cyrodracs_frontend`. In it `flutter pub get --offline
+  --enforce-lockfile`, `flutter analyze` and `flutter test` must pass, and
+  the resolved package versions must equal the tag's lock. This fails when
+  the app uses something the released library does not have. A pub cache
+  of its own in the log folder reads the packages of `~/.pub-cache` (or
+  `PUB_CACHE`) and writes nothing there.
+- The library's `lib/`, `pubspec.yaml` and `pubspec.lock` equal the tag;
+  else a note, with `--strict` a failure (release a new version first,
+  {doc}`howtos`).
+
+Backend (the app's Maven project on the framework jar):
+
+- The private switch `.mvn/maven.config` is not tracked.
+- The app's `pom.xml` names `cyrodracs.version` `vX.Y.Z`, the same version
+  as the library tag (one framework version), and `cyrodracs.groupId` as
+  the tag's shape wants (`com.github.nidwe72` or
+  `com.github.nidwe72.cyrodracs`).
+- The tag `vX.Y.Z` exists in `cyrodracs`; its root `pom.xml` has version
+  `X.Y.Z` and, in a reactor, every module's `<parent><version>` too.
+  Before the tag is created (in the piece of work that makes the release)
+  the framework's working tree must carry these versions and stands in for
+  the tag (a note).
+- **Framework ahead of the tag:** `src/main`, `pom.xml`, `jitpack.yml` and,
+  for every module at the tag or in the working tree, `<module>/src/main`
+  and `<module>/pom.xml` (so `framework/` and `test-support/`) equal the
+  tag, new untracked files included. Else a note naming the first changed
+  files, with `--strict` a failure.
+- **Backend release build:** in a scratch Maven repository in the log
+  folder (`-Dmaven.repo.local`; `~/.m2` is only read, as
+  `-Dmaven.repo.local.tail`), offline: the framework at the tag (`git
+  archive`) is rewritten to the coordinates JitPack serves and installed.
+  For a single jar that is the project's own groupId and version; for a
+  reactor every `<groupId>sciens</groupId>` (the reactor's own artifacts,
+  the modules' `<parent>` and their dependencies on each other) and the
+  root's version and every module's `<parent><version>`. Then a copy of the
+  app's working tree, without the switch, is packaged there (`./mvnw
+  package -DskipTests`: main and test code compile, test-scope
+  dependencies such as `cyrodracs-test-support` resolve) and its boot jar
+  must hold `cyrodracs-vX.Y.Z.jar`.
+
+With `--keys DIR` a green build writes its key (framework, library and app
+code, version and tag) to `DIR/release-frontend-<app>.key` and
+`DIR/release-backend-<app>.key`; with `--fast` a build whose key is
+unchanged is skipped (a note). Logs: `frontend-release.log`,
+`backend-release.log` in the log folder. That JitPack really builds the
+reactor and names the artifacts this way is only seen after the first push
+of a reactor tag; the check imitates it.
 
 ### Failing loudly
 

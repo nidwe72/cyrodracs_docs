@@ -47,7 +47,7 @@ Generated from the `shipped` dates in the specs' front matter.
    stage 1, the first slice "Contacts", built 2026-12-22, local only;
    stage 2 started: the framework repo is a Maven reactor, module
    `framework/`, D2a; module `test-support/` and the ISO date converters,
-   D2b)
+   D2b; one shared release check for all apps, D2c)
 7. Lens model update (added 2026-12-15, after CW51A): the lens domain
    model aligned with the terms of the lens data-gathering project
    (family, line/series, variant, adapter systems, milestone and dating
@@ -125,7 +125,8 @@ in the Developer Guide, `dev/framework-vs-app.md`.
   became a Maven reactor: parent `sciens:cyrodracs-parent`, the framework
   jar `sciens:cyrodracs` in the module `framework/`), D2b added the module
   `test-support/` (`sciens:cyrodracs-test-support`) and the date converters
-  (ISO text, not used yet); stages 2–7 (framework 0.2.0 and 0.3.0, the
+  (ISO text, not used yet), D2c the shared release check
+  `cyrodracs/tools/app-release-check.sh` (both gates); stages 2–7 (framework 0.2.0 and 0.3.0, the
   full model, the test move, browser tests) follow.
 - Tags of the app repos (photracs releases), GitHub Actions, a license:
   not decided, to be taken up in later topics.

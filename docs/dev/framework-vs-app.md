@@ -45,9 +45,9 @@ covers:
     - pubspec.yaml
     - tools/prepare-build.sh
 verified:
-  cyrodracs: 5005b3c
+  cyrodracs: 26fad10
   cyrodracs_frontend: 18c5cff
-  photracs: 362ffac
+  photracs: 63f6a1f
   photracs_frontend: 8223f4a
 ---
 

@@ -61,9 +61,9 @@ covers:
     - tools/prepare-build.sh
     - tools/update-lock.sh
 verified:
-  cyrodracs: 5005b3c
+  cyrodracs: 26fad10
   cyrodracs_frontend: 18c5cff
-  photracs: 362ffac
+  photracs: 63f6a1f
   photracs_frontend: 8223f4a
 ---
 
@@ -723,7 +723,7 @@ apps on GitHub keep naming the last release and keep building. A release is
 only needed when an app should build from GitHub with newer framework code.
 The gate stops the one thing that would break that: an app state that needs
 unreleased framework code (its release checks build the app without the
-switches, see {doc}`testing`, "The gate", steps 3 and 3d).
+switches, see {doc}`testing`, "The release check").
 
 To release version X.Y.Z (0.x: raise the minor number for a new or changed
 API, the patch number for a fix):
@@ -746,13 +746,19 @@ API, the patch number for a fix):
    `photracs/tools/ensure-framework.sh` (the switch follows the new
    version). Commit `pom.xml` in `photracs` and `pubspec.yaml` with
    `pubspec.lock` in `photracs_frontend`.
-5. Run `photracs/tools/gate.sh full --strict`. Besides the tests it checks
-   that the app names the same version on both sides; the backend release
-   check installs the framework from the tag under the release coordinates
-   into a scratch Maven repository and builds `photracs` there without the
-   switch (offline, the tag needs no push for it); the frontend release
-   check builds the web app on the library tag without the override; with
-   `--strict`, framework and library must equal their tags.
+5. Run `photracs/tools/gate.sh full --strict`. Besides the tests it runs
+   the shared release check `cyrodracs/tools/app-release-check.sh` (also
+   run for the demo by `cyrodracs/tools/gate.sh`; {doc}`testing`, "The
+   release check"): the app names the same version on both sides and the
+   group of the tag's shape (`com.github.nidwe72` for the single jar up to
+   0.1.0, `com.github.nidwe72.cyrodracs` for the reactor from 0.2.0); the
+   tag's root version and every module's `<parent><version>` are X.Y.Z;
+   the backend release build installs the framework from the tag under the
+   release coordinates into a scratch Maven repository and builds the app
+   there without the switch (offline, the tag needs no push for it); the
+   frontend release build builds the web app on the library tag without
+   the override; with `--strict`, framework (every module's `src/main` and
+   `pom.xml`) and library must equal their tags.
 6. Push, in this order (pushing is a separate decision; tags are not
    pushed by default):
    1. `git push origin main vX.Y.Z` in `cyrodracs`;
@@ -812,7 +818,7 @@ before committing.
 
 A library change is done when the app also builds on a **new release**
 that holds it. The gate's release check builds the app against the tag,
-without the override (see {doc}`testing`, "The gate", step 3). To release:
+without the override (see {doc}`testing`, "The release check"). To release:
 
 1. Finish the library change with its tests; the gate is green with the
    override (the app uses the library's working copy).

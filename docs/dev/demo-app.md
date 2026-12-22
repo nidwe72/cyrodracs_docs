@@ -16,7 +16,7 @@ covers:
     - tools/prepare-build.sh
     - tools/update-lock.sh
 verified:
-  cyrodracs: f8ed21d
+  cyrodracs: 26fad10
   cyrodracs_demo: 436fec4
   cyrodracs_demo_frontend: 5c6cc5b
 ---
@@ -112,10 +112,13 @@ folder before any Spring context starts (the test listener
 ## In the gate
 
 The small framework gate `cyrodracs/tools/gate.sh` runs the demo's tests
-on the framework's working copy and checks the demo's release state
-(switches not tracked, the web app's lock on the library tag, the same
-version on both sides, the demo packages offline without the switch). The
-steps are listed in {doc}`testing`, "The small framework gate".
+on the framework's working copy and then the demo's release check, the
+same `cyrodracs/tools/app-release-check.sh` that photracs' full gate runs
+for photracs: switches not tracked, the web app's lock on the library tag,
+the same version on both sides, the web app and the backend built offline
+on the released library and framework without the switches. The steps are
+listed in {doc}`testing`, "The small framework gate" and "The release
+check".
 
 ## Related pages
 

@@ -253,7 +253,12 @@ parley `review-6-*.md`): list of 17 phases for A–F, 73–101 h,
   `FrameworkSwitchOnCheck`) and the ISO text converters
   `LocalDateConverter`, `LocalTimeConverter`, `LocalDateTimeConverter`
   (decision QT); nothing uses them yet (photracs from 0.2.0, the demo in
-  D4). The pieces below are still open; they follow in the
+  D4). D2c (2026-12-22) made one release check for every app,
+  `cyrodracs/tools/app-release-check.sh` (both shapes: single jar up to
+  v0.1.0, reactor from v0.2.0 with the group `com.github.nidwe72.cyrodracs`;
+  "framework ahead of the tag" over every module's `src/main` and
+  `pom.xml`); photracs' full gate and the small gate (for the demo) call
+  it. The pieces below are still open; they follow in the
   later stages of the chain. The playground is a small domain-free application of
   the framework's own, in the framework repo, so the framework can test
   itself without photracs. Its pieces:
