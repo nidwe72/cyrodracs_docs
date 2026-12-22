@@ -45,9 +45,9 @@ covers:
     - pubspec.yaml
     - tools/prepare-build.sh
 verified:
-  cyrodracs: 3a2aead
+  cyrodracs: b7f9b2c
   cyrodracs_frontend: 964b2bf
-  photracs: 752b218
+  photracs: 518a91f
   photracs_frontend: f7d3bc6
 ---
 
@@ -180,7 +180,7 @@ layout and the history of the split are in the spec
 | Web app | `photracs_frontend`: `lib/main.dart` (`runCyrodracsApp(fallbackName: 'photracs')`), `web/` (page title and manifest photracs), `pubspec.yaml` with the library dependency on the release tag `v0.2.0`, `tools/prepare-build.sh` (local build on the library's working copy), the smoke test `test/smoke_test.dart` |
 | Data and configuration | `cyrodracs_db/appConfig.db`: tables `camera`, `camera_producer`, `camera_lens_mount`, `camera_lens_mount_2_camera_producer`, plus all configuration rows (views such as {cfg}`cameras <ViewNode>`, forms such as {cfg}`camera <DataForm>`, expressions such as {cfg}`cameraMountFilter <Expression>`) |
 | Settings, scripts, tools | `photracs/src/main/resources/application.properties` (database paths, `cyrodracs.app.name`, `cyrodracs.app.model-package`), the migration scripts `photracs/src/main/resources/db/migrations-app/`, and `photracs/tools/`: the lens data importer `importer/`, the lens sources `migrations/lenses/`, `config-diff.sh`, `apply-migrations.sh`, `ensure-framework.sh`; `photracs/dev-app.sh` starts the development app |
-| Tests | `photracs/src/test/java/photracs/model/` (insert tests, lens data and lens configuration tests, the data fit of the year rules, of the lens model form and of the focal rules of the lens form, a run of every form rule on a stored record; they start {cls}`PhotracsApplication`), `photracs/src/test/java/photracs/PhotracsApplicationTests.java` and every framework test that needs Spring or the database, in `photracs/src/test/java/sciens/cyrodracs/` (for example `LockedSelectEvaluationTest`, `PickerCandidatesEndToEndTest`, `DeleteGuardTest`; they start the test-only boot class `CyrodracsTestApplication`; the ones that need only an application, not the camera model, run in the demo app `cyrodracs_demo`, see {doc}`demo-app`), the app-side guards in `photracs/src/test/java/photracs/guards/` (what only the photo app has, next to the framework halves in the demo: its 45 entity types, its `A` migration scripts and snapshot ledger, its schema and configuration, its web app's GraphQL documents), which use the camera configuration in a temporary copy of the UI-test snapshot `photracs_tests_ui/snapshot/photracs.db` made for each test run; the UI tests in `photracs_tests_ui` click through the camera screens, with extra test forms and views from `snapshot/test-config.sql` (see {doc}`testing`) |
+| Tests | `photracs/src/test/java/photracs/model/` (insert tests, lens data and lens configuration tests, the data fit of the year rules, of the lens model form and of the focal rules of the lens form, a run of every form rule on a stored record; they start {cls}`PhotracsApplication`), `photracs/src/test/java/photracs/PhotracsApplicationTests.java` and every framework test that needs Spring or the database, in `photracs/src/test/java/sciens/cyrodracs/` (for example `ListFilterAndSortTest`, `EnumValuesServiceTest`, `DeleteGuardTest`; they start the test-only boot class `CyrodracsTestApplication`; the ones that need only an application, not the camera model, run in the demo app `cyrodracs_demo`, see {doc}`demo-app`), the app-side guards in `photracs/src/test/java/photracs/guards/` (what only the photo app has, next to the framework halves in the demo: its 45 entity types, its `A` migration scripts and snapshot ledger, its schema and configuration, its web app's GraphQL documents), which use the camera configuration in a temporary copy of the UI-test snapshot `photracs_tests_ui/snapshot/photracs.db` made for each test run; the UI tests in `photracs_tests_ui` click through the camera screens, with extra test forms and views from `snapshot/test-config.sql` (see {doc}`testing`) |
 
 Application data and framework configuration share one database
 (`appConfig.db`): the application's migration scripts create the entity

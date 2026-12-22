@@ -38,6 +38,10 @@ covers:
     - src/test/java/sciens/cyrodracs/appconfig/ParentReferenceTest.java
     - src/test/java/sciens/cyrodracs/appconfig/PendingChildrenSaveTest.java
     - src/test/java/sciens/cyrodracs/appconfig/ReadOnlyGridTest.java
+    - src/test/java/sciens/cyrodracs/appconfig/FilteredEntitySelectEndToEndTest.java
+    - src/test/java/sciens/cyrodracs/appconfig/LockedSelectEvaluationTest.java
+    - src/test/java/sciens/cyrodracs/appconfig/SearchableSelectTest.java
+    - src/test/java/sciens/cyrodracs/appconfig/PickerCandidatesEndToEndTest.java
   cyrodracs_demo_frontend:
     - pubspec.yaml
     - lib/main.dart
@@ -45,7 +49,7 @@ covers:
     - tools/update-lock.sh
 verified:
   cyrodracs: b7f9b2c
-  cyrodracs_demo: 64d128f
+  cyrodracs_demo: 5f95d39
   cyrodracs_demo_frontend: d680b96
 ---
 
@@ -190,7 +194,8 @@ The framework's Spring tests that photracs ran on the camera model move to
 the demo in five batches (playground phases D7a–D7e), each rewritten on
 the demo's forms; photracs deletes its copy once the demo's is green.
 Moved so far (batch 1, config and editor; batch 2, form values and
-rules; batch 3, grids and parent references):
+rules; batch 3, grids and parent references; batch 4, selects and
+pickers):
 
 | Test | On the demo |
 |---|---|
@@ -211,6 +216,10 @@ rules; batch 3, grids and parent references):
 | `ParentReferenceTest` | the edited record's children only: plain (`phones`), two references on one form (`jobs` by employee, `staff` by employer), self (`members` by `partOf`), dotted (`eventSeriesForm.registrations` by `event.series`), nullable (`addressForm.employees` by `workplace`); an unsaved record has no rows; the server sets a new row's parent (a forged contact is ignored) and the new parent of pending rows; the config warnings and hints of a wrong, unknown or dotted reference and of a binding on it; a pending row of a table without reference is refused before anything is saved |
 | `PendingChildrenSaveTest` | a new event series is saved with two pending events, and with a pending event that has a pending registration (three levels); a pending event whose venue is not an address of the new series' organiser is refused before anything is saved |
 | `ReadOnlyGridTest` | the five read-only tables (`contactForm.registrations`, `eventSeriesForm.registrations`, `addressForm.employees`, `countryForm.addresses`, `countryForm.citizens`) refuse a delete and a row added pending or with a parent link |
+| `FilteredEntitySelectEndToEndTest` | `employmentForm`: `employee` and `employer` offer the 30 persons and the 10 organisations (providers with a fixed filter); `workplace` offers only the chosen employer's addresses (the filter class of `addressesOfEmployer`) and none without employer; an employment saves with such an address or without one, and is refused with another employer's address or without its mandatory job title or employer; on `tFilterValues` a filter value from a `SCALAR_VALUE` snippet sees no form when its provider has no filter class (pins framework bug FB10), on `tListValue` a `LIST_VALUE` for `IN` gives no rows (pins the gap) |
+| `LockedSelectEvaluationTest` | `employmentForm` as opened from `contactForm.staff`, the employer locked: shown as text with no option list (stored, missing, empty), the open `employee` select still gets its options and the locked employer still filters `workplace`; without the lock the employer gets its options |
+| `SearchableSelectTest` | on `tSearch`: `tAnyCountry` over the 249 countries is searched by typing (any case, trimmed, `%` and `_` literal, at most 50 a page, also over GraphQL), `tAnyTag` keeps its plain list of 6; `tCountryBare`, whose renderer has no search fields, is hinted until it gets one; the unsaved employer filters `employmentForm.workplace` |
+| `PickerCandidatesEndToEndTest` | the column pickers of `contactForm.staff` (9 Donau Software): `employee` and `workplace` offer only the values of the table's rows, narrowed by the other columns' filters but not by their own, found by name or by the e-mail the label does not show; `employee.nationality` (`RestrictByVisibleRows` false) offers all 249 countries; `contactForm.registrations`' `event.series.organiser` walks two relations; for an unsaved organisation the pickers are empty unless pending rows name values (also through the dotted column); a string column or an unknown key is refused |
 
 All of them build their rows at runtime and delete them afterwards; the
 tests that save records go through `DataFormSaveService` and delete new

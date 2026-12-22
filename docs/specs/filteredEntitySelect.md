@@ -383,7 +383,10 @@ Planned 2026-12-13 (found in `lenses.md` L12; part of the framework step
   missing, no value, unlocked unchanged), widget tests in
   `form_field_types_test.dart` (no `EntityOptions` request,
   `lockedElements` sent, missing marked), UI `ParentChildTest` (Minolta
-  shown locked as text in the mapping form opened from the GRID).
+  shown locked as text in the mapping form opened from the GRID). Since playground phase D7d
+  `LockedSelectEvaluationTest` runs in the demo app on `employmentForm` as
+  opened from `contactForm.staff` (the employer locked; the locked value
+  still feeds the workplace's filter).
 
 **Problem.** An ENTITY_SELECT that is locked because its value comes from
 the parent (`gridElement.md` G6.5, and later G9) still loads **all** its
@@ -493,7 +496,7 @@ Decided with the user on 2026-12-14 in a three-round discussion (interactive pag
 - Evaluation (`DataFormEvaluationService`): a select with provider and renderer asks for the first 50; with more matches it gets `searchable = true`, `totalCount` and the current value's text in `label` (`renderOne`, as F8), no `options`.
 - Query `entitySelectCandidates(input: {dataFormCode, elementCode, entityId, formState, term, size})`: provider and renderer come from the element, not the browser; `size` at most 50; the form values give a filter expression its context (F3).
 - Checker hint `SEARCH_WITHOUT_SEARCH_FIELDS`: a select whose provider's table has more than 50 rows (upper bound) and whose renderer has no search fields.
-- Test form `e2eSearch` (no entity) in `test-config.sql`: `e2eAnyCamera` over all cameras with renderer `e2eCameraCaption` (search field `name`), `e2eAnyProducer` over the 13 camera producers (was `e2eAnyMount` over the lens mounts until the lens data made them 129, lens phase L2). `SearchableSelectTest` (6): searchable vs. plain list, narrowing and count, size cap, form context on the camera form's mount select, GraphQL, the hint.
+- Test form `e2eSearch` (no entity) in `test-config.sql`: `e2eAnyCamera` over all cameras with renderer `e2eCameraCaption` (search field `name`), `e2eAnyProducer` over the 13 camera producers (was `e2eAnyMount` over the lens mounts until the lens data made them 129, lens phase L2). `SearchableSelectTest` (6): searchable vs. plain list, narrowing and count, size cap, form context on the camera form's mount select, GraphQL, the hint. Since playground phase D7d `SearchableSelectTest` runs in the demo app on its test form `tSearch` (`tAnyCountry` over the 249 countries with `countryCaption`, searching name and code; `tCountryBare` with the bare renderer `tBareCountryCaption`, which carries the hint from the start and loses it when switched to `countryCaption`; `tAnyTag`, a plain list of 6) and on `employmentForm.workplace` for the form context.
 - The real configuration has no select above 50 candidates yet (13 producers, 4 mounts): nothing changes on screen until the lenses.
 
 ### F9.3 Implementation, frontend (F9b, 2026-12-14)

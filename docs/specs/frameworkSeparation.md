@@ -340,7 +340,15 @@ parley `review-6-*.md`): list of 17 phases for A–F, 73–101 h,
   self, dotted, nullable), `PendingChildrenSaveTest` (series → events →
   registrations), `ReadOnlyGridTest` (five read-only tables) (28 tests; no
   test-config rows added); photracs deleted its copies (demo tests 153 →
-  181, photracs backend tests 300 → 272). The pieces below are still open; they follow in the
+  181, photracs backend tests 300 → 272). D7d (2026-12-22) moved batch 4
+  (selects, pickers): `FilteredEntitySelectEndToEndTest` on
+  `employmentForm` (fixed filters, the filter class of `workplace`, saves)
+  and the test forms `tFilterValues` / `tListValue` (pins FB10 and gap 5),
+  `LockedSelectEvaluationTest` on `employmentForm` with the employer
+  locked, `SearchableSelectTest` on `tSearch`, `PickerCandidatesEndToEndTest`
+  on `contactForm.staff` and `contactForm.registrations` (36 tests; no
+  test-config rows added); photracs deleted its copies (demo tests 181 →
+  217, photracs backend tests 272 → 241). The pieces below are still open; they follow in the
   later stages of the chain. The playground is a small domain-free application of
   the framework's own, in the framework repo, so the framework can test
   itself without photracs. Its pieces:

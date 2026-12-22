@@ -50,9 +50,9 @@ verified:
   cyrodracs: b7f9b2c
   cyrodracs_frontend: 964b2bf
   photracs_tests_ui: 1c8c37f
-  photracs: ab1d01e
+  photracs: 518a91f
   photracs_frontend: f7d3bc6
-  cyrodracs_demo: 64d128f
+  cyrodracs_demo: 5f95d39
 ---
 
 # Testing
@@ -877,7 +877,9 @@ forms; already there: `CompileCheckServiceTest`,
 `VisibilityEvaluationEndToEndTest`, `YearPickerTypeTest` and
 `EnumOptionsTest` (batch 2), `GridSurfaceResolverTest`,
 `GridDataEndToEndTest`, `GridRowFormTest`, `ParentReferenceTest`,
-`PendingChildrenSaveTest` and `ReadOnlyGridTest` (batch 3). See {doc}`demo-app`,
+`PendingChildrenSaveTest` and `ReadOnlyGridTest` (batch 3),
+`FilteredEntitySelectEndToEndTest`, `LockedSelectEvaluationTest`,
+`SearchableSelectTest` and `PickerCandidatesEndToEndTest` (batch 4). See {doc}`demo-app`,
 "Framework tests in the demo".
 `SchemaSnapshotTest` (framework unit test) writes the GraphQL schema for
 the API reference; `SchemaFrameworkOnlyTest` (in `cyrodracs_demo/src/test`)
