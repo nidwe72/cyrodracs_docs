@@ -18,7 +18,7 @@ covers:
     - tools/update-lock.sh
 verified:
   cyrodracs: 6a87a8a
-  cyrodracs_demo: b67e43b
+  cyrodracs_demo: c6bac91
   cyrodracs_demo_frontend: d680b96
 ---
 
@@ -31,13 +31,15 @@ camera catalog photracs. Everybody knows the domain, so it shows the
 framework's ideas without camera knowledge, and the framework gate runs it
 on every change (see {doc}`testing`, "The small framework gate").
 
-Today it holds the slice **Contacts**: the seven entities above, their
-forms, lists, filter examples, a welcome page with a short tour for
-administrators and a page that lists what the framework cannot do yet.
-Its database also holds the events part of the model: event series of an
-organisation, their yearly events and the registrations of persons, plus a
-contact's birth date and creation time; their forms, menu and example data
-follow. The framework's own Spring tests still run in photracs.
+It holds the slice **Contacts** (the seven entities above, their forms,
+lists, filter examples, a welcome page with a short tour for administrators
+and a page that lists what the framework cannot do yet) and the menu group
+**Events**: event series of an organisation, their yearly events and the
+registrations of persons, three tables deep, with filter examples and
+example data; a contact also has a birth date and a creation time. Dates
+and clock times are stored as ISO text (`1990-04-01`, `18:30`,
+`2026-06-01T18:30:00`). The framework's own Spring tests still run in
+photracs.
 
 ## Two repos, the same shape as photracs
 
@@ -141,6 +143,18 @@ case:
 It never renames or removes a column: that, and values for existing rows,
 stay hand edits of the dump. Update the header comment of the dump, then
 `dev-app.sh reset` so the dev database gets the new schema.
+
+### Configuration rows are read in id order
+
+The framework builds the configuration tree from `app_config_object` in id
+order: the elements of a form, the columns of a table and the entries of
+the menu show in the order of their ids. A new element in the middle of a
+form (such as the contact's `birthDate` after `lastName`) therefore needs
+the rows after it renumbered, not rows appended at the end. Through the
+Config editor of the app this happens by itself; for a change made outside
+the app, write the whole tree again with consecutive ids and check the
+result with `SliceConfigurationTests` (forms, providers, renderers and
+menu in their order).
 
 ## In the gate
 

@@ -272,7 +272,15 @@ parley `review-6-*.md`): list of 17 phases for A–F, 73–101 h,
   entities `EventSeries`, `Event`, `Registration` and `Contact.birthDate`,
   `Contact.createdAt` (ISO text converters) to the dump through the new
   helper `db/demo-db.sh add-column` (model v5 5.5); the dump now holds every
-  table and column of model v5. The pieces below are still open; they follow in the
+  table and column of model v5. D4b (2026-12-22) added the rest of the
+  configuration (eventSeriesForm, eventForm, registrationForm, the contact's
+  birthDate, created, series and registrations; 22 providers, 7 renderers,
+  31 expressions plus the workaround `formContextOn`: an entity select hands
+  the form to its provider's filter only when the provider has a
+  `FilterInjectableRef`, so a `FilterExpressionRef` with a context path,
+  such as `venuesOfOrganiser`, sees no editor without it), the Events menu
+  and the rest of the seed (4 series, 8 events, 40 registrations, birth
+  dates, creation times); config rows renumbered into tree order. The pieces below are still open; they follow in the
   later stages of the chain. The playground is a small domain-free application of
   the framework's own, in the framework repo, so the framework can test
   itself without photracs. Its pieces:
