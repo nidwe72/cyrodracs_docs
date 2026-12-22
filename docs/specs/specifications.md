@@ -60,7 +60,8 @@ Generated from the `shipped` dates in the specs' front matter.
    defaults, the config issue codes, no partOf circle, the seed format,
    D6c; the first batch of the 27 framework tests on the camera model
    moved to the demo's forms (config, editor: 5 classes), D7a; batch 2
-   (form values, rules: 6 classes), D7b)
+   (form values, rules: 6 classes), D7b; batch 3 (grids, parent
+   references: 6 classes), D7c)
 7. Lens model update (added 2026-12-15, after CW51A): the lens domain
    model aligned with the terms of the lens data-gathering project
    (family, line/series, variant, adapter systems, milestone and dating
@@ -157,7 +158,8 @@ in the Developer Guide, `dev/framework-vs-app.md`.
   on the camera model moved to the demo: compile check, config editor,
   safety net, entity type name check, guide findings) and D7b (batch 2:
 form values, editability, validity rules, visibility evaluation, year
-picker, enum options); the rest of the test move, testkit 0.3.0 and the browser tests follow.
+picker, enum options) and D7c (batch 3: grid surface, grid data, row
+forms, parent references, pending children, read-only tables); the rest of the test move, testkit 0.3.0 and the browser tests follow.
 - Tags of the app repos (photracs releases), GitHub Actions, a license:
   not decided, to be taken up in later topics.
 - The first push of the framework tag `v0.1.0` (`cyrodracs`, created

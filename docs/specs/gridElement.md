@@ -2086,13 +2086,17 @@ optional) and G9c2 (AddAction removed) are done.
   `GRID_FORM_TYPE_MISMATCH` (provider and row form name different
   entities), and the row form must exist. Admin editor: "Data Form"
   dropdown and "Allow add" checkbox in the GRID panel. Tests:
-  `GridRowFormTest` (6; provider-less table `e2eFormRows` in
-  test-config), flutter `grid_row_form_test.dart` (2) and the GRID panel
+  `GridRowFormTest` (6; in `cyrodracs_demo` since playground phase D7c,
+  on the provider-less tables `contactForm.phones` and
+  `eventSeriesForm.events`), flutter `grid_row_form_test.dart` (2) and the GRID panel
   test.
-- **Tests:** `ParentReferenceTest` (11) on the test forms `e2eParentForm`
-  / `e2eMappingForm` / `e2eMountForm` of `test-config.sql`, including the
-  nullable reference camera → mapping; `GridSurfaceResolverTest` (3);
-  `PendingChildrenSaveTest` now saves through tables. Flutter:
+- **Tests:** `ParentReferenceTest` (11; in `cyrodracs_demo` since
+  playground phase D7c, on the demo's real tables: plain `phones`, two
+  references on one form `jobs` / `staff`, self `members`, dotted
+  `eventSeriesForm.registrations`, the nullable reference
+  `addressForm.employees`); `GridSurfaceResolverTest` (3);
+  `PendingChildrenSaveTest` saves through tables (new series → pending
+  events → pending registrations, three levels). Flutter:
   `editor_stack_test.dart`, `pending_child_test.dart`,
   `config_editor_add_action_test.dart` (parent reference dropdown).
 - **AddAction removed** (G9c2, migration `V0006__remove_add_action.sql`):
@@ -2187,7 +2191,9 @@ the box is ticked; the checkbox text says so for a GRID. Used on
 other models name the model in, parent reference `toModel`, LQ2). The test
 table `e2eCameras` has no `Editable` row and is read-only too. The UI
 walk-through checks every read-only table of a form a list opens
-(`WalkThrough.readOnlyGridHasNoActions`). Tests: `ReadOnlyGridTest`,
+(`WalkThrough.readOnlyGridHasNoActions`). Tests: `ReadOnlyGridTest` (in
+`cyrodracs_demo` since playground phase D7c, on its five read-only
+tables),
 `LensModelTextsAndRelationsTest`, flutter `grid_row_form_test.dart`, UI
 `ModelTextsAndRelationsTest`, `WalkThroughTest`.
 

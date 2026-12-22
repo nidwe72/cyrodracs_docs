@@ -332,7 +332,15 @@ parley `review-6-*.md`): list of 17 phases for A–F, 73–101 h,
   `YearPickerTypeTest` on `addressForm.from`, `EnumOptionsTest` on
   `addressForm.type` and `phoneNumberForm.type` (40 tests; no test-config
   rows added); photracs deleted its copies (demo tests 113 → 153, photracs
-  backend tests 340 → 300). The pieces below are still open; they follow in the
+  backend tests 340 → 300). D7c (2026-12-22) moved batch 3 (grids,
+  parent references) onto the demo's real tables: `GridSurfaceResolverTest`
+  and `GridDataEndToEndTest` on `contactForm.addresses` / `staff`,
+  `GridRowFormTest` on `members`, `staff`, `phones` and
+  `eventSeriesForm.events`, `ParentReferenceTest` (plain, two on one form,
+  self, dotted, nullable), `PendingChildrenSaveTest` (series → events →
+  registrations), `ReadOnlyGridTest` (five read-only tables) (28 tests; no
+  test-config rows added); photracs deleted its copies (demo tests 153 →
+  181, photracs backend tests 300 → 272). The pieces below are still open; they follow in the
   later stages of the chain. The playground is a small domain-free application of
   the framework's own, in the framework repo, so the framework can test
   itself without photracs. Its pieces:

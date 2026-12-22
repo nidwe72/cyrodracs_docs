@@ -32,6 +32,12 @@ covers:
     - src/test/java/sciens/cyrodracs/appconfig/VisibilityEvaluationEndToEndTest.java
     - src/test/java/sciens/cyrodracs/appconfig/YearPickerTypeTest.java
     - src/test/java/sciens/cyrodracs/appconfig/EnumOptionsTest.java
+    - src/test/java/sciens/cyrodracs/appconfig/service/GridSurfaceResolverTest.java
+    - src/test/java/sciens/cyrodracs/appconfig/GridDataEndToEndTest.java
+    - src/test/java/sciens/cyrodracs/appconfig/GridRowFormTest.java
+    - src/test/java/sciens/cyrodracs/appconfig/ParentReferenceTest.java
+    - src/test/java/sciens/cyrodracs/appconfig/PendingChildrenSaveTest.java
+    - src/test/java/sciens/cyrodracs/appconfig/ReadOnlyGridTest.java
   cyrodracs_demo_frontend:
     - pubspec.yaml
     - lib/main.dart
@@ -39,7 +45,7 @@ covers:
     - tools/update-lock.sh
 verified:
   cyrodracs: b7f9b2c
-  cyrodracs_demo: 597f6f2
+  cyrodracs_demo: 64d128f
   cyrodracs_demo_frontend: d680b96
 ---
 
@@ -184,7 +190,7 @@ The framework's Spring tests that photracs ran on the camera model move to
 the demo in five batches (playground phases D7a–D7e), each rewritten on
 the demo's forms; photracs deletes its copy once the demo's is green.
 Moved so far (batch 1, config and editor; batch 2, form values and
-rules):
+rules; batch 3, grids and parent references):
 
 | Test | On the demo |
 |---|---|
@@ -199,6 +205,12 @@ rules):
 | `VisibilityEvaluationEndToEndTest` | `employmentForm.workplace` is hidden without an employer and shows with the employer's addresses as options once one is chosen |
 | `YearPickerTypeTest` | `addressForm.from` is a `YEAR_PICKER` (read, sent over GraphQL), has no range of its own (only `addressFromYearValid` speaks) and saves a whole number |
 | `EnumOptionsTest` | the SELECT `addressForm.type` and the RADIO_GROUP `phoneNumberForm.type` get their enum's constants, other elements none, also over GraphQL |
+| `GridSurfaceResolverTest` | `contactForm.addresses` resolves to `Address` through its provider `allAddresses`, the provider-less `contactForm.phones` to its row form's `PhoneNumber`; wrong form or element codes are refused with their name; the config check variant gives null instead of failing |
+| `GridDataEndToEndTest` | `contactForm.staff` of 9 Donau Software shows its five employments in the provider's order (`fromMonth` descending) with the dotted column `employee.nationality`; an unsaved organisation has no rows |
+| `GridRowFormTest` | `contactForm.members` names `contactForm` with `GridAllowAdd` false, `staff` names `employmentForm`; the provider-less `phones` and `eventSeriesForm.events` show their rows sorted by id; a provider of another type than the row form and a table with neither give their warnings (on `phones`) |
+| `ParentReferenceTest` | the edited record's children only: plain (`phones`), two references on one form (`jobs` by employee, `staff` by employer), self (`members` by `partOf`), dotted (`eventSeriesForm.registrations` by `event.series`), nullable (`addressForm.employees` by `workplace`); an unsaved record has no rows; the server sets a new row's parent (a forged contact is ignored) and the new parent of pending rows; the config warnings and hints of a wrong, unknown or dotted reference and of a binding on it; a pending row of a table without reference is refused before anything is saved |
+| `PendingChildrenSaveTest` | a new event series is saved with two pending events, and with a pending event that has a pending registration (three levels); a pending event whose venue is not an address of the new series' organiser is refused before anything is saved |
+| `ReadOnlyGridTest` | the five read-only tables (`contactForm.registrations`, `eventSeriesForm.registrations`, `addressForm.employees`, `countryForm.addresses`, `countryForm.citizens`) refuse a delete and a row added pending or with a parent link |
 
 All of them build their rows at runtime and delete them afterwards; the
 tests that save records go through `DataFormSaveService` and delete new
