@@ -298,7 +298,17 @@ parley `review-6-*.md`): list of 17 phases for A–F, 73–101 h,
   and the four app-only classes `AppInfoQueryTest`,
   `ExpressionImportsQueryTest`, `SchemaFrameworkOnlyTest` and
   `EnableCyrodracsAloneTest`, which left photracs (the framework gate runs
-  them in the demo). The pieces below are still open; they follow in the
+  them in the demo). D6b (2026-12-22) split the nine classes of model v5
+  4.5: the framework halves of `EnableCyrodracsTest`,
+  `EntityTypeRegistryTest`, `EntityTypeNamesQueryTest`,
+  `FrontendOperationsTest` (library and demo web app),
+  `MigrationsAppliedTest`, `SchemaDriftTest` and
+  `SeederTypesMatchSnapshotTest` (against the dump, 5.6),
+  `StoredExpressionsCompileTest` and `TestDatabaseSessionTest` run in the
+  demo (demo tests 33 → 60); photracs keeps app-side guards of eight of
+  them in the package `photracs.guards` and its switch-on check with its
+  own counts in `PhotracsApplicationTests` (photracs backend tests 387 →
+  376). The pieces below are still open; they follow in the
   later stages of the chain. The playground is a small domain-free application of
   the framework's own, in the framework repo, so the framework can test
   itself without photracs. Its pieces:

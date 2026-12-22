@@ -27,17 +27,21 @@ covers:
   photracs:
     - pom.xml
     - src/test/java/photracs/testsupport/Snapshot.java
-    - src/test/java/sciens/cyrodracs/expression/StoredExpressionsCompileTest.java
+    - src/test/java/photracs/guards/StoredExpressionsCompileTest.java
     - src/test/java/photracs/model/FormRulesRunTest.java
-    - src/test/java/sciens/cyrodracs/migration/SchemaDriftTest.java
+    - src/test/java/photracs/guards/SchemaDriftTest.java
     - src/test/java/sciens/cyrodracs/CyrodracsTestApplication.java
     - src/test/java/photracs/PhotracsApplicationTests.java
-    - src/test/java/sciens/cyrodracs/graphql/FrontendOperationsTest.java
+    - src/test/java/photracs/guards/FrontendOperationsTest.java
     - tools/ensure-framework.sh
     - tools/gate.sh
   cyrodracs_demo:
     - src/test/java/sciens/cyrodracs/graphql/SchemaFrameworkOnlyTest.java
     - src/test/java/sciens/enablecheck/EnableCyrodracsAloneTest.java
+    - src/test/java/sciens/cyrodracs/EnableCyrodracsTest.java
+    - src/test/java/sciens/cyrodracs/expression/StoredExpressionsCompileTest.java
+    - src/test/java/sciens/cyrodracs/migration/SchemaDriftTest.java
+    - src/test/java/sciens/cyrodracs/graphql/FrontendOperationsTest.java
   photracs_frontend:
     - lib/main.dart
     - test/smoke_test.dart
@@ -46,9 +50,9 @@ verified:
   cyrodracs: b7f9b2c
   cyrodracs_frontend: 964b2bf
   photracs_tests_ui: 1c8c37f
-  photracs: c9d7e02
+  photracs: 2278521
   photracs_frontend: f7d3bc6
-  cyrodracs_demo: f4c4d4b
+  cyrodracs_demo: 198b94f
 ---
 
 # Testing
@@ -60,7 +64,7 @@ tested through the browser.
 | Layer | Where | Run | Tests |
 |---|---|---|---|
 | Backend, framework | `cyrodracs/framework/src/test`, `cyrodracs/test-support/src/test` | `cd cyrodracs && ./mvnw test` | unit tests of the framework: no Spring context, no database, nothing outside the module folder `cyrodracs/framework/`; the test support module's own tests (workspace rule, test database session) |
-| Backend, with the application | `photracs/src/test` | `photracs/tools/ensure-framework.sh`, then `cd photracs && ./mvnw test` | configuration, schema, queries and mutations, expressions, migrations, against a copy of the UI-test snapshot (Spring tests of the framework and the photo app's own tests) |
+| Backend, with the application | `photracs/src/test`, `cyrodracs_demo/src/test` | `photracs/tools/ensure-framework.sh`, then `cd photracs && ./mvnw test`; the demo: `cyrodracs_demo/tools/ensure-framework.sh`, then `cd cyrodracs_demo && ./mvnw test` | configuration, schema, queries and mutations, expressions, migrations: in photracs against a copy of the UI-test snapshot (Spring tests of the framework and the photo app's own tests), in the demo against a database built from its dump (the framework tests that need only an application, see {doc}`demo-app`) |
 | Frontend | `cyrodracs_frontend/test` (library), `photracs_frontend/test` (web app) | `cd cyrodracs_frontend && flutter test`, the same in `photracs_frontend` | Dart logic and widgets without a backend, e.g. how the configuration response is parsed, how each form field type behaves; the web app has one smoke test (its fallback name without a backend) |
 | UI | `photracs_tests_ui` | `photracs_tests_ui/run.sh` | the core functions of the photo app, clicked through in a real browser |
 
@@ -74,11 +78,12 @@ is a released version (`com.github.nidwe72.cyrodracs:cyrodracs:vX.Y.Z` from JitP
 locally the jar installed in the local Maven repository (`~/.m2`) through
 the private switch `photracs/.mvn/maven.config` ({doc}`howtos`, "Release a
 framework version"). The framework's own
-tests are only unit tests. Every test that needs a Spring context or the
-snapshot lives in `photracs/src/test`, framework tests included (they keep
-their packages, such as `sciens.cyrodracs.appconfig`): today the framework's
-Spring tests run on the photo app's data, until a separate small test
-application exists. So after a framework change, install the framework
+tests are only unit tests. Every test that needs a Spring context lives in
+an application: in the demo `cyrodracs_demo` (the framework's own small
+test application, {doc}`demo-app`) the framework tests that need only an
+application, in `photracs/src/test` the rest of them, still on the photo
+app's data (they keep their packages, such as `sciens.cyrodracs.appconfig`),
+and the photo app's own tests. So after a framework change, install the framework
 first: `photracs/tools/ensure-framework.sh` finds the `cyrodracs` repo in
 the workspace and runs `./mvnw install -DskipTests` there, but only when
 that repo changed since its last install (key: its commit, uncommitted
@@ -100,9 +105,9 @@ cd ../photracs && tools/ensure-framework.sh && ./mvnw verify   # photo app on th
 `./mvnw test` in `cyrodracs` runs only the framework's unit tests; they
 need neither the photo app nor the snapshot. The Spring tests of the
 framework (configuration, queries, mutations, expressions, migrations) run
-only in `photracs`, because they need the photo app's entities and
-data. That stays so until the framework gets a small test application of
-its own (the playground, planned after the separation). Nothing gets lost
+in an application: in the demo `cyrodracs_demo` where they need only an
+application, in `photracs` where they still use the photo app's entities
+and data. Nothing gets lost
 on the way: the full gate (below) always runs both projects (the
 framework's through the small framework gate it starts first) and also
 runs the frontend, importer, UI and docs checks, so every change is tested
@@ -676,9 +681,9 @@ same version), which photracs uses as a test-scope dependency. It holds:
   on once (packages registered once, the expected number of entity types
   and Spring Data repositories, one data source, the framework's own
   GraphQL source), with the application's counts as parameters. photracs'
-  two context tests (`PhotracsApplicationTests`, `EnableCyrodracsTest`)
-  call it with 45 entity types and 48 repositories, the demo's
-  (`DemoApplicationTests`, `EnableCyrodracsAloneTest`) with 10 and 3.
+  context test `PhotracsApplicationTests` calls it with 45 entity types
+  and 48 repositories, the demo's context tests (`DemoApplicationTests`,
+  `EnableCyrodracsTest`, `EnableCyrodracsAloneTest`) with 10 and 3.
 
 Tests check facts that do not change with ordinary data entry ("camera
 214 is the Nikon F2S from 1973-01"), or they ask the backend for the
@@ -802,26 +807,40 @@ the framework code:
 ### Tests that guard the stored configuration and the schema
 
 Expressions and the schema live in the database, so the Java compiler
-does not see when a change breaks them. Three backend tests do:
+does not see when a change breaks them. Three backend tests do.
+`StoredExpressionsCompileTest` and `SchemaDriftTest` exist twice: the
+framework's version runs in the demo (`cyrodracs_demo/src/test`, package
+`sciens.cyrodracs`) on the demo's configuration and its dump, and photracs
+keeps an app-side guard of the same name in `photracs.guards` on its own
+configuration and snapshot. The same holds for `EntityTypeRegistryTest`,
+`EntityTypeNamesQueryTest`, `FrontendOperationsTest`,
+`MigrationsAppliedTest`, `SeederTypesMatchSnapshotTest` and
+`TestDatabaseSessionTest`: the framework part in the demo, what only the
+photo app has (its 45 entity types, its A migration scripts, its
+snapshot, its web app's documents) in `photracs.guards`.
 
 - `StoredExpressionsCompileTest` compiles every stored injectable
-  expression body (the photo app's and those of `test-config.sql`) with
+  expression body (the application's and those of its `test-config.sql`) with
   {cls}`CompileCheckService` (with the imports of the running backend, so
   the model package comes from the setting), so a renamed or removed getter
   fails here. Expression bodies name app classes by their simple names; a
   full class name would break when the classes move.
   It also compares the issues of {cls}`ConfigIntegrityChecker` with a
-  short allow-list (today one warning of a test view).
+  short allow-list (in photracs one warning of a test view, in the demo
+  the two issues its test configuration raises on purpose).
 - `FormRulesRunTest` runs every validity, visibility and editability
   rule of every photo app form on one stored record. A body that casts
   the record to the wrong entity class compiles; it fails only when it
   runs.
-- `SchemaDriftTest` compares the tables and columns of the snapshot with
-  the test copy after the backend started (a column that
+- `SchemaDriftTest` in photracs compares the tables and columns of the
+  snapshot with the test copy after the backend started (a column that
   `ddl-auto=update` added means a migration script is missing), and checks
   that every index and unique constraint the entities declare exists in
   the snapshot. Declared constraints that are missing on purpose are on
-  its allow-list.
+  its allow-list. The demo's version checks its dump instead (the demo
+  runs with `ddl-auto=none`): every table and column the entities map
+  exists in the database built from the dump, and so does every declared
+  index and unique constraint.
 
 The line between framework and photo app is first kept by the build: the
 framework project does not depend on the photo app, so framework code
@@ -836,7 +855,8 @@ belongs in `photracs/src/test`, under `photracs.model`.
 Two boot classes start the Spring tests: a `@SpringBootTest` finds the
 `@SpringBootConfiguration` by walking up its own package. The tests in
 `photracs` and `photracs.model` start the application's
-`PhotracsApplication` (`PhotracsApplicationTests` checks that context);
+`PhotracsApplication` (`PhotracsApplicationTests` checks that context;
+the guards in `photracs.guards` use it too);
 the framework tests below `sciens.cyrodracs` start the test-only
 `CyrodracsTestApplication` (`photracs/src/test/java/sciens/cyrodracs/`), which like
 an application switches the framework on with `@EnableCyrodracs` and gets
@@ -844,10 +864,12 @@ the model package from the setting. Both contexts use the same temporary
 database copy. The demo `cyrodracs_demo` has the same two boot classes
 (`demo.DemoApplication` and its own `CyrodracsTestApplication`); the
 framework tests that need only an application, not the camera model,
-run there since playground phase D6a: `AppInfoQueryTest`,
-`ExpressionImportsQueryTest`, `SchemaFrameworkOnlyTest` and
-`EnableCyrodracsAloneTest` (a boot class outside both packages, a third
-context). See {doc}`demo-app`, "Framework tests in the demo".
+run there: `AppInfoQueryTest`, `ExpressionImportsQueryTest`,
+`SchemaFrameworkOnlyTest`, `EnableCyrodracsTest` (the framework package
+registered twice gives single beans), the framework halves of the split
+tests above and `EnableCyrodracsAloneTest` (a boot class outside both
+packages, a third context). See {doc}`demo-app`, "Framework tests in the
+demo".
 `SchemaSnapshotTest` (framework unit test) writes the GraphQL schema for
 the API reference; `SchemaFrameworkOnlyTest` (in `cyrodracs_demo/src/test`)
 checks that the schema is framework-only: no type, field or argument has
@@ -858,9 +880,11 @@ the simple name of a class of the model package (setting
 
 Two tests keep the web app framework-only and in step with the backend:
 
-- `FrontendOperationsTest` (backend, `graphql` package, no Spring) reads
-  every Dart file in `cyrodracs_frontend/lib` (the library) and
-  `photracs_frontend/lib` (the web app) of the workspace (see "Find
+- `FrontendOperationsTest` (backend, `graphql` package, no Spring; in the
+  demo) reads every Dart file in `cyrodracs_frontend/lib` (the library)
+  and `cyrodracs_demo_frontend/lib` (the demo's web app) of the workspace
+  (photracs' guard of the same name reads `photracs_frontend/lib`, today
+  without a document of its own; see "Find
   the workspace from a script or test" in the how-tos; a missing repo
   fails the test; it checks the library's working copy, not the release
   tag the web app names in its `pubspec.yaml`), takes each string literal that starts with `query`,

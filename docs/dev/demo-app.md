@@ -14,6 +14,9 @@ covers:
     - src/test/resources/test-config.sql
     - src/test/java/sciens/cyrodracs/CyrodracsTestApplication.java
     - src/main/java/demo/model/Event.java
+    - src/test/java/sciens/cyrodracs/EnableCyrodracsTest.java
+    - src/test/java/sciens/cyrodracs/migration/MigrationsAppliedTest.java
+    - src/test/java/sciens/cyrodracs/migration/SchemaDriftTest.java
   cyrodracs_demo_frontend:
     - pubspec.yaml
     - lib/main.dart
@@ -21,7 +24,7 @@ covers:
     - tools/update-lock.sh
 verified:
   cyrodracs: b7f9b2c
-  cyrodracs_demo: f4c4d4b
+  cyrodracs_demo: 198b94f
   cyrodracs_demo_frontend: d680b96
 ---
 
@@ -42,9 +45,9 @@ registrations of persons, three tables deep, with filter examples and
 example data; a contact also has a birth date and a creation time. Dates
 and clock times are stored as ISO text (`1990-04-01`, `18:30`,
 `2026-06-01T18:30:00`). The framework's own Spring tests are moving from
-photracs into the demo (the four tests that need only an application are
-there already, see "Framework tests in the demo" below); the others still
-run in photracs.
+photracs into the demo (the tests that need only an application and the
+framework halves of the split tests are there already, see "Framework
+tests in the demo" below); the others still run in photracs.
 
 ## Two repos, the same shape as photracs
 
@@ -135,9 +138,22 @@ like an application's, it switches the framework on with
 `@EnableCyrodracs` and takes the model package `demo.model` from the
 setting. The demo's own tests in the package `demo` start
 `demo.DemoApplication`. In the demo so far: `AppInfoQueryTest`,
-`ExpressionImportsQueryTest`, `SchemaFrameworkOnlyTest` and
+`ExpressionImportsQueryTest`, `SchemaFrameworkOnlyTest`,
 `EnableCyrodracsAloneTest` (in `sciens.enablecheck`, a boot class outside
-both packages).
+both packages), and the framework halves of nine tests that photracs
+keeps an app-side guard of (in `photracs.guards`):
+
+| Test | In the demo | photracs' guard |
+|---|---|---|
+| `EnableCyrodracsTest` | the framework switched on once by the test-only boot class (10 entity types, 3 repositories); which packages get registered | `PhotracsApplicationTests`: 45 entity types, 48 repositories |
+| `EntityTypeRegistryTest` | the registry on the demo model: the 10 names (the link entity `CONTACT_2_TAG` among them), the name rule, class and name both ways, framework entities left out | 45 types, table names equal type names |
+| `EntityTypeNamesQueryTest` | the query `entityTypeNames`: alphabetical, equal to the registry | `SOURCE_KEY_HISTORY` is served |
+| `FrontendOperationsTest` | every GraphQL document of `cyrodracs_frontend` and `cyrodracs_demo_frontend` against the schema | the documents of `photracs_frontend` |
+| `MigrationsAppliedTest` | the ledger of the database built from the dump matches the `V` scripts; the `V` folder rules; the runner without an app folder agrees and refuses a ledger row without a file | the `A` scripts: one number sequence over both folders, side markers, legacy rows, its wrapper |
+| `SchemaDriftTest` | every mapped table and column, index and unique constraint is in the dump | its snapshot against its entities |
+| `SeederTypesMatchSnapshotTest` | the type seeder adds no type to a fresh build of the dump | the same for its snapshot |
+| `StoredExpressionsCompileTest` | every expression of the demo and the test-only configuration compiles; an unknown getter does not; only the two intended config issues | its configuration compiles, only its known warning |
+| `TestDatabaseSessionTest` | the run works on a fresh build of the dump with the test-only configuration; the dump holds no test rows | its snapshot copy |
 
 Where no form of the demo fits a test case, the test uses a form of the
 **test-only configuration** `src/test/resources/test-config.sql`:

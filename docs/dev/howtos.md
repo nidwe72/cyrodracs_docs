@@ -55,16 +55,20 @@ covers:
     - tools/gate.sh
     - src/main/java/photracs/model/CameraLensMount.java
     - src/main/java/photracs/model/CameraLensMountRepository.java
-    - src/test/java/sciens/cyrodracs/graphql/FrontendOperationsTest.java
+    - src/test/java/photracs/guards/FrontendOperationsTest.java
   photracs_frontend:
     - pubspec.yaml
     - tools/prepare-build.sh
     - tools/update-lock.sh
+  cyrodracs_demo:
+    - src/test/java/sciens/cyrodracs/graphql/FrontendOperationsTest.java
+    - src/test/java/sciens/cyrodracs/migration/MigrationsAppliedTest.java
 verified:
   cyrodracs: b7f9b2c
   cyrodracs_frontend: 964b2bf
-  photracs: 752b218
+  photracs: 2278521
   photracs_frontend: f7d3bc6
+  cyrodracs_demo: 198b94f
 ---
 
 # How-to guides
@@ -454,8 +458,9 @@ is a compact real example.
    `lib/app_config_editor/app_config_service.dart` calls
    `entitySelectOptions`. Pass values as GraphQL variables, not as Dart
    interpolations: the backend test `FrontendOperationsTest` validates
-   every document in the frontend (library and web app) against the schema
-   and counts them, so
+   every document in the frontend against the schema and counts them (the
+   library's in the demo `cyrodracs_demo`, a web app's own in its
+   application, e.g. photracs' guard in `photracs.guards`), so
    raise its `EXPECTED_DOCUMENTS` by one (see {doc}`/dev/testing`,
    "Contract tests between frontend and backend").
 
@@ -661,8 +666,8 @@ Scripts come in two sets that share **one number sequence**:
    `tools/apply-migrations.sh` only checks that `sqlite3` and `python3`
    are there and calls the helper `tools/apply_migrations.py`, which holds
    the rule: it reads `LAST_LEGACY` from `MigrationLedger.java` (the test
-   `MigrationsAppliedTest` checks that both agree and that the helper finds
-   the test database up to date), runs a `.sql` script with
+   `MigrationsAppliedTest` in the demo `cyrodracs_demo` checks that both
+   agree and that the helper finds the test database up to date), runs a `.sql` script with
    `sqlite3 -bail` in one transaction with its ledger row, runs a `.py`
    script as `python3 <script> <db>` and checks that it wrote its row. For
    a number up to `LAST_LEGACY` the row is always written as `V<nnnn>`; a
