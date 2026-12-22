@@ -265,7 +265,14 @@ parley `review-6-*.md`): list of 17 phases for A–F, 73–101 h,
   `cyrodracs-test-support` (its own `Workspace`, `TestDatabaseSession`,
   `WorkspaceTest` deleted; the switch-on checks use
   `FrameworkSwitchOnCheck`); `photracs_frontend` names `ref: v0.2.0`.
-  The pieces below are still open; they follow in the
+  D4a (2026-12-22) moved the demo to 0.2.0 (backend
+  `com.github.nidwe72.cyrodracs:cyrodracs:v0.2.0` with the test-scoped
+  `cyrodracs-test-support`, its test DB built by `TestDatabaseSession`
+  through `test.db.build`; web app `ref: v0.2.0`) and added the event
+  entities `EventSeries`, `Event`, `Registration` and `Contact.birthDate`,
+  `Contact.createdAt` (ISO text converters) to the dump through the new
+  helper `db/demo-db.sh add-column` (model v5 5.5); the dump now holds every
+  table and column of model v5. The pieces below are still open; they follow in the
   later stages of the chain. The playground is a small domain-free application of
   the framework's own, in the framework repo, so the framework can test
   itself without photracs. Its pieces:

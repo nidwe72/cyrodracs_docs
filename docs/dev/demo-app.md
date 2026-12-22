@@ -9,16 +9,17 @@ covers:
     - tools/ensure-framework.sh
     - src/main/java/demo/DemoApplication.java
     - src/main/resources/application.properties
-    - src/test/java/demo/DemoTestDatabase.java
+    - src/test/java/demo/DemoApplicationTests.java
+    - src/main/java/demo/model/Event.java
   cyrodracs_demo_frontend:
     - pubspec.yaml
     - lib/main.dart
     - tools/prepare-build.sh
     - tools/update-lock.sh
 verified:
-  cyrodracs: 26fad10
-  cyrodracs_demo: 436fec4
-  cyrodracs_demo_frontend: 5c6cc5b
+  cyrodracs: 6a87a8a
+  cyrodracs_demo: 2118b3f
+  cyrodracs_demo_frontend: d680b96
 ---
 
 # The demo app
@@ -33,7 +34,10 @@ on every change (see {doc}`testing`, "The small framework gate").
 Today it holds the slice **Contacts**: the seven entities above, their
 forms, lists, filter examples, a welcome page with a short tour for
 administrators and a page that lists what the framework cannot do yet.
-The framework's own Spring tests still run in photracs.
+Its database also holds the events part of the model: event series of an
+organisation, their yearly events and the registrations of persons, plus a
+contact's birth date and creation time; their forms, menu and example data
+follow. The framework's own Spring tests still run in photracs.
 
 ## Two repos, the same shape as photracs
 
@@ -48,9 +52,9 @@ repos sit next to the others in the workspace and find it the same way
 
 The demo finds the framework exactly as photracs does (see
 {doc}`framework-vs-app`, "Repos, versions and releases"): committed is a
-**release** (`pom.xml` names `com.github.nidwe72:cyrodracs:vX.Y.Z` from
-JitPack, `pubspec.yaml` the library tag `vX.Y.Z` with a committed
-`pubspec.lock`); for local work the git-ignored private switches point to
+**release** (`pom.xml` names `com.github.nidwe72.cyrodracs:cyrodracs:vX.Y.Z`
+and, for its tests, `cyrodracs-test-support` from JitPack, `pubspec.yaml`
+the library tag `vX.Y.Z` with a committed `pubspec.lock`); for local work the git-ignored private switches point to
 the workspace. `cyrodracs_demo/tools/ensure-framework.sh` installs the
 framework from `../cyrodracs` when it changed and writes
 `cyrodracs_demo/.mvn/maven.config`; `cyrodracs_demo_frontend/tools/prepare-build.sh`
@@ -101,13 +105,42 @@ migration scripts of its own.
   the app. It refuses test rows (ids from 100000) and a `sqlite3` version
   other than the pinned one, because the dump format changes between
   versions. Commit `db/demo.sql` afterwards.
+- `db/demo-db.sh add-column` brings a new entity or attribute into the
+  dump (see below).
 - The dump is the backup: `photracs/tools/backup.sh` does not cover the
   demo databases, and `dev-app.sh reset` simply builds the dev database
   again.
 
 The demo's tests build their own database from the dump into a temporary
-folder before any Spring context starts (the test listener
-`DemoTestDatabase`), so they never touch the dev database.
+folder before any Spring context starts: the framework's test listener
+`TestDatabaseSession` from `cyrodracs-test-support`, registered in
+`src/test/resources/META-INF/services/`, runs the command that `pom.xml`
+gives it in the surefire setting `test.db.build`
+(`db/demo-db.sh build {db}`). So the tests never touch the dev database.
+
+### A new entity or attribute
+
+The dump is the schema, so a new entity class or a new attribute needs its
+table or column in the dump. `db/demo-db.sh add-column` does the routine
+case:
+
+1. It installs the framework (`tools/ensure-framework.sh`) and builds the
+   demo jar.
+2. It builds a temporary database from the dump and starts the backend on
+   it once with `ddl-auto=update`: Hibernate adds the new tables and
+   columns.
+3. It adds the unique indexes of the entities' `@UniqueConstraint`
+   annotations that are still missing (Hibernate's update does not create
+   them in SQLite). Every constraint needs a `name` and columns with
+   explicit `@Column(name = …)` / `@JoinColumn(name = …)` names.
+4. It dumps the temporary database to `db/demo.sql.new` and shows the
+   difference to `db/demo.sql`. Keep it (`--keep`, or "y" on a terminal)
+   or drop it (`--drop`); without either, `db/demo.sql.new` stays for a
+   look.
+
+It never renames or removes a column: that, and values for existing rows,
+stay hand edits of the dump. Update the header comment of the dump, then
+`dev-app.sh reset` so the dev database gets the new schema.
 
 ## In the gate
 
