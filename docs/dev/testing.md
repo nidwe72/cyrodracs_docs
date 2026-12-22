@@ -25,8 +25,8 @@ covers:
     - testkit/src/main/java/cyrodracs/testkit
     - suite/src/test/java/photracs/tests/ui
   photracs:
-    - src/test/java/sciens/cyrodracs/testsupport/TestDatabaseSession.java
-    - src/test/java/sciens/cyrodracs/testsupport/Workspace.java
+    - pom.xml
+    - src/test/java/photracs/testsupport/Snapshot.java
     - src/test/java/sciens/cyrodracs/expression/StoredExpressionsCompileTest.java
     - src/test/java/photracs/model/FormRulesRunTest.java
     - src/test/java/sciens/cyrodracs/migration/SchemaDriftTest.java
@@ -41,11 +41,11 @@ covers:
     - test/smoke_test.dart
     - tools/prepare-build.sh
 verified:
-  cyrodracs: 26fad10
-  cyrodracs_frontend: 18c5cff
+  cyrodracs: 6a87a8a
+  cyrodracs_frontend: 964b2bf
   photracs_tests_ui: 1c8c37f
-  photracs: 63f6a1f
-  photracs_frontend: 8223f4a
+  photracs: b54d201
+  photracs_frontend: f7d3bc6
 ---
 
 # Testing
@@ -67,7 +67,7 @@ runs all of them together with the data and docs checks: the gate (below).
 The backend has two Maven projects in two repos side by side in the
 workspace: the framework `cyrodracs` (a library jar) and the photo app
 `photracs`, which uses the framework as a jar, not its sources: committed
-is a released version (`com.github.nidwe72:cyrodracs:vX.Y.Z` from JitPack),
+is a released version (`com.github.nidwe72.cyrodracs:cyrodracs:vX.Y.Z` from JitPack),
 locally the jar installed in the local Maven repository (`~/.m2`) through
 the private switch `photracs/.mvn/maven.config` ({doc}`howtos`, "Release a
 framework version"). The framework's own
@@ -81,7 +81,7 @@ the workspace and runs `./mvnw install -DskipTests` there, but only when
 that repo changed since its last install (key: its commit, uncommitted
 changes and new files, stored in `photracs/.cache/framework.key`), and
 writes the switch `photracs/.mvn/maven.config` (git-ignored) that points
-the photo app's build to the installed jar (`sciens:cyrodracs`, the version
+the photo app's build to the installed jars (group `sciens`, the version
 of `cyrodracs/pom.xml`); the gate, `run.sh` and `photracs/dev-app.sh` call
 it themselves.
 
@@ -627,22 +627,22 @@ up, deletes that range first, and looks types up by name.
 
 The backend tests of `photracs` (`./mvnw test`) work the same way: before any test
 runs, `TestDatabaseSession` copies the one test database, the UI-test
-snapshot `photracs_tests_ui/snapshot/photracs.db` (found in the workspace
-by the test helper `Workspace`, see "Find the workspace from a script or
-test" in the how-tos), into a temporary folder, applies the same
-`test-config.sql`, and points the tests at the copy. The snapshot is never
-written; the temporary folder is deleted when the test JVM exits.
-`TestDatabaseSession` is a
-JUnit `LauncherSessionListener`, registered in
-`photracs/src/test/resources/META-INF/services/`, so it runs once per test run,
-before any Spring context starts. The system properties `test.db.source`
-and `test.config.sql` replace the two input files.
+snapshot `photracs_tests_ui/snapshot/photracs.db`, into a temporary folder,
+applies the same `test-config.sql`, and points the tests at the copy. The
+snapshot is never written; the temporary folder is deleted when the test
+JVM exits. `TestDatabaseSession` is a JUnit `LauncherSessionListener`,
+registered in `photracs/src/test/resources/META-INF/services/`, so it runs
+once per test run, before any Spring context starts. The two input files
+are the system properties `test.db.source` and `test.config.sql`, set by
+the surefire configuration in `photracs/pom.xml`. The photo app's tests
+that read the snapshot itself find it with the app-side helper
+`photracs.testsupport.Snapshot` (in the workspace by `Workspace`, see
+"Find the workspace from a script or test" in the how-tos).
 
-The framework repo also builds a generic version of these helpers for any
-application, the module `cyrodracs/test-support/` (artifact
-`sciens:cyrodracs-test-support`, package `sciens.cyrodracs.testsupport`,
-meant as a test-scope dependency). No application uses it yet; photracs
-still has its own copies in `photracs/src/test`. It holds:
+These helpers come from the framework repo, for any application: the
+module `cyrodracs/test-support/` (artifact `cyrodracs-test-support`,
+package `sciens.cyrodracs.testsupport`, released with the framework in the
+same version), which photracs uses as a test-scope dependency. It holds:
 
 - `Workspace`: the workspace rule, as above.
 - `TestDatabaseSession`, without any default: the application names its
@@ -659,7 +659,10 @@ still has its own copies in `photracs/src/test`. It holds:
   repositories)`: the check that `@EnableCyrodracs` switched the framework
   on once (packages registered once, the expected number of entity types
   and Spring Data repositories, one data source, the framework's own
-  GraphQL source), with the application's counts as parameters.
+  GraphQL source), with the application's counts as parameters. photracs'
+  three context tests (`PhotracsApplicationTests`, `EnableCyrodracsTest`,
+  `EnableCyrodracsAloneTest`) call it with 45 entity types and 48
+  repositories.
 
 Tests check facts that do not change with ordinary data entry ("camera
 214 is the Nikon F2S from 1973-01"), or they ask the backend for the

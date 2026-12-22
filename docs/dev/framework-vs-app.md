@@ -45,10 +45,10 @@ covers:
     - pubspec.yaml
     - tools/prepare-build.sh
 verified:
-  cyrodracs: 26fad10
-  cyrodracs_frontend: 18c5cff
-  photracs: 63f6a1f
-  photracs_frontend: 8223f4a
+  cyrodracs: 6a87a8a
+  cyrodracs_frontend: 964b2bf
+  photracs: b54d201
+  photracs_frontend: f7d3bc6
 ---
 
 # Framework vs. application
@@ -118,8 +118,8 @@ the same way as photracs; they are not on GitHub yet.
 An application finds the framework in one of two ways:
 
 - **Release mode** is what is committed and pushed. `photracs/pom.xml`
-  names a released framework, `com.github.nidwe72:cyrodracs:vX.Y.Z` from
-  the repository `https://jitpack.io`, which builds the jar from the
+  names a released framework, `com.github.nidwe72.cyrodracs:cyrodracs:vX.Y.Z`
+  from the repository `https://jitpack.io`, which builds the jars from the
   pushed tag (`cyrodracs/jitpack.yml`); `photracs_frontend/pubspec.yaml`
   names the library `cyrodracs_frontend` at the git tag `vX.Y.Z`, and the
   app's committed `pubspec.lock` fixes every other package. So anybody can
@@ -174,10 +174,10 @@ layout and the history of the split are in the spec
 
 | Part | Where |
 |---|---|
-| Project | `photracs/pom.xml`: Spring Boot application on the framework jar, the release `com.github.nidwe72:cyrodracs:v0.1.0` from JitPack (locally `sciens:cyrodracs` installed by `photracs/tools/ensure-framework.sh`, through the ignored switch `photracs/.mvn/maven.config`); builds the runnable jar `photracs/target/photracs-*.jar` |
+| Project | `photracs/pom.xml`: Spring Boot application on the framework jar, the release `com.github.nidwe72.cyrodracs:cyrodracs:v0.2.0` from JitPack, for the tests also `cyrodracs-test-support` (locally group `sciens`, installed by `photracs/tools/ensure-framework.sh`, through the ignored switch `photracs/.mvn/maven.config`); builds the runnable jar `photracs/target/photracs-*.jar` |
 | Boot class | `photracs/src/main/java/photracs/PhotracsApplication.java`: `@SpringBootApplication` and {cls}`EnableCyrodracs` (see "How an application plugs in" below) |
 | JPA entities and repositories | `photracs/src/main/java/photracs/model/` (the model package): {cls}`Camera`, {cls}`CameraProducer`, {cls}`CameraLensMount`, {cls}`CameraLensMount2CameraProducer`, the lens entities {cls}`PhotoEquipmentCompany`, {cls}`CompanyName`, {cls}`CameraLensProducer`, {cls}`CameraLensModel`, {cls}`CameraLensVersion`, {cls}`CameraLens`, {cls}`CameraLensMountGeneration`, {cls}`CameraLensShutterProducer`, {cls}`CameraLensShutter`, {cls}`CameraLensShutterSize`, {cls}`CameraLensShutterOption`, the sources {cls}`Source`, {cls}`SourceKeyHistory`, {cls}`CameraLensMarketPrice`, {cls}`ImageFormat`, {cls}`CameraLensAdapter`, {cls}`CameraLensModelName`, {cls}`CameraLensModelRelation`, {cls}`CompanyRelation`, {cls}`Brand`, {cls}`BrandOwnership`, {cls}`CameraLensModelBuilder`, {cls}`FilterSystem`, {cls}`CameraLensVersionFilterSystem`, {cls}`LensHood`, {cls}`FocusDrive`, {cls}`CameraLensNote` and {cls}`CameraLensPrice`, the constructions {cls}`CameraLensConstruction`, {cls}`CameraLensConstructionType`, {cls}`CameraLensFeature`, {cls}`CameraLensConstructionFeature`, {cls}`Patent`, {cls}`CameraLensConstructionPatent` and {cls}`CameraLensModelConstruction`, the lens setup {cls}`CameraLensSurface`, {cls}`CameraLensAsphericCoefficient`, {cls}`CameraLensZoomPosition` and {cls}`CameraLensZoomGap`, the lines {cls}`CameraLensLine` and {cls}`CameraLensLineMember` (`lenses.md`), their `*Repository` interfaces, the enums {cls}`PhotoEquipmentMarketSegment`, {cls}`CameraLensKind`, {cls}`FocalKind`, {cls}`CameraLensMountKind`, {cls}`Certainty`, {cls}`ApplicationArea`, {cls}`SourceKind`, {cls}`SourceKeyRecordType`, {cls}`CameraLensModelNameKind`, {cls}`CameraLensModelRelationKind`, {cls}`CompanyRelationKind`, {cls}`BrandOwnershipKind`, {cls}`FilterSystemKind`, {cls}`ApertureMechanism`, {cls}`ApertureScale`, {cls}`CameraLensNoteKind`, {cls}`CameraLensModelConstructionKind`, {cls}`CameraLensLineKind` |
-| Web app | `photracs_frontend`: `lib/main.dart` (`runCyrodracsApp(fallbackName: 'photracs')`), `web/` (page title and manifest photracs), `pubspec.yaml` with the library dependency on the release tag `v0.1.0`, `tools/prepare-build.sh` (local build on the library's working copy), the smoke test `test/smoke_test.dart` |
+| Web app | `photracs_frontend`: `lib/main.dart` (`runCyrodracsApp(fallbackName: 'photracs')`), `web/` (page title and manifest photracs), `pubspec.yaml` with the library dependency on the release tag `v0.2.0`, `tools/prepare-build.sh` (local build on the library's working copy), the smoke test `test/smoke_test.dart` |
 | Data and configuration | `cyrodracs_db/appConfig.db`: tables `camera`, `camera_producer`, `camera_lens_mount`, `camera_lens_mount_2_camera_producer`, plus all configuration rows (views such as {cfg}`cameras <ViewNode>`, forms such as {cfg}`camera <DataForm>`, expressions such as {cfg}`cameraMountFilter <Expression>`) |
 | Settings, scripts, tools | `photracs/src/main/resources/application.properties` (database paths, `cyrodracs.app.name`, `cyrodracs.app.model-package`), the migration scripts `photracs/src/main/resources/db/migrations-app/`, and `photracs/tools/`: the lens data importer `importer/`, the lens sources `migrations/lenses/`, `config-diff.sh`, `apply-migrations.sh`, `ensure-framework.sh`; `photracs/dev-app.sh` starts the development app |
 | Tests | `photracs/src/test/java/photracs/model/` (insert tests, lens data and lens configuration tests, the data fit of the year rules, of the lens model form and of the focal rules of the lens form, a run of every form rule on a stored record; they start {cls}`PhotracsApplication`), `photracs/src/test/java/photracs/PhotracsApplicationTests.java` and every framework test that needs Spring or the database, in `photracs/src/test/java/sciens/cyrodracs/` (for example `EditabilityTest`, `PendingChildrenSaveTest`, `MigrationsAppliedTest`; they start the test-only boot class `CyrodracsTestApplication`), which use the camera configuration in a temporary copy of the UI-test snapshot `photracs_tests_ui/snapshot/photracs.db` made for each test run; the UI tests in `photracs_tests_ui` click through the camera screens, with extra test forms and views from `snapshot/test-config.sql` (see {doc}`testing`) |
@@ -242,18 +242,21 @@ web app. photracs is built this way; the steps below are what it does.
    `cyrodracs/framework/` makes a plain library jar, `sciens:cyrodracs`;
    a second module, `cyrodracs/test-support/`, makes
    `sciens:cyrodracs-test-support`, helpers for an application's tests
-   (see {doc}`testing`; no application uses it yet). `./mvnw install` at
+   (see {doc}`testing`; photracs uses it with test scope). `./mvnw install` at
    the repo root puts both into the local Maven repository (`~/.m2`). The application's `pom.xml` uses the Spring Boot parent, the
    framework dependency and the Spring Boot plugin, which builds the
    runnable jar (for photracs `photracs/target/photracs-*.jar`). The
    committed dependency is a **released framework version**,
-   `com.github.nidwe72:cyrodracs:vX.Y.Z` with the repository
-   `https://jitpack.io`, which builds the jar from the framework's tag
-   (`cyrodracs/jitpack.yml`); so a clone of the application alone builds.
+   `com.github.nidwe72.cyrodracs:cyrodracs:vX.Y.Z` (and for the tests
+   `com.github.nidwe72.cyrodracs:cyrodracs-test-support:vX.Y.Z`) with the
+   repository `https://jitpack.io`, which builds the jars from the
+   framework's tag (`cyrodracs/jitpack.yml`; up to v0.1.0 the framework was
+   a single jar, `com.github.nidwe72:cyrodracs:vX.Y.Z`); so a clone of the
+   application alone builds.
    Group and version are the properties `cyrodracs.groupId` and
    `cyrodracs.version`. For local work the git-ignored
    `photracs/.mvn/maven.config` (the private switch) sets them to the jar
-   installed from the framework folder, `sciens:cyrodracs` in the version
+   installed from the framework folder, group `sciens` in the version
    of `cyrodracs/pom.xml`. The application never sees the framework's
    sources, only a jar, so after a framework change the jar is installed
    again first: `photracs/tools/ensure-framework.sh` does that when the
@@ -328,7 +331,7 @@ web app. photracs is built this way; the steps below are what it does.
 
    Besides that it holds its `web/` folder (page title, icons, manifest)
    and a smoke test. Its `pubspec.yaml` depends on a **released version**
-   of the library, a git tag (`ref: v0.1.0`). For local work an ignored
+   of the library, a git tag (`ref: v0.2.0`). For local work an ignored
    `pubspec_overrides.yaml` points the dependency to the library's working
    copy `../cyrodracs_frontend`; `photracs_frontend/tools/prepare-build.sh`
    writes it and copies the library's lock in before a build, and puts

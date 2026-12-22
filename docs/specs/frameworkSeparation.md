@@ -258,7 +258,14 @@ parley `review-6-*.md`): list of 17 phases for A–F, 73–101 h,
   v0.1.0, reactor from v0.2.0 with the group `com.github.nidwe72.cyrodracs`;
   "framework ahead of the tag" over every module's `src/main` and
   `pom.xml`); photracs' full gate and the small gate (for the demo) call
-  it. The pieces below are still open; they follow in the
+  it. D3 (2026-12-22) released framework 0.2.0, local tags `v0.2.0` in
+  `cyrodracs` and `cyrodracs_frontend` (not pushed; JitPack sees the
+  reactor for the first time when they are pushed): photracs names
+  `com.github.nidwe72.cyrodracs:cyrodracs:v0.2.0` and, test-scoped,
+  `cyrodracs-test-support` (its own `Workspace`, `TestDatabaseSession`,
+  `WorkspaceTest` deleted; the switch-on checks use
+  `FrameworkSwitchOnCheck`); `photracs_frontend` names `ref: v0.2.0`.
+  The pieces below are still open; they follow in the
   later stages of the chain. The playground is a small domain-free application of
   the framework's own, in the framework repo, so the framework can test
   itself without photracs. Its pieces:

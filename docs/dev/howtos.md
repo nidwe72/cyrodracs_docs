@@ -61,10 +61,10 @@ covers:
     - tools/prepare-build.sh
     - tools/update-lock.sh
 verified:
-  cyrodracs: 26fad10
-  cyrodracs_frontend: 18c5cff
-  photracs: 63f6a1f
-  photracs_frontend: 8223f4a
+  cyrodracs: 6a87a8a
+  cyrodracs_frontend: 964b2bf
+  photracs: b54d201
+  photracs_frontend: f7d3bc6
 ---
 
 # How-to guides
@@ -696,17 +696,20 @@ that version twice, and what it commits always names a release:
 
 | | Committed (release) | Local work (private switch, never committed) |
 |---|---|---|
-| Backend `photracs/pom.xml` | `com.github.nidwe72:cyrodracs:vX.Y.Z` from the repository `https://jitpack.io` (properties `cyrodracs.groupId`, `cyrodracs.version`) | `photracs/.mvn/maven.config` with `-Dcyrodracs.groupId=sciens -Dcyrodracs.version=<version in cyrodracs/pom.xml>`: the jar installed from `../cyrodracs` |
+| Backend `photracs/pom.xml` | `com.github.nidwe72.cyrodracs:cyrodracs:vX.Y.Z` (tests also `cyrodracs-test-support`) from the repository `https://jitpack.io` (properties `cyrodracs.groupId`, `cyrodracs.version`) | `photracs/.mvn/maven.config` with `-Dcyrodracs.groupId=sciens -Dcyrodracs.version=<version in cyrodracs/pom.xml>`: the jar installed from `../cyrodracs` |
 | Web app `photracs_frontend/pubspec.yaml` | `ref: vX.Y.Z` of `cyrodracs_frontend` from GitHub, plus the committed `pubspec.lock` | `pubspec_overrides.yaml`: the folder `../cyrodracs_frontend` |
 
 **Where the backend jar comes from.** Maven cannot build a dependency from
 source on GitHub; it needs the jar on a package server. For the framework
 that is [JitPack](https://jitpack.io): the first time a build asks for
-`com.github.nidwe72:cyrodracs:vX.Y.Z`, JitPack clones the public repo at
-the tag, builds it as `cyrodracs/jitpack.yml` says (Java 17,
-`./mvnw install -DskipTests`), keeps the jar and serves it from then on,
-under its own coordinates (group `com.github.nidwe72`, version = the tag
-name, `v` included). Nothing is uploaded by hand.
+`com.github.nidwe72.cyrodracs:cyrodracs:vX.Y.Z`, JitPack clones the public
+repo at the tag, builds it as `cyrodracs/jitpack.yml` says (Java 17,
+`./mvnw install -DskipTests`), keeps the jars of all modules and serves
+them from then on, under its own coordinates: for a Maven reactor (from
+0.2.0) the group `com.github.nidwe72.cyrodracs` with each module's
+artifactId (`cyrodracs`, `cyrodracs-test-support`), version = the tag
+name, `v` included; the single jar up to 0.1.0 was
+`com.github.nidwe72:cyrodracs`. Nothing is uploaded by hand.
 
 **The private switch.** Maven reads `.mvn/maven.config` in the project
 folder on every build (`./mvnw`, also the IDE) and takes its `-D`
@@ -763,7 +766,7 @@ API, the patch number for a fix):
    pushed by default):
    1. `git push origin main vX.Y.Z` in `cyrodracs`;
    2. warm up JitPack: request
-      `https://jitpack.io/com/github/nidwe72/cyrodracs/vX.Y.Z/cyrodracs-vX.Y.Z.pom`
+      `https://jitpack.io/com/github/nidwe72/cyrodracs/cyrodracs/vX.Y.Z/cyrodracs-vX.Y.Z.pom`
       (browser or `curl`) until it answers; the first build takes a few
       minutes, its log is `https://jitpack.io/com/github/nidwe72/cyrodracs/vX.Y.Z/build.log`;
    3. `git push origin main vX.Y.Z` in `cyrodracs_frontend`;
@@ -794,7 +797,7 @@ version**: a git tag `vX.Y.Z` of the library, named in the app's
   cyrodracs_frontend:
     git:
       url: https://github.com/nidwe72/cyrodracs_frontend.git
-      ref: v0.1.0
+      ref: v0.2.0
 ```
 
 For local work the app's `pubspec_overrides.yaml` (never committed;
@@ -874,7 +877,7 @@ naming `CYRODRACS_WORKSPACE`. Where the rule is implemented:
 | Where | How |
 |---|---|
 | Shell scripts (`cyrodracs/tools/apply-migrations.sh` through its helper, `tools/gate.sh`, `photracs/tools/config-diff.sh`, `photracs/dev-app.sh`, `photracs_tests_ui/run.sh`, `cyrodracs_docs/build.sh`, `photracs_docs/build.sh`) | a small function `find_workspace` at the top of each script |
-| Backend tests | `Workspace.root()` / `Workspace.resolve("…")` in `sciens.cyrodracs.testsupport` (from the test's working directory); `TestDatabaseSession.snapshotFile` finds the snapshot with it |
+| Backend tests | `Workspace.root()` / `Workspace.resolve("…")` in `sciens.cyrodracs.testsupport` (from the test's working directory, artifact `cyrodracs-test-support`); photracs' `photracs.testsupport.Snapshot.file` finds the snapshot with it |
 | Importer tests | `find_workspace()` in `photracs/tools/importer/tests/helpers.py` |
 | Docs build and checks | `codefacts.find_workspace` in `docs/_ext/codefacts.py` (`conf.py`, `check_refs.py`, `check_drift.py`); `photracs_docs/docs/conf.py` has its own small copy of the rule, because it must find `cyrodracs_docs/docs/_ext` before it can import `codefacts` |
 

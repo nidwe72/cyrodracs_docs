@@ -22,7 +22,7 @@ package "GitHub: public repos, code and tags" {
     rectangle "<color:#0550AE>cyrodracs_docs</color>" as fd
   }
   package "Application photracs: names one framework version, no tags" {
-    rectangle "<color:#B35900>photracs</color>\nbackend: pom.xml names\ncom.github.nidwe72:cyrodracs:vX.Y.Z" as ab
+    rectangle "<color:#B35900>photracs</color>\nbackend: pom.xml names\ncom.github.nidwe72.cyrodracs:cyrodracs:vX.Y.Z" as ab
     rectangle "<color:#B35900>photracs_frontend</color>\nweb app: pubspec.yaml names tag vX.Y.Z\n+ committed pubspec.lock" as af
     rectangle "<color:#B35900>photracs_tests_ui</color>\nUI tests, snapshot DB" as at
     rectangle "<color:#B35900>photracs_docs</color>" as ad

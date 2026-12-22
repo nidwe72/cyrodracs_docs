@@ -26,10 +26,10 @@ covers:
     - pubspec.yaml
     - web/index.html
 verified:
-  cyrodracs: 5005b3c
-  cyrodracs_frontend: 18c5cff
-  photracs: 362ffac
-  photracs_frontend: 8223f4a
+  cyrodracs: 6a87a8a
+  cyrodracs_frontend: 964b2bf
+  photracs: b54d201
+  photracs_frontend: f7d3bc6
 ---
 
 # Setup and operation
@@ -130,7 +130,7 @@ test run the browsers of Playwright; all need internet once.
    ```
 
    `photracs/pom.xml` names a **released framework version**
-   (`com.github.nidwe72:cyrodracs:v0.1.0`, which Maven downloads from
+   (`com.github.nidwe72.cyrodracs:cyrodracs:v0.2.0`, which Maven downloads from
    JitPack), so the photo app's repo alone builds. For local work
    `tools/ensure-framework.sh` writes the git-ignored **switch**
    `photracs/.mvn/maven.config`, which makes every build in `photracs` use

@@ -280,8 +280,10 @@ FAIL CameraFormTest.opensStoredValues
   (`sciens:cyrodracs-test-support`) holds `Workspace`, a
   `TestDatabaseSession` without app default (`test.db.source` to copy
   or `test.db.build` with `{db}`, optional `test.config.sql`) and
-  `FrameworkSwitchOnCheck`; photracs moves onto it with 0.2.0 (D3), until
-  then it keeps its own copy.
+  `FrameworkSwitchOnCheck`. **Since 0.2.0 (D3, 2026-12-22)** photracs
+  uses it with test scope: inputs `test.db.source`/`test.config.sql` from
+  surefire in `photracs/pom.xml`, the snapshot helper app-side
+  (`photracs.testsupport.Snapshot`), its own copies deleted.
 - **Read-only tests assert stable facts, not counts:** "Nikon is in the
   producer list", "camera 214 shows release year 1973-01". When a count
   is needed, the test asks GraphQL for it and compares it with the screen
