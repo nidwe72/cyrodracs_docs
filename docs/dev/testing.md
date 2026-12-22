@@ -50,9 +50,9 @@ verified:
   cyrodracs: b7f9b2c
   cyrodracs_frontend: 964b2bf
   photracs_tests_ui: 1c8c37f
-  photracs: a475496
+  photracs: a69c85d
   photracs_frontend: f7d3bc6
-  cyrodracs_demo: 2956e9b
+  cyrodracs_demo: 597f6f2
 ---
 
 # Testing
@@ -116,7 +116,7 @@ against all of them.
 During the work, `photracs/tools/ensure-framework.sh && (cd photracs &&
 ./mvnw test)` is enough for the Spring tests: the install is skipped when
 the framework did not change. A single test class:
-`./mvnw test -Dtest=EditabilityTest` in `photracs` (framework
+`./mvnw test -Dtest=GridRowFormTest` in `photracs` (framework
 unit test: `./mvnw test -Dtest=FrameworkBoundaryTest` at the root).
 
 ## The gate
@@ -872,7 +872,10 @@ packages, a third context). The framework tests that photracs runs on the
 camera model move to the demo batch by batch, rewritten on the demo's
 forms; already there: `CompileCheckServiceTest`,
 `ConfigEditorBackendTest`, `ConfigSafetyNetTest`,
-`EntityTypeNameCheckTest` and `GuideFindingsTest`. See {doc}`demo-app`,
+`EntityTypeNameCheckTest` and `GuideFindingsTest` (batch 1),
+`FormValuesEndToEndTest`, `EditabilityTest`, `ValidityRuleTest`,
+`VisibilityEvaluationEndToEndTest`, `YearPickerTypeTest` and
+`EnumOptionsTest` (batch 2). See {doc}`demo-app`,
 "Framework tests in the demo".
 `SchemaSnapshotTest` (framework unit test) writes the GraphQL schema for
 the API reference; `SchemaFrameworkOnlyTest` (in `cyrodracs_demo/src/test`)

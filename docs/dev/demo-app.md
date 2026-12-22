@@ -26,6 +26,12 @@ covers:
     - src/test/java/sciens/cyrodracs/appconfig/ConfigSafetyNetTest.java
     - src/test/java/sciens/cyrodracs/appconfig/EntityTypeNameCheckTest.java
     - src/test/java/sciens/cyrodracs/appconfig/GuideFindingsTest.java
+    - src/test/java/sciens/cyrodracs/appconfig/FormValuesEndToEndTest.java
+    - src/test/java/sciens/cyrodracs/appconfig/EditabilityTest.java
+    - src/test/java/sciens/cyrodracs/appconfig/ValidityRuleTest.java
+    - src/test/java/sciens/cyrodracs/appconfig/VisibilityEvaluationEndToEndTest.java
+    - src/test/java/sciens/cyrodracs/appconfig/YearPickerTypeTest.java
+    - src/test/java/sciens/cyrodracs/appconfig/EnumOptionsTest.java
   cyrodracs_demo_frontend:
     - pubspec.yaml
     - lib/main.dart
@@ -33,7 +39,7 @@ covers:
     - tools/update-lock.sh
 verified:
   cyrodracs: b7f9b2c
-  cyrodracs_demo: 2956e9b
+  cyrodracs_demo: 597f6f2
   cyrodracs_demo_frontend: d680b96
 ---
 
@@ -177,7 +183,8 @@ forms:
 The framework's Spring tests that photracs ran on the camera model move to
 the demo in five batches (playground phases D7a–D7e), each rewritten on
 the demo's forms; photracs deletes its copy once the demo's is green.
-Moved so far (batch 1, config and editor):
+Moved so far (batch 1, config and editor; batch 2, form values and
+rules):
 
 | Test | On the demo |
 |---|---|
@@ -186,8 +193,16 @@ Moved so far (batch 1, config and editor):
 | `ConfigSafetyNetTest` | a broken row never stops the configuration, a change that would add a problem is rolled back, a valid one swaps in with a new version; deleting an element removes the `ReloadOnChangeOf` rows naming it (elements `employer` and `fromMonth`, as in `employmentForm`); `employmentForm`'s elements are built in the order of creation |
 | `EntityTypeNameCheckTest` | an unknown entity type name is reported at load and refused at write and over GraphQL (on `contactForm` and the first provider and renderer) |
 | `GuideFindingsTest` | on `tFields`: a rule must name a boolean expression, an editability rule sees the stored record or a new record's values (`jobTitle` starting with "ok"), a broken binding is never written, a refused mutation is a bad request; a renderer without sort fields sorts by its template's paths (`contact.nationality.name`); a `ContextBinding` without values on the grid `contactForm.addresses` is hinted |
+| `FormValuesEndToEndTest` | on `tFields`: the dotted `employer.foundedYear` is loaded through the relation, follows a changed employer and is never written; on `addressForm` a blank mandatory `city` is refused; on `employmentForm` an enum (`type`) and a `YearMonth` (`fromMonth`) are saved |
+| `EditabilityTest` | on `tFields`: the stored `Editable` rows (the dotted `tEmployerFounded` locked, `tEmployerWebsite` editable on purpose), a new element starts as not editable, the editable dotted website writes through to the employer, an editability rule drops the value, a form without an editable field is hinted |
+| `ValidityRuleTest` | `addressForm`'s year rules (own message on `from`, the standard text of the cross-field rule on `to`, the founding year of the contact read from the parent), pending rows of `contactForm.addresses`, `eventForm`'s hidden `price` / `maxPrice` saved empty, `tValidity` (a rule on a dropdown, rules that crash or give no answer, a visibility rule that cannot decide), the locked `tCapacity` of `tLockedPrice`, wrong numbers as field messages, the GraphQL check, integrity warnings |
+| `VisibilityEvaluationEndToEndTest` | `employmentForm.workplace` is hidden without an employer and shows with the employer's addresses as options once one is chosen |
+| `YearPickerTypeTest` | `addressForm.from` is a `YEAR_PICKER` (read, sent over GraphQL), has no range of its own (only `addressFromYearValid` speaks) and saves a whole number |
+| `EnumOptionsTest` | the SELECT `addressForm.type` and the RADIO_GROUP `phoneNumberForm.type` get their enum's constants, other elements none, also over GraphQL |
 
-All of them build their rows at runtime and delete them afterwards.
+All of them build their rows at runtime and delete them afterwards; the
+tests that save records go through `DataFormSaveService` and delete new
+records or put changed ones back.
 
 The demo's own tests check its rules and its seed the same way:
 `SliceConfigurationTests` has `partOfNoCycle` refuse a circle (A → B → A

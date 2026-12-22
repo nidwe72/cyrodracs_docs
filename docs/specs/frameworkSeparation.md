@@ -323,7 +323,16 @@ parley `review-6-*.md`): list of 17 phases for A–F, 73–101 h,
   (36 tests; the editability and binding cases of `GuideFindingsTest` on
   the test-only form `tFields`, its context binding on the grid
   `contactForm.addresses`); photracs deleted its copies (demo tests 77 →
-  113, photracs backend tests 376 → 340). The pieces below are still open; they follow in the
+  113, photracs backend tests 376 → 340). D7b (2026-12-22) moved batch 2
+  (form values, rules): `FormValuesEndToEndTest` and `EditabilityTest` on
+  `tFields` (the editable dotted `tEmployerWebsite` writes through),
+  `ValidityRuleTest` on `addressForm`, `contactForm.addresses`,
+  `eventForm`, `tValidity` and `tLockedPrice`,
+  `VisibilityEvaluationEndToEndTest` on `employmentForm.workplace`,
+  `YearPickerTypeTest` on `addressForm.from`, `EnumOptionsTest` on
+  `addressForm.type` and `phoneNumberForm.type` (40 tests; no test-config
+  rows added); photracs deleted its copies (demo tests 113 → 153, photracs
+  backend tests 340 → 300). The pieces below are still open; they follow in the
   later stages of the chain. The playground is a small domain-free application of
   the framework's own, in the framework repo, so the framework can test
   itself without photracs. Its pieces:

@@ -303,8 +303,13 @@ tree query reads `validityRule { expressionRef }`
 
 ## VR8 Tests
 
-Backend `ValidityRuleTest` on the test forms `e2eValidity` and
-`e2eValidityParent` (`photracs_tests_ui/snapshot/test-config.sql`): own and
+Backend `ValidityRuleTest` (in `cyrodracs_demo` since playground phase
+D7b) on the demo's `addressForm` (year rule with its own message on
+`from`, cross-field rule on `to`), `contactForm.addresses` (pending rows),
+`eventForm` (`price` / `maxPrice` shown by the price kind) and the
+test-only forms `tValidity` and `tLockedPrice` of the demo's
+`src/test/resources/test-config.sql` (rule on a dropdown, crashing /
+no-answer rules, locked field): own and
 standard message, every message collected, the check writes nothing, Save
 refuses at the first, 19.5 / too large / 1e400 as field messages, the
 evaluation keeps working with 19.5, hidden field saved empty although
@@ -314,8 +319,8 @@ and visibility rule block with "Could not be checked", pending row named,
 row without parent, the GraphQL query, integrity warnings.
 `BooleanInjectableExecutorTest` (`executeValidity`: snippet without
 message, class with message, no result), `ValueConverterTest` (field texts).
-A rule that reads the parent (`e2eYearInRange`: not before the
-producer's first year) passes without a parent and names the pending row
+A rule that reads the parent (`addressFromYearValid`: not before the
+contact's founding year) passes without a parent and names the pending row
 with one.
 
 Frontend (VR7): widget tests `validity_test.dart` (leaving a changed field,

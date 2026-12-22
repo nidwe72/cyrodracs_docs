@@ -94,9 +94,11 @@ Shipped 2026-12-15 (topic CW51A, phase W3; decided E1 and K4 A).
   A stored value that is not among the options stays visible.
 - Labels: the constants are shown as they are (`PARTLY`); readable labels
   come later (K4).
-- Tests: backend `EnumOptionsTest` (test forms `e2eFields.e2eSegment`,
-  a SELECT, and `e2eLensFields.e2eCertainty`, a RADIO_GROUP, from
-  `test-config.sql`, and the GraphQL field); UI `EnumOptionsTest`.
+- Tests: backend `EnumOptionsTest` (in `cyrodracs_demo` since playground
+  phase D7b: the demo's `addressForm.type`, a SELECT, and
+  `phoneNumberForm.type`, a RADIO_GROUP, and the GraphQL field); UI
+  `EnumOptionsTest` (photracs, test forms `e2eFields.e2eSegment` and
+  `e2eLensFields.e2eCertainty` of `test-config.sql`).
 
 ---
 
@@ -137,8 +139,10 @@ decided C2 → K2 A, R8 A, R3-10; mock-up W4 C).
   `.decade` (the header, e.g. `2010 – 2019`) and `.year.<yyyy>`. Testkit:
   `Field.stepYear`, `openYearGrid`, `moveYearGrid`, `pickYear`; the
   walk-through types the current year.
-- Tests: backend `YearPickerTypeTest`, Flutter `year_picker_test.dart`, UI
-  `YearPickerTest`, all on the test form `e2eYearPicker` of
+- Tests: backend `YearPickerTypeTest` (in `cyrodracs_demo` since
+  playground phase D7b, on the demo's `addressForm.from` with the rule
+  `addressFromYearValid`), Flutter `year_picker_test.dart`, UI
+  `YearPickerTest`, the UI test on the test form `e2eYearPicker` of
   `test-config.sql` (lens models, list E2E Year picker, with the year rules
   of `e2eValidity`). The photo app's 10 editable year fields are year pickers since
   `V0017` (topic CW51A W7, `lenses.md` L17.7), 4 more (the camera role

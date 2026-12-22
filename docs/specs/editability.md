@@ -104,8 +104,10 @@ fail). Applies to visibility rules too.
 
 ## ED4 Tests
 
-Backend `EditabilityTest` (migration, new element default, write-through,
-rule drops the value, hint); frontend `test/widgets/form_values_test.dart`
+Backend `EditabilityTest` (in `cyrodracs_demo` since playground phase
+D7b, on the test-only form `tFields`: migration, new element default,
+write-through of the editable dotted `tEmployerWebsite`, rule drops the
+value, hint); frontend `test/widgets/form_values_test.dart`
 group `editability`; UI `FormsTest.dottedFieldIsReadOnlyAndFollowsTheSelect`
 (migrated dotted field stays locked); backend `GuideFindingsTest`
 (rule kind, rule record for new and stored records).
