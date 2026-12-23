@@ -61,10 +61,10 @@ covers:
     - test/smoke_test.dart
     - tools/prepare-build.sh
 verified:
-  cyrodracs: 1edc2ac
+  cyrodracs: 036e3b8
   cyrodracs_frontend: a6e9412
   photracs_tests_ui: f2fb3a3
-  photracs: 48bd8e3
+  photracs: d4da860
   cyrodracs_demo: 277d1e5
   cyrodracs_demo_frontend: 023a37f
   photracs_frontend: 2718df4
@@ -175,6 +175,25 @@ The full gate needs seven repos side by side in the workspace (`cyrodracs`,
 script, not searched for. The small framework gate it starts needs the two
 repos of the demo app too (`cyrodracs_demo`, `cyrodracs_demo_frontend`, see
 {doc}`demo-app`); without them that step is red.
+
+**How a gate runs its steps.** Both gates run each step as a *lane* of a
+shared job runner, `cyrodracs/tools/gate-lib.sh`. Today the lanes still run
+one after another, in the order below. For each lane the terminal shows a
+`start` and a `done` line with its result and duration, and then its PASS,
+FAIL and SKIP lines. The summary lists the result lines in the fixed order
+of the steps. Below them is a timing table (lane, seconds, result, log;
+the full gate adds the small gate's lanes as `fw:<lane>`), also kept in
+`<run>/timings.tsv`. For each failed lane, the gate prints the last 15 lines
+of its log under the summary. `--fail-fast` stops at the first FAIL and
+lists the remaining lanes as "not run". `--serial` keeps the lanes one
+after another (as they are today). The full gate passes both options on to
+the small gate. Only one gate runs at a time: both take the gate lock
+`cyrodracs/.cache/gate.lock`. A second gate refuses with exit code 2 and
+names the gate that holds the lock. The small gate started by the full
+gate shares the lock of the full gate. Ctrl-C stops every lane: the gate
+sends TERM to each lane's processes, and KILL after 10 s. The job runner
+has its own tests: `cyrodracs/tools/test-gate-lib.sh`, with fake lanes,
+about 15 s.
 
 The full gate's steps:
 

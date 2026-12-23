@@ -10,8 +10,8 @@ covers:
     - src/test/java/photracs/guards/PackageBoundaryTest.java
     - src/test/java/photracs/guards/PhotoAppDataTest.java
 verified:
-  photracs: 48bd8e3
-  cyrodracs: 1edc2ac
+  photracs: d4da860
+  cyrodracs: 036e3b8
   cyrodracs_demo: 277d1e5
 ---
 
