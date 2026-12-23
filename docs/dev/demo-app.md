@@ -11,8 +11,8 @@ covers:
     - src/test/java/photracs/guards/PhotoAppDataTest.java
 verified:
   photracs: 48bd8e3
-  cyrodracs: 4e3353c
-  cyrodracs_demo: 128ad98
+  cyrodracs: 1edc2ac
+  cyrodracs_demo: 277d1e5
 ---
 
 # The demo app
@@ -68,7 +68,9 @@ the same version on both sides, the web app and the backend built offline
 on the released library and framework without the switches, and the
 browser tests compiled without their switch on the released testkit. In
 `full` the small gate also runs the browser tests (`ui-tests/run.sh`, suite
-`demo-ui`). Photracs' full gate `photracs/tools/gate.sh` starts with the
+`demo-ui`). It also notes when the dump's migration ledger lags behind a
+new `V` script (a re-dump is due; red only with an explicit `--strict`)
+and builds and checks the demo's docs site. Photracs' full gate `photracs/tools/gate.sh` starts with the
 small gate, so the demo is checked there too. The steps are listed in
 {doc}`testing`, "The small framework gate" and "The release check".
 

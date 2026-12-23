@@ -494,11 +494,15 @@ parley `review-6-*.md`): list of 17 phases for A–F, 73–101 h,
     `com.github.nidwe72.cyrodracs` (`cyrodracs`, `cyrodracs-test-support`,
     `cyrodracs-testkit` for v0.2.0 and v0.3.0): unverified until the push
     (PD, on the user's word); the release check runs offline.
-  - The gate does not warn when the demo's dump lags behind a new `V`
-    script (model v5 5.6: a re-dump is due); not built in the chain.
-  - The demo's limits page still lists gap 16 (pending duplicates), which
-    does not occur: `UniqueConstraintSaveTest` (D6c) shows the save refuses
-    them; the gap can be closed with the next re-dump.
+  - ~~The gate does not warn when the demo's dump lags behind a new `V`
+    script (model v5 5.6)~~ — built in DF3 (2026-12-23): the small
+    framework gate's step "demo dump ledger" notes a `V` script missing
+    from the ledger of `db/demo.sql` (red only with an explicit
+    `--strict`); the gate also builds and checks the demo's docs site.
+  - ~~The demo's limits page still lists gap 16 (pending duplicates)~~ —
+    closed in DF3 (2026-12-23): it does not occur (`UniqueConstraintSaveTest`,
+    D6c); the limits page in the dump and the demo docs' limits page drop
+    it, the other gaps keep their numbers (`SeedTests`: 18 numbered gaps).
   - The javadoc of `sciens.cyrodracs.testsupport.Workspace` names only
     the framework repos and "the applications' repos"; naming the demo
     repos changes `test-support/src/main`, which the release check

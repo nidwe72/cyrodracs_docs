@@ -159,9 +159,9 @@ in the Developer Guide, `dev/framework-vs-app.md`.
   visibility rule, reference key columns, `Editable` false; `Field` methods
   for check boxes, sliders, ratings, pickers; slow `EntityForm.save`); the
   runner's `.py` predecessor rule; JitPack serving the reactor modules,
-  unverified until the push PD; a gate warning when the demo's dump lags
-  behind a new `V` script (model v5 5.6, not built); the demo's gap 16
-  does not occur and can be closed; first app tags (D11).
+  unverified until the push PD; first app tags (D11). Built or closed in
+  DF3: the gate warning when the demo's dump lags behind a new `V` script,
+  the demo's gap 16.
 - Tags of the app repos (photracs releases), GitHub Actions, a license:
   not decided, to be taken up in later topics.
 - The first push of the framework tags `v0.1.0` (`cyrodracs`, created

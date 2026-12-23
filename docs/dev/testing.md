@@ -52,12 +52,12 @@ covers:
     - test/smoke_test.dart
     - tools/prepare-build.sh
 verified:
-  cyrodracs: 4e3353c
+  cyrodracs: 1edc2ac
   cyrodracs_frontend: a6e9412
   photracs_tests_ui: f2fb3a3
   photracs: 48bd8e3
   photracs_frontend: 2718df4
-  cyrodracs_demo: 128ad98
+  cyrodracs_demo: 277d1e5
 ---
 
 # Testing
@@ -69,7 +69,7 @@ tested through the browser.
 | Layer | Where | Run | Tests |
 |---|---|---|---|
 | Backend, framework | `cyrodracs/framework/src/test`, `cyrodracs/test-support/src/test`, `cyrodracs/testkit/src/test` | `cd cyrodracs && ./mvnw test` | unit tests of the framework: no Spring context, no database, nothing outside the module folder `cyrodracs/framework/`; the test support module's own tests (workspace rule, test database session); the UI testkit's own tests (test IDs, known gaps, run settings, GraphQL and the screen configuration against a small local HTTP server; no browser) |
-| Backend, with the application | `photracs/src/test`, `cyrodracs_demo/src/test` | `photracs/tools/ensure-framework.sh`, then `cd photracs && ./mvnw test`; the demo: `cyrodracs_demo/tools/ensure-framework.sh`, then `cd cyrodracs_demo && ./mvnw test` | configuration, schema, queries and mutations, expressions, migrations: in photracs against a copy of the UI-test snapshot (Spring tests of the framework and the photo app's own tests), in the demo against a database built from its dump (the framework tests that need only an application, see {doc}`demo-app`) |
+| Backend, with the application | `photracs/src/test`, `cyrodracs_demo/src/test` | `photracs/tools/ensure-framework.sh`, then `cd photracs && ./mvnw test`; the demo: `cyrodracs_demo/tools/ensure-framework.sh`, then `cd cyrodracs_demo && ./mvnw test` | configuration, schema, queries and mutations, expressions, migrations: in photracs against a copy of the UI-test snapshot (the photo app's own tests and its app-side guards), in the demo against a database built from its dump (the Spring tests of the framework, see {doc}`demo-app`) |
 | Frontend | `cyrodracs_frontend/test` (library), `photracs_frontend/test` (web app) | `cd cyrodracs_frontend && flutter test`, the same in `photracs_frontend` | Dart logic and widgets without a backend, e.g. how the configuration response is parsed, how each form field type behaves; the web app has one smoke test (its fallback name without a backend) |
 | UI | `photracs_tests_ui` | `photracs_tests_ui/run.sh` | the core functions of the photo app, clicked through in a real browser |
 
@@ -119,9 +119,11 @@ framework's through the small framework gate it starts first) and also
 runs the frontend, importer, UI and docs checks, so every change is tested
 against all of them.
 
-During the work, `photracs/tools/ensure-framework.sh && (cd photracs &&
-./mvnw test)` is enough for the Spring tests: the install is skipped when
-the framework did not change. A single test class:
+During the work, `cyrodracs_demo/tools/ensure-framework.sh && (cd
+cyrodracs_demo && ./mvnw test)` is enough for the framework's Spring tests
+(`photracs/tools/ensure-framework.sh && (cd photracs && ./mvnw test)` for
+the photo app's): the install is skipped when the framework did not
+change. A single test class:
 `./mvnw test -Dtest=LensDataTest` in `photracs` (a framework Spring test:
 `./mvnw test -Dtest=DeleteGuardTest` in `cyrodracs_demo`; a framework
 unit test: `./mvnw test -Dtest=FrameworkBoundaryTest` at the root of
@@ -180,8 +182,9 @@ The full gate's steps:
    `cyrodracs/.cache/`. If it refuses to run, that is a FAIL.
 
    2b. **Backend tests of the photo app**: `photracs/tools/ensure-framework.sh`
-   and the tests of `photracs` (`./mvnw test`, suite `backend`; the Spring
-   tests of the framework and the photo app's own). They must pass at
+   and the tests of `photracs` (`./mvnw test`, suite `backend`; the photo
+   app's own tests and app-side guards; the framework's Spring tests ran
+   in the demo in step 2). They must pass at
    least one test.
 3. **Web app tests**, but only when something on
    the frontend side changed since the last green gate: the library
@@ -261,8 +264,8 @@ that changed without a migration shows up.
 ### The small framework gate
 
 `cyrodracs/tools/gate.sh fast` (or `full`) is for work on the framework
-alone. It needs five repos: the three framework repos and the two of the
-demo app ({doc}`demo-app`). It runs:
+alone. It needs six repos: the three framework repos and the three of the
+demo app (backend, web app, docs site; {doc}`demo-app`). It runs:
 
 1. `./mvnw verify` in `cyrodracs`, a Maven reactor (parent `pom.xml`, the
    framework in the module `framework/`): the unit tests of every module,
@@ -286,18 +289,25 @@ demo app ({doc}`demo-app`). It runs:
    (suite `demo-ui`; ports 8191/8292, a database built fresh from the
    demo's dump, see {doc}`demo-app`) and the `backend.log` of that run,
    which must say `Database migrations: up to date (`.
+   And the demo's dump against the framework's `V` scripts: when the
+   migration ledger in `cyrodracs_demo/db/demo.sql` lacks a `V` script the
+   framework has, a re-dump is due (`db/demo-db.sh build`, then `dump`).
+   Builds still work, as `build` applies the newer scripts, so this is a
+   note (SKIP), red only with an explicit `--strict`.
 5. `cyrodracs_docs/build.sh build` and `check` (`--strict` with `--strict`
    or `full`). The docs check also reads the photo app's repos and the
    pages of the app docs sites (`photracs_docs`, `cyrodracs_demo_docs`), so
-   the small gate needs them too.
+   the small gate needs them too. Then the same build and check for the
+   demo's docs site `cyrodracs_demo_docs`.
 
 It keeps its own logs and counts in `cyrodracs/.cache/`. Each suite must
 have 0 failed and more than 0 passed tests, and not more skipped tests than
 the last green small gate. It writes no start records (`start` refers you
 to the full gate). The small gate does not replace the full gate: the
-Spring tests of the framework run only in `photracs`, so a framework
-change is finished only when `photracs/tools/gate.sh full --strict` is
-green. The full gate runs the small gate as its step 2, so nothing it
+framework's Spring tests run in the demo (step 4), but the photo app's
+tests, its web app, importer, databases and UI tests only in the full
+gate, so a framework change is finished only when
+`photracs/tools/gate.sh full --strict` is green. The full gate runs the small gate as its step 2, so nothing it
 checks is repeated there.
 
 ### The release check
