@@ -1,13 +1,14 @@
 @startuml storage-model
 ' AppConfig storage — source of truth: backend package sciens.cyrodracs.appconfig.persistence
-' and sciens.cyrodracs.bootstrap; schemas checked against cyrodracs_db/*.db (2026-12-10).
+' and sciens.cyrodracs.bootstrap; schemas checked against cyrodracs_db/*.db (2026-12-10);
+' database names and application tables of the demo (cyrodracs_db/demo*.db, DF4c).
 ' Spec: appConfig.md (Persistence, Bootstrap Database)
 !include style.iuml
 skinparam linetype ortho
 hide stereotype
 set separator none
 
-package "appConfigBootstrap.db" {
+package "bootstrap database (demoBootstrap.db)" {
   entity APP_CONFIG_DATABASE {
     * id : INTEGER <<PK>>
     --
@@ -20,7 +21,7 @@ package "appConfigBootstrap.db" {
   }
 }
 
-package "appConfig.db" {
+package "application database (demo.db)" as appdb {
   entity app_config_type {
     * id : INTEGER <<PK>>
     --
@@ -50,17 +51,17 @@ package "appConfig.db" {
   }
 
   entity "domain tables" as domain {
-    camera, camera_producer,
-    camera_lens_mount,
-    camera_lens_mount_2_camera_producer,
-    app_user
+    contact, address, phone_number,
+    employment, event_series, event,
+    registration, country, tag,
+    contact_2_tag, app_user
   }
 }
 
 app_config_type |o--o{ app_config_type : parent_type_id
 app_config_object |o--o{ app_config_object : parent_object_id
 app_config_type ||--o{ app_config_object : type_id
-APP_CONFIG_DATABASE ..> "appConfig.db" : jdbc_url (code 'default')
+APP_CONFIG_DATABASE ..> appdb : jdbc_url (code 'default')
 
 note right of app_config_type
   <b>Schema side</b>: one row per config class

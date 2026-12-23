@@ -104,8 +104,8 @@ enums:
       Choose a related entity from an entity provider, optionally filtered
       and reloaded when other fields change.
     GRID: >-
-      Embedded table of related entities (e.g. the lens mounts of a
-      producer), with add/edit through a nested form; read-only (no add,
+      Embedded table of related entities (e.g. the addresses of a
+      contact), with add/edit through a nested form; read-only (no add,
       edit or delete) when the element is not editable.
 
 # Config fields (ParentType.field from AppConfigTypeSeeder). Sources: the code
@@ -124,7 +124,7 @@ config:
     Entity type the form creates and edits. Without it, Submit only shows
     the entered values and saves nothing.
   DataForm.label: >-
-    Title of the form for people, e.g. `LensMount Assignment`. Shown in
+    Title of the form for people, e.g. `Address`. Shown in
     the "+" tooltip of a table that opens the form and in the breadcrumb.
     If empty, the form's code is shown.
   DataForm.elements: >-
@@ -132,9 +132,9 @@ config:
     also the field's label.
   DataFormElement.type: Which input the field shows; see the form element types reference.
   DataFormElement.dataBinding: >-
-    Attribute of the edited entity the field reads and writes, e.g. `name`
-    or `producer`. If empty, the element's code is used. A dotted path such
-    as `producer.foundationYear` reads through the relation; if the field
+    Attribute of the edited entity the field reads and writes, e.g. `jobTitle`
+    or `employer`. If empty, the element's code is used. A dotted path such
+    as `employer.website` reads through the relation; if the field
     is editable, a save writes to the related record.
   DataFormElement.dataFormRef: >-
     GRID only: the form a row opens in, by "+" and by the row's edit
@@ -145,7 +145,7 @@ config:
     hides "+"; editing and deleting rows are not affected. Default on.
   DataFormElement.parentReference: >-
     GRID only: the reference of the row entity that points to the record
-    being edited, e.g. `cameraProducer`. The table then shows only that
+    being edited, e.g. `contact` for the addresses of a contact. The table then shows only that
     record's children (none while it is unsaved), and the server sets the
     reference on new rows; a value from the browser is ignored.
   DataFormElement.entityProviderRef: >-
@@ -219,11 +219,11 @@ config:
 
   # FilterExecutor.buildPredicate, resolveFilterExpressions
   FilterNode.type: COMPARISON for one condition, AND_GROUP / OR_GROUP to combine child nodes.
-  FilterNode.field: Dot-path attribute to compare, e.g. `producer.name`.
+  FilterNode.field: Dot-path attribute to compare, e.g. `nationality.code`.
   FilterNode.operator: How `field` is compared with the value.
   FilterNode.value: >-
     Fixed comparison value, converted to the attribute's type, e.g.
-    `Nikon`.
+    `PERSON`.
   FilterNode.values: The list of values for the IN operator.
   FilterNode.expressionRef: >-
     Code of an expression whose result replaces `value` at runtime, e.g.
@@ -232,7 +232,7 @@ config:
   FilterNode.children: The child nodes of an AND_GROUP or OR_GROUP.
 
   # FilterExecutor (sort)
-  SortField.field: Dot-path attribute to sort by, e.g. `cameraLensMount.name`.
+  SortField.field: Dot-path attribute to sort by, e.g. `series.name`.
   SortField.direction: ASC or DESC.
 
   # ColumnRenderer, EntitySelectService, PickerCandidatesService,
@@ -242,7 +242,7 @@ config:
     suggest attribute names; it is not checked at runtime.
   EntityRenderer.template: >-
     Mustache template producing the display text, e.g. `{{name}}` or
-    `{{cameraLensMount.name}} ({{cameraLensMount.producer.name}})`.
+    `{{name}} ({{organiser.name}})`.
   EntityRenderer.searchFields: >-
     Attributes searched when the user types in a related-entity column
     filter. A column gets such a filter only if its renderer has search
@@ -274,7 +274,7 @@ config:
   # PickerCandidatesService, EnumValuesService
   TableColumn.key: >-
     Dot-path attribute shown in the column, e.g. `name` or
-    `cameraLensMount.producer`. Also decides the column filter type.
+    `series.organiser`. Also decides the column filter type.
   TableColumn.header: Column title. Defaults to the column's code.
   TableColumn.entityRendererRef: >-
     Renderer for a column whose value is a related entity. Without it the

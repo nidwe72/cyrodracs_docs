@@ -219,7 +219,7 @@ framework's own gate `cyrodracs/tools/gate.sh` first (see
 
 ```{uml} ../diagrams/storage-model.puml
 :caption: The bootstrap database points to the application database.
-:alt: Storage model: appConfigBootstrap.db with APP_CONFIG_DATABASE pointing to appConfig.db with app_config_type, app_config_object, the migration ledger db_migration and the entity tables.
+:alt: Storage model: the bootstrap database (demoBootstrap.db) with APP_CONFIG_DATABASE pointing to the application database (demo.db) with app_config_type, app_config_object, the migration ledger db_migration and the entity tables.
 ```
 
 Every backend uses two SQLite files; the demo's are named here, photracs'

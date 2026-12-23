@@ -7,7 +7,9 @@ verified: {}
 
 Each page answers one question, in the order in which the ideas build on each
 other. Every page starts with the answer in a sentence or two, then shows a
-picture, then a real example from the camera catalog. Two boxes at the end
+picture, then a real example from the framework's demo app, a small contact book
+(contacts, addresses, employments, events); {doc}`/admin/setup` shows how
+to start it and try each example. Two boxes at the end
 lead on: **As an administrator** (what to do in the editor) and **Under the
 hood** (which code does it).
 

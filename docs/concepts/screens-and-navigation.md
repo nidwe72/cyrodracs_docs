@@ -1,4 +1,5 @@
 ---
+examples: demo          # {cfg} names come from the demo's configuration
 covers:
   cyrodracs:
     - framework/src/main/java/sciens/cyrodracs/appconfig/ViewNode.java
@@ -9,9 +10,12 @@ covers:
     - lib/models/editor_stack.dart
     - lib/app_config_editor/app_config_service.dart
     - lib/basic/form_renderer_view.dart
+  cyrodracs_demo:
+    - db/demo.sql
 verified:
-  cyrodracs: a21191c
-  cyrodracs_frontend: e326686
+  cyrodracs: 1edc2ac
+  cyrodracs_frontend: a6e9412
+  cyrodracs_demo: 277d1e5
 ---
 
 # 2. Screens and navigation
@@ -28,18 +32,19 @@ entry in the tree of its own.
 :file: ../diagrams/screens-form-on-list.svg
 ```
 
-*The form {cfg}`camera <DataForm>`, opened with the edit icon on the row
-{rec}`Nikon D1 <Camera>` of the list {ui}`Nikon` (schematic). Hover over a
-number for a short explanation, click it to jump to its row below.*
+*The form {cfg}`employmentForm <DataForm>`, opened with the edit icon on
+the row of the employment {rec}`1 <Employment>` (Lena Huber at Donau
+Software GmbH) in the list {ui}`Employments` of the demo (schematic). Hover
+over a number for a short explanation, click it to jump to its row below.*
 
 | # | On the screen | Comes from | In the example |
 |---|---|---|---|
-| <span id="marker-1">1</span> | the tree on the left | the **view tree**: the view nodes under the root, and the entries of each `GROUP` indented below it, in the order they are stored | four groups (folder icon) with ten entries of type `ENTITY_LIST` (list icon) |
-| <span id="marker-2">2</span> | the text of an entry | the view node's {attribute}`label <ViewNode>`; without a label, its code | the view node {cfg}`lensMountMappings <ViewNode>` reads {ui}`Lens Mount Assignments` |
-| <span id="marker-3">3</span> | the highlighted entry | the view node that was double-clicked last | {cfg}`Nikon <ViewNode>`: a double-click opened its list |
-| <span id="marker-4">4</span> | {ui}`Nikon` at the top of the path | the list, still open below the form | a click on it closes the form and shows the list again |
-| <span id="marker-5">5</span> | {ui}`Nikon #132` | the open form: the view's label and the id of the record | the record {rec}`Nikon D1 <Camera>` has the id 132; the {ui}`+` button of a list opens an empty form instead (the list {cfg}`Nikon <ViewNode>` has none, see below) |
-| <span id="marker-6">6</span> | the fields | the **data form** named in the view node's {attribute}`dataFormRef <ViewNode>` | {cfg}`camera <DataForm>` with the elements `name`, `cameraProducer`, `cameraLensMount2CameraProducer`, `releaseYear` |
+| <span id="marker-1">1</span> | the tree on the left | the **view tree**: the view nodes under the root, and the entries of each `GROUP` indented below it, in the order they are stored | two pages and three groups (folder icon) at the top; a group can hold another group, such as {ui}`Filter examples` in {ui}`Contacts` |
+| <span id="marker-2">2</span> | the text of an entry | the view node's {attribute}`label <ViewNode>`; without a label, its code | the view node {cfg}`limits <ViewNode>` reads {ui}`What the framework does not do (yet)` |
+| <span id="marker-3">3</span> | the highlighted entry | the view node that was double-clicked last | {cfg}`employments <ViewNode>`: a double-click opened its list |
+| <span id="marker-4">4</span> | {ui}`Employments` at the top of the path | the list, still open below the form | a click on it closes the form and shows the list again |
+| <span id="marker-5">5</span> | {ui}`Employments #1` | the open form: the view's label and the id of the record | the employment has the id 1; the {ui}`+` button of the list opens an empty form instead |
+| <span id="marker-6">6</span> | the fields | the **data form** named in the view node's {attribute}`dataFormRef <ViewNode>` | {cfg}`employmentForm <DataForm>` with the elements `employee`, `employer`, `employerWebsite`, `workplace`, `jobTitle` and four more below |
 | <span id="marker-7">7</span> | {ui}`Submit` | the form | saves the record, closes the form and loads the list again |
 
 The list itself (columns, filters, paging) is explained on {doc}`showing-data`.
@@ -72,27 +77,30 @@ The App tab receives five levels of the view tree. Entries nested deeper
 are not shown.
 ```
 
-The camera catalog puts its ten lists into four groups:
+The demo has two pages at the top ({cfg}`welcome <ViewNode>` and
+{cfg}`limits <ViewNode>`, type `STATIC_PAGE`) and three groups,
+{ui}`Contacts`, {ui}`Events` and {ui}`Master data`, with 20 lists in all.
+The group {ui}`Contacts` holds:
 
 | Group | Code | Label in the tree | Provider | Form |
 |---|---|---|---|---|
-| {cfg}`grpLenses <ViewNode>` {ui}`Lenses` | {cfg}`lenses <ViewNode>` | {ui}`Lenses` | {cfg}`lensesByProducer <EntityProvider>` | {cfg}`lensForm <DataForm>` |
-|   | {cfg}`lensModels <ViewNode>` | {ui}`Lens Models` | {cfg}`lensModelsByProducer <EntityProvider>` | {cfg}`lensModelForm <DataForm>` |
-| {cfg}`grpMounts <ViewNode>` {ui}`Mounts and shutters` | {cfg}`cameraLensMounts <ViewNode>` | {ui}`Camera Lens Mounts` | {cfg}`allCameraLensMounts <EntityProvider>` | {cfg}`cameraLensMount <DataForm>` |
-|   | {cfg}`lensMountMappings <ViewNode>` | {ui}`Lens Mount Assignments` | {cfg}`allLensMountMappings <EntityProvider>` | {cfg}`lensMountMappingForm <DataForm>` |
-| {cfg}`grpCompanies <ViewNode>` {ui}`Companies` | {cfg}`companies <ViewNode>` | {ui}`Companies` | {cfg}`companiesByName <EntityProvider>` | {cfg}`companyForm <DataForm>` |
-|   | {cfg}`cameraProducers <ViewNode>` | {ui}`CameraProducers` | {cfg}`cameraProducers <EntityProvider>` | {cfg}`cameraProducer <DataForm>` |
-| {cfg}`grpCameras <ViewNode>` {ui}`Cameras` | {cfg}`cameras <ViewNode>` | {ui}`Cameras` | {cfg}`cameras <EntityProvider>` | {cfg}`camera <DataForm>` |
-|   | {cfg}`Nikon <ViewNode>` | {ui}`Nikon` | {cfg}`nikonCameras <EntityProvider>` | {cfg}`camera <DataForm>` |
-|   | {cfg}`Minolta <ViewNode>` | {ui}`Minolta` | {cfg}`minoltaCameras <EntityProvider>` | {cfg}`camera <DataForm>` |
-|   | {cfg}`chinonCameras <ViewNode>` | {ui}`Chinon Cameras` | {cfg}`chinonCameras <EntityProvider>` | {cfg}`camera <DataForm>` |
+| {cfg}`grpContacts <ViewNode>` {ui}`Contacts` | {cfg}`aboutContacts <ViewNode>` | {ui}`About contacts` | (a `STATIC_PAGE`) | – |
+|   | {cfg}`contacts <ViewNode>` | {ui}`All contacts` | {cfg}`allContacts <EntityProvider>` | {cfg}`contactForm <DataForm>` |
+|   | {cfg}`persons <ViewNode>` | {ui}`Persons` | {cfg}`persons <EntityProvider>` | {cfg}`contactForm <DataForm>` |
+|   | {cfg}`organisations <ViewNode>` | {ui}`Organisations` | {cfg}`organisations <EntityProvider>` | {cfg}`contactForm <DataForm>` |
+|   | {cfg}`addresses <ViewNode>` | {ui}`Addresses` | {cfg}`allAddresses <EntityProvider>` | {cfg}`addressForm <DataForm>` |
+|   | {cfg}`employments <ViewNode>` | {ui}`Employments` | {cfg}`allEmployments <EntityProvider>` | {cfg}`employmentForm <DataForm>` |
+| {cfg}`grpContactFilters <ViewNode>` {ui}`Filter examples` | {cfg}`newsletter <ViewNode>` | {ui}`Newsletter readers` | {cfg}`newsletterReaders <EntityProvider>` | {cfg}`contactForm <DataForm>` |
+|   | {cfg}`germanSpeaking <ViewNode>` | {ui}`German-speaking addresses` | {cfg}`germanSpeaking <EntityProvider>` | {cfg}`addressForm <DataForm>` |
+|   | … five more filtered lists | | | |
 
-The code and the label can differ: {cfg}`cameras <ViewNode>` reads
-{ui}`Cameras`, {cfg}`Nikon <ViewNode>` reads {ui}`Nikon`. Four lists show
-different selections of cameras, and all four open the same form
-{cfg}`camera <DataForm>`.
-The group {cfg}`grpLenses <ViewNode>` reads {ui}`Lenses`, like the list
-{cfg}`lenses <ViewNode>` inside it: labels may repeat, codes may not.
+The code and the label can differ: {cfg}`contacts <ViewNode>` reads
+{ui}`All contacts`, {cfg}`newsletter <ViewNode>` reads
+{ui}`Newsletter readers`. Seven lists show different selections of
+contacts, and all seven open the same form {cfg}`contactForm <DataForm>`.
+The group {cfg}`grpEvents <ViewNode>` reads {ui}`Events`, like the list
+{cfg}`events <ViewNode>` inside it, and both filter groups read
+{ui}`Filter examples`: labels may repeat, codes may not.
 
 The {ui}`App` tab loads the view tree each time it is selected, so a view
 node added or changed in the config editor shows up when you return to it;
@@ -106,10 +114,10 @@ keeps the values typed so far.
 ## List view and form
 
 ```{config-map}
-:focus: ViewNode:cameras, ViewNode:Nikon, ViewNode:Minolta, ViewNode:chinonCameras
+:focus: ViewNode:contacts, ViewNode:persons, ViewNode:organisations, ViewNode:newsletter
 :depth: 1
-:caption: The four camera lists: each has its own provider, all four open the form camera. Generated from the real configuration.
-:alt: Diagram: the view nodes cameras, Nikon, Minolta and chinonCameras each refer to their own entity provider and all refer to the data form camera.
+:caption: Four of the contact lists: each has its own provider, all four open the form contactForm. Generated from the demo's configuration.
+:alt: Diagram: the view nodes contacts, persons, organisations and newsletter each refer to their own entity provider and all refer to the data form contactForm.
 ```
 
 **A list view shows many records; a form edits one.** That is the whole
@@ -130,18 +138,18 @@ So a form is opened from a list:
 
 Both use the form named in the view node's {attribute}`dataFormRef <ViewNode>`.
 {attribute}`allowAdd <ViewNode>` `false` hides only the {ui}`+` button
-(checkbox {ui}`Allow add`): on a filtered list such as {cfg}`Nikon <ViewNode>`
+(checkbox {ui}`Allow add`): on a filtered list such as {cfg}`newsletter <ViewNode>`
 a new record would not match the filter, so the list offers editing only.
 A list without a form has neither: it can be viewed and rows can be
 deleted, but not edited or added. A record that other records still
-point to, such as a producer that cameras name, is never deleted: a dialog
+point to, such as a country that addresses name, is never deleted: a dialog
 {ui}`Not deleted` names the referring records. Because the list names the
 form, and not the other way round, one form can serve many lists.
 
 A form can also be opened from inside another form: a table of related
-records in a form (a grid) opens its own form for a row. In the camera
-catalog, the grid in the form {cfg}`cameraProducer <DataForm>` opens
-{cfg}`lensMountMappingForm <DataForm>`, named in the grid's
+records in a form (a grid) opens its own form for a row. In the demo,
+the grid of addresses in the form {cfg}`contactForm <DataForm>` opens
+{cfg}`addressForm <DataForm>`, named in the grid's
 {attribute}`dataFormRef <DataFormElement>` just as a list names its form.
 A grid that is not editable is read-only: it only shows its rows.
 Grids are explained on the form pages.
@@ -152,15 +160,16 @@ An opened form takes the place of the table, but the list stays open below
 it. The **path** above the form shows what is open, from the bottom up:
 
 ```text
-▶ Nikon                     ← the list (click to go back to it)
-   ● Nikon #132             ← the form for the record with id 132
-      ● LensMount Assignment  ← (only from a grid) a form opened from that form
+▶ All contacts              ← the list (click to go back to it)
+   ● All contacts #11       ← the form for the record with id 11
+      ● Address             ← (only from a grid) a form opened from that form
 ```
 
 This pile of open forms is the **editor stack** ({cls}`EditorStack`); each
-form on it is one **editor frame** ({cls}`EditorFrame`). The camera form has
-no grid, so its path has two levels; the producer form
-{cfg}`cameraProducer <DataForm>` can have a third.
+form on it is one **editor frame** ({cls}`EditorFrame`). The employment
+form has no grid, so its path has two levels; the contact form
+{cfg}`contactForm <DataForm>` can have a third, named after the row form's
+label ({ui}`Address`).
 
 - **Submit** saves the record and closes the form. When the last form
   closes, the list loads its rows again, so the change is visible. A form
@@ -178,10 +187,10 @@ no grid, so its path has two levels; the producer form
 - **"A form needs its own tree entry to be reachable."** It is reached from
   the lists that name it. There is no view node type for forms; the types
   are `ENTITY_LIST`, `GROUP` and `STATIC_PAGE`.
-- **"Every list needs its own form."** {cfg}`cameras <ViewNode>`,
-  {cfg}`Nikon <ViewNode>`, {cfg}`Minolta <ViewNode>` and
-  {cfg}`chinonCameras <ViewNode>` all use {cfg}`camera <DataForm>`. A change
-  to that form shows up in all four.
+- **"Every list needs its own form."** {cfg}`contacts <ViewNode>`,
+  {cfg}`persons <ViewNode>`, {cfg}`organisations <ViewNode>` and four
+  filtered lists all use {cfg}`contactForm <DataForm>`. A change to that
+  form shows up in all seven.
 - **"The label and the code are the same thing."** The label is screen text
   and can be changed freely. The code is the view node's name in the
   configuration.
@@ -194,25 +203,27 @@ no grid, so its path has two levels; the producer form
 <summary>You built a new list. Its rows have a delete icon, but no edit icon, and there is no <em>+</em> button. What is missing?</summary>
 
 The view node has no {attribute}`dataFormRef <ViewNode>`. Set it to the
-form that edits these records, for example {cfg}`camera <DataForm>` for a
-list of cameras. The form itself needs no tree entry.
+form that edits these records, for example {cfg}`contactForm <DataForm>`
+for a list of contacts. The form itself needs no tree entry.
 </details>
 
 <details>
-<summary>You edit a camera from the list <em>Minolta</em>. What does the path above the form show?</summary>
+<summary>You edit a contact from the list <em>Persons</em>. What does the path above the form show?</summary>
 
-{ui}`Minolta` as the list, and below it {ui}`Minolta #` followed by the
-record's id. The form is the same {cfg}`camera <DataForm>` as in the
-{ui}`Nikon` list; only the label comes from the view node you started from.
+{ui}`Persons` as the list, and below it {ui}`Persons #` followed by the
+record's id. The form is the same {cfg}`contactForm <DataForm>` as in the
+{ui}`All contacts` list; only the label comes from the view node you
+started from.
 </details>
 
 <details>
-<summary>You want a folder "Cameras by producer" with the lists Nikon, Minolta and Chinon Cameras inside. How is it built?</summary>
+<summary>You want a folder "Contacts by country" with the lists Austrians, Germans and Swiss inside. How is it built?</summary>
 
-A view node of type `GROUP` with the label {val}`Cameras by producer`, and
+A view node of type `GROUP` with the label {val}`Contacts by country`, and
 the three list view nodes as its {attribute}`children <ViewNode>` instead of
 directly under the root. Group plus children are two levels, well within the
-five levels the App tab shows.
+five levels the App tab shows; the demo's {ui}`Filter examples` inside
+{ui}`Contacts` already use three.
 </details>
 
 ## As an administrator

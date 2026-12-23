@@ -176,8 +176,9 @@ def demo_config_db(dump: Path, folder: Path) -> Path:
     return db
 
 
-def _page_db(env, lineno) -> Path:
-    """The configuration a page's {cfg} names come from (see EXAMPLES)."""
+def page_examples(env) -> str | None:
+    """The application a page takes its examples from: its front matter's
+    ``examples`` (see EXAMPLES), or None for photracs."""
     import frontmatter
     key = ("examples", env.docname)
     if key not in _cache:
@@ -186,7 +187,13 @@ def _page_db(env, lineno) -> Path:
             logger.warning(f"front matter: examples: {examples!r} is unknown (allowed: {', '.join(EXAMPLES)})",
                            location=(env.docname, 1), type="notation")
         _cache[key] = examples
-    if _cache[key] == "demo":
+    return _cache[key]
+
+
+def page_db(env, lineno) -> Path:
+    """The configuration a page's {cfg} names and {config-map} pictures come
+    from (see EXAMPLES)."""
+    if page_examples(env) == "demo":
         if not env.config.cyrodracs_demo_config_db:
             logger.warning("examples: demo, but this site's conf.py names no cyrodracs_demo_dump",
                            location=(env.docname, lineno), type="notation")
@@ -284,7 +291,7 @@ def cfg_role(name, rawtext, text, lineno, inliner, options=None, content=None):
     if type_code is None:
         logger.warning(f"{{cfg}}`{text}`: write it as `code <Type>`", location=(env.docname, lineno),
                        type="notation")
-    db = _page_db(env, lineno)
+    db = page_db(env, lineno)
     if type_code is not None and (code, type_code) not in _config(db):
         logger.warning(f"{{cfg}}`{text}`: no {type_code} with code {code!r} in the configuration ({db.name})",
                        location=(env.docname, lineno), type="notation")

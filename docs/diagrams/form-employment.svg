@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 780" width="100%" style="max-width:920px;height:auto" font-family="Roboto, 'Segoe UI', Arial, sans-serif" font-size="14">
+  <!-- Schematic of the demo's form "employmentForm" while editing employment 1 (Huber, Lena at
+       Donau Software GmbH) from the list "Employments" (App tab). Layout taken from the widget code
+       (cyrodracs_frontend): AppView._editEntity (path label "<view label> #<id>"),
+       FormRendererView (every element one per line, outlined fields, label = element code,
+       "*" when mandatory, a lock on fields that are not editable, Submit below), the dropdown of a
+       selection list, the month field (clear + calendar icons), _SliderField ("label: value").
+       Values from the demo's dump cyrodracs_demo/db/demo.sql. Numbered markers are explained in
+       docs/concepts/building-a-form.md; their tooltips are built from those table rows (marker-N)
+       by _static/notation.js, so there is one source. -->
+  <style>
+    .marker circle { fill: #EAEEF2; stroke: #1F2328; stroke-width: 1.5; } a:hover .marker circle { fill: #C9D1D9; }
+    .marker text { text-decoration: none; fill: #1F2328; font-weight: 600; font-size: 13px; text-anchor: middle; dominant-baseline: central; }
+    .muted { fill: #6E7781; }
+    .cell { fill: #1F2328; }
+    .locked { fill: #6E7781; }
+    .field { fill: #FFFFFF; stroke: #8C959F; }
+    .flabel { fill: #57606A; font-size: 12px; }
+  </style>
+  <rect x="0" y="0" width="920" height="780" fill="#FFFFFF"/>
+
+  <!-- app bar -->
+  <rect x="0" y="0" width="920" height="40" fill="#24292F"/>
+  <text x="16" y="26" fill="#FFFFFF" font-size="17">cyrodracs demo</text>
+  <text x="330" y="64" fill="#0969DA">App</text>
+  <text x="520" y="64" class="muted">Admin</text>
+  <line x1="300" y1="75" x2="620" y2="75" stroke="#D0D7DE"/>
+  <line x1="318" y1="75" x2="362" y2="75" stroke="#0969DA" stroke-width="3"/>
+
+  <!-- view tree (part): the group Contacts with its lists indented -->
+  <rect x="0" y="76" width="190" height="704" fill="#FBF8FF"/>
+  <line x1="190" y1="76" x2="190" y2="780" stroke="#D0D7DE"/>
+  <g font-size="13">
+    <text x="20" y="98">Welcome</text>
+    <text x="20" y="124">What the framework…</text>
+    <text x="20" y="150">Contacts</text>
+    <text x="36" y="176">About contacts</text>
+    <text x="36" y="202">All contacts</text>
+    <text x="36" y="228">Persons</text>
+    <text x="36" y="254">Organisations</text>
+    <text x="36" y="280">Addresses</text>
+    <rect x="8" y="289" width="174" height="24" rx="4" fill="#DDF4FF"/>
+    <text x="36" y="306" font-weight="bold">Employments</text>
+    <text x="36" y="332">Filter examples</text>
+    <text x="52" y="358" class="muted">…</text>
+    <text x="20" y="384">Events</text>
+    <text x="36" y="410" class="muted">…</text>
+    <text x="20" y="436">Master data</text>
+    <text x="36" y="462" class="muted">…</text>
+  </g>
+
+  <!-- path of open editor frames -->
+  <rect x="191" y="76" width="729" height="50" fill="#F6F8FA"/>
+  <g font-size="13">
+    <text x="204" y="96" class="muted" font-size="9">▶</text>
+    <text x="218" y="96" fill="#0969DA" text-decoration="underline">Employments</text>
+    <circle cx="228" cy="112" r="4" fill="#0969DA"/>
+    <text x="238" y="117" fill="#0969DA" font-weight="600">Employments #1</text>
+  </g>
+  <line x1="191" y1="126" x2="920" y2="126" stroke="#D0D7DE"/>
+
+  <!-- fields, one per line (64 px apart) -->
+  <g>
+    <!-- employee -->
+    <rect x="235" y="150" width="661" height="46" rx="4" class="field"/>
+    <rect x="245" y="143" width="76" height="14" fill="#FFFFFF"/>
+    <text x="249" y="154" class="flabel">employee *</text>
+    <text x="251" y="179" class="cell">Huber, Lena</text>
+    <text x="872" y="179" class="muted">▾</text>
+
+    <!-- employer -->
+    <rect x="235" y="214" width="661" height="46" rx="4" class="field"/>
+    <rect x="245" y="207" width="74" height="14" fill="#FFFFFF"/>
+    <text x="249" y="218" class="flabel">employer *</text>
+    <text x="251" y="243" class="cell">Donau Software GmbH</text>
+    <text x="872" y="243" class="muted">▾</text>
+
+    <!-- employerWebsite: dotted binding, not editable -->
+    <rect x="235" y="278" width="661" height="46" rx="4" class="field" fill-opacity="0" style="fill:#F6F8FA"/>
+    <rect x="245" y="271" width="112" height="14" fill="#FFFFFF"/>
+    <text x="249" y="282" class="flabel">employerWebsite</text>
+    <text x="251" y="307" class="locked">https://donau-software.example.at</text>
+    <text x="870" y="307" class="muted">🔒</text>
+
+    <!-- workplace -->
+    <rect x="235" y="342" width="661" height="46" rx="4" class="field"/>
+    <rect x="245" y="335" width="70" height="14" fill="#FFFFFF"/>
+    <text x="249" y="346" class="flabel">workplace</text>
+    <text x="251" y="371" class="cell">Donaulände 15, 1020 Wien (AT)</text>
+    <text x="872" y="371" class="muted">▾</text>
+
+    <!-- jobTitle -->
+    <rect x="235" y="406" width="661" height="46" rx="4" class="field"/>
+    <rect x="245" y="399" width="62" height="14" fill="#FFFFFF"/>
+    <text x="249" y="410" class="flabel">jobTitle *</text>
+    <text x="251" y="435" class="cell">Software developer</text>
+
+    <!-- type -->
+    <rect x="235" y="470" width="661" height="46" rx="4" class="field"/>
+    <rect x="245" y="463" width="48" height="14" fill="#FFFFFF"/>
+    <text x="249" y="474" class="flabel">type *</text>
+    <text x="251" y="499" class="cell">EMPLOYEE</text>
+    <text x="872" y="499" class="muted">▾</text>
+
+    <!-- from -->
+    <rect x="235" y="534" width="661" height="46" rx="4" class="field"/>
+    <rect x="245" y="527" width="48" height="14" fill="#FFFFFF"/>
+    <text x="249" y="538" class="flabel">from *</text>
+    <text x="251" y="563" class="cell">2019-09</text>
+    <text x="836" y="563" class="muted">✕</text>
+    <text x="864" y="563" class="muted">📅</text>
+
+    <!-- to -->
+    <rect x="235" y="598" width="661" height="46" rx="4" class="field"/>
+    <rect x="245" y="591" width="24" height="14" fill="#FFFFFF"/>
+    <text x="249" y="602" class="flabel">to</text>
+    <text x="864" y="627" class="muted">📅</text>
+
+    <!-- workload: slider -->
+    <rect x="235" y="662" width="661" height="46" rx="4" class="field"/>
+    <rect x="245" y="655" width="94" height="14" fill="#FFFFFF"/>
+    <text x="249" y="666" class="flabel">workload: 100</text>
+    <line x1="255" y1="688" x2="872" y2="688" stroke="#6E7781" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="872" cy="688" r="8" fill="#6E7781"/>
+  </g>
+
+  <!-- submit -->
+  <rect x="235" y="726" width="92" height="38" rx="19" fill="#F6F8FA" stroke="#D0D7DE"/>
+  <text x="255" y="750" fill="#0969DA">Submit</text>
+
+  <!-- markers -->
+  <a href="#marker-1" class="cy-marker-link" aria-label="Marker 1, explained in row 1 of the table below"><g class="marker"><circle cx="380" cy="112" r="12"/><text x="380" y="112">1</text></g></a>
+  <a href="#marker-2" class="cy-marker-link" aria-label="Marker 2, explained in row 2 of the table below"><g class="marker"><circle cx="213" cy="173" r="12"/><text x="213" y="173">2</text></g></a>
+  <a href="#marker-3" class="cy-marker-link" aria-label="Marker 3, explained in row 3 of the table below"><g class="marker"><circle cx="213" cy="237" r="12"/><text x="213" y="237">3</text></g></a>
+  <a href="#marker-4" class="cy-marker-link" aria-label="Marker 4, explained in row 4 of the table below"><g class="marker"><circle cx="213" cy="301" r="12"/><text x="213" y="301">4</text></g></a>
+  <a href="#marker-5" class="cy-marker-link" aria-label="Marker 5, explained in row 5 of the table below"><g class="marker"><circle cx="213" cy="365" r="12"/><text x="213" y="365">5</text></g></a>
+  <a href="#marker-6" class="cy-marker-link" aria-label="Marker 6, explained in row 6 of the table below"><g class="marker"><circle cx="213" cy="429" r="12"/><text x="213" y="429">6</text></g></a>
+  <a href="#marker-7" class="cy-marker-link" aria-label="Marker 7, explained in row 7 of the table below"><g class="marker"><circle cx="213" cy="493" r="12"/><text x="213" y="493">7</text></g></a>
+  <a href="#marker-8" class="cy-marker-link" aria-label="Marker 8, explained in row 8 of the table below"><g class="marker"><circle cx="213" cy="589" r="12"/><text x="213" y="589">8</text></g></a>
+  <line x1="213" y1="577" x2="232" y2="557" stroke="#57606A" stroke-width="1" stroke-dasharray="3 2"/>
+  <line x1="213" y1="601" x2="232" y2="621" stroke="#57606A" stroke-width="1" stroke-dasharray="3 2"/>
+  <a href="#marker-9" class="cy-marker-link" aria-label="Marker 9, explained in row 9 of the table below"><g class="marker"><circle cx="213" cy="685" r="12"/><text x="213" y="685">9</text></g></a>
+  <a href="#marker-10" class="cy-marker-link" aria-label="Marker 10, explained in row 10 of the table below"><g class="marker"><circle cx="213" cy="745" r="12"/><text x="213" y="745">10</text></g></a>
+  <a href="#marker-11" class="cy-marker-link" aria-label="Marker 11, explained in row 11 of the table below"><g class="marker"><circle cx="342" cy="214" r="12"/><text x="342" y="214">11</text></g></a>
+</svg>

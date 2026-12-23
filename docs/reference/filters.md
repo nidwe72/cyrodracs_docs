@@ -9,8 +9,8 @@ covers:
     - framework/src/main/java/sciens/cyrodracs/appconfig/service/ColumnFilterMetadataService.java
   cyrodracs_frontend: [lib/app/app_view.dart, lib/widgets/filters/column_filter_input.dart]
 verified:
-  cyrodracs: a21191c
-  cyrodracs_frontend: e326686
+  cyrodracs: 1edc2ac
+  cyrodracs_frontend: a6e9412
 ---
 
 # Filters
@@ -32,7 +32,7 @@ no form to compute it from.
 ## Operators
 
 The `field` of a comparison is an attribute path of the entity, e.g. `name`
-or `cameraLensMount.producer`. The value is text and is converted to the
+or `country.code`. The value is text and is converted to the
 attribute's type before comparing.
 
 ```{enum-table} FilterOperator

@@ -1,0 +1,37 @@
+@startuml dynamic-employer-change
+' Concept: what happens in the demo form "employmentForm" when the user picks another employer.
+' Traced from the code; see the covers/verified front matter of concepts/dynamic-forms.md.
+' Real configuration (cyrodracs_demo/db/demo.sql): element workplace has reloadOnChangeOf = employer,
+' visibility expression employerSelected, provider addressesOfEmployer (filter addressesOfEmployerFilter),
+' renderer addressCaption.
+!include style.iuml
+autonumber "<b>0"
+hide footbox
+
+actor User
+box "Frontend (Flutter)" #FFFFFF
+  participant "FormRenderer\nView" as FRV
+end box
+box "Backend (Spring)" #FFFFFF
+  participant "DataForm\nEvaluationService" as DES
+  participant "Expression\nResolver" as ER
+  participant "EntitySelect\nService" as ESS
+  participant "Filter\nExecutor" as FE
+end box
+
+User -> FRV : picks an employer\nin the field employer
+FRV -> FRV : _updateValue(employer)\nclears workplace and from, the editable fields\nthat list employer in reloadOnChangeOf
+FRV -> DES : evaluate(employmentForm, changedElement employer,\nformState with the new employer)
+DES -> DES : resolveAffectedElements(employmentForm, employer)\ngives employerWebsite, workplace, from
+DES -> DES : editor = the employment as entered,\nwith the new employer
+DES -> ER : resolveBoolean(employerSelected)
+ER --> DES : true, so the field is visible
+DES -> ESS : candidates(addressesOfEmployer,\naddressCaption, formState)
+ESS -> FE : executePagedQuery(addressesOfEmployer, context)
+FE -> ER : resolveFilter(addressesOfEmployerFilter)
+ER --> FE : contact.id EQUALS\nthe new employer's id
+FE --> ESS : the employer's addresses
+ESS --> DES : options, one text per record
+DES --> FRV : visible and options for workplace\n(and the new employer's website)
+FRV --> User : shows the field\nwith the new choices
+@enduml

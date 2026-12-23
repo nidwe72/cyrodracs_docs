@@ -1,4 +1,5 @@
 ---
+examples: demo          # {cfg} names come from the demo's configuration
 covers:
   cyrodracs:
     - framework/src/main/java/sciens/cyrodracs/appconfig/Expression.java
@@ -25,9 +26,14 @@ covers:
     - framework/src/main/java/sciens/cyrodracs/graphql/controller/EntityQueryController.java
   cyrodracs_frontend:
     - lib/basic/form_renderer_view.dart
+  cyrodracs_demo:
+    - db/demo.sql
+    - src/main/java/demo/model/Employment.java
+    - src/main/java/demo/model/Contact.java
 verified:
-  cyrodracs: a21191c
-  cyrodracs_frontend: e326686
+  cyrodracs: 1edc2ac
+  cyrodracs_frontend: a6e9412
+  cyrodracs_demo: 277d1e5
 ---
 
 # 5. Dynamic forms
@@ -39,30 +45,30 @@ stored in the configuration, **expressions** ({cls}`Expression`), to decide
 again whether the element is shown and which choices it offers (and, if it
 has an editability rule, whether it may be changed).
 
-## What happens when the user picks a producer
+## What happens when the user picks an employer
 
-The form {cfg}`camera <DataForm>` has a field for the camera's producer,
-{cfg}`cameraProducer <DataFormElement>`, and a field for the lens mount,
-{cfg}`cameraLensMount2CameraProducer <DataFormElement>`. The lens mount field
-is hidden until a producer is chosen, and then offers only the lens mounts
-assigned to that producer.
+The demo's form {cfg}`employmentForm <DataForm>` has a field for the
+employer, {cfg}`employer <DataFormElement>`, and a field for the workplace,
+{cfg}`workplace <DataFormElement>`. The workplace field is hidden until an
+employer is chosen, and then offers only that employer's addresses.
+(Try it: {ui}`Contacts` › {ui}`Employments`, then {ui}`+`.)
 
-```{uml} ../diagrams/dynamic-producer-change.puml
-:caption: The user picks another producer in the form camera: the lens mount field is cleared, and the backend computes its visibility and its choices again.
-:alt: Sequence diagram: the user picks a producer; FormRendererView clears the dependent lens mount field and asks DataFormEvaluationService to evaluate the form; the service finds the dependent element, runs the visibility expression isCameraProducerSelected and, through EntitySelectService and FilterExecutor, the filter expression cameraMountFilter; the answer makes the field visible with the new choices.
+```{uml} ../diagrams/dynamic-employer-change.puml
+:caption: The user picks another employer in the form employmentForm: the workplace field is cleared, and the backend computes its visibility and its choices again.
+:alt: Sequence diagram: the user picks an employer; FormRendererView clears the dependent workplace field and asks DataFormEvaluationService to evaluate the form; the service finds the dependent elements, runs the visibility expression employerSelected and, through EntitySelectService and FilterExecutor, the filter expression addressesOfEmployerFilter; the answer makes the field visible with the new choices.
 ```
 
 | # | What happens | Comes from | In the example |
 |---|---|---|---|
-| 1 | the user picks a producer | the select field {cfg}`cameraProducer <DataFormElement>` | for example {rec}`Pentax <CameraProducer>` |
-| 2 | dependent fields are emptied | {attribute}`reloadOnChangeOf <DataFormElement>` of the dependent element | {cfg}`cameraLensMount2CameraProducer <DataFormElement>` lists `cameraProducer`, so its value is cleared |
-| 3 | the form asks the backend to evaluate it again | automatic | the form {cfg}`camera <DataForm>`, the changed element `cameraProducer`, and all current form values |
-| 4 | the backend finds the elements to update | the {attribute}`reloadOnChangeOf <DataFormElement>` entries, followed in chains | only {cfg}`cameraLensMount2CameraProducer <DataFormElement>` |
-| 5 | the camera, as the user has entered it so far | automatic: the **editor entity** | a {cls}`Camera` whose {attribute}`producer <Camera>` is {rec}`Pentax <CameraProducer>`, not saved yet |
-| 6–7 | shown or hidden? | the element's **visibility rule** ({cls}`VisibilityRule`) and its expression | {cfg}`mountVisibility <VisibilityRule>` → {cfg}`isCameraProducerSelected <Expression>` returns true |
-| 8–12 | which choices? | the element's entity provider and its **filter expression** | {cfg}`mountsForCamera <EntityProvider>` with {cfg}`cameraMountFilter <Expression>`: {attribute}`cameraProducer.id <CameraLensMount2CameraProducer>` `EQUALS` the id of the chosen producer |
-| 13 | each choice as text | the element's entity renderer | {cfg}`mountMappingCaption <EntityRenderer>`, template `{{cameraLensMount.name}}{{#cameraLensMount.producer.company}} ({{cameraLensMount.producer.company.name}}){{/cameraLensMount.producer.company}}`, for example {ui}`Pentax K (Pentax)` and {ui}`M42 (Zeiss Ikon)` |
-| 14–15 | the form shows the field with the new choices | automatic | the field {ui}`cameraLensMount2CameraProducer` appears |
+| 1 | the user picks an employer | the select field {cfg}`employer <DataFormElement>` | for example {rec}`Nordlicht Media AG <Contact>` |
+| 2 | dependent fields are emptied | {attribute}`reloadOnChangeOf <DataFormElement>` of the dependent element | {cfg}`workplace <DataFormElement>` lists `employer`, so its value is cleared (so is the start month `from`, which lists `employer` too) |
+| 3 | the form asks the backend to evaluate it again | automatic | the form {cfg}`employmentForm <DataForm>`, the changed element `employer`, and all current form values |
+| 4 | the backend finds the elements to update | the {attribute}`reloadOnChangeOf <DataFormElement>` entries, followed in chains | {cfg}`workplace <DataFormElement>`, and the other two elements that list `employer`: `employerWebsite` and `from` |
+| 5 | the employment, as the user has entered it so far | automatic: the **editor entity** | an {cls}`Employment` whose {attribute}`employer <Employment>` is {rec}`Nordlicht Media AG <Contact>`, not saved yet |
+| 6–7 | shown or hidden? | the element's **visibility rule** ({cls}`VisibilityRule`) and its expression | {cfg}`workplace_visibility <VisibilityRule>` → {cfg}`employerSelected <Expression>` returns true |
+| 8–12 | which choices? | the element's entity provider and its **filter expression** | {cfg}`addressesOfEmployer <EntityProvider>` with {cfg}`addressesOfEmployerFilter <Expression>`: {attribute}`contact.id <Address>` `EQUALS` the id of the chosen employer |
+| 13 | each choice as text | the element's entity renderer | {cfg}`addressCaption <EntityRenderer>`, template `{{street}}, {{postalCode}} {{city}}{{#country}} ({{country.code}}){{/country}}{{^country}} (no country){{/country}}`, for example {ui}`Friedrichstraße 100, 10117 Berlin (DE)` and {ui}`Speicherstadt 3, 20457 Hamburg (DE)` |
+| 14–15 | the form shows the field with the new choices | automatic | the field {ui}`workplace` appears; the read-only field {ui}`employerWebsite` shows the new employer's website |
 
 Only what steps 2, 6–7, 8–12 and 13 use is configured. Finding the dependent
 elements, building the editor entity and refreshing the screen come for free.
@@ -70,28 +76,35 @@ elements, building the editor entity and refreshing the screen come for free.
 ## The building blocks of a dynamic form
 
 ```{config-map}
-:focus: DataForm:camera
+:focus: DataForm:employmentForm
 :depth: 2
-:caption: The form camera with the providers, renderers and expressions behind its fields, generated from the real configuration.
-:alt: Diagram: form camera with its elements; cameraLensMount2CameraProducer uses provider mountsForCamera with filter expression cameraMountFilter, renderer mountMappingCaption, and the visibility expression isCameraProducerSelected.
+:caption: The demo's form employmentForm with the providers, renderers and expressions behind its fields, generated from the real configuration.
+:alt: Diagram: form employmentForm with its elements; workplace uses provider addressesOfEmployer with filter expression addressesOfEmployerFilter, renderer addressCaption, and the visibility expression employerSelected; employee and employer use the providers persons and organisations with renderer contactName.
 ```
 
 **Who depends on whom? — `reloadOnChangeOf`.** A form element lists the
-**codes of other elements of the same form** it depends on. The lens mount
-field lists `cameraProducer`. This list is the only way the form learns
+**codes of other elements of the same form** it depends on. The workplace
+field lists `employer`. This list is the only way the form learns
 about a dependency: when a listed field changes, the element is emptied and
 evaluated again (a read-only element keeps its old value until the new one
 arrives, so it never shows empty in between). Dependencies can form a chain: an element that depends on
-the lens mount field would be updated too, because the lens mount field was
+the workplace field would be updated too, because the workplace field was
 just emptied.
 
 **Shown or hidden? — the visibility rule.** An element can have a
 {attribute}`visibilityRule <DataFormElement>`. The rule names an expression
 in {attribute}`expressionRef <VisibilityRule>`; the expression answers true
-(show) or false (hide). Without a rule, an element is always shown. When
+(show) or false (hide). Without a rule, an element is always shown. In the contact form
+{cfg}`contactForm <DataForm>`, the person fields (such as
+{cfg}`lastName <DataFormElement>`) have rules with
+{cfg}`isPerson <Expression>`, the organisation fields with
+{cfg}`isOrganisation <Expression>`; all of them list `kind` in
+{attribute}`reloadOnChangeOf <DataFormElement>`, so switching the kind
+between person and organisation swaps the fields at once. When
 the form is saved, the backend runs the rule again on the record as it
 would be saved: a field that is hidden then does not apply to the record,
-so it is saved **empty** and is not mandatory. If the rule fails or gives
+so it is saved **empty** and is not mandatory (the mandatory
+{cfg}`lastName <DataFormElement>` of an organisation, for example). If the rule fails or gives
 no answer, the save is refused ("Could not be checked") rather than
 emptying a stored value.
 
@@ -100,8 +113,12 @@ emptying a stored value.
 {attribute}`editabilityRule <DataFormElement>`: an expression with base
 class `BOOLEAN_VALUE`, like a visibility rule, that answers true (the user
 may change the field) or false (the field shows a lock). It decides per
-record; until its answer arrives, the field is locked. The camera catalog
-uses no editability rule yet.
+record; until its answer arrives, the field is locked. In the demo, the
+field {cfg}`rating <DataFormElement>` of the form
+{cfg}`registrationForm <DataForm>` has the rule
+{cfg}`rating_editability <EditabilityRule>` with
+{cfg}`eventIsOver <Expression>`: a registration can be rated only once its
+event is over.
 
 **Is the value fine? — the validity rule.** A third `BOOLEAN_VALUE` rule,
 {attribute}`validityRule <DataFormElement>`, answers whether the field's
@@ -111,13 +128,20 @@ value is picked (a year stepped with the arrows: 300 ms after the last
 click), when a stored record opens, and before saving; a false
 answer puts the expression's message under the field and blocks the save
 (see [Check a field's value](../admin/howtos.md#check-a-fields-value)).
+The message is the expression's own if it has one:
+{cfg}`foundedYearValid <Expression>` (an `INJECTABLE_CLASS` on the
+organisation's founding year) says
+{ui}`The founding year must lie between 1000 and …`, while the snippet
+{cfg}`closedYearValid <Expression>` has no message of its own, so the
+field shows the standard {ui}`Invalid value`.
 
 **A value that follows a selection.** An element that is not editable and
 whose data binding leads through a relation, such as
-`producer.company.foundedYear`, is evaluated like the others: when it lists the
-producer field in {attribute}`reloadOnChangeOf <DataFormElement>`, the
-backend reads the value from the newly chosen producer and the field shows
-it at once. While the answer is on its way, the field keeps its old value;
+{attribute}`employer.website <Employment>` of the field
+{cfg}`employerWebsite <DataFormElement>`, is evaluated like the others: when
+it lists the employer field in
+{attribute}`reloadOnChangeOf <DataFormElement>`, the backend reads the value
+from the newly chosen employer and the field shows it at once. While the answer is on its way, the field keeps its old value;
 an older answer that arrives late never overwrites a newer one.
 
 **Which choices? — a filter expression on the provider.** A selection list
@@ -153,22 +177,27 @@ extends one of four framework classes, all with the method `execute()` of
 |---|---|---|---|
 | `BOOLEAN_VALUE` | {cls}`BooleanInjectable` | true or false | visibility rules, editability rules, validity rules |
 | `FILTER` | {cls}`FilterInjectable` | a filter; helpers `comparison`, `and`, `or`, `in`, `isNull`, `isNotNull` | a provider's {attribute}`filterInjectableRef <EntityProvider>` |
-| `SCALAR_VALUE` | {cls}`ScalarValueInjectable` | one value | a filter condition's value from an expression; not used in the configuration yet |
-| `LIST_VALUE` | {cls}`ListValueInjectable` | a list of values | not used in the configuration yet |
+| `SCALAR_VALUE` | {cls}`ScalarValueInjectable` | one value | a filter condition's value from an expression; not used in the demo's configuration (it takes such a value from a `CONTEXT_PATH` expression, see below) |
+| `LIST_VALUE` | {cls}`ListValueInjectable` | a list of values | not used in the demo's configuration |
 
 The only thing the code receives is the **injection context**
 ({cls}`InjectionContext`), through `getInjectionContext()`:
 
 - `getEditorEntity()`: the record being edited, as a Java object of the
   form's entity class, built from the *current* form values, including
-  values not saved yet. A related record, such as the camera's producer, is
-  loaded from the database, so `c.getProducer().getId()` works. It is a copy:
+  values not saved yet. A related record, such as the employment's employer, is
+  loaded from the database, so `e.getEmployer().getId()` works. It is a copy:
   changing it changes nothing.
-- `getFormState()` and `getFormValue("producer")`: the current form values
+- `getFormState()` and `getFormValue("employer")`: the current form values
   as text, by data binding.
 - `getGridRowCount()`: only in the visibility rule of a table (GRID): how
   many rows the table holds for the saved record (0 for a new one), so a
   table can stay visible while it has rows; `null` everywhere else. The
+  demo's contact form uses it: its tables of jobs, staff, members and event
+  series ({cfg}`showJobs <Expression>`, {cfg}`showStaff <Expression>`,
+  {cfg}`showMembers <Expression>`, {cfg}`showSeries <Expression>`) show for
+  the matching kind, and for any contact that still has rows there, so
+  switching the kind hides no data. The
   save uses the same count: a table hidden when the record is saved drops
   the rows added there but not saved yet.
 
@@ -183,53 +212,75 @@ never saved. Expressions are trusted code written by the administrator;
 they are not sandboxed. An endless loop keeps its thread busy until the
 next restart; once all threads are busy, every expression fails at once
 with {ui}`All expression threads are busy …`.
-It can use the camera entities by their simple names ({cls}`Camera`,
-{cls}`CameraProducer`, …) because the application's model package (the
+It can use the application's entities by their simple names (in the demo
+{cls}`Contact`, {cls}`Employment`, …, and enums such as {cls}`ContactKind`
+and {cls}`PriceKind`) because the application's model package (the
 setting `cyrodracs.app.model-package`) is imported automatically; the
 expression editor shows the import lines above the code.
 
-## The two expressions of the camera catalog
+## Two expressions of the demo
 
-**{cfg}`isCameraProducerSelected <Expression>`** — type `INJECTABLE_SNIPPET`,
-base class `BOOLEAN_VALUE`, description {val}`True when a CameraProducer has
-been selected on the Camera`. The visibility rule
-{cfg}`mountVisibility <VisibilityRule>` of the lens mount field in the form
-{cfg}`camera <DataForm>` uses it:
+The demo's configuration has 32 expressions; these two drive the workplace
+field of {cfg}`employmentForm <DataForm>`.
+
+**{cfg}`employerSelected <Expression>`** — type `INJECTABLE_SNIPPET`,
+base class `BOOLEAN_VALUE`, description {val}`employmentForm.workplace: shown
+once an employer is chosen`. The visibility rule
+{cfg}`workplace_visibility <VisibilityRule>` of the workplace field uses it:
 
 ```java
-Camera c = (Camera) getInjectionContext().getEditorEntity();
-setResult(c != null && c.getProducer() != null);
+Employment e = (Employment) getInjectionContext().getEditorEntity();
+setResult(e != null && e.getEmployer() != null);
 ```
 
-**{cfg}`cameraMountFilter <Expression>`** — type `INJECTABLE_CLASS`, base
-class `FILTER`, description {val}`Restricts CameraLensMount2CameraProducer
-to the Camera's selected producer`. The provider
-{cfg}`mountsForCamera <EntityProvider>` uses it; that provider fills the lens
-mount field of the form {cfg}`camera <DataForm>`:
+**{cfg}`addressesOfEmployerFilter <Expression>`** — type `INJECTABLE_CLASS`,
+base class `FILTER`. The provider
+{cfg}`addressesOfEmployer <EntityProvider>` uses it; that provider fills the
+workplace field:
 
 ```java
 @Override
 public void execute() {
-    Camera c = (Camera) getInjectionContext().getEditorEntity();
-    if (c == null || c.getProducer() == null) {
-        setResult(null);
+    Employment e = (Employment) getInjectionContext().getEditorEntity();
+    if (e == null || e.getEmployer() == null || e.getEmployer().getId() == null) {
+        setResult(isNull("contact.id"));
         return;
     }
-    setResult(
-        comparison("cameraProducer.id", FilterOperator.EQUALS, c.getProducer().getId())
-    );
+    setResult(comparison("contact.id", FilterOperator.EQUALS, e.getEmployer().getId()));
 }
 ```
 
-`setResult(null)` means "no extra filter": then all assignments are allowed.
-In the form this case does not show, because the field is hidden while no
-producer is chosen.
+Without an employer the filter asks for addresses without a contact, and
+there are none: no choices. (`setResult(null)` would mean "no extra filter"
+and allow every address.) In the form this case does not show, because the
+field is hidden while no employer is chosen.
 
-The embedded table of lens mounts in the form {cfg}`cameraProducer <DataForm>`
-needs no expression: its rows are the producer's own, which its parent
+The embedded table of addresses in the form {cfg}`contactForm <DataForm>`
+needs no expression: its rows are the contact's own, which its parent
 reference says (see {doc}`related-data`).
 
-Both are written for the camera entities; the mechanism is not.
+**A filter value from an expression.** A filter condition of a provider
+can also take its value from an expression instead of a typed-in value.
+The provider {cfg}`venuesOfOrganiser <EntityProvider>` of the venue field
+in {cfg}`eventForm <DataForm>` has the condition
+{cfg}`ofOrganiser <FilterNode>`: {attribute}`contact.id <Address>` `EQUALS`
+the value of {cfg}`organiserIdOfEditor <Expression>`, an expression of type
+`CONTEXT_PATH` with the path `editor.series.organiser.id`: the id of the
+organiser of the event's series. So a venue can only be one of the
+organiser's addresses.
+
+```{known-issue}
+A selection list hands the form being edited to its provider's filter only
+when the provider also has a
+{attribute}`filterInjectableRef <EntityProvider>`. With only a condition
+whose value comes from an expression, that expression sees no form and the
+list stays empty. The demo works around it:
+{cfg}`venuesOfOrganiser <EntityProvider>` also names the filter expression
+{cfg}`formContextOn <Expression>`, a `FILTER` snippet `setResult(null);`
+that adds no condition.
+```
+
+The expressions are written for the demo's entities; the mechanism is not.
 
 ## When is what evaluated?
 
@@ -272,16 +323,18 @@ fields a rule reads. This is by design: list those fields in
 - **"The visibility expression is evaluated in the browser."** It runs in
   the backend. The browser only sends the form values and receives
   "visible" and the choices.
-- **"Hiding a field is enough to make it depend on the producer."** The form
+- **"Hiding a field is enough to make it depend on the employer."** The form
   only reacts to changes listed in
-  {attribute}`reloadOnChangeOf <DataFormElement>`. The lens mount field
-  appears when a producer is picked because it lists `cameraProducer`, not
-  because its expression mentions the producer.
+  {attribute}`reloadOnChangeOf <DataFormElement>`. The workplace field
+  appears when an employer is picked because it lists `employer`, not
+  because its expression mentions the employer.
 - **"`reloadOnChangeOf` names the attribute."** It names the *code of a form
-  element*: `cameraProducer`, not the data binding `producer`. Inside the
+  element*: in {cfg}`employmentForm <DataForm>` the start month is the
+  element `from` with the data binding `fromMonth`, and a field that
+  depends on it lists `from`. Inside the
   expression it is the other way round: `getFormValue` takes the data binding.
 - **"The filter expression belongs to the field."** It belongs to the
-  provider {cfg}`mountsForCamera <EntityProvider>`. Every selection list
+  provider {cfg}`addressesOfEmployer <EntityProvider>`. Every selection list
   using that provider in a form is filtered the same way.
 - **"Filter expressions also restrict list views."** They only work where a
   record is being edited: in forms, their selection lists and embedded
@@ -298,24 +351,24 @@ one.
 ## Check yourself
 
 <details>
-<summary>You edit a camera and switch its producer from Pentax to Fujifilm. What happens to the lens mount you had chosen, and why?</summary>
+<summary>You edit an employment and switch its employer from Donau Software GmbH to Nordlicht Media AG. What happens to the workplace you had chosen, and why?</summary>
 
-It is cleared. The lens mount field lists `cameraProducer` in
-`reloadOnChangeOf`, so a change of the producer empties it. Its choices are
-then computed again by {cfg}`cameraMountFilter <Expression>` for the new
-producer.
+It is cleared. The workplace field lists `employer` in
+`reloadOnChangeOf`, so a change of the employer empties it. Its choices are
+then computed again by {cfg}`addressesOfEmployerFilter <Expression>` for
+the new employer: the Nordlicht addresses in Berlin and Hamburg.
 </details>
 
 <details>
-<summary>You add a field that should be visible only once a release date is entered. You write a BOOLEAN_VALUE expression and set it as visibility rule, but the field never appears while typing. What is missing?</summary>
+<summary>You add a field that should be visible only once an end month is entered. You write a BOOLEAN_VALUE expression and set it as visibility rule, but the field never appears while typing. What is missing?</summary>
 
-The field does not list the release date element in `reloadOnChangeOf`, so
+The field does not list the end month element in `reloadOnChangeOf`, so
 the rule is only evaluated when the form opens. Add the element's code
-(in the form {cfg}`camera <DataForm>`: `releaseYear`) to `reloadOnChangeOf`.
+(in the form {cfg}`employmentForm <DataForm>`: `to`) to `reloadOnChangeOf`.
 </details>
 
 <details>
-<summary>Could you write the visibility rule of the lens mount field with base class FILTER?</summary>
+<summary>Could you write the visibility rule of the workplace field with base class FILTER?</summary>
 
 No. A visibility rule (like an editability rule) needs an expression with
 base class `BOOLEAN_VALUE`, and a provider's `filterInjectableRef` needs

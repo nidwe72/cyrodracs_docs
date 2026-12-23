@@ -1,6 +1,8 @@
 """Sphinx extension: ``{config-map}`` — a diagram of the real configuration.
 
-Reads the configuration rows from the application database (read-only) and
+Reads the configuration rows from the application database (read-only; on a
+page with ``examples: demo`` in its front matter the demo's configuration,
+see notation.page_db) and
 draws which element refers to which: view nodes, entity providers, entity
 renderers, data forms and expressions, with labelled arrows. Generated at
 every build, so it always shows the current example configuration.
@@ -29,6 +31,7 @@ from docutils.statemachine import StringList
 from sphinx.util import logging
 
 import codefacts
+import notation
 from sphinxcontrib.plantuml import UmlDirective
 
 logger = logging.getLogger(__name__)
@@ -389,7 +392,7 @@ class ConfigMap(UmlDirective):
 
     def run(self):
         env = self.state.document.settings.env
-        db = Path(env.config.cyrodracs_config_db)
+        db = notation.page_db(env, self.lineno)
         env.note_dependency(str(db))
         focus = [f.strip() for f in self.options.pop("focus", "").split(",") if f.strip()]
         depth = self.options.pop("depth", 1)

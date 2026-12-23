@@ -1,4 +1,5 @@
 ---
+examples: demo          # {cfg} names come from the demo's configuration
 covers:
   cyrodracs:
     - framework/src/main/java/sciens/cyrodracs/appconfig/ViewNode.java
@@ -16,9 +17,12 @@ covers:
   cyrodracs_frontend:
     - lib/app_config_editor/app_config_detail_panel.dart
     - lib/models/app_config_node.dart
+  cyrodracs_demo:
+    - db/demo.sql
 verified:
-  cyrodracs: a21191c
-  cyrodracs_frontend: e326686
+  cyrodracs: 1edc2ac
+  cyrodracs_frontend: a6e9412
+  cyrodracs_demo: 277d1e5
 ---
 
 # Cheat sheet
@@ -27,10 +31,11 @@ verified:
 element and field that does it, where to find that field in the config
 editor, and the page that explains it.
 
-How to read a row: {cfg}`Nikon <ViewNode>` is a configuration element (code
+How to read a row: {cfg}`persons <ViewNode>` is a configuration element (code
 and type), {attribute}`label <ViewNode>` is one of its fields, {ui}`Label` is
 the text of that field in the config editor (tab {ui}`Admin` →
-{ui}`Config editor`). The notation is explained in {doc}`notation`; every
+{ui}`Config editor`). The examples come from the framework's demo app, a
+small contact book. The notation is explained in {doc}`notation`; every
 field is listed in {doc}`/reference/config`.
 
 "Not in the editor yet" means the config editor has no input for this field
@@ -57,19 +62,19 @@ deeper than five levels are not shown.
 
 | I want to … | Element and field | In the config editor | Explained in |
 |---|---|---|---|
-| choose which records a list shows | {attribute}`entityProviderRef <ViewNode>` names an {cls}`EntityProvider`, e.g. {cfg}`nikonCameras <EntityProvider>` | {ui}`Entity Provider` (shown for `ENTITY_LIST`) | {doc}`showing-data` |
-| show only some records, always | {attribute}`filter <EntityProvider>`: a tree of {cls}`FilterNode`s, e.g. {cfg}`isNikon <FilterNode>` | double-click the provider's {ui}`filter`, {ui}`Add Filter Condition` | [tutorial, step 6](../admin/tutorial.md#step-6-a-filtered-list) |
+| choose which records a list shows | {attribute}`entityProviderRef <ViewNode>` names an {cls}`EntityProvider`, e.g. {cfg}`persons <EntityProvider>` | {ui}`Entity Provider` (shown for `ENTITY_LIST`) | {doc}`showing-data` |
+| show only some records, always | {attribute}`filter <EntityProvider>`: a tree of {cls}`FilterNode`s, e.g. {cfg}`isPerson <FilterNode>` | double-click the provider's {ui}`filter`, {ui}`Add Filter Condition` | [tutorial, step 6](../admin/tutorial.md#step-6-a-filtered-list) |
 | combine several fixed conditions | a {attribute}`type <FilterNode>` `AND_GROUP` or `OR_GROUP` node with the conditions in its {attribute}`children <FilterNode>` | {ui}`Filter Type`, then the group's {ui}`children` | [tutorial, step 6](../admin/tutorial.md#step-6-a-filtered-list) |
-| compare with a list of values (`IN`) | {attribute}`values <FilterNode>` | not in the editor yet | {doc}`/reference/filters` |
+| compare with a list of values (`IN`) | {attribute}`values <FilterNode>`, e.g. `AT`, `DE`, `CH`, `LI` in {cfg}`germanSpeakingCountry <FilterNode>` | not in the editor yet | {doc}`/reference/filters` |
 | set the default order of a list | {attribute}`sortFields <EntityProvider>`, each with {attribute}`field <SortField>` and {attribute}`direction <SortField>` | double-click {ui}`sortFields`, {ui}`Add Sort Field` | [tutorial, step 2](../admin/tutorial.md#step-2-entity-providers) |
 | add a column | a {cls}`TableColumn` in {attribute}`tableColumns <ViewNode>` | double-click {ui}`tableColumns`, {ui}`Add TableColumn` | [tutorial, step 4](../admin/tutorial.md#step-4-a-list-view) |
-| choose what a column shows | {attribute}`key <TableColumn>`, an attribute path such as {attribute}`producer <Camera>` | {ui}`Key (entity attribute, dot-path)` | [column settings](../admin/howtos.md#column-settings) |
+| choose what a column shows | {attribute}`key <TableColumn>`, an attribute path such as {attribute}`nationality <Contact>` | {ui}`Key (entity attribute, dot-path)` | [column settings](../admin/howtos.md#column-settings) |
 | rename a column header | {attribute}`header <TableColumn>`; without it the code is shown | {ui}`Header (display text)` | [column settings](../admin/howtos.md#column-settings) |
-| show a related record as text, not as an id | {attribute}`entityRendererRef <TableColumn>`, e.g. {cfg}`cameraProducerName <EntityRenderer>` | {ui}`Renderer (for relationship columns)` | {doc}`showing-data` |
+| show a related record as text, not as an id | {attribute}`entityRendererRef <TableColumn>`, e.g. {cfg}`countryCaption <EntityRenderer>` | {ui}`Renderer (for relationship columns)` | {doc}`showing-data` |
 | change how a related record reads | {attribute}`template <EntityRenderer>` | {ui}`Mustache Template` | [renderer templates](../admin/howtos.md#renderer-templates) |
 | get a filter on a related-record column | {attribute}`searchFields <EntityRenderer>` of the column's renderer | not in the editor yet | [filters on related-entity columns](../admin/howtos.md#filters-on-related-entity-columns) |
 | order the choices of that filter | {attribute}`sortFields <EntityRenderer>` | not in the editor yet | [filters on related-entity columns](../admin/howtos.md#filters-on-related-entity-columns) |
-| offer all values in an enum or related-record filter, not only those in the visible rows | {attribute}`restrictByVisibleRows <TableColumn>` off (on by default, as on {cfg}`col_segment <TableColumn>`) | checkbox {ui}`Restrict filter options to visible rows` | [column settings](../admin/howtos.md#column-settings) |
+| offer all values in an enum or related-record filter, not only those in the visible rows | {attribute}`restrictByVisibleRows <TableColumn>` off (on by default, as on {cfg}`col_kind <TableColumn>`) | checkbox {ui}`Restrict filter options to visible rows` | [column settings](../admin/howtos.md#column-settings) |
 | make a list read-only | leave {attribute}`dataFormRef <ViewNode>` empty: no add button, no edit icon | {ui}`Data Form` {ui}`(none)` | [tutorial, step 4](../admin/tutorial.md#step-4-a-list-view) |
 | change the order of the columns | not possible: columns appear in the order they were added | delete and add again | [tutorial, good to know](../admin/tutorial.md#good-to-know) |
 
@@ -80,7 +85,7 @@ and paging need no configuration.
 
 | I want to … | Element and field | In the config editor | Explained in |
 |---|---|---|---|
-| create a form for one kind of record | a {cls}`DataForm` with {attribute}`entity <DataForm>`, e.g. {cfg}`camera <DataForm>` with `CAMERA` | double-click {ui}`dataForms`, {ui}`Add DataForm`; then {ui}`Entity` | {doc}`building-a-form` |
+| create a form for one kind of record | a {cls}`DataForm` with {attribute}`entity <DataForm>`, e.g. {cfg}`employmentForm <DataForm>` with `EMPLOYMENT` | double-click {ui}`dataForms`, {ui}`Add DataForm`; then {ui}`Entity` | {doc}`building-a-form` |
 | open a form from a list (add and edit) | {attribute}`dataFormRef <ViewNode>` | {ui}`Data Form` | {doc}`building-a-form` |
 | hide {ui}`+` on a list, keep editing (e.g. a filtered list) | {attribute}`allowAdd <ViewNode>` `false` | checkbox {ui}`Allow add` | {doc}`screens-and-navigation` |
 | add a field | a {cls}`DataFormElement` in {attribute}`elements <DataForm>` | double-click {ui}`elements`, {ui}`Add DataFormElement` | [tutorial, step 3](../admin/tutorial.md#step-3-a-data-form) |
@@ -96,28 +101,28 @@ and paging need no configuration.
 
 | I want to … | Element and field | In the config editor | Explained in |
 |---|---|---|---|
-| pick a related record from a list | element {attribute}`type <DataFormElement>` `ENTITY_SELECT` with {attribute}`entityProviderRef <DataFormElement>` and {attribute}`entityRendererRef <DataFormElement>`, e.g. {cfg}`cameraProducer <DataFormElement>` | {ui}`Entity Provider`, {ui}`Entity Renderer` (shown for `ENTITY_SELECT`) | {doc}`related-data` |
+| pick a related record from a list | element {attribute}`type <DataFormElement>` `ENTITY_SELECT` with {attribute}`entityProviderRef <DataFormElement>` and {attribute}`entityRendererRef <DataFormElement>`, e.g. {cfg}`employer <DataFormElement>` | {ui}`Entity Provider`, {ui}`Entity Renderer` (shown for `ENTITY_SELECT`) | {doc}`related-data` |
 | let users type to find the record (above 50 candidates) | {attribute}`searchFields <EntityRenderer>` of the element's renderer; the field becomes searchable by itself | not in the editor yet | [searchable selection lists](../admin/howtos.md#searchable-selection-lists) |
 | offer only some records in that list | a {attribute}`filter <EntityProvider>` on the element's provider | the provider's {ui}`filter` | [filtered selection lists](../admin/howtos.md#filtered-selection-lists) |
-| show a table of the record's children inside a form (shortest way) | element {attribute}`type <DataFormElement>` `GRID` with {attribute}`dataFormRef <DataFormElement>` and {attribute}`parentReference <DataFormElement>`, e.g. {cfg}`lensMountMappings <DataFormElement>` | {ui}`Type` {ui}`GRID`, {ui}`Data Form`, {ui}`Parent reference` | [how-to](../admin/howtos.md#a-table-of-a-records-children) |
+| show a table of the record's children inside a form (shortest way) | element {attribute}`type <DataFormElement>` `GRID` with {attribute}`dataFormRef <DataFormElement>` and {attribute}`parentReference <DataFormElement>`, e.g. {cfg}`addresses <DataFormElement>` in {cfg}`contactForm <DataForm>` | {ui}`Type` {ui}`GRID`, {ui}`Data Form`, {ui}`Parent reference` | [how-to](../admin/howtos.md#a-table-of-a-records-children) |
 | sort or filter the rows of that table further | {attribute}`entityProviderRef <DataFormElement>` of the grid (optional; same entity as the row form) | {ui}`Entity Provider` (shown for `GRID`) | {doc}`related-data` |
-| show only the edited record's rows, and link new rows to it | {attribute}`parentReference <DataFormElement>` of the grid: the row's reference to the edited record, e.g. {attribute}`cameraProducer <CameraLensMount2CameraProducer>` | {ui}`Parent reference` (shown for `GRID`) | {doc}`related-data` |
+| show only the edited record's rows, and link new rows to it | {attribute}`parentReference <DataFormElement>` of the grid: the row's reference to the edited record, e.g. {attribute}`contact <Address>` | {ui}`Parent reference` (shown for `GRID`) | {doc}`related-data` |
 | choose its columns | {attribute}`tableColumns <DataFormElement>` | double-click {ui}`tableColumns`, {ui}`Add GridTableColumn` | {doc}`related-data` |
-| add and edit rows of that table | {attribute}`dataFormRef <DataFormElement>` of the grid: the form a row opens in, e.g. {cfg}`lensMountMappingForm <DataForm>`, and {attribute}`editable <DataFormElement>` ticked | {ui}`Data Form` (shown for `GRID`), {ui}`Editable` | [tutorial, step 7](../admin/tutorial.md#step-7-an-embedded-table-grid) |
-| only show the rows: no {ui}`+`, edit or delete | {attribute}`editable <DataFormElement>` of the grid off (a new table starts that way), e.g. {cfg}`lenses <DataFormElement>` | uncheck {ui}`Editable` | [a read-only table](../admin/howtos.md#a-read-only-table) |
+| add and edit rows of that table | {attribute}`dataFormRef <DataFormElement>` of the grid: the form a row opens in, e.g. {cfg}`addressForm <DataForm>`, and {attribute}`editable <DataFormElement>` ticked | {ui}`Data Form` (shown for `GRID`), {ui}`Editable` | [tutorial, step 7](../admin/tutorial.md#step-7-an-embedded-table-grid) |
+| only show the rows: no {ui}`+`, edit or delete | {attribute}`editable <DataFormElement>` of the grid off (a new table starts that way), e.g. {cfg}`registrations <DataFormElement>` in {cfg}`contactForm <DataForm>` | uncheck {ui}`Editable` | [a read-only table](../admin/howtos.md#a-read-only-table) |
 | edit rows, but not add new ones | {attribute}`allowAdd <DataFormElement>` of the grid set to `false` | uncheck {ui}`Allow add` (shown for `GRID`) | {doc}`related-data` |
-| name the new row in the {ui}`+` tooltip and the breadcrumb | {attribute}`label <DataForm>` of the row form, e.g. {val}`LensMount Assignment` | not in the editor yet ([how-to](../admin/howtos.md#set-a-field-the-editor-does-not-show)) | {doc}`related-data` |
+| name the new row in the {ui}`+` tooltip and the breadcrumb | {attribute}`label <DataForm>` of the row form, e.g. {val}`Address` | not in the editor yet ([how-to](../admin/howtos.md#set-a-field-the-editor-does-not-show)) | {doc}`related-data` |
 | fill in the parent automatically in the row's form | the grid's {attribute}`parentReference <DataFormElement>`: the row form's element bound to it shows the parent, locked, and the server sets it on save | {ui}`Parent reference` | {doc}`related-data` |
 
 ## Dynamic behaviour
 
 | I want to … | Element and field | In the config editor | Explained in |
 |---|---|---|---|
-| show a field only under a condition | {attribute}`visibilityRule <DataFormElement>` → {attribute}`expressionRef <VisibilityRule>`, a `BOOLEAN_VALUE` expression such as {cfg}`isCameraProducerSelected <Expression>` | {ui}`Visibility Expression (Boolean)` | {doc}`dynamic-forms` |
-| check a field's value, with a message under the field | {attribute}`validityRule <DataFormElement>` → {attribute}`expressionRef <ValidityRule>`, a `BOOLEAN_VALUE` expression | {ui}`Validity Expression (Boolean)` | [check a field's value](../admin/howtos.md#check-a-fields-value) |
-| reset a field and reload its choices when another field changes | {attribute}`reloadOnChangeOf <DataFormElement>`, the code of the other element | not in the editor yet | [dependent fields](../admin/howtos.md#dependent-fields) |
-| filter a selection list by what is in the form | {attribute}`filterInjectableRef <EntityProvider>`, a `FILTER` expression such as {cfg}`cameraMountFilter <Expression>` | {ui}`Filter Injectable (Expression)` | [filtered selection lists](../admin/howtos.md#filtered-selection-lists) |
-| take one filter value from an expression | {attribute}`expressionRef <FilterNode>` | not in the editor yet | [filtered selection lists](../admin/howtos.md#filtered-selection-lists) |
+| show a field only under a condition | {attribute}`visibilityRule <DataFormElement>` → {attribute}`expressionRef <VisibilityRule>`, a `BOOLEAN_VALUE` expression such as {cfg}`employerSelected <Expression>` | {ui}`Visibility Expression (Boolean)` | {doc}`dynamic-forms` |
+| check a field's value, with a message under the field | {attribute}`validityRule <DataFormElement>` → {attribute}`expressionRef <ValidityRule>`, a `BOOLEAN_VALUE` expression such as {cfg}`emailValid <Expression>` | {ui}`Validity Expression (Boolean)` | [check a field's value](../admin/howtos.md#check-a-fields-value) |
+| reset a field and reload its choices when another field changes | {attribute}`reloadOnChangeOf <DataFormElement>`, the code of the other element, e.g. `employer` on {cfg}`workplace <DataFormElement>` | not in the editor yet | [dependent fields](../admin/howtos.md#dependent-fields) |
+| filter a selection list by what is in the form | {attribute}`filterInjectableRef <EntityProvider>`, a `FILTER` expression such as {cfg}`addressesOfEmployerFilter <Expression>` | {ui}`Filter Injectable (Expression)` | [filtered selection lists](../admin/howtos.md#filtered-selection-lists) |
+| take one filter value from an expression | {attribute}`expressionRef <FilterNode>`, e.g. {cfg}`organiserIdOfEditor <Expression>` in {cfg}`ofOrganiser <FilterNode>` (see the known issue in {doc}`dynamic-forms`) | not in the editor yet | [filtered selection lists](../admin/howtos.md#filtered-selection-lists) |
 | write the code of an expression | {attribute}`expression <Expression>`, with {attribute}`type <Expression>` and {attribute}`baseClass <Expression>` | {ui}`Expression Type`, {ui}`Base Class`, {ui}`Edit Source` | {doc}`/reference/expression-types` |
 | note what an expression is for | {attribute}`description <Expression>` | {ui}`Description` | {doc}`dynamic-forms` |
 

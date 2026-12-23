@@ -102,6 +102,16 @@ class EntityTypesTest(unittest.TestCase):
             with mock.patch.object(codefacts, "BACKEND_SOURCES", roots):
                 self.assertEqual(("photracs.model", [("LENS", "photracs.model.Lens")]), codefacts.entity_types(ws))
 
+    def test_demo_examples_read_the_demo_model_package(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp)
+            write(ws / codefacts.APP_PROPERTIES, "cyrodracs.app.model-package=photracs.model\n")
+            write(ws / codefacts.DEMO_PROPERTIES, "cyrodracs.app.model-package=demo.model\n")
+            write(ws / "photracs/src/main/java/photracs/model/Lens.java", SUB)
+            write(ws / codefacts.DEMO_JAVA / "demo/model/EventSeries.java", "@Entity\npublic class EventSeries {}\n")
+            self.assertEqual(("demo.model", [("EVENT_SERIES", "demo.model.EventSeries")]),
+                             codefacts.entity_types(ws, "demo"))
+
 
 class DriftSourcesTest(unittest.TestCase):
     def test_every_root_of_a_repo_is_scanned_and_checked(self):

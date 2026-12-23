@@ -22,6 +22,7 @@ from sphinx.util import logging
 from sphinx.util.docutils import SphinxDirective
 
 import codefacts
+import notation
 
 logger = logging.getLogger(__name__)
 DESCRIPTIONS = "reference/descriptions.yaml"
@@ -102,8 +103,10 @@ class EnumTable(SphinxDirective):
 class EntityTypeTable(SphinxDirective):
     def run(self):
         ws = _workspace(self.env)
-        self.env.note_dependency(str(ws / codefacts.APP_PROPERTIES))
-        package, types = codefacts.entity_types(ws)
+        examples = notation.page_examples(self.env)
+        self.env.note_dependency(str(ws / (codefacts.DEMO_PROPERTIES if examples == "demo"
+                                           else codefacts.APP_PROPERTIES)))
+        package, types = codefacts.entity_types(ws, examples)
         source = nodes.paragraph()
         source += nodes.Text("The ")
         source += _code("@Entity")

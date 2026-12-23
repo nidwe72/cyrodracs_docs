@@ -23,6 +23,10 @@ SEEDER = APPCONFIG_PKG + "/service/AppConfigTypeSeeder.java"
 FRONTEND_ELEMENT_RENDERER = "cyrodracs_frontend/lib/basic/form_renderer_view.dart"
 SCHEMA_SNAPSHOT = "cyrodracs_docs/docs/reference/_generated/schema.graphqls"
 APP_PROPERTIES = "photracs/src/main/resources/application.properties"
+# The framework's demo app (QB = A, Work phases DF4b/DF4c): pages with
+# ``examples: demo`` in their front matter take their entity types from it.
+DEMO_JAVA = "cyrodracs_demo/src/main/java"
+DEMO_PROPERTIES = "cyrodracs_demo/src/main/resources/application.properties"
 
 
 def find_workspace(start: Path) -> Path:
@@ -130,12 +134,14 @@ def entity_type_name(simple_class_name: str) -> str:
     return "".join(out)
 
 
-def entity_types(workspace: Path) -> tuple[str, list[tuple[str, str]]]:
+def entity_types(workspace: Path, examples: str | None = None) -> tuple[str, list[tuple[str, str]]]:
     """(model package, [(entity type name, class name)]) sorted by name: the
     @Entity classes in the model package and its sub-packages, as
-    EntityTypeRegistry finds them at runtime in the JPA metamodel."""
-    package = model_package(read(workspace, APP_PROPERTIES))
-    roots = [workspace / root for root, _ in BACKEND_SOURCES]
+    EntityTypeRegistry finds them at runtime in the JPA metamodel. With
+    ``examples="demo"`` those of the demo app, else those of photracs."""
+    demo = examples == "demo"
+    package = model_package(read(workspace, DEMO_PROPERTIES if demo else APP_PROPERTIES))
+    roots = [workspace / DEMO_JAVA] if demo else [workspace / root for root, _ in BACKEND_SOURCES]
     folders = [(r, r / package.replace(".", "/")) for r in roots if (r / package.replace(".", "/")).is_dir()]
     if not folders:
         raise ValueError(f"model package {package} not found in {', '.join(map(str, roots))}")

@@ -1,8 +1,9 @@
 ---
+examples: demo          # the entity types come from the demo
 covers:
   cyrodracs: [framework/src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTypeSeeder.java, framework/src/main/java/sciens/cyrodracs/appconfig/EntityTypeRegistry.java]
 verified:
-  cyrodracs: a21191c
+  cyrodracs: 1edc2ac
 ---
 
 # Configuration elements
@@ -24,12 +25,12 @@ they work on (fields `entity` and `entityType`, stored as text). The entity
 types are not listed by hand: the backend's `EntityTypeRegistry` finds them
 at start in the JPA metamodel, as the entity classes of the package the
 setting `cyrodracs.app.model-package` names (sub-packages included), and
-derives each name from the class name (`CameraLensMount2CameraProducer`
-becomes `CAMERA_LENS_MOUNT_2_CAMERA_PRODUCER`). A stored name that is not
+derives each name from the class name (`EventSeries` becomes
+`EVENT_SERIES`, `Contact2Tag` becomes `CONTACT_2_TAG`). A stored name that is not
 one of them is listed under Config issues as `UNKNOWN_ENTITY_TYPE` and
 ignored; a change that would store one is refused. The GraphQL query
-`entityTypeNames` returns the list, alphabetically. Currently they are the
-camera application's entities:
+`entityTypeNames` returns the list, alphabetically. In the demo, from which
+these docs take their examples, they are:
 
 ```{entity-type-table}
 ```

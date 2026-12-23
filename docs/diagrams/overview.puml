@@ -24,14 +24,14 @@ package "Backend (Spring Boot)" {
   rectangle "<color:#0550AE>Configuration in memory</color>" as store
   rectangle "<color:#0550AE>Services</color>\nlists, forms, grids, filters" as services
   rectangle "<color:#0550AE>Expressions</color>\ncompiled while running" as expr
-  rectangle "<color:#B35900>Entity classes</color>\ncamera catalog: Java/JPA" as entities
+  rectangle "<color:#B35900>Entity classes</color>\nof the application: Java/JPA" as entities
 }
 
-database "appConfig.db" as db {
+database "application database\n(demo.db in the demo)" as db {
   rectangle "<color:#1A7F37>configuration rows</color>" as cfg
   rectangle "<color:#B35900>record tables</color>" as tables
 }
-database "appConfigBootstrap.db\nwhich DB to use" as boot
+database "bootstrap database\n(demoBootstrap.db)\nwhich DB to use" as boot
 
 user --> app
 user --> editor

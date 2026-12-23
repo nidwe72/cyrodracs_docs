@@ -1,4 +1,5 @@
 ---
+examples: demo          # {cfg} names come from the demo's configuration
 covers:
   cyrodracs:
     - framework/src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTypeSeeder.java
@@ -10,8 +11,8 @@ covers:
     - lib/basic/form_renderer_view.dart
     - lib/models/app_config_node.dart
 verified:
-  cyrodracs: a21191c
-  cyrodracs_frontend: 18c5cff
+  cyrodracs: 1edc2ac
+  cyrodracs_frontend: a6e9412
 ---
 
 # Glossary
@@ -33,13 +34,13 @@ written: {doc}`/concepts/notation`.
 : What an injectable expression returns: `SCALAR_VALUE`, `BOOLEAN_VALUE`,
   `LIST_VALUE` or `FILTER`.
 
-**Bootstrap database** (`appConfigBootstrap.db`)
+**Bootstrap database** (`demoBootstrap.db` in the demo)
 : The small SQLite file that says which database holds configuration and
   data; see {doc}`/admin/setup`.
 
 **Code** ({attribute}`code <ViewNode>` and the same field on every element)
 : The name of a configuration element, unique within its kind, by which other
-  elements refer to it, e.g. {cfg}`nikonCameras <EntityProvider>`.
+  elements refer to it, e.g. {cfg}`newsletterReaders <EntityProvider>`.
 
 **Column filter** ({cls}`ColumnFilterMeta`)
 : The input under a column header that narrows a list, chosen automatically
@@ -70,11 +71,11 @@ written: {doc}`/concepts/notation`.
 
 **Data binding** ({attribute}`dataBinding <DataFormElement>`)
 : The attribute of the edited record that a form element reads and writes,
-  e.g. {attribute}`producer <Camera>`.
+  e.g. {attribute}`employer <Employment>`.
 
 **Data form** ({cls}`DataForm`)
 : The form for creating and editing one kind of record, e.g.
-  {cfg}`camera <DataForm>`; see {doc}`/concepts/building-a-form`.
+  {cfg}`employmentForm <DataForm>`; see {doc}`/concepts/building-a-form`.
 
 **Editable** ({attribute}`editable <DataFormElement>`)
 : Whether users may change a form element's value; a field that is not
@@ -96,7 +97,7 @@ written: {doc}`/concepts/notation`.
 : The stack of open forms in the App tab that lets a user edit a grid row's
   record on top of its parent and return to it.
 
-**Entity** (entity class, e.g. {cls}`Camera`)
+**Entity** (entity class, e.g. {cls}`Contact`)
 : One record of application data, stored by a Java (JPA) entity class of the
   application.
 
@@ -110,8 +111,8 @@ written: {doc}`/concepts/notation`.
 
 **Entity type** ({cls}`EntityTypeRegistry`)
 : The name by which the configuration refers to an entity class, e.g.
-  `CAMERA` for `Camera`; the backend finds the entity classes of the
-  application's model package (today the camera and lens catalog).
+  `EVENT_SERIES` for `EventSeries`; the backend finds the entity classes of
+  the application's model package (in the demo `demo.model`).
 
 **Expression** ({cls}`Expression`)
 : A value or filter computed while the application runs, referred to by code;
@@ -131,7 +132,8 @@ written: {doc}`/concepts/notation`.
 
 **Grid** (form element type `GRID`)
 : A form element that shows a table of related records inside a form, e.g.
-  {cfg}`lensMountMappings <DataFormElement>`; see {doc}`/concepts/related-data`.
+  the addresses of a contact, {cfg}`addresses <DataFormElement>` in
+  {cfg}`contactForm <DataForm>`; see {doc}`/concepts/related-data`.
 
 **Injectable** (`INJECTABLE_SNIPPET`, `INJECTABLE_CLASS`)
 : An expression written as Java code, stored in the configuration and
@@ -152,7 +154,7 @@ written: {doc}`/concepts/notation`.
 
 **Parent reference** ({attribute}`parentReference <DataFormElement>`)
 : The attribute of a grid's rows that points to the record being edited,
-  e.g. {attribute}`cameraProducer <CameraLensMount2CameraProducer>`. The
+  e.g. {attribute}`contact <Address>` for the addresses of a contact. The
   grid shows only that record's rows, and the server sets it on new rows;
   see {doc}`/concepts/related-data`.
 
@@ -209,12 +211,12 @@ written: {doc}`/concepts/notation`.
 |---|---|
 | {cls}`ColumnRenderer`: backend service that produces the text of every list cell | an {cls}`EntityRenderer`: configuration element with a template |
 | {attribute}`label <ViewNode>`: text of a tree entry | {attribute}`header <TableColumn>`: title of a column; and a form field, which has no label and shows its element's **code** |
-| an element's **code**, e.g. the form element {cfg}`cameraProducer <DataFormElement>` in {cfg}`camera <DataForm>` | its **data binding**, the attribute {attribute}`producer <Camera>`; {attribute}`reloadOnChangeOf <DataFormElement>` and {attribute}`target <ContextBinding>` name element codes, not attributes |
-| a column's code, e.g. {cfg}`col_producer <TableColumn>` | its {attribute}`key <TableColumn>`, the attribute it shows ({attribute}`producer <Camera>`) |
+| an element's **code**, e.g. the form element {cfg}`from <DataFormElement>` in {cfg}`employmentForm <DataForm>` | its **data binding**, the attribute {attribute}`fromMonth <Employment>`; {attribute}`reloadOnChangeOf <DataFormElement>` and {attribute}`target <ContextBinding>` name element codes, not attributes |
+| a column's code, e.g. {cfg}`col_nationality <TableColumn>` | its {attribute}`key <TableColumn>`, the attribute it shows ({attribute}`nationality <Contact>`) |
 | {attribute}`entity <DataForm>` (field of a form) | {attribute}`entityType <EntityProvider>` (field of providers and renderers); both hold an entity type |
 | a provider's {attribute}`sortFields <EntityProvider>`: default order of a list | a renderer's {attribute}`sortFields <EntityRenderer>`: order of the choices in a related-record column filter |
 | a provider's {attribute}`filter <EntityProvider>`: fixed, set by the administrator | a column filter: typed in by the user, combined with the provider's filter by AND |
 | the **view tree**: navigation in the {ui}`App` tab | the {ui}`Config Tree`: the configuration in the config editor |
 | "grid" as in `TrinaGrid`: the table widget of every list | the `GRID` form element: a table inside a form |
 | `GridTableColumn`: the type code of a grid column in the database and editor | a separate class: in memory both kinds of column are {cls}`TableColumn` |
-| an **entity type** such as `CAMERA` | the entity class {cls}`Camera` it stands for |
+| an **entity type** such as `CONTACT` | the entity class {cls}`Contact` it stands for |
