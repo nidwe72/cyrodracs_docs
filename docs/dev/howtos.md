@@ -1,4 +1,5 @@
 ---
+examples: demo          # {cfg} names come from the demo's configuration
 covers:
   cyrodracs:
     - pom.xml
@@ -53,8 +54,6 @@ covers:
     - tools/apply-migrations.sh
     - tools/config-diff.sh
     - tools/gate.sh
-    - src/main/java/photracs/model/CameraLensMount.java
-    - src/main/java/photracs/model/CameraLensMountRepository.java
     - src/test/java/photracs/guards/FrontendOperationsTest.java
   photracs_frontend:
     - pubspec.yaml
@@ -63,12 +62,23 @@ covers:
   cyrodracs_demo:
     - src/test/java/sciens/cyrodracs/graphql/FrontendOperationsTest.java
     - src/test/java/sciens/cyrodracs/migration/MigrationsAppliedTest.java
+    - src/test/java/sciens/cyrodracs/migration/SchemaDriftTest.java
+    - src/main/java/demo/model/Address.java
+    - src/main/java/demo/model/Contact.java
+    - src/main/java/demo/model/Contact2Tag.java
+    - src/main/java/demo/model/Employment.java
+    - src/main/java/demo/model/Event.java
+    - src/main/java/demo/model/Registration.java
+    - src/main/resources/application.properties
+    - db/demo-db.sh
+    - tools/ensure-framework.sh
+    - dev-app.sh
 verified:
-  cyrodracs: aad7197
+  cyrodracs: 1edc2ac
   cyrodracs_frontend: a6e9412
-  photracs: fc5a536
+  photracs: 48bd8e3
   photracs_frontend: 2718df4
-  cyrodracs_demo: 787cc35
+  cyrodracs_demo: 277d1e5
 ---
 
 # How-to guides
@@ -78,17 +88,19 @@ type, a new configuration field, a new GraphQL query and a new expression
 base class; then how to write a database migration and how to release a
 framework version (backend and frontend library together). Each recipe lists
 the files to change, in order. Paths are relative to the backend repository
-`cyrodracs/` (framework Java code under `src/main/java/sciens/cyrodracs/`,
-the photo app in its own Maven project `photracs/`, with its Java code under
-`photracs/src/main/java/photracs/`) or the frontend repository
-`cyrodracs_frontend/`. After a framework change the photo app sees it once
-the framework jar is installed again (`photracs/tools/ensure-framework.sh`;
-the gate, `run.sh` and `photracs/dev-app.sh` do that themselves; see
-{doc}`testing`). Locally the app always uses the framework folders through
+`cyrodracs/` (framework Java code under `src/main/java/sciens/cyrodracs/`)
+or the frontend repository `cyrodracs_frontend/`. The examples come from
+the framework's demo app, the contact book, a Maven project of its own in
+`cyrodracs_demo/` with its Java code under `cyrodracs_demo/src/main/java/demo/`
+({doc}`demo-app`); the photo app `photracs/` is built the same way. After a
+framework change an application sees it once the framework jar is installed
+again (`cyrodracs_demo/tools/ensure-framework.sh`, in photracs
+`photracs/tools/ensure-framework.sh`; the gates, the UI-test runners and the
+`dev-app.sh` scripts do that themselves; see {doc}`testing`). Locally the app always uses the framework folders through
 two private switches; what is committed names a released framework version
 (below, "Release a framework version").
 
-Some steps exist only because the framework still names the camera
+Some steps exist only because the framework still leans on an
 application in a few places; {doc}`framework-vs-app` lists them all. The
 ideas behind the recipes (entity types, providers, forms, expressions) are
 explained in the {doc}`/concepts/index`.
@@ -110,7 +122,7 @@ on every docs build. Two things still need a hand:
 ## Add a domain entity
 
 A **domain entity** is a JPA entity whose rows the application shows and
-edits, like {cls}`Camera` or {cls}`CameraLensMount`. The framework reads and
+edits, like {cls}`Contact` or {cls}`Address` in the demo. The framework reads and
 writes it generically through the JPA `EntityManager`; it only needs to know
 that the class exists. How the configuration refers to it, by an entity
 type: {doc}`/concepts/configuration`.
@@ -118,26 +130,32 @@ type: {doc}`/concepts/configuration`.
 ### 1. Write the JPA entity
 
 Put the class in the application's model package (setting
-`cyrodracs.app.model-package`, in photracs `photracs.model`) or below it:
+`cyrodracs.app.model-package`, in the demo `demo.model`) or below it:
 {cls}`EnableCyrodracs` registers that package for Spring Boot's JPA entity
 scan and repository scan, and {cls}`EntityTypeRegistry` finds the entity
-types there. For example next to the camera entities in `photracs/src/main/java/photracs/model/`; `CameraLensMount.java` there is a good model:
+types there. For example next to the demo's entities in
+`cyrodracs_demo/src/main/java/demo/model/`; `Address.java` there is a good
+model (shortened):
 
 ```java
 @Entity
-@Table(name = "CAMERA_LENS_MOUNT")
-public class CameraLensMount {
+@Table(name = "ADDRESS")
+public class Address {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "name")
-    private String name;
+    @ManyToOne
+    @JoinColumn(name = "contact_id")
+    private Contact contact;
+
+    @Column(name = "city")
+    private String city;
 
     @ManyToOne
-    @JoinColumn(name = "producer_id")
-    private CameraProducer producer;
+    @JoinColumn(name = "country_id")
+    private Country country;
 
     // getters and setters for every field
 }
@@ -154,34 +172,51 @@ What the framework relies on:
   and `setProperty`); list columns use the getters ({cls}`ColumnRenderer`).
 - **Relations as `@ManyToOne`.** These become entity pickers in forms
   (`ENTITY_SELECT`) and can be followed in column paths such as
-  {attribute}`cameraLensMount.producer <CameraLensMount2CameraProducer>`
-  (see {doc}`/concepts/related-data`).
+  {attribute}`series.organiser <Event>` (column {ui}`Organiser` of the
+  view {cfg}`events <ViewNode>`; see {doc}`/concepts/related-data`).
 - **`YearMonth` fields** need `@Convert(converter = YearMonthConverter.class)`
   (the framework's converter {cls}`YearMonthConverter` in
-  `sciens.cyrodracs.appconfig.value` stores the month as `"yyyy-MM"` text).
+  `sciens.cyrodracs.appconfig.value` stores the month as `"yyyy-MM"` text;
+  in the demo {attribute}`fromMonth <Employment>` and
+  {attribute}`toMonth <Employment>`).
 - **Dates and clock times** (`LocalDate`, `LocalTime`, `LocalDateTime`)
   are stored as ISO text through the converters of the same package, each
   named in an explicit `@Convert`: {cls}`LocalDateConverter` writes
-  `1990-04-01`, {cls}`LocalTimeConverter` `18:30` (with seconds only when
+  `1990-04-01` ({attribute}`birthDate <Contact>`), {cls}`LocalTimeConverter`
+  `18:30` ({attribute}`startTime <Event>`; with seconds only when
   they are not zero), {cls}`LocalDateTimeConverter` `2026-06-01T18:30:00`
-  (always with `T` and seconds). List filters compare the stored text
+  ({attribute}`createdAt <Contact>`, {attribute}`registeredAt <Registration>`;
+  always with `T` and seconds). List filters compare the stored text
   (the filter value goes through the same converter), so ISO text of one
   form sorts and filters like the dates. Text written into the database by
   hand must have the same form: a blank instead of the `T`
   (`2026-06-01 18:30`) cannot be read. `Instant` and zoned date-times
   have no converter.
 
-The table comes from a migration script of the application (see "Write
-and apply a database migration" below), applied to the development
-database and the snapshot: the backend does not create tables in the
-development database (`spring.jpa.hibernate.ddl-auto=none`). The backend
-tests run on a fresh temporary copy of the UI-test snapshot
-`photracs_tests_ui/snapshot/photracs.db` (see {doc}`testing`) with
-`ddl-auto=update`, so there a missing table would be created on every test
-run; `SchemaDriftTest` then fails, because the snapshot lacks it.
+The backend does not create tables in the development database
+(`spring.jpa.hibernate.ddl-auto=none`), so the table has to come from the
+application's database source:
 
-A Spring Data repository (like {cls}`CameraLensMountRepository`) is optional. The
-framework does not use repositories; only the tests do.
+- **In the demo** the database is the dump `cyrodracs_demo/db/demo.sql`.
+  `db/demo-db.sh add-column` takes a new entity or attribute into it: it
+  builds a temporary database from the dump, starts the demo backend on it
+  once with `ddl-auto=update` (Hibernate adds the tables and columns),
+  adds the unique indexes Hibernate's update does not create in SQLite,
+  and shows the new dump to keep or drop. Then `cyrodracs_demo/dev-app.sh
+  reset` rebuilds the dev database from it. The tests build their database
+  from the dump too, with `ddl-auto=none`; the demo's `SchemaDriftTest`
+  fails when a mapped table, column or index is missing in it.
+- **In photracs** the table comes from a migration script of the
+  application (see "Write and apply a database migration" below), applied
+  to the development database and the snapshot. Its backend tests run on a
+  fresh temporary copy of the UI-test snapshot
+  `photracs_tests_ui/snapshot/photracs.db` (see {doc}`testing`) with
+  `ddl-auto=update`, so there a missing table would be created on every
+  test run; its `SchemaDriftTest` then fails, because the snapshot lacks
+  it.
+
+A Spring Data repository is optional: the framework does not use
+repositories, and the demo has none.
 
 ### 2. Its entity type follows from the class (nothing to register)
 
@@ -194,7 +229,7 @@ named by the setting `cyrodracs.app.model-package` (sub-packages included)
 when the backend starts, and derives the name from the class's simple name:
 upper case, with an underscore between a lower-case letter or digit and an
 upper-case letter, and between a letter and a digit
-(`CameraLensMount2CameraProducer` → `CAMERA_LENS_MOUNT_2_CAMERA_PRODUCER`).
+({cls}`Contact2Tag` → `CONTACT_2_TAG`, {cls}`EventSeries` → `EVENT_SERIES`).
 The services get the class for a name from the registry, never by loading a
 class name. `CompileCheckService.toPascalCase` turns the name back into the
 class name when it checks expression code.
@@ -227,9 +262,10 @@ editor shows the imports the backend sends (query `expressionImports`).
 
 ### 5. Update the docs
 
-- If the entity belongs to the camera application, add it to
-  `photracs_docs/docs/diagrams/domain-entities.puml` (the application's docs;
-  shown on its spec `domainEntities.md`).
+- Add it to the class diagram in the application's docs: for the demo
+  `cyrodracs_demo_docs/docs/diagrams/demo-model.puml` (shown on its page
+  "Model"), for photracs `photracs_docs/docs/diagrams/domain-entities.puml`
+  (shown on its spec `domainEntities.md`).
 - Nothing else: the list of entity types in {doc}`/reference/config` is
   generated from the model package on every docs build, and the GraphQL
   schema does not list entity types (the fields are `String`).
@@ -253,15 +289,16 @@ editor shows the imports the backend sends (query `expressionImports`).
 Everything visible is configuration, done in the configuration editor (see
 {doc}`/admin/tutorial`; the building blocks are explained in
 {doc}`/concepts/showing-data` and {doc}`/concepts/building-a-form`). For the
-lens mount, the real configuration has for example:
+address, the demo's configuration has for example:
 
-- an **entity provider** {cfg}`allCameraLensMounts <EntityProvider>` with
-  entity type `CAMERA_LENS_MOUNT`,
-- an **entity renderer** {cfg}`lensMountWithProducerCaption <EntityRenderer>`
-  for `CAMERA_LENS_MOUNT` with the template
-  {val}`{{name}}{{#producer.company}} ({{producer.company.name}}){{/producer.company}}`,
-- a **data form** {cfg}`cameraLensMount <DataForm>` with entity
-  `CAMERA_LENS_MOUNT`.
+- an **entity provider** {cfg}`allAddresses <EntityProvider>` with
+  entity type `ADDRESS`, sorted by {attribute}`city <Address>`,
+- an **entity renderer** {cfg}`addressCaption <EntityRenderer>`
+  for `ADDRESS` with the template
+  {val}`{{street}}, {{postalCode}} {{city}}{{#country}} ({{country.code}}){{/country}}{{^country}} (no country){{/country}}`
+  (a section for an address with a country, an inverted section for one
+  without),
+- a **data form** {cfg}`addressForm <DataForm>` with entity `ADDRESS`.
 
 ## Add a form element type
 
@@ -468,8 +505,9 @@ is a compact real example.
    `SchemaSnapshotTest`, writes `docs/reference/_generated/schema.graphqls`
    and marks {doc}`/reference/graphql` as verified. Commit the snapshot.
 
-GraphiQL at `http://localhost:8090/graphiql` shows the live schema while the
-backend started with `photracs/dev-app.sh` is running.
+GraphiQL at `http://localhost:8091/graphiql` shows the live schema while the
+demo's backend started with `cyrodracs_demo/dev-app.sh` is running (photracs'
+`photracs/dev-app.sh`: `http://localhost:8090/graphiql`).
 
 ## Add an expression base class
 
@@ -529,13 +567,13 @@ compiled and run: {doc}`workflows/expressions`.
    configuration field that names the expression. Existing examples:
    {attribute}`expressionRef <VisibilityRule>` (type `VisibilityExpressionRef`)
    → {cls}`DataFormEvaluationService` → `resolveBoolean`, used by
-   {cfg}`isCameraProducerSelected <Expression>`;
+   {cfg}`employerSelected <Expression>`;
    {attribute}`expressionRef <ValidityRule>` (type `ValidityExpressionRef`)
    → {cls}`DataFormPersistenceService` (the check before a save) →
-   `resolveValidity`;
+   `resolveValidity`, used by {cfg}`foundedYearValid <Expression>`;
    {attribute}`filterInjectableRef <EntityProvider>` (type
    `FilterInjectableRef`) → {cls}`FilterExecutor` → `resolveFilter`, used by
-   {cfg}`cameraMountFilter <Expression>`. A new field is added as in
+   {cfg}`addressesOfEmployerFilter <Expression>`. A new field is added as in
    [Add a configuration field](#add-a-configuration-field).
    Expressions only answer questions and never change data: the calling
    code must run in a read-only transaction
@@ -556,12 +594,21 @@ compiled and run: {doc}`workflows/expressions`.
 
 ## Write and apply a database migration
 
-Every change of stored data in the databases (configuration rows, new
-tables, data imports) is a numbered script, applied to **both** databases:
-the development database `cyrodracs_db/appConfig.db` and the test database
-`photracs_tests_ui/snapshot/photracs.db`. Hibernate does not change the
-structure of the development database (`ddl-auto=none`), so new tables and
-columns go through a script as well.
+Every change of stored data in photracs' databases (configuration rows,
+new tables, data imports) is a numbered script, applied to **both**
+databases: the development database `cyrodracs_db/appConfig.db` and the
+test database `photracs_tests_ui/snapshot/photracs.db`. Hibernate does not
+change the structure of the development database (`ddl-auto=none`), so new
+tables and columns go through a script as well.
+
+The demo has no scripts of its own: its database is the dump
+`cyrodracs_demo/db/demo.sql` (configuration changes are made in the dev
+app and written back with `cyrodracs_demo/dev-app.sh dump`, new tables and
+columns with `db/demo-db.sh add-column`). The framework's `V` scripts
+reach it on every `db/demo-db.sh build`, which applies those newer than
+the dump; re-dump (`db/demo-db.sh build` then `dump`) so the dump's
+ledger follows. The framework gate notes a dump whose ledger lacks a `V`
+script (step "demo dump ledger").
 
 ### Framework scripts and application scripts
 
@@ -887,8 +934,8 @@ naming `CYRODRACS_WORKSPACE`. Where the rule is implemented:
 
 | Where | How |
 |---|---|
-| Shell scripts (`cyrodracs/tools/apply-migrations.sh` through its helper, `tools/gate.sh`, `photracs/tools/config-diff.sh`, `photracs/dev-app.sh`, `photracs_tests_ui/run.sh`, `cyrodracs_docs/build.sh`, `photracs_docs/build.sh`) | a small function `find_workspace` at the top of each script |
-| Backend tests | `Workspace.root()` / `Workspace.resolve("…")` in `sciens.cyrodracs.testsupport` (from the test's working directory, artifact `cyrodracs-test-support`); photracs' `photracs.testsupport.Snapshot.file` finds the snapshot with it |
+| Shell scripts (`cyrodracs/tools/apply-migrations.sh` through its helper, `tools/gate.sh`, `photracs/tools/config-diff.sh`, `photracs/dev-app.sh`, `photracs_tests_ui/run.sh`, `cyrodracs_docs/build.sh`, `photracs_docs/build.sh`; in the demo `cyrodracs_demo/dev-app.sh`, `db/demo-db.sh`, `ui-tests/run.sh`, `tools/ensure-framework.sh` and `cyrodracs_demo_docs/build.sh`) | a small function `find_workspace` at the top of each script |
+| Backend tests | `Workspace.root()` / `Workspace.resolve("…")` in `sciens.cyrodracs.testsupport` (from the test's working directory, artifact `cyrodracs-test-support`); the demo's tests use it (for example `MigrationsAppliedTest`, `SeederTypesMatchSnapshotTest`), and photracs' `photracs.testsupport.Snapshot.file` finds the snapshot with it |
 | Importer tests | `find_workspace()` in `photracs/tools/importer/tests/helpers.py` |
 | Docs build and checks | `codefacts.find_workspace` in `docs/_ext/codefacts.py` (`conf.py`, `check_refs.py`, `check_drift.py`); `photracs_docs/docs/conf.py` has its own small copy of the rule, because it must find `cyrodracs_docs/docs/_ext` before it can import `codefacts` |
 

@@ -18,7 +18,7 @@ box "Backend (Spring)" #FFFFFF
   participant "ViewQuery\nController" as VQC
   participant "Filter\nExecutor" as FE
 end box
-database "SQLite\nappConfig.db" as DB
+database "SQLite\napplication DB" as DB
 
 == Filter inputs for the header ==
 AV -> CFC : query\ncolumnFilterMetadata(scope)
@@ -35,7 +35,7 @@ SFI -> SFI : Debouncer.run\n(300 ms quiet time)
 SFI -> AV : _onColumnFilterChanged(key, value)
 
 == Picking a related entity ==
-User -> ERI : focus "Producer" filter
+User -> ERI : focus "Nationality" filter
 ERI -> CFC : query entityRefPickerCandidates\n(scope, columnKey, term, userFilter)
 CFC -> PCS : getCandidates(…)
 PCS -> PCS : stripPickerOwnFilter;\nlistViewFilter (fixed conditions)

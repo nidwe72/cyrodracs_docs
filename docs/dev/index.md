@@ -14,7 +14,7 @@ For people who change the framework or build an application on it.
 | 1 | {doc}`/concepts/index` | the ideas, with the real example configuration; the same pages the administrators read |
 | 2 | {doc}`architecture` | the map: layers, the concept map, which classes matter |
 | 3 | {doc}`workflows/index` | what happens between a click and the database, one sequence diagram per workflow, in the order of the concept pages |
-| 4 | {doc}`framework-vs-app` | where the framework still knows the camera catalog, and how to separate them |
+| 4 | {doc}`framework-vs-app` | where the framework still leans on an application (photracs, the demo), and how they are separated |
 | 5 | {doc}`howtos` | recipes for typical changes: a new element type, a new entity, … |
 | 6 | {doc}`testing` | the three test layers, running and writing UI tests |
 | 7 | {doc}`demo-app` | the framework's own small application: what it is for, where its docs are (`cyrodracs_demo_docs`), its place in the tests and the gate |

@@ -19,7 +19,7 @@ box "Backend (Spring)" #FFFFFF
   participant "Filter\nExecutor" as FE
   participant "Column\nRenderer" as CR
 end box
-database "SQLite\nappConfig.db" as DB
+database "SQLite\napplication DB" as DB
 
 User -> AV : double-click view node
 AV -> AV : _onNodeActivated(def)\n(ask first if a form has unsaved edits)\nreset sort + column filters

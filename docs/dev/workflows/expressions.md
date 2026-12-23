@@ -1,4 +1,5 @@
 ---
+examples: demo          # {cfg} names come from the demo's configuration
 covers:
   cyrodracs:
     - framework/src/main/java/sciens/cyrodracs/appconfig/Expression.java
@@ -31,8 +32,8 @@ covers:
     - lib/app_config_editor/app_config_service.dart
     - lib/app_config_editor/expression_editor_dialog.dart
 verified:
-  cyrodracs: a21191c
-  cyrodracs_frontend: e326686
+  cyrodracs: 1edc2ac
+  cyrodracs_frontend: a6e9412
 ---
 
 # Expressions: compile and run
@@ -85,50 +86,51 @@ Expressions are edited in the configuration editor (see
 
 ## The expressions in the current configuration
 
-The camera catalog has two expressions. Both are camera-specific; the
-mechanism is not. The embedded table of lens mounts in the form
-{cfg}`cameraProducer <DataForm>` needs none: its parent reference
+The demo's configuration has expressions of every kind in use:
+visibility, editability and validity rules, filters and a context path. This page follows the pair
+on the workplace of an employment. The embedded table of addresses in the
+form {cfg}`contactForm <DataForm>` needs none: its parent reference
 ({attribute}`parentReference <DataFormElement>`) keeps it to the edited
-producer's rows (see {doc}`forms`, step 3).
+contact's rows (see {doc}`forms`, step 3).
 
-**{cfg}`cameraMountFilter <Expression>`** (type `INJECTABLE_CLASS`, base
-class `FILTER`). Used by the entity provider
-{cfg}`mountsForCamera <EntityProvider>`, which fills the drop-down
-{cfg}`cameraLensMount2CameraProducer <DataFormElement>` in the data form
-{cfg}`camera <DataForm>`. Only the mounts
-of the camera's selected producer are offered:
+**{cfg}`addressesOfEmployerFilter <Expression>`** (type `INJECTABLE_CLASS`,
+base class `FILTER`). Used by the entity provider
+{cfg}`addressesOfEmployer <EntityProvider>`, which fills the drop-down
+{cfg}`workplace <DataFormElement>` in the data form
+{cfg}`employmentForm <DataForm>`. Only the addresses of the employment's
+employer are offered:
 
 ```java
 @Override
 public void execute() {
-    Camera c = (Camera) getInjectionContext().getEditorEntity();
-    if (c == null || c.getProducer() == null) {
-        setResult(null);
+    Employment e = (Employment) getInjectionContext().getEditorEntity();
+    if (e == null || e.getEmployer() == null || e.getEmployer().getId() == null) {
+        setResult(isNull("contact.id"));
         return;
     }
-    setResult(
-        comparison("cameraProducer.id", FilterOperator.EQUALS, c.getProducer().getId())
-    );
+    setResult(comparison("contact.id", FilterOperator.EQUALS, e.getEmployer().getId()));
 }
 ```
 
-`setResult(null)` means "no extra filter": all rows of the provider are
-allowed.
+Without an employer it returns a condition no address meets (every
+address has a contact), so nothing is offered. `setResult(null)` would
+mean "no extra filter": all rows of the provider allowed.
 
-**{cfg}`isCameraProducerSelected <Expression>`** (type
-`INJECTABLE_SNIPPET`, base class `BOOLEAN_VALUE`). Used by the visibility
-rule {cfg}`mountVisibility <VisibilityRule>` of the same drop-down
-{cfg}`cameraLensMount2CameraProducer <DataFormElement>`: the field is only shown once a
-producer has been chosen. A snippet is only the statements of `execute()`:
+**{cfg}`employerSelected <Expression>`** (type `INJECTABLE_SNIPPET`, base
+class `BOOLEAN_VALUE`). Used by the visibility rule
+{cfg}`workplace_visibility <VisibilityRule>` of the same drop-down
+{cfg}`workplace <DataFormElement>`: the field is only shown once an
+employer has been chosen. A snippet is only the statements of `execute()`:
 
 ```java
-Camera c = (Camera) getInjectionContext().getEditorEntity();
-setResult(c != null && c.getProducer() != null);
+Employment e = (Employment) getInjectionContext().getEditorEntity();
+setResult(e != null && e.getEmployer() != null);
 ```
 
 That drop-down also has {attribute}`reloadOnChangeOf <DataFormElement>` =
-{cfg}`cameraProducer <DataFormElement>`, so both
-expressions run again whenever the user picks another producer.
+{cfg}`employer <DataFormElement>`, so both expressions run again whenever
+the user picks another employer. Try it: {ui}`Contacts` ›
+{ui}`Employments`, {ui}`+`.
 
 ## Sequence diagram
 
@@ -153,7 +155,7 @@ no newer answer has set it already (`_evaluatedSeq`), so a late, older
 answer never overwrites a newer one. It sends the GraphQL query `evaluateDataForm`
 with the form code, the entity id and the current form values
 (`_buildFormState`, keyed by data binding path, for example
-{attribute}`producer <Camera>`; fields that may not be written are left
+{attribute}`employer <Employment>`; fields that may not be written are left
 out).
 
 `DataFormQueryController.evaluateDataForm` hands this to
@@ -171,7 +173,7 @@ The service builds the **editor entity**: the entity being edited, as a
 Java object. `EditorEntityBuilder.buildFromFormState` creates a new,
 unsaved instance of the form's entity class and fills it from the form
 values, so it reflects edits the user has not saved yet. For a relation
-(such as a camera's {attribute}`producer <Camera>`) the form value is an id, and the related
+(such as an employment's {attribute}`employer <Employment>`) the form value is an id, and the related
 entity is loaded from the database. If there are no form values but an
 entity id, the saved entity is loaded instead. A value that does not fit
 its attribute (19.5 in a whole-number field, a bad id) leaves that
@@ -190,8 +192,13 @@ puts the number into a copy of the context under
 `ExpressionContext.GRID_ROW_COUNT`; the code reads it with
 `getGridRowCount()`, which is `null` in every other expression. It is
 counted beforehand because the expression itself runs on another thread,
-without the database. The lens form uses it to keep the shutter-options
-table visible while it has rows, also off the Shutter mount. The check
+without the database. The demo's {cfg}`contactForm <DataForm>` uses it:
+{cfg}`showJobs <Expression>`, {cfg}`showStaff <Expression>`,
+{cfg}`showMembers <Expression>` and {cfg}`showSeries <Expression>` show
+the tables {cfg}`jobs <DataFormElement>`, {cfg}`staff <DataFormElement>`,
+{cfg}`members <DataFormElement>` and {cfg}`series <DataFormElement>` for
+the matching kind of contact and also while they still have rows, so
+switching the kind hides no data. The check
 before a save uses the same helper (below), so the screen and the save
 agree whether a table is shown.
 
@@ -214,7 +221,11 @@ a {cls}`ValidityOutcome`: the result and the expression's message.
 class header is generated, so only an `INJECTABLE_CLASS` body can override
 `getMessage()`; a snippet always gets the standard text. `getMessage()`
 runs after `execute()`, outside the time limit, so the text is best worked
-out in `execute()` and only returned there.
+out in `execute()` and only returned there. In the demo
+{cfg}`foundedYearValid <Expression>` (a class with its own message) and
+{cfg}`closedYearValid <Expression>` (a snippet, {ui}`Invalid value`) show
+both kinds; an editability rule is {cfg}`eventIsOver <Expression>`, which
+unlocks the rating of a registration only after the event.
 
 ### 4. Compile once, run every time
 
@@ -224,7 +235,7 @@ expression's code plus a fingerprint of its type, base class and body
 source with {cls}`InjectableSourceBuilder`: a fixed package, the imports
 (`sciens.cyrodracs.expression.*`, `sciens.cyrodracs.appconfig.*`, the
 application's model package from the setting `cyrodracs.app.model-package`
-as a wildcard import, in photracs `photracs.model.*`, then
+as a wildcard import, in the demo `demo.model.*`, then
 `java.util.*`, `java.time.*`) and a class that extends the base class. For
 `INJECTABLE_CLASS` the body goes into the class as is; for
 `INJECTABLE_SNIPPET` it goes inside a generated `execute()` method.
@@ -246,7 +257,7 @@ Before that, the executor checks that the calling thread is in a
 refused with an error. So an expression that calls a setter on the record
 it is given can never cause that change to be saved. The code reports its answer with
 `setResult(...)`; the executor reads it with `getResult()`. For
-{cfg}`isCameraProducerSelected <Expression>` the answer becomes the element's `visible`
+{cfg}`employerSelected <Expression>` the answer becomes the element's `visible`
 flag.
 
 ### 5. Filters: `filterInjectableRef`
@@ -263,8 +274,26 @@ has a {attribute}`filterInjectableRef <EntityProvider>`, it builds the same kind
 - the provider's fixed {attribute}`filter <EntityProvider>`. If one of its
   filter nodes has an {attribute}`expressionRef <FilterNode>`,
   `ExpressionResolver.resolve` computes the value and puts
-  it into a copy of the node. (No filter node in the current configuration
-  uses this.)
+  it into a copy of the node. In the demo the provider
+  {cfg}`venuesOfOrganiser <EntityProvider>` of the field
+  {cfg}`venue <DataFormElement>` in {cfg}`eventForm <DataForm>` has the
+  filter node {cfg}`ofOrganiser <FilterNode>`:
+  {attribute}`contact.id <Address>` `EQUALS` the value of the
+  `CONTEXT_PATH` expression {cfg}`organiserIdOfEditor <Expression>`
+  (`editor.series.organiser.id`), so the venue can only be one of the
+  addresses of the series' organiser.
+
+  ```{known-issue}
+  An entity select hands the form being edited (`editor`) to its
+  provider's filter only when the provider also has a
+  {attribute}`filterInjectableRef <EntityProvider>`. With only a filter
+  node whose value comes from an expression, that expression sees no
+  editor and the drop-down stays empty. The demo works around it:
+  {cfg}`venuesOfOrganiser <EntityProvider>` also names the filter
+  expression {cfg}`formContextOn <Expression>`, a `FILTER` snippet
+  `setResult(null);` that adds no condition. The demo's test
+  `FilteredEntitySelectEndToEndTest` pins the case without it.
+  ```
 - the {attribute}`filterInjectableRef <EntityProvider>`:
   `ExpressionResolver.resolveFilter` checks that the base class is `FILTER`
   and runs it via `InjectableExecutor.executeFilter`. A
@@ -409,11 +438,13 @@ saves it like any other field (see {doc}`config-editor`).
   threads.
 - **`SPEL` is not implemented**; `ExpressionResolver.resolve` throws for it.
   `STATIC` and `CONTEXT_PATH` work only for filter node values, which use
-  `resolve`.
+  `resolve` (in the demo {cfg}`organiserIdOfEditor <Expression>`, with the
+  workaround above).
 - **One import for the whole model package.** The generated source imports
   the package of the setting `cyrodracs.app.model-package` with a wildcard,
-  so expressions name entities and the enums beside them (in photracs for
-  example `CameraLensKind`) by their simple names. Classes in sub-packages
+  so expressions name entities and the enums beside them (in the demo for
+  example `ContactKind`, used by {cfg}`isPerson <Expression>`) by their
+  simple names. Classes in sub-packages
   of the model package are not imported; write their full name. Another
   application only sets its own package; see {doc}`../framework-vs-app`.
 

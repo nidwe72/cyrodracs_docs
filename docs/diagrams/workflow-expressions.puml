@@ -23,7 +23,7 @@ box "Backend (Spring)" #FFFFFF
   participant "CompileCheck\nService" as CCS
   participant "ExpressionType\nResolver" as ETR
 end box
-database "SQLite\nappConfig.db" as DB
+database "SQLite\napplication DB" as DB
 
 == Run: a form is opened or a field changes ==
 User -> FRV : open form / change\na reloadOnChangeOf field

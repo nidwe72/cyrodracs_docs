@@ -1,4 +1,5 @@
 ---
+examples: demo          # {cfg} names come from the demo's configuration
 covers:
   cyrodracs:
     - framework/src/test/java/sciens/cyrodracs/expression/ReadOnlyTx.java
@@ -47,6 +48,14 @@ covers:
     - src/test/java/sciens/cyrodracs/expression/StoredExpressionsCompileTest.java
     - src/test/java/sciens/cyrodracs/migration/SchemaDriftTest.java
     - src/test/java/sciens/cyrodracs/graphql/FrontendOperationsTest.java
+    - src/test/resources/test-config.sql
+    - src/test/resources/application.properties
+    - tools/ensure-framework.sh
+    - ui-tests/run.sh
+    - ui-tests/pom.xml
+    - ui-tests/src/test/java/demo/tests/ui
+  cyrodracs_demo_frontend:
+    - test/smoke_test.dart
   photracs_frontend:
     - lib/main.dart
     - test/smoke_test.dart
@@ -56,8 +65,9 @@ verified:
   cyrodracs_frontend: a6e9412
   photracs_tests_ui: f2fb3a3
   photracs: 48bd8e3
-  photracs_frontend: 2718df4
   cyrodracs_demo: 277d1e5
+  cyrodracs_demo_frontend: 023a37f
+  photracs_frontend: 2718df4
 ---
 
 # Testing
@@ -70,45 +80,49 @@ tested through the browser.
 |---|---|---|---|
 | Backend, framework | `cyrodracs/framework/src/test`, `cyrodracs/test-support/src/test`, `cyrodracs/testkit/src/test` | `cd cyrodracs && ./mvnw test` | unit tests of the framework: no Spring context, no database, nothing outside the module folder `cyrodracs/framework/`; the test support module's own tests (workspace rule, test database session); the UI testkit's own tests (test IDs, known gaps, run settings, GraphQL and the screen configuration against a small local HTTP server; no browser) |
 | Backend, with the application | `photracs/src/test`, `cyrodracs_demo/src/test` | `photracs/tools/ensure-framework.sh`, then `cd photracs && ./mvnw test`; the demo: `cyrodracs_demo/tools/ensure-framework.sh`, then `cd cyrodracs_demo && ./mvnw test` | configuration, schema, queries and mutations, expressions, migrations: in photracs against a copy of the UI-test snapshot (the photo app's own tests and its app-side guards), in the demo against a database built from its dump (the Spring tests of the framework, see {doc}`demo-app`) |
-| Frontend | `cyrodracs_frontend/test` (library), `photracs_frontend/test` (web app) | `cd cyrodracs_frontend && flutter test`, the same in `photracs_frontend` | Dart logic and widgets without a backend, e.g. how the configuration response is parsed, how each form field type behaves; the web app has one smoke test (its fallback name without a backend) |
-| UI | `photracs_tests_ui` | `photracs_tests_ui/run.sh` | the core functions of the photo app, clicked through in a real browser |
+| Frontend | `cyrodracs_frontend/test` (library), `cyrodracs_demo_frontend/test` and `photracs_frontend/test` (web apps) | `cd cyrodracs_frontend && flutter test`, the same in each web app (after its `tools/prepare-build.sh`) | Dart logic and widgets without a backend, e.g. how the configuration response is parsed, how each form field type behaves; each web app has one smoke test (its fallback name without a backend) |
+| UI | `cyrodracs_demo/ui-tests` (the demo), `photracs_tests_ui` (photracs) | `cyrodracs_demo/ui-tests/run.sh`, `photracs_tests_ui/run.sh` | the core functions of each application, clicked through in a real browser; both on the framework's testkit |
 
 The design and its decisions are in the spec `testing.md`. One command
 runs all of them together with the data and docs checks: the gate (below).
 
-The backend has two Maven projects in two repos side by side in the
-workspace: the framework `cyrodracs` (a library jar) and the photo app
-`photracs`, which uses the framework as a jar, not its sources: committed
+The backend has three Maven projects in three repos side by side in the
+workspace: the framework `cyrodracs` (a library jar), the demo
+`cyrodracs_demo` and the photo app `photracs`. The two applications use the
+framework as a jar, not its sources: committed
 is a released version (`com.github.nidwe72.cyrodracs:cyrodracs:vX.Y.Z` from JitPack),
 locally the jar installed in the local Maven repository (`~/.m2`) through
-the private switch `photracs/.mvn/maven.config` ({doc}`howtos`, "Release a
+the private switch `.mvn/maven.config` of each application ({doc}`howtos`, "Release a
 framework version"). The framework's own
 tests are only unit tests. Every test that needs a Spring context lives in
-an application: in the demo `cyrodracs_demo` (the framework's own small
-test application, {doc}`demo-app`) the framework tests that need only an
-application, in `photracs/src/test` the rest of them, still on the photo
-app's data (they keep their packages, such as `sciens.cyrodracs.appconfig`),
-and the photo app's own tests. So after a framework change, install the framework
-first: `photracs/tools/ensure-framework.sh` finds the `cyrodracs` repo in
-the workspace and runs `./mvnw install -DskipTests` there, but only when
-that repo changed since its last install (key: its commit, uncommitted
-changes and new files, stored in `photracs/.cache/framework.key`), and
-writes the switch `photracs/.mvn/maven.config` (git-ignored) that points
-the photo app's build to the installed jars (group `sciens`, the version
-of `cyrodracs/pom.xml`); the gate, `run.sh` and `photracs/dev-app.sh` call
-it themselves.
+an application: all Spring tests of the framework in the demo
+`cyrodracs_demo` (the framework's own small test application,
+{doc}`demo-app`; they keep their packages, such as
+`sciens.cyrodracs.appconfig`), the demo's own tests next to them, and in
+`photracs/src/test` the photo app's own tests and its app-side guards. So
+after a framework change, install the framework first:
+`cyrodracs_demo/tools/ensure-framework.sh` (in photracs
+`photracs/tools/ensure-framework.sh`) finds the `cyrodracs` repo in the
+workspace and runs `./mvnw install -DskipTests` there, but only when that
+repo changed since its last install (key: its commit, uncommitted changes
+and new files, stored in the application's `.cache/framework.key`), and
+writes the switch `.mvn/maven.config` (git-ignored) that points the
+application's build to the installed jars (group `sciens`, the version of
+`cyrodracs/pom.xml`); the gates, the UI-test runners and the `dev-app.sh`
+scripts call it themselves.
 
 ## Build order and running the backend tests by hand
 
-The framework is built first, the photo app second:
+The framework is built first, the applications second:
 
 ```bash
 cd cyrodracs && ./mvnw install      # framework: unit tests, jar into ~/.m2
-cd ../photracs && tools/ensure-framework.sh && ./mvnw verify   # photo app on that jar (the switch): tests, then its jar
+cd ../cyrodracs_demo && tools/ensure-framework.sh && ./mvnw verify   # demo on that jar (the switch): the framework's Spring tests and its own, then its jar
+cd ../photracs && tools/ensure-framework.sh && ./mvnw verify   # photo app the same way
 ```
 
 `./mvnw test` in `cyrodracs` runs only the framework's unit tests; they
-need neither the photo app nor the snapshot. The Spring tests of the
+need no application and no database. The Spring tests of the
 framework (configuration, queries, mutations, expressions, migrations) run
 in an application: since playground phase D7e all of them in the demo
 `cyrodracs_demo`, on the demo's model and data; `photracs` runs its own
@@ -421,13 +435,16 @@ tests counts as failed.
 
 The UI tests are a small **smoke set**: what a person would click through
 after a change to see that the app still works. Opening lists, filtering,
-sorting, paging, opening forms, creating, editing and deleting a camera,
+sorting, paging, opening forms, creating, editing and deleting a record,
 the application's name in the app bar, only the tabs {ui}`App` and
 {ui}`Admin`, the admin view with its {ui}`Config issues` list, keeping open forms
 across a tab switch or a configuration change, tables of children (rows
 added in a form, also before the parent is saved), and a delete that is
 refused because the record is still referenced. They run against the real backend and the real Flutter
-web app, with Playwright for Java and JUnit 5.
+web app, with Playwright for Java and JUnit 5. Each application has its
+own: the demo's in `cyrodracs_demo/ui-tests` (`AppLoadsTest`,
+`FormWidgetsTest`, `WalkThroughTest`), photracs' in `photracs_tests_ui`
+(the full smoke set); both run on the framework's testkit (below).
 
 ### The walk-through
 
@@ -456,25 +473,38 @@ default (a unique text, the number 1, the current year typed into a year
 picker, the first option of a select, a
 searchable select or a radio group, chosen with `Field.chooseFirst`). An
 element type without a default fails the walk, so a new type is noticed.
-The photo app adds **hints** (`WalkThroughTest.HINTS`, e.g. 2000 for
-`lensModelForm.fromEarliest` and 2001 for `lensModelForm.fromLatest`: values
-that pass the app's validity rules); a hinted field is filled even when optional, and
+An application adds **hints** (`WalkThroughTest.HINTS`: values that pass
+its validity rules; in the demo {val}`QQ` for `countryForm.code`, checked by
+{cfg}`countryCodeValid <Expression>`, and {val}`+43 732 1234-5` for
+`phoneNumberForm.number`, checked by {cfg}`phoneNumberValid <Expression>`); a hinted field is filled even when optional, and
 so is every select or radio group bound to an enum (its first value).
 
 Checks that are known to fail today are listed in
 `WalkThroughTest.KNOWN_GAPS` with the reason and when they are fixed. Such
 a test runs its other steps and then counts as skipped, so the run stays
 green; a listed gap that no longer occurs fails, so the list is cleaned up
-with the fix. The views of `snapshot/test-config.sql` are walked like the
-app's own views; tables of forms that no list opens are not, and neither
-are tables a visibility rule may hide (the option table of the lens form
-shows only for a lens on a Shutter mount or with options; `ShutterScreensTest`
-covers it, also a lens moved off the Shutter mount with an option; the
-adapters table of the mount form shows only for an adapter system or with
-adapters; `MountsAndFormatsTest` covers a mount changed to another kind with
-an adapter).
+with the fix (the demo lists one: `locked:contactForm.created`, a field
+that is read-only by its {ui}`Editable` false, which the walker's lock
+check does not know yet). The views of the application's test
+configuration are walked like its own views; tables of forms that no list
+opens are not, and neither are tables a visibility rule may hide. In the
+demo these are the tables {cfg}`jobs <DataFormElement>`,
+{cfg}`staff <DataFormElement>`, {cfg}`members <DataFormElement>`,
+{cfg}`series <DataFormElement>` and {cfg}`registrations <DataFormElement>`
+of {cfg}`contactForm <DataForm>` (shown for a person or an organisation,
+or while they have rows); no browser test covers them yet. photracs
+covers its own with dedicated tests (`ShutterScreensTest`: the option
+table of the lens form; `MountsAndFormatsTest`: the adapters table of the
+mount form).
 
 ### Running them
+
+The demo's runner `cyrodracs_demo/ui-tests/run.sh` is a copy of photracs'
+with the demo's ports (backend 8191, web app 8292) and a database built
+fresh from the dump plus `src/test/resources/test-config.sql`; options
+`--rebuild`, `--headed`, `--keep-running`, `-- <filter>` (for example
+`-- AppLoadsTest`). photracs' runner, described in detail below, works on
+a copy of its snapshot:
 
 ```bash
 photracs_tests_ui/run.sh                     # all tests
@@ -504,7 +534,12 @@ open it with `npx playwright show-trace <file>` or on
 browser. Exit code 0 means all passed, 1 a test failed, 2 the run itself
 failed (build, start, database check).
 
-### What `run.sh` does
+### What photracs' `run.sh` does
+
+The demo's runner does the same with its own jar
+(`cyrodracs_demo/target/cyrodracs-demo-*.jar`), web app
+(`cyrodracs_demo_frontend`), ports, and a database built by
+`db/demo-db.sh build` instead of a copied snapshot.
 
 1. Builds the backend jar and the web app, but only when their code
    changed since the last run. The backend jar is the photo app's
@@ -558,20 +593,20 @@ by it. The IDs are built from **configuration codes**:
 
 | Test ID | Element |
 |---|---|
-| `menu.cameras` | the node of the view `cameras` in the navigation tree |
-| `grid.cameras` | its grid; `grid.cameras.total` the "(N total)" text |
-| `grid.cameras.row.214.name` | the `name` cell of the camera with id 214 |
-| `grid.cameras.row.214.edit` | its edit button (`.delete` the delete button) |
-| `filter.cameras.name`, `sort.cameras.name` | the filter input and the sort toggle of the `name` column |
-| `resize.cameras.name` | the drag handle on the right border of the `name` column (not on the last data column) |
-| `grid.cameras.add`, `.reload`, `.clearFilters`, `.page.next`, … | the buttons of the list |
-| `form.camera`, `form.camera.save` | the open form `camera` and its save button |
-| `field.camera.releaseYear` | a field of that form |
+| `menu.contacts` | the node of the view {cfg}`contacts <ViewNode>` in the navigation tree (in the demo) |
+| `grid.contacts` | its grid; `grid.contacts.total` the "(N total)" text |
+| `grid.contacts.row.11.name` | the `name` cell of the contact with id 11 ({rec}`Berger, Anna <Contact>`) |
+| `grid.contacts.row.11.edit` | its edit button (`.delete` the delete button) |
+| `filter.contacts.name`, `sort.contacts.name` | the filter input and the sort toggle of the `name` column |
+| `resize.contacts.name` | the drag handle on the right border of the `name` column (not on the last data column) |
+| `grid.contacts.add`, `.reload`, `.clearFilters`, `.page.next`, … | the buttons of the list |
+| `form.contactForm`, `form.contactForm.save` | the open form {cfg}`contactForm <DataForm>` and its save button |
+| `field.contactForm.founded` | a field of that form |
 | `field.<form>.<element>.locked`, `.value` | the lock of a field that is not editable, and its value shown as text |
 | `field.<form>.<element>.up`, `.down`, `.pick`; `.years`, `.prev`, `.next`, `.decade`, `.year.<yyyy>` | a year picker's arrows and calendar button; its open grid of years, the decade buttons and header, a year (testkit `Field.stepYear`, `pickYear`) |
 | `field.<form>.<element>.invalid`, `.unknownType` | the message under a field (validity rule, wrong kind of value, "is mandatory"; the node is missing while the place is empty); the placeholder for an unknown element type |
 | `form.<form>.result` | the text under {ui}`Submit` (a save error, or messages of fields the page does not show) |
-| `grid.cameraProducer.lensMountMappings…` | a GRID element inside the form `cameraProducer`, with the same row, filter and button IDs |
+| `grid.contactForm.addresses…` | a GRID element inside the form `contactForm`, with the same row, filter and button IDs |
 | `path.0`, `path.1` | the entries of the editor path above the form |
 | `dialog.confirm`, `dialog.cancel` | the buttons of a confirmation dialog |
 | `configIssues.item.<i>`, `.none`, `.reload` | the {ui}`Config issues` list of the Admin tab |
@@ -622,23 +657,22 @@ helper.
   a table at the end of a long form). `FormGrid.deleteRow` first scrolls
   the form with the mouse wheel until the icon sits well inside the
   window (`FlutterUi.scrollIntoWindow`). `EntityForm.save` does the same
-  for the save button: since the lens notes table (lens model update B3)
-  the lens form ends below the window, and Playwright's own "scroll into
-  view" reports the button outside the viewport.
+  for the save button of a form that ends below the window (photracs'
+  lens form, since its lens notes table), where Playwright's own "scroll
+  into view" reports the button outside the viewport.
 - **A node of the navigation tree below the window must be scrolled in
   with the wheel.** A forced click on a node outside the window scrolls
   the semantics DOM instead of Flutter's list, after which every node
   sits one row off and taps open the wrong list for the rest of the
   class. `EntityList.open` therefore first wheels the tree until the node
-  lies inside the window (`FlutterUi.scrollMenuIntoWindow`; needed since
-  the Brands list pushed the E2E views to the window's lower edge, lens
-  model update B6). A node far below the window is not even in the page: Flutter
+  lies inside the window (`FlutterUi.scrollMenuIntoWindow`; a long menu
+  pushes the test views at its end, such as the demo's group
+  {ui}`Framework tests` after its 20 lists, to the window's lower edge).
+  A node far below the window is not even in the page: Flutter
   builds the list only near the window, so `FlutterUi.menuNode` first
-  wheels the tree down until the node exists (since the Construction
-  group and Lens Features pushed the E2E views out of the window, lens
-  model update B8), and up again when it is not below: once the tree was
-  wheeled to its end, the nodes at its top are gone from the page too
-  (since Lens Lines, B10).
+  wheels the tree down until the node exists, and up again when it is
+  not below: once the tree was wheeled to its end, the nodes at its top
+  are gone from the page too.
 - **A number column is a poor way to find a new record.** Its filter is a
   range, and "from 50" matches every larger value too, so the
   walk-through finds a new record by a text column or by the name of a
@@ -659,12 +693,30 @@ helper.
 - **A cell's text appears twice** (the cell and its tooltip); the helpers
   return it once.
 - **Plain texts are merged into their parent's label.** The list header,
-  for example, is one element labelled "Cameras / (… total) / Page 1 of …".
-  A text a test needs gets its own ID, like `grid.cameras.total`.
+  for example, is one element labelled "All contacts / (… total) / Page 1 of …".
+  A text a test needs gets its own ID, like `grid.contacts.total`.
 
 ### The test data
 
-`snapshot/photracs.db` is the one test database, committed in git: the
+**The demo** has no test database file: every run builds one from the
+dump `cyrodracs_demo/db/demo.sql` (`db/demo-db.sh build`), the source of
+the dev database too, and applies `src/test/resources/test-config.sql`.
+That file adds what the demo's own screens do not show, under the group
+{ui}`Framework tests` (`tTests`): more field types (`tFieldsList`,
+`tFields`), a menu six levels deep (`tMenu` > `tLevel2` … `tLevel5`, which
+pins the five-level limit of the navigation tree), a list on a provider
+with a filter expression (`tExpressionProviderList`), and forms that pin
+known gaps (`tFilterValues` among others). Its rows use ids from 100000
+up. The backend tests and the browser tests use the same two files.
+
+```{known-issue}
+The navigation tree shows five levels of view nodes; a deeper list (the
+demo's test list `tLevel5`) is in the configuration but not in the menu.
+`AppLoadsTest.deepMenuShowsFiveLevels` pins it and turns red when the
+library is fixed (the demo lists it as gap 19).
+```
+
+**photracs:** `snapshot/photracs.db` is the one test database, committed in git: the
 configuration (which defines the screens) and the camera data. It started
 as a copy of the development database and is no longer copied from it:
 every change of the database goes into the development database and the
@@ -728,44 +780,52 @@ same version), which photracs uses as a test-scope dependency. It holds:
   and 48 repositories, the demo's context tests (`DemoApplicationTests`,
   `EnableCyrodracsTest`, `EnableCyrodracsAloneTest`) with 10 and 3.
 
-Tests check facts that do not change with ordinary data entry ("camera
-214 is the Nikon F2S from 1973-01"), or they ask the backend for the
+Tests check facts that do not change with ordinary data entry (in the
+demo "contact 11 is Berger, Anna, born 1990-04-01", from the seed facts
+in the dump's header; in photracs "camera 214 is the Nikon F2S from
+1973-01"), or they ask the backend for the
 expected value (`GraphQl.query(...)`) and compare it with the screen: the
 total of a list, the rows of a page, the sort order. Tests that change
-data create their own record with a unique name (`e2e-<time>`, the
-walk-through `walk-<n>`) and only edit and delete that one; they run last.
+data create their own record with a unique name (photracs `e2e-<time>`,
+the walk-through `walk-<n>`) and only edit and delete that one; they run
+last.
 
 ## Writing a UI test
 
-A shortened excerpt of `CameraListTest`:
+A shortened excerpt of the demo's `AppLoadsTest`: it asks the backend
+for the expected value and compares it with the screen.
 
 ```java
 @UiTest                 // browser, trace on failure, Page parameters
-@Order(3)               // read-only classes first; data-changing ones last
+@Order(1)               // read-only classes first; data-changing ones last
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-class CameraListTest {
-
-    private EntityList cameras;
+class AppLoadsTest {
 
     @BeforeAll
-    void openList(Page page) {
+    void openApp(Page page) {
         FlutterUi.open(page);
-        cameras = EntityList.open(page, "cameras");
     }
 
     @Test
     @Order(3)
-    void filterByName() {
-        cameras.filter("name", "Nikon F2S");
-        assertEquals(List.of("214", "215"), cameras.rowIds("name"));
-        assertEquals("Nikon F2S", cameras.cellText(214, "name"));
-        cameras.filter("name", "");
+    void contactListShowsTheSeed(Page page) {
+        JsonObject viewData = GraphQl.query("""
+                query ($code: String!) {
+                  viewData(viewNodeCode: $code, page: 0, size: 10) { items totalCount }
+                }""", Map.of("code", "contacts")).getAsJsonObject("viewData");
+        assertEquals(40, viewData.get("totalCount").getAsInt(), "canary: not the seed of the dump, wrong DB?");
+        JsonObject first = viewData.getAsJsonArray("items").get(0).getAsJsonObject();
+        EntityList contacts = EntityList.open(page, "contacts");
+        assertEquals(first.get("name").getAsString(), contacts.cellText(first.get("id").getAsInt(), "name"));
     }
 }
 ```
 
+photracs' `CameraListTest` shows the filter helpers the same way
+(`cameras.filter("name", "Nikon F2S")`, then `rowIds` and `cellText`).
+
 The classes in `testkit` (package `cyrodracs.testkit`) know nothing about
-the photo app; they work for any application built on cyrodracs. The
+an application; they work for any application built on cyrodracs. The
 testkit is a module of the framework repo, `cyrodracs/testkit/` (artifact
 `cyrodracs-testkit`, released with the framework in the same version; an
 app's UI tests use it with test scope). It keeps its own versions, not the
@@ -774,7 +834,8 @@ Playwright 1.65.2 (`./mvnw -pl testkit dependency:tree` in `cyrodracs`
 shows them). The photo app's UI tests in `photracs_tests_ui` name the
 released testkit in their `pom.xml`
 (`com.github.nidwe72.cyrodracs:cyrodracs-testkit:vX.Y.Z`, the same version
-as `photracs/pom.xml`); their own private switch
+as `photracs/pom.xml`; the demo's `cyrodracs_demo/ui-tests/pom.xml` the
+same); their own private switch
 `photracs_tests_ui/.mvn/maven.config`, written by
 `photracs/tools/ensure-framework.sh` (which `run.sh` calls), makes them use
 the testkit installed from `../cyrodracs` instead. A testkit change
@@ -906,8 +967,11 @@ plain file scan) also catches names in comments and strings: the
 framework's sources hold no `photracs` folder, no framework main file may
 name the model package `photracs.model`, `photracs` or the model
 package's former name `sciens.cyrodracs.camera`, and no framework unit test
-may name either model package. A new test that needs camera entities
-belongs in `photracs/src/test`, under `photracs.model`.
+may name either model package. A new framework test that needs a Spring
+context belongs in `cyrodracs_demo/src/test/java/sciens/cyrodracs…`, on
+the demo's model; a test of the demo's own model in
+`cyrodracs_demo/src/test/java/demo`; a test that needs camera entities in
+`photracs/src/test`, under `photracs.model`.
 
 A `@SpringBootTest` finds the `@SpringBootConfiguration` by walking up
 its own package. All of photracs' tests live in `photracs…`
@@ -921,8 +985,8 @@ boot classes: `demo.DemoApplication` for its own tests and the test-only
 `CyrodracsTestApplication` below `sciens.cyrodracs`, which like an
 application switches the framework on with `@EnableCyrodracs` and gets
 the model package from the setting; the
-framework tests that need only an application, not the camera model,
-run there: `AppInfoQueryTest`, `ExpressionImportsQueryTest`,
+framework tests that need only an application, not its model, run
+there: `AppInfoQueryTest`, `ExpressionImportsQueryTest`,
 `SchemaFrameworkOnlyTest`, `EnableCyrodracsTest` (the framework package
 registered twice gives single beans), the framework halves of the split
 tests above and `EnableCyrodracsAloneTest` (a boot class outside both

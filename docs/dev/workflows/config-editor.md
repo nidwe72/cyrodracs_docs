@@ -1,4 +1,5 @@
 ---
+examples: demo          # {cfg} names come from the demo's configuration
 covers:
   cyrodracs:
     - framework/src/main/java/sciens/cyrodracs/graphql/GraphQlSourceConfig.java
@@ -27,8 +28,8 @@ covers:
     - lib/models/app_config_node.dart
     - lib/app/app_view.dart
 verified:
-  cyrodracs: a21191c
-  cyrodracs_frontend: 18c5cff
+  cyrodracs: 1edc2ac
+  cyrodracs_frontend: a6e9412
 ---
 
 # The AppConfig editor
@@ -54,15 +55,17 @@ rows in the table `app_config_object` (`id`, `code`, `enum_value`,
 `parent_object_id`, `type_id`); the type of each row comes from
 `app_config_type`. A field value of a node is a **child row**: a text value
 is in the child's `code`, an enum value in its `enum_value`. For example, the
-element {cfg}`cameraProducer <DataFormElement>` of the form
-{cfg}`camera <DataForm>` (row 42) has these children:
+element {cfg}`employer <DataFormElement>` of the demo's form
+{cfg}`employmentForm <DataForm>` (row 896) has these children:
 
 | id | code | enum_value | type |
 |---|---|---|---|
-| 43 | `cameraProducer_type` | `ENTITY_SELECT` | `DataFormElementType` |
-| 45 | {attribute}`producer <Camera>` | | `DataBinding` |
-| 46 | {cfg}`cameraProducers <EntityProvider>` | | `EntityProviderRef` |
-| 47 | {cfg}`cameraProducerName <EntityRenderer>` | | `EntityRendererRef` |
+| 897 | `ENTITY_SELECT` | `ENTITY_SELECT` | `DataFormElementType` |
+| 898 | {attribute}`employer <Employment>` | | `DataBinding` |
+| 899 | {cfg}`organisations <EntityProvider>` | | `EntityProviderRef` |
+| 900 | {cfg}`contactName <EntityRenderer>` | | `EntityRendererRef` |
+| 901 | `true` | | `Mandatory` |
+| 902 | `true` | | `Editable` |
 
 Editing a field therefore means updating, inserting or deleting one child
 row.
@@ -131,7 +134,9 @@ not read from the backend:
   `GROUP` {cls}`ViewNode` or an `AND_GROUP`/`OR_GROUP` filter). Views and
   filter groups are read five levels deep: GraphQL has no recursive
   fragments, so `ViewNodeFields` and `FilterFields` in
-  `app_config_service.dart` spell the levels out.
+  `app_config_service.dart` spell the levels out (the demo's test
+  configuration has a list on level six, `tLevel5`, which the App tab's
+  menu does not show either; see {doc}`app-start`, "Good to know").
 - The values of the enum dropdowns are constant lists at the top of
   `app_config_detail_panel.dart` (`_kTypeValues`, `_kViewNodeTypes`,
   `_kFilterOperators`, …). They mirror the Java enums such as
@@ -230,7 +235,7 @@ prefix)`. `EntityQueryController.bindingProposals` calls
 `DataBindingService.getProposals`. That service resolves the entity class
 from {cls}`EntityTypeRegistry` (an unknown name is answered with a
 `BAD_REQUEST` error naming it), follows the `prefix` path (for example
-{attribute}`producer <Camera>`) through the JPA metamodel and lists the attributes of the class
+{attribute}`employer <Employment>`) through the JPA metamodel and lists the attributes of the class
 it arrives at, except `id`:
 
 - plain attributes (`leaf: true`) with a suggested element type, such as
@@ -240,12 +245,13 @@ it arrives at, except `id`:
 
 In the panel the list appears below the text field and is filtered by what
 the user types. Choosing a relation (`_acceptCompletion`) also switches the
-element type to `ENTITY_SELECT`. For the camera form's element
-{cfg}`cameraProducer <DataFormElement>`, picking
-{attribute}`producer <Camera>` gives exactly the configuration shown in the
+element type to `ENTITY_SELECT`. For the employment form's element
+{cfg}`employer <DataFormElement>`, picking
+{attribute}`employer <Employment>` gives the type and binding shown in the
 table above. The {ui}`Browse attributes` button opens a dialog
 ({cls}`_BindingPickerDialog`) that can step into relations and builds a
-dotted path such as {attribute}`producer.company.name <Camera>`.
+dotted path such as {attribute}`employer.website <Employment>` (the
+binding of the locked field {cfg}`employerWebsite <DataFormElement>`).
 
 ### 4. Saving
 

@@ -21,12 +21,12 @@ box "Backend (Spring)" #FFFFFF
   participant "AppConfig\nTreeBuilder" as ATB
   participant "ConfigIntegrity\nChecker" as CIC
 end box
-database "SQLite\nappConfig.db" as DB
+database "SQLite\napplication DB" as DB
 
 User -> AEV : double-click element\nin the config tree
 AEV -> AEV : _showDetail(key, node)
 AEV -> DP : new panel for the node\n(keyed by tree key)
-DP -> DP : initState:\n_findParentEntityType()\n→ CAMERA
+DP -> DP : initState:\n_findParentEntityType()\n→ EMPLOYMENT
 
 == Completion for the Data Binding field ==
 DP -> SVC : fetchBindingProposals(\nentityType)
@@ -35,7 +35,7 @@ EQC -> DBS : getProposals(entityType, prefix)
 DBS -> DBS : walk JPA metamodel\nof the entity class
 DBS --> SVC : entityLabel, completions\n(segment, javaType, leaf)
 SVC --> DP : BindingProposalResponse
-User -> DP : pick "producer"
+User -> DP : pick "employer"
 DP -> DP : _acceptCompletion(c)\nrelation → type ENTITY_SELECT
 
 == Save ==

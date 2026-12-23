@@ -1,4 +1,5 @@
 ---
+examples: demo          # {cfg} names come from the demo's configuration
 covers:
   cyrodracs:
     - framework/src/main/java/sciens/cyrodracs/graphql/controller/AppConfigQueryController.java
@@ -28,14 +29,14 @@ covers:
     - lib/app_config_editor/app_config_service.dart
     - lib/models/app_config_node.dart
 verified:
-  cyrodracs: a21191c
-  cyrodracs_frontend: e326686
+  cyrodracs: 1edc2ac
+  cyrodracs_frontend: a6e9412
 ---
 
 # Opening, editing and saving a form
 
 A **data form** ({cls}`DataForm`), or form for short, edits one entity,
-for example one camera producer. It is a list of **elements**
+for example one contact. It is a list of **elements**
 ({cls}`DataFormElement`): text fields, date pickers, selects of related
 entities, and **grids** (element type `GRID`) that show the entity's child
 rows. This page follows one form from the edit click in a list view
@@ -43,31 +44,31 @@ through editing to the single request that saves everything.
 
 *The idea behind it, without code:* {doc}`/concepts/building-a-form`.
 
-The running example is the form {cfg}`cameraProducer <DataForm>` of the
-camera catalog (the current example application). A producer is the
-camera-making role of a company, so the form has a company select, two
-read-only fields from the chosen company, and one grid:
+The running example is the demo's form {cfg}`contactForm <DataForm>`
+(label {ui}`Contact`). No single demo form has every part this page
+follows, so three of its neighbours help out:
 
-| Element | Type | Binds to |
+| Form › element | Type | Binds to |
 |---|---|---|
-| {cfg}`company <DataFormElement>` | `ENTITY_SELECT` (searchable: 325 companies) | {attribute}`company <CameraProducer>` |
-| {cfg}`foundedYear <DataFormElement>` | `INPUT_NUMBER`, not editable, reloads on change of `company` | `company.foundedYear` |
-| {cfg}`closedYear <DataFormElement>` | `INPUT_NUMBER`, not editable, reloads on change of `company` | `company.closedYear` |
-| {cfg}`lensMountMappings <DataFormElement>` | `GRID` | rows from the entity provider {cfg}`mountsForCurrentProducer <EntityProvider>` |
+| {cfg}`contactForm <DataForm>` › {cfg}`nationality <DataFormElement>` | `ENTITY_SELECT` (searchable: 249 countries) | {attribute}`nationality <Contact>` |
+| {cfg}`contactForm <DataForm>` › {cfg}`addresses <DataFormElement>` | `GRID` | rows from the entity provider {cfg}`allAddresses <EntityProvider>` |
+| {cfg}`phoneNumberForm <DataForm>` › {cfg}`callingCode <DataFormElement>` | `INPUT_STRING`, not editable, reloads on change of `country` | `country.callingCode` |
+| {cfg}`employmentForm <DataForm>` › {cfg}`workplace <DataFormElement>` | `ENTITY_SELECT`, reloads on change of `employer`, filtered by the employer | {attribute}`workplace <Employment>` |
 
-The grid lists which lens mounts the producer uses (entity
-{cls}`CameraLensMount2CameraProducer`). Its **row form**
-({attribute}`dataFormRef <DataFormElement>`, here
-{cfg}`lensMountMappingForm <DataForm>`) opens for a new row and for editing
-a row; for a new row, the grid's parent reference fills that row's field {attribute}`cameraProducer <CameraLensMount2CameraProducer>`
-with the producer being edited. For the parts about field evaluation, the
-example is the form {cfg}`camera <DataForm>`, where the lens mount select
-depends on the selected producer.
+The grid lists the contact's addresses (entity {cls}`Address`). Its
+**row form** ({attribute}`dataFormRef <DataFormElement>`, here
+{cfg}`addressForm <DataForm>`) opens for a new row and for editing a row;
+for a new row, the grid's parent reference fills that row's field
+{attribute}`contact <Address>` with the contact being edited. For the
+parts about field evaluation, the example is the form
+{cfg}`employmentForm <DataForm>`, where the workplace select depends on
+the selected employer.
 
 **Before this starts**, the user has opened a list view (see
 {doc}`list-view`). Its {cls}`ViewNode` names the form to use for editing
-({attribute}`dataFormRef <ViewNode>`); for the list {ui}`CameraProducers`
-that is {cfg}`cameraProducer <DataForm>`.
+({attribute}`dataFormRef <ViewNode>`); for the list {ui}`All contacts`
+({cfg}`contacts <ViewNode>`, {ui}`Contacts` › {ui}`All contacts`) that is
+{cfg}`contactForm <DataForm>`.
 
 ## In short
 
@@ -132,7 +133,7 @@ In the list view, each row has an edit icon if the {cls}`ViewNode` has a form
   and reads, for each element, the property its data binding
   ({attribute}`dataBinding <DataFormElement>`) names (or the element code if
   there is no binding). The binding may be a **dotted path** through a
-  relation, such as `company.foundedYear`; it is followed with
+  relation, such as `country.callingCode`; it is followed with
   `ColumnRenderer.resolveValue`, and an empty step gives an empty value. A
   related entity is returned as its id. Grid elements are skipped; they
   load their own rows.
@@ -167,8 +168,10 @@ among its options shows it as an extra, disabled entry.
 
 **Choices from an enum.** A `SELECT` or `RADIO_GROUP` bound to a Java enum
 attribute offers the enum's constants, in declaration order and shown as
-they are (`SURE`, `PROBABLE`, `GUESSED`, `UNKNOWN` for
-{attribute}`mountCertainty <CameraLens>`); the stored value is the
+they are (`HOME`, `WORK`, `POSTAL`, `OTHER` for the `SELECT`
+{attribute}`type <Address>` in {cfg}`addressForm <DataForm>`; `MOBILE`,
+`LANDLINE`, `FAX` for the `RADIO_GROUP` {attribute}`type <PhoneNumber>` in
+{cfg}`phoneNumberForm <DataForm>`); the stored value is the
 constant's name. Nothing is configured for this: after every build of the
 configuration, `ConfigIntegrityChecker` resolves each element's binding and
 fills `DataFormElement.options` from the enum. The configuration query
@@ -187,8 +190,9 @@ writable and the rule decides per record: the evaluation returns
 `editable` for it, and the form (`_canEdit`) keeps the field locked until
 that is true. A locked field shows a lock icon
 (`field.<form>.<element>.locked`) and is not checked as mandatory. An
-editable dotted binding (`company.foundedYear`) writes through to the
-related record: `DataFormPersistenceService.setProperty` follows the path
+editable dotted binding writes through to the related record (in the
+demo only its test field `tEmployerWebsite`, bound to `employer.website`;
+the demo's own dotted fields are all locked): `DataFormPersistenceService.setProperty` follows the path
 and sets the last step on the related entity. Every new element gets
 {attribute}`editable <DataFormElement>` `false` (`AppConfigMutationService.addNode`);
 the elements that existed before editability was introduced got explicit
@@ -236,9 +240,9 @@ form code, the element code, the entity id and the current form values.
 
 - It asks {cls}`GridSurfaceResolver` which rows the grid shows
   (`resolveRows`): the entity class and the provider to query, here
-  {cfg}`mountsForCurrentProducer <EntityProvider>`. The grid's parent
-  reference, here {attribute}`cameraProducer <CameraLensMount2CameraProducer>`,
-  adds the condition "`cameraProducer.id` equals the edited producer's id"
+  {cfg}`allAddresses <EntityProvider>`. The grid's parent
+  reference, here {attribute}`contact <Address>`,
+  adds the condition "`contact.id` equals the edited contact's id"
   to a copy of the provider's filter (AND). For a record without id the
   grid has no rows, and no query is run. Every service that reads
   a grid's rows asks the same class: the rows and their count, deleting a
@@ -250,16 +254,17 @@ form code, the element code, the entity id and the current form values.
   typed but not saved yet. A value that does not fit its attribute (19.5
   in a whole-number field, a bad id) leaves that attribute empty, so the
   grid, the selects and the evaluation keep working.
-- The provider adds only its sort, {attribute}`cameraLensMount.name <CameraLensMount2CameraProducer>`
+- The provider adds only its sort, {attribute}`city <Address>`
   ascending. A provider may also have fixed conditions or a filter
   expression ({attribute}`filterInjectableRef <EntityProvider>`); they are
   combined with the parent condition by AND.
 - It runs the query (all rows, no paging) and renders each column with its
   renderer, the same way as in a list view:
-  {attribute}`cameraLensMount <CameraLensMount2CameraProducer>` with the
-  template `{{name}}` ({cfg}`lensMountCaption <EntityRenderer>`),
-  {attribute}`cameraLensMount.producer <CameraLensMount2CameraProducer>` with
-  `{{#company}}{{company.name}}{{/company}}` ({cfg}`producerCaption <EntityRenderer>`).
+  {attribute}`country <Address>` with the template `{{name}} ({{code}})`
+  ({cfg}`countryCaption <EntityRenderer>`). A grid column can follow a
+  relation too: the table {cfg}`staff <DataFormElement>` of the same form
+  shows {attribute}`employee.nationality <Employment>` with the same
+  renderer.
 
 For a new entity no request is sent; the grid only shows pending rows.
 Sorting and column filters in a grid work as in list views; see
@@ -301,8 +306,8 @@ entity provider, or a dotted binding while not editable, it computes an
   result for the editor entity.
 - **value:** for a not editable element with a dotted binding, the value
   read from the editor entity (`value`, with `hasValue` true). So
-  `company.foundedYear` follows a newly picked company at once, before
-  anything is saved.
+  `country.callingCode` in {cfg}`phoneNumberForm <DataForm>` follows a
+  newly picked country at once, before anything is saved.
 
 The frontend hides invisible elements, gives the selects their options and
 shows the evaluated values. Entity selects wait for this first evaluation
@@ -322,25 +327,25 @@ an older call is not applied to an element a newer answer has set. The backend t
 {attribute}`reloadOnChangeOf <DataFormElement>` links from the
 changed element, including indirect ones.
 
-Example from the form {cfg}`camera <DataForm>`: the element
-{cfg}`cameraLensMount2CameraProducer <DataFormElement>` has
+Example from the form {cfg}`employmentForm <DataForm>`: the element
+{cfg}`workplace <DataFormElement>` has
 {attribute}`reloadOnChangeOf <DataFormElement>` =
-{cfg}`cameraProducer <DataFormElement>`, a visibility rule with the
-expression {cfg}`isCameraProducerSelected <Expression>` and the provider
-{cfg}`mountsForCamera <EntityProvider>`, whose filter
-{cfg}`cameraMountFilter <Expression>` keeps only the mounts of the camera's
-producer. On a new camera it is hidden. When the user picks a producer, the
-backend builds a {cls}`Camera` with that producer, the
-visibility rule returns true, and the select shows only that producer's
-mounts.
+{cfg}`employer <DataFormElement>`, a visibility rule with the
+expression {cfg}`employerSelected <Expression>` and the provider
+{cfg}`addressesOfEmployer <EntityProvider>`, whose filter
+{cfg}`addressesOfEmployerFilter <Expression>` keeps only the addresses of
+the employment's employer. On a new employment it is hidden. When the user
+picks an employer, the backend builds an {cls}`Employment` with that
+employer, the visibility rule returns true, and the select shows only that
+employer's addresses. Try it: {ui}`Contacts` › {ui}`Employments`, {ui}`+`.
 
 ### 5. Adding grid rows, also before the parent is saved
 
 The grid's add button opens the grid's row form
 ({attribute}`dataFormRef <DataFormElement>`): for
-{cfg}`lensMountMappings <DataFormElement>` the form
-{cfg}`lensMountMappingForm <DataForm>`. Its tooltip names the form's
-title ({attribute}`label <DataForm>`), here {ui}`Add LensMount Assignment`.
+{cfg}`addresses <DataFormElement>` the form
+{cfg}`addressForm <DataForm>`. Its tooltip names the form's
+title ({attribute}`label <DataForm>`), here {ui}`Add Address`.
 The button is shown while {attribute}`allowAdd <DataFormElement>` is on;
 the row's edit button opens the same form either way
 (`_rowForm`, `_rowFormTitle` in {cls}`FormRendererView`). The add button
@@ -348,11 +353,11 @@ calls the grid's `onAddRow`, the edit button `onEditAction`; both call
 `onGridAction` with the row form's code, which makes
 {cls}`AppView` push a second editor frame for that form (`_pushEditor`).
 Because the grid has the parent reference
-{attribute}`cameraProducer <CameraLensMount2CameraProducer>`, the new frame
+{attribute}`contact <Address>`, the new frame
 gets a **parent link** (`EditorFrame.parentLink`): the parent's form, the
 grid element and the parent's id. The child form's element whose data
 binding equals the parent reference, here
-{cfg}`cameraProducer <DataFormElement>`, is shown locked, as text with the
+{cfg}`contact <DataFormElement>` of {cfg}`addressForm <DataForm>`, is shown locked, as text with the
 parent. The frontend never decides the parent: the server sets it (step 6).
 
 What happens on {ui}`Submit` in the child form depends on the parent:
@@ -374,7 +379,8 @@ parent's save, where a failing row is named.
   Nothing is sent to the database. The grid shows pending rows
   highlighted, with a remove icon instead of edit and delete. Values of
   columns with a dot path, like
-  {attribute}`cameraLensMount.producer <CameraLensMount2CameraProducer>`, are looked up
+  {attribute}`employee.nationality <Employment>` in the table
+  {cfg}`staff <DataFormElement>` (shown as "Austria (AT)"), are looked up
   with the query `resolveDotPathValues`.
 
 ### 6. Saving
@@ -434,8 +440,9 @@ reference). In this order:
 5. *Filtered selects* (`checkFilteredEntitySelectValues`): for every
    writable `ENTITY_SELECT` whose provider uses an expression, the
    provider's query is run once with `id = <selected id>` added (limit 1).
-   No row means the value is not allowed for this record, for example a
-   lens mount that does not belong to the camera's producer:
+   No row means the value is not allowed for this record, for example an
+   address as {cfg}`workplace <DataFormElement>` that does not belong to
+   the employment's employer:
    {ui}`Selected value is not valid for the current context`.
 
 Before a save the first problem stops everything, with the element named:
@@ -497,12 +504,16 @@ calls `save` and itself inside the same transaction.
    {attribute}`mandatory <DataFormElement>` must have a value; blank text
    counts as missing. Elements the check found hidden are skipped (they
    were set empty). In the form
-   {cfg}`camera <DataForm>`, {cfg}`name <DataFormElement>` and
-   {cfg}`cameraProducer <DataFormElement>` are mandatory.
+   {cfg}`employmentForm <DataForm>`, {cfg}`employee <DataFormElement>`,
+   {cfg}`employer <DataFormElement>`, {cfg}`jobTitle <DataFormElement>`,
+   {cfg}`type <DataFormElement>` and {cfg}`from <DataFormElement>` are
+   mandatory; in {cfg}`eventForm <DataForm>` the mandatory
+   {cfg}`price <DataFormElement>` is skipped while its visibility rule
+   hides it (a free event).
 4. `checkUniqueConstraints`: for each `@UniqueConstraint` on the entity
    class, count existing rows with the same values. For example
-   {cls}`CameraLensMount2CameraProducer` may hold each pair of lens mount and
-   producer only once. The count runs with flush mode `COMMIT`: an edited
+   {cls}`Contact2Tag` may hold each pair of contact and tag only once, and
+   {cls}`Event` each pair of series and year. The count runs with flush mode `COMMIT`: an edited
    record is already changed in memory, and an automatic flush would write
    it before the count, so the database would refuse it with its own
    error instead of the message "Duplicate: an entry with the same …
@@ -515,17 +526,18 @@ reference, `save` sets that reference to the parent record and ignores a
 value the browser sent for it; the check before the save does the same.
 `saveWithChildren` saves each pending child the same way: it looks up the
 parent reference of the grid named in the child's
-{attribute}`sourceElementCode <PendingChild>` (here
-{attribute}`cameraProducer <CameraLensMount2CameraProducer>`) and sets it to
+{attribute}`sourceElementCode <PendingChild>` (for
+{cfg}`addresses <DataFormElement>`: {attribute}`contact <Address>`) and sets it to
 the newly saved parent. A pending row of a grid without parent reference
 could not be linked, and a row of a read-only grid (not editable) may not
 be added, so the save is refused before anything is written. A pending row
 of a grid that its visibility rule hides for the saved record was marked
 dropped by the check (`CheckedRecord.dropped`) and is skipped.
 
-If any step throws, for example a duplicate lens mount in the third
-pending row, the transaction is rolled back: neither the producer nor any
-row is saved. The controller turns the exception into
+If any step throws, for example a new event series in
+{cfg}`eventSeriesForm <DataForm>` with two pending events of the same
+year, the transaction is rolled back: neither the series nor any row is
+saved. The controller turns the exception into
 `success: false` with the message as `error`, and the form shows it below
 the {ui}`Submit` button; the user can fix the input and submit again, because
 the pending rows are still there. On success, `onSaved` closes the editor
@@ -543,8 +555,10 @@ and the list reloads.
   parent form is not submitted afterwards; the confirmation says so. A row
   that other rows still reference is not deleted: {cls}`ReferenceGuard`
   refuses, and the message names the referring rows by type, count and
-  first ids, for example "Cannot delete CameraLensMount2CameraProducer 7:
-  still referenced by 2 Camera (…)" (`grid.deleteError`). A list view
+  first ids, for example "Cannot delete Address 17: still referenced by
+  1 Employment (6)." for an address in the table
+  {cfg}`addresses <DataFormElement>` that is an employment's workplace
+  (`grid.deleteError`). A list view
   refuses the same way and shows the message in a dialog
   (`list.deleteError`). After a successful delete the form sends
   `evaluateDataForm` with the grid as `changedElement`, so a grid shown
@@ -573,8 +587,8 @@ and the list reloads.
   display text as well.
 - **Entity types come from the model package.** The entity class of a
   form comes from {cls}`EntityTypeRegistry`, which finds the JPA entities of
-  the package named by `cyrodracs.app.model-package` (today the camera
-  entities); see {doc}`../framework-vs-app`.
+  the package named by `cyrodracs.app.model-package` (in the demo
+  `demo.model`); see {doc}`../framework-vs-app`.
 
 ## Where to look in the code
 

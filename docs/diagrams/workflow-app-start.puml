@@ -7,7 +7,7 @@ autonumber "<b>0"
 hide footbox
 
 actor User
-box "Web app (photracs_frontend)" #FFFFFF
+box "Web app (e.g. cyrodracs_demo_frontend)" #FFFFFF
   participant "main" as MAIN
 end box
 box "Frontend library (cyrodracs_frontend, Flutter)" #FFFFFF
@@ -25,8 +25,8 @@ box "Backend (Spring)" #FFFFFF
   participant "GraphQLSchema\nConfig" as GSC
   participant "AppConfigQuery\nController" as QC
 end box
-database "SQLite\nappConfigBootstrap.db" as BDB
-database "SQLite\nappConfig.db" as DB
+database "SQLite\nbootstrap DB" as BDB
+database "SQLite\napplication DB" as DB
 
 == Backend start ==
 BDC -> BDB : ensureBootstrapDbExists()\n(create with default row if missing)
@@ -50,7 +50,7 @@ note over GSC : GraphQlSourceConfig parses\nthe SDL into the executable schema
 
 == Frontend start ==
 User -> MAIN : open the app
-MAIN -> CA : runCyrodracsApp(\nfallbackName: 'photracs')
+MAIN -> CA : runCyrodracsApp(\nfallbackName: 'cyrodracs demo')
 CA -> HP : HomePage(fallbackName)
 HP -> AV : App tab (default)
 AV -> AV : initState()\n_loadViewTree()

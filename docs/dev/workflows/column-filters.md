@@ -1,4 +1,5 @@
 ---
+examples: demo          # {cfg} names come from the demo's configuration
 covers:
   cyrodracs:
     - framework/src/main/java/sciens/cyrodracs/graphql/controller/ColumnFilterController.java
@@ -33,8 +34,8 @@ covers:
     - lib/widgets/grid/trina_grid_adapter.dart
     - lib/widgets/grid/trina_grid_header.dart
 verified:
-  cyrodracs: a21191c
-  cyrodracs_frontend: e326686
+  cyrodracs: 1edc2ac
+  cyrodracs_frontend: a6e9412
 ---
 
 # Column filters and sorting
@@ -111,25 +112,35 @@ type, renderer reference, enum values and the column's
 {attribute}`restrictByVisibleRows <TableColumn>` setting, explained in
 step 3).
 
-Examples from the camera list (view {cfg}`cameras <ViewNode>`, entity
-{cls}`Camera`):
+Examples from the demo's contact list (view {cfg}`contacts <ViewNode>`,
+entity {cls}`Contact`; {ui}`Contacts` › {ui}`All contacts`):
 
 | Column header | Column key | Java type | Filter type |
 |---|---|---|---|
-| {ui}`Name` | {attribute}`name <Camera>` | `String` | `STRING` |
-| {ui}`Producer` | {attribute}`producer <Camera>` | {cls}`CameraProducer` reference, renderer {cfg}`cameraProducerName <EntityRenderer>` with search field `company.name` | `ENTITY_REF` |
-| {ui}`Release` | {attribute}`releaseYear <Camera>` | `YearMonth` | `YEAR_MONTH` |
-| {ui}`Segment` | {attribute}`photoEquipmentMarketSegment <Camera>` | enum {cls}`PhotoEquipmentMarketSegment` | `ENUM` (`ENTRY_LEVEL`, `ENTHUSIAST`, `PROSUMER`, `PROFESSIONAL`) |
+| {ui}`Name` | {attribute}`name <Contact>` | `String` | `STRING` |
+| {ui}`Kind` | {attribute}`kind <Contact>` | enum {cls}`ContactKind` | `ENUM` (`PERSON`, `ORGANISATION`) |
+| {ui}`E-mail` | {attribute}`email <Contact>` | `String` | `STRING` |
+| {ui}`Nationality` | {attribute}`nationality <Contact>` | {cls}`Country` reference, renderer {cfg}`countryCaption <EntityRenderer>` with search fields `name`, `code` | `ENTITY_REF` |
+| {ui}`Active` | {attribute}`active <Contact>` | `Boolean` | `BOOLEAN` |
+| {ui}`Created` | {attribute}`createdAt <Contact>` | `LocalDateTime` | `DATETIME` |
 
-In the view {cfg}`lensMountMappings <ViewNode>`, both related-record
-columns get a picker: the {ui}`Lens Mount` column (key
-{attribute}`cameraLensMount <CameraLensMount2CameraProducer>`, renderer
-{cfg}`lensMountWithProducerCaption <EntityRenderer>`, search field
-{attribute}`name <CameraLensMount>`) and the {ui}`Producer` column (renderer
-{cfg}`producerCaption <EntityRenderer>`, search fields `company.name`,
-`company.foundedYear`, `company.closedYear`: a search field can follow a
-relation with dots). A related-record column whose renderer has no search
-fields gets `UNSUPPORTED` and shows no filter input.
+Other lists show the remaining types: {ui}`Born` in
+{cfg}`persons <ViewNode>` ({attribute}`birthDate <Contact>`, `LocalDate`:
+`DATE`), {ui}`From` and {ui}`Workload %` in {cfg}`employments <ViewNode>`
+({attribute}`fromMonth <Employment>`, `YearMonth`: `YEAR_MONTH`;
+{attribute}`workloadPercent <Employment>`, `Integer`: `NUMBER`). The column
+{ui}`Start` in {cfg}`events <ViewNode>` ({attribute}`startTime <Event>`, a
+`LocalTime`) has no filter type: `UNSUPPORTED`, no filter input.
+
+In the view {cfg}`employments <ViewNode>`, both related-record columns get
+a picker: {ui}`Employee` and {ui}`Employer` (renderer
+{cfg}`contactName <EntityRenderer>`, search fields `name` and `email`). A
+search field can follow a relation with dots: the {ui}`Series` column of
+{cfg}`events <ViewNode>` uses the renderer
+{cfg}`seriesCaption <EntityRenderer>`, whose search fields are `name` and
+`organiser.name`. A related-record column whose renderer has no search
+fields gets `UNSUPPORTED` and shows no filter input (in the demo only its
+test configuration has one, `tCountryBare`).
 
 ### 2. The filter widgets
 
@@ -183,8 +194,8 @@ it opens an overlay and sends the GraphQL query
 (after 300 ms of quiet time, none on first open), page 0, size 25, and the
 current user filter. `PickerCandidatesService.getCandidates`:
 
-- finds the column's target entity class (for {ui}`Producer` in
-  {cfg}`cameras <ViewNode>`: {cls}`CameraProducer`) and the column's entity
+- finds the column's target entity class (for {ui}`Nationality` in
+  {cfg}`contacts <ViewNode>`: {cls}`Country`) and the column's entity
   renderer;
 - removes the picker's own column from the user filter
   (`stripPickerOwnFilter`), so a value already chosen in this column does
@@ -200,11 +211,13 @@ current user filter. `PickerCandidatesService.getCandidates`:
   that record's rows (`GridSurfaceResolver.resolveRows`). For simple cases it rewrites the row filter into a filter
   on the candidate entity; otherwise it uses a `SELECT DISTINCT` subquery
   over the rows. If the flag is false, all entities of the target type are
-  candidates;
+  candidates ({ui}`Nationality` in {cfg}`contacts <ViewNode>` has it off,
+  so its picker offers every country, not only those of the listed
+  contacts);
 - matches the typed term case-insensitively and literally
   (`FilterExecutor.containsPattern`: `LIKE %term%` with `%`, `_` and `\`
   escaped) against the renderer's {attribute}`searchFields <EntityRenderer>` (for
-  {cfg}`cameraProducerName <EntityRenderer>`: `company.name`), combined
+  {cfg}`countryCaption <EntityRenderer>`: `name` and `code`), combined
   with OR;
 - sorts by the renderer's {attribute}`sortFields <EntityRenderer>`, then
   `id`, and renders each
@@ -250,19 +263,23 @@ arrow for the active column. Then `_fetchEntities` loads page 0.
 | `ENUM` | `field EQUALS <constant>` |
 | `ENTITY_REF` | `<field>.id EQUALS <id>` |
 
-For example, typing {val}`D1` into {ui}`Name` and picking
-{rec}`Nikon <CameraProducer>` under {ui}`Producer` in the camera list (Nikon
-has id 3 in the dev data) sends:
+For example, typing {val}`Berger` into {ui}`Name` and picking
+{rec}`Austria <Country>` under {ui}`Nationality` in the contact list
+(Austria has id 14 in the demo's data) sends:
 
 ```json
 {
   "type": "AND_GROUP",
   "children": [
-    {"type": "COMPARISON", "field": "name", "operator": "LIKE", "value": "%D1%"},
-    {"type": "COMPARISON", "field": "producer.id", "operator": "EQUALS", "value": "3"}
+    {"type": "COMPARISON", "field": "name", "operator": "LIKE", "value": "%Berger%"},
+    {"type": "COMPARISON", "field": "nationality.id", "operator": "EQUALS", "value": "14"}
   ]
 }
 ```
+
+The list then shows {rec}`Berger, Anna <Contact>` and
+{rec}`Berger, Karl <Contact>`; the organisation "Berger & Söhne" has no
+nationality and drops out.
 
 ### 6. Merging on the backend
 
@@ -280,15 +297,14 @@ the user sort with `FilterExecutor.sortByShownText` and passes both to
 
 - **Filter merge.** `mergeFilters(provider filter, user filter)` returns
   whichever exists, or a new `AND_GROUP` with both as children. Example: the
-  view {cfg}`Nikon <ViewNode>` uses the provider
-  {cfg}`nikonCameras <EntityProvider>`, whose filter is an `AND_GROUP` with
-  {attribute}`producer.id <Camera>` `EQUALS` {val}`3` (Nikon). A user filter
-  on {ui}`Name` is
-  added next to it with AND, so the user can search within Nikon cameras but
-  never see other producers.
+  view {cfg}`persons <ViewNode>` uses the provider
+  {cfg}`persons <EntityProvider>`, whose filter is the comparison
+  {attribute}`kind <Contact>` `EQUALS` `PERSON`. A user filter on
+  {ui}`Last name` is added next to it with AND, so the user can search
+  within persons but never sees an organisation.
 - **Building the predicate.** `buildPredicate` turns the tree into a JPA
-  Criteria predicate. `walkPath` follows dotted fields such as `producer.id`
-  with left joins. `LIKE` compares in lower case, so text filters ignore
+  Criteria predicate. `walkPath` follows dotted fields such as
+  `nationality.id` with left joins. `LIKE` compares in lower case, so text filters ignore
   case, and uses `\` as escape character (`LIKE_ESCAPE`). Values arrive as
   text and are converted to the attribute's Java type by
   {cls}`ValueConverter` (`convertValue`): numbers (including `Short`,
@@ -299,21 +315,23 @@ the user sort with `FilterExecutor.sortByShownText` and passes both to
 - **Sorting by the shown text.** A sort on a column that shows a related
   record was rewritten by `sortByShownText`: the
   column's entity renderer's {attribute}`sortFields <EntityRenderer>` are
-  put under the column key, so {ui}`Producer`
-  ({attribute}`producer <Camera>`, renderer
-  {cfg}`cameraProducerName <EntityRenderer>`) sorts by
-  {attribute}`producer.company.name <Camera>`. Descending reverses them. Without
-  renderer sort fields the column sorts by the reference.
+  put under the column key, so {ui}`Nationality`
+  ({attribute}`nationality <Contact>`, renderer
+  {cfg}`countryCaption <EntityRenderer>`) sorts by
+  {attribute}`nationality.name <Contact>`. Descending reverses them. A
+  renderer without sort fields gives the attributes its template shows
+  (see {doc}`list-view`); only without a renderer, or with a template that
+  names no attribute, the column sorts by the reference's id.
 - **Text filters are plain text.** The text is sent as `LIKE %…%` with
   `%`, `_` and `\` escaped (`like_pattern.dart`); the backend uses `\` as
   the escape character, so a typed `%` matches a percent sign.
 - **Sort replacement.** If `userSort` is not empty it is used *instead of*
   the provider's sort fields; otherwise the provider's sort fields apply.
-  Example: the provider {cfg}`allLensMountMappings <EntityProvider>` sorts
-  by {attribute}`cameraProducer.name <CameraLensMount2CameraProducer>`
-  ascending; clicking the {ui}`Lens Mount` header sorts by
-  {attribute}`cameraLensMount <CameraLensMount2CameraProducer>` only, the
-  producer-name order is gone.
+  Example: the provider {cfg}`allEvents <EntityProvider>` sorts by
+  {attribute}`series.name <Event>` ascending, then
+  {attribute}`year <Event>` descending; clicking the {ui}`Year` header in
+  {cfg}`events <ViewNode>` sorts by {attribute}`year <Event>` only, the
+  series order is gone.
 - **Tiebreaker.** `id ASC` is always added as the last sort key, so rows
   with equal sort values keep the same order from page to page.
 
@@ -335,9 +353,9 @@ The same merged filter is used for the count query, so the page count
   shows no filter inputs; the data is still loaded.
 - **Grids inside forms use the same filter machinery** with the scope
   `{dataFormCode, elementCode}`; see {doc}`forms`.
-- **The filterable types come from the entity classes.** The camera
-  entities ({cls}`Camera`, {cls}`CameraProducer`, …) are the current example
-  application; a new application gets filters automatically as long as its
+- **The filterable types come from the entity classes.** The demo's
+  entities ({cls}`Contact`, {cls}`Address`, {cls}`Event`, …) are the
+  example; a new application gets filters automatically as long as its
   attributes use the types in the table in step 1.
 
 ## Where to look in the code

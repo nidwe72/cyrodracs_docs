@@ -19,7 +19,7 @@ class "Entity renderer (record → text)\n<color:#0550AE><font:monospaced>Entity
 class "Data form\n<color:#0550AE><font:monospaced>DataForm" as Form
 class "Form element (field)\n<color:#0550AE><font:monospaced>DataFormElement" as El
 class "Expression (computed)\n<color:#0550AE><font:monospaced>Expression" as Expr
-class "Entity type → entity class\n<color:#B35900><font:monospaced>Camera, CameraProducer, …" as Type <<code>>
+class "Entity type → entity class\n<color:#B35900><font:monospaced>Contact, Address, … (demo)" as Type <<code>>
 
 View *-- Col : has
 View --> Prov : shows rows of

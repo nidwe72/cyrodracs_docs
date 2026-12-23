@@ -1,7 +1,7 @@
 @startuml workflow-forms
 ' Workflow: opening, editing and saving a DataForm (product UI).
 ' Traced from the code; see the covers/verified front matter of dev/workflows/forms.md.
-' Running example: DataForm "cameraProducer" with its GRID "lensMountMappings".
+' Running example: the demo's DataForm "contactForm" with its GRID "addresses".
 !include style.iuml
 autonumber "<b>0"
 hide footbox
@@ -22,7 +22,7 @@ box "Backend (Spring)" #FFFFFF
   participant "DataMutation\nController" as DMC
   participant "DataForm\nSaveService" as DSS
 end box
-database "SQLite\nappConfig.db" as DB
+database "SQLite\napplication DB" as DB
 
 == Open the form ==
 User -> AV : click the edit icon of a row

@@ -1,4 +1,5 @@
 ---
+examples: demo          # {cfg} names come from the demo's configuration
 covers:
   cyrodracs:
     - framework/src/main/java/sciens/cyrodracs/appconfig/AppConfigStore.java
@@ -30,12 +31,19 @@ covers:
     - lib/models/editor_stack.dart
     - lib/app_config_editor/app_config_service.dart
     - lib/admin/config_issues_view.dart
+  cyrodracs_demo:
+    - src/main/java/demo/DemoApplication.java
+    - src/main/java/demo/model/Contact.java
+    - src/main/java/demo/model/Address.java
+    - src/main/java/demo/model/Event.java
+    - src/test/java/demo/DemoApplicationTests.java
   photracs:
     - src/main/java/photracs/PhotracsApplication.java
 verified:
-  cyrodracs: a21191c
-  cyrodracs_frontend: 18c5cff
-  photracs: 0d1cc47
+  cyrodracs: 1edc2ac
+  cyrodracs_frontend: a6e9412
+  cyrodracs_demo: 277d1e5
+  photracs: 48bd8e3
 ---
 
 # Architecture: the map
@@ -53,27 +61,31 @@ colours below are used throughout this page:
 - **Framework code** (blue): the same for every application. Lists, forms,
   filters, the configuration editor, the GraphQL API.
 - **Application code and data** (orange): the entity classes and their
-  tables. For the camera catalog: {cls}`Camera`, {cls}`CameraProducer`, … in the
-  package `photracs.model`, started by its boot class {cls}`PhotracsApplication`.
+  tables. For the framework's demo app, the contact book
+  ({doc}`demo-app`): {cls}`Contact`, {cls}`Address`, {cls}`Event`, … in the
+  package `demo.model`, started by its boot class {cls}`DemoApplication`.
+  The photo app photracs is built the same way (`photracs.model`,
+  {cls}`PhotracsApplication`).
 - **Application configuration** (green): rows in the database that describe
   the screens. Changed in the config editor, no programming.
 
 ```{uml} ../diagrams/architecture-layers.puml
 :caption: The layers of a cyrodracs application, coloured by who owns them. Dashed arrows: where the framework reaches the application's classes through the setting `cyrodracs.app.model-package`. Click to enlarge.
-:alt: Layer diagram: the Flutter App tab and Config editor call the GraphQL API; the backend has services, a query engine, expressions and the configuration in memory (framework, blue) and the entity classes (application, orange); appConfig.db holds configuration rows (green) and record tables (orange). Two dashed arrows show that the configuration finds the entity types, and the expressions import the entity package, through the setting cyrodracs.app.model-package.
+:alt: Layer diagram: the Flutter App tab and Config editor call the GraphQL API; the backend has services, a query engine, expressions and the configuration in memory (framework, blue) and the entity classes (application, orange); the application's database (in the demo demo.db) holds configuration rows (green) and record tables (orange). Two dashed arrows show that the configuration finds the entity types, and the expressions import the entity package, through the setting cyrodracs.app.model-package.
 ```
 
 The dashed arrows are the two seams to the application's classes. Both go
 through one setting, `cyrodracs.app.model-package`: {cls}`EntityTypeRegistry`
 finds the entity types in that package, and the expressions import it
-({cls}`InjectableSourceBuilder`). Framework code names no camera class; what
-is still specific to the camera application (databases, tests, diagrams) is
+({cls}`InjectableSourceBuilder`). Framework code names no application
+class; what still leans on an application (databases, tests, diagrams) is
 listed in {doc}`framework-vs-app`.
 
 ### How the application switches the framework on
 
 The application's boot class carries one annotation next to
-`@SpringBootApplication`: {cls}`EnableCyrodracs` (in photracs on
+`@SpringBootApplication`: {cls}`EnableCyrodracs` (in the demo on
+{cls}`DemoApplication` in the package `demo`, in photracs on
 {cls}`PhotracsApplication` in the package `photracs`). It imports two things, both handled as the
 application's own configuration, so they come before Spring Boot's
 auto-configurations and the framework's own `DataSource`
@@ -91,17 +103,18 @@ auto-configurations and the framework's own `DataSource`
   and the expression import; no `@EntityScan` or `@EnableJpaRepositories`.
   A package inside another registered one is left out, because the
   repository scan would find its repositories twice; this includes the boot
-  class's own package, which `@SpringBootApplication` registers (in photracs
-  `photracs` covers the model package `photracs.model`). So a boot class must
+  class's own package, which `@SpringBootApplication` registers (in the demo
+  `demo` covers the model package `demo.model`, in photracs `photracs`
+  covers `photracs.model`). So a boot class must
   not lie inside the framework or model package next to repositories of its
   own.
 
-The context test `PhotracsApplicationTests` (the application's boot class)
-checks the result in photracs: 45 entity types, 48 repositories (45 of the
-application, 3 of the framework), one `DataSource`, one `GraphQlSource`.
-The demo app `cyrodracs_demo` checks the same with its 10 entity types and
-the framework's 3 repositories in `DemoApplicationTests` (its boot class),
-`EnableCyrodracsTest` (the framework tests' boot class
+The demo app `cyrodracs_demo` checks the result in `DemoApplicationTests`
+(its boot class): 10 entity types, 3 repositories (all of the framework;
+the demo has none of its own), one `DataSource`, one `GraphQlSource`.
+photracs' `PhotracsApplicationTests` checks the same with 45 entity types
+and 48 repositories (45 of the application, 3 of the framework). The demo
+also has `EnableCyrodracsTest` (the framework tests' boot class
 `CyrodracsTestApplication` in `sciens.cyrodracs`, with
 `@EnableAutoConfiguration` and the annotation, so the framework package is
 registered twice) and `EnableCyrodracsAloneTest` (a boot class outside both
@@ -121,13 +134,17 @@ Read it as sentences: *a view node shows rows of an entity provider*; *a
 form element takes its choices from an entity provider*; *a filter can be
 computed by an expression*. The orange box is where configuration meets
 code: every provider, renderer and form works with one entity type, and each
-entity type stands for one Java entity class. For the real camera
-configuration drawn the same way, see {doc}`/concepts/configuration`.
+entity type stands for one Java entity class (in the demo
+{cls}`Contact`, {cls}`Address`, …). For a real configuration drawn the
+same way (the concept pages still use the photo app's), see
+{doc}`/concepts/configuration`.
 
 ## The story: the life of a configuration
 
-An administrator opens the **config editor** and adds a new list view, say
-*Chinon Cameras*. The editor sends GraphQL mutations; the backend's
+An administrator opens the **config editor** and adds a list view, say
+{cfg}`germanSpeaking <ViewNode>` ({val}`German-speaking addresses`: the
+addresses in Austria, Germany, Switzerland and Liechtenstein; in the demo
+under {ui}`Contacts` › {ui}`Filter examples`). The editor sends GraphQL mutations; the backend's
 {cls}`AppConfigMutationService` stores each field as a row in the table
 `app_config_object`. Each change runs through {cls}`AppConfigChangeService`:
 in the same transaction, {cls}`AppConfigTreeBuilder` reads all rows and
@@ -140,13 +157,15 @@ and listed, together with the warnings of {cls}`ConfigIntegrityChecker`,
 under {ui}`Config issues` in the Admin tab.
 
 A user opens the **App tab**. {cls}`AppView` asks for the configuration and draws
-the view tree on the left. The user double-clicks *Chinon Cameras*. Two
+the view tree on the left. The user double-clicks {ui}`German-speaking addresses`. Two
 requests go out at once: one asks which filter input fits each column, the
 other asks for the first page of rows. On the backend, {cls}`ViewDataService`
 looks up the view in memory, finds its entity provider, and hands provider
 filter, column filters and sort order to {cls}`FilterExecutor`, which builds a
 database query through JPA. For each row and column, {cls}`ColumnRenderer` turns
-the value into text — a related producer with its entity renderer. Back in
+the value into text — a related country with its entity renderer
+{cfg}`countryCaption <EntityRenderer>` (`{{name}} ({{code}})`, for
+example "Austria (AT)"). Back in
 the browser, the rows become a `TrinaGrid` table.
 
 The user clicks ✎ on a row. {cls}`AppView` opens the view's data form on top of
@@ -198,7 +217,7 @@ ideas; **supporting** ones do one specific job for a core class;
 | **Core: runtime** | {cls}`ViewDataService`, {cls}`FilterExecutor`, {cls}`ColumnRenderer`, {cls}`DataFormEvaluationService`, {cls}`DataFormSaveService`, {cls}`DataFormPersistenceService`, {cls}`ExpressionResolver`, {cls}`InjectableExecutor` | lists, queries, display text, form evaluation, saving, expressions |
 | **Supporting** | {cls}`GridDataService`, {cls}`GridSurfaceResolver`, {cls}`GridRowCounter`, {cls}`ReferenceGuard`, {cls}`EntitySelectService`, {cls}`PickerCandidatesService`, {cls}`ColumnFilterMetadataService`, {cls}`UserFilterInputs`, {cls}`FilterProjector`, {cls}`EnumValuesService`, {cls}`DataBindingService`, {cls}`PendingDotPathResolverService`, {cls}`EditorEntityBuilder`, {cls}`ValueConverter`, {cls}`FormValues`, {cls}`InjectableSourceBuilder`, {cls}`CompileCheckService`, {cls}`ExpressionTypeResolver`, {cls}`AppConfigMutationService`, {cls}`ConfigIntegrityChecker`, {cls}`ConfigIssue`, {cls}`AppConfigTypeSeeder` | each serves one core class; {cls}`AppConfigTypeSeeder` is where a new configuration field is declared |
 | **Infrastructure** | {cls}`EnableCyrodracs` (with {cls}`CyrodracsConfiguration` and {cls}`CyrodracsPackagesRegistrar`: switches the framework on), {cls}`GraphQLSchemaConfig`, {cls}`JavaSchemaGenerator`, {cls}`GraphQlSourceConfig`, the controllers in `graphql/controller`, {cls}`ConfigChangeExceptionResolver`, {cls}`JsonScalar`, {cls}`YearMonthScalar`, {cls}`CorsConfig`, `appconfig/persistence/*`, `appconfig/web/*`, {cls}`BootstrapDataSourceConfig`, {cls}`MigrationLedger` and {cls}`MigrationStartupCheck` (database migrations) | controllers are thin: they only call services |
-| **Application** | {cls}`PhotracsApplication` (package `photracs`), package `photracs.model` | the boot class; the camera catalog's entity classes and repositories |
+| **Application** | {cls}`DemoApplication` (package `demo`), package `demo.model` | the boot class; the demo's 10 entity classes (it has no repositories). photracs: {cls}`PhotracsApplication`, `photracs.model` with entity classes and repositories |
 | **Not used by the UI** | package `user` (seeds a user table nothing reads yet) | a leftover from early development |
 
 ### Frontend (`lib/`)
@@ -207,7 +226,7 @@ ideas; **supporting** ones do one specific job for a core class;
 |---|---|---|
 | **Core** | `app/app_view.dart`, `basic/form_renderer_view.dart`, `models/app_config_node.dart`, `models/data_form_element.dart`, `models/editor_stack.dart`, `app_config_editor/app_config_service.dart` | the App tab, the form renderer, the configuration model and its loading |
 | **Supporting** | `widgets/filters/*`, `widgets/grid/*`, `models/form_values.dart`, the rest of `app_config_editor/*`, `admin/config_issues_view.dart` | filter inputs, the table, comparing form values, the editor's panels, the {ui}`Config issues` list |
-| **Infrastructure** | `cyrodracs_app.dart` (`runCyrodracsApp`, called by the application's own `main()` in its web app, e.g. `photracs_frontend`), `cyrodracs_frontend.dart` (public entry), `home_page.dart`, `admin/admin_tab.dart`, `graphql_client.dart`, `theme/` | start-up, the app bar with the application's name (query `appInfo`), the tabs {ui}`App` and {ui}`Admin`, connection, look |
+| **Infrastructure** | `cyrodracs_app.dart` (`runCyrodracsApp`, called by the application's own `main()` in its web app, e.g. `cyrodracs_demo_frontend`), `cyrodracs_frontend.dart` (public entry), `home_page.dart`, `admin/admin_tab.dart`, `graphql_client.dart`, `theme/` | start-up, the app bar with the application's name (query `appInfo`), the tabs {ui}`App` and {ui}`Admin`, connection, look |
 
 ### Not to be confused with
 
@@ -240,9 +259,12 @@ use (see {doc}`/admin/setup`).
 :alt: Table diagram of app_config_type, app_config_object, the migration ledger db_migration and the bootstrap table APP_CONFIG_DATABASE
 ```
 
-### Camera domain (application)
+### Application domain
 
-The camera catalog's entity classes (package `photracs.model`) belong to the
-application, so their class diagram lives in the application's docs
-(`photracs_docs`): it is shown on its spec `domainEntities.md`, drawn from
+An application's entity classes belong to the application, so their class
+diagram lives in the application's docs. The demo's (package `demo.model`)
+is on the page "Model" of its docs site `cyrodracs_demo_docs`, drawn from
+`cyrodracs_demo_docs/docs/diagrams/demo-model.puml`. photracs' camera
+catalog (package `photracs.model`) is shown on its spec `domainEntities.md`
+in `photracs_docs`, drawn from
 `photracs_docs/docs/diagrams/domain-entities.puml`.

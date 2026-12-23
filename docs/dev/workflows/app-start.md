@@ -1,4 +1,5 @@
 ---
+examples: demo          # {cfg} names come from the demo's configuration
 covers:
   cyrodracs:
     - framework/src/main/java/sciens/cyrodracs/appconfig/EntityTypeRegistry.java
@@ -23,15 +24,20 @@ covers:
     - lib/app/app_view.dart
     - lib/app_config_editor/app_config_service.dart
     - lib/models/app_config_node.dart
-  photracs:
+  cyrodracs_demo:
     - src/main/resources/application.properties
-  photracs_frontend:
+    - src/test/resources/application.properties
+    - pom.xml
+  cyrodracs_demo_frontend:
     - lib/main.dart
+  photracs:
+    - src/test/resources/application.properties
 verified:
-  cyrodracs: a21191c
-  cyrodracs_frontend: 18c5cff
-  photracs: 0d1cc47
-  photracs_frontend: 13f2b2b
+  cyrodracs: 1edc2ac
+  cyrodracs_frontend: a6e9412
+  cyrodracs_demo: 277d1e5
+  cyrodracs_demo_frontend: 023a37f
+  photracs: 48bd8e3
 ---
 
 # App start and configuration loading
@@ -53,7 +59,8 @@ how the configuration is stored in tables is shown in the storage model on
 
 1. The backend reads the path of a small **bootstrap database** from
    `application.properties`. That database contains one active row with the
-   JDBC URL of the real database, normally `appConfig.db`.
+   JDBC URL of the real database (in the demo `demo.db`, in photracs
+   `appConfig.db`).
 2. It makes sure all **configuration types** ({cls}`AppConfigTypeEntity`)
    exist in the database (they describe which kinds of nodes the tree may
    contain), and creates an empty root node if the database is empty.
@@ -77,14 +84,14 @@ how the configuration is stored in tables is shown in the storage model on
 
 ### 1. Finding the database
 
-`application.properties` (of the application, in
-`photracs/src/main/resources/`) does not name the database
+`application.properties` (of the application, in the demo
+`cyrodracs_demo/src/main/resources/`) does not name the database
 directly. It holds two settings, both required (they have no default, so a
 missing setting stops the start):
 
 | Setting | Meaning |
 |---|---|
-| `app.bootstrap.path` | File path of the bootstrap database `appConfigBootstrap.db` |
+| `app.bootstrap.path` | File path of the bootstrap database (demo `demoBootstrap.db`, photracs `appConfigBootstrap.db`) |
 | `app.default-db.url` | JDBC URL used only when the bootstrap database has to be created |
 
 `BootstrapDataSourceConfig.dataSource()` provides the application's one
@@ -100,15 +107,19 @@ missing setting stops the start):
   (`jdbc:sqlite:…`) the pool is limited to one connection, because SQLite
   allows only one writer at a time.
 
-In the development setup the bootstrap row points to
-`cyrodracs_db/appConfig.db`. The tests do not use it: `TestDatabaseSession`
-points them at a temporary copy of the UI-test snapshot
+In the demo's development setup the bootstrap file
+`cyrodracs_db/demoBootstrap.db` points to `cyrodracs_db/demo.db`. The tests
+do not use it: `TestDatabaseSession` builds a temporary database for them,
+in the demo fresh from the dump `db/demo.sql` (`test.db.build` in
+`cyrodracs_demo/pom.xml`), in photracs a copy of the UI-test snapshot
 `photracs_tests_ui/snapshot/photracs.db` (see {doc}`../testing`).
 
 Hibernate does not touch the tables of the application database
-(`spring.jpa.hibernate.ddl-auto=none`): the structure comes only from the
-numbered migration scripts. The tests' settings use `update` on their
-temporary copy.
+(`spring.jpa.hibernate.ddl-auto=none`): in the demo the structure comes
+from the dump plus the framework's `V` scripts, in photracs from the
+numbered migration scripts. The demo's tests keep `none` (the dump must
+hold every table, `SchemaDriftTest`); photracs' tests use `update` on
+their temporary copy.
 
 ### 2. Seeding the configuration types
 
@@ -182,11 +193,14 @@ Admin tab under {ui}`Config issues`).
 The result is an {cls}`AppConfig` object with five maps keyed by code:
 {attribute}`dataForms <AppConfig>`, {attribute}`entityProviders <AppConfig>`,
 {attribute}`entityRenderers <AppConfig>`, {attribute}`viewTree <AppConfig>` and
-{attribute}`expressions <AppConfig>`. In the current camera configuration,
-{attribute}`viewTree <AppConfig>` contains seven `ENTITY_LIST` views such as
-{cfg}`cameras <ViewNode>` (label {ui}`Cameras`),
-{cfg}`cameraProducers <ViewNode>` and {cfg}`lensMountMappings <ViewNode>`
-(label {ui}`Lens Mount Assignments`).
+{attribute}`expressions <AppConfig>`. In the demo's configuration,
+{attribute}`viewTree <AppConfig>` holds on its top level the static pages
+{cfg}`welcome <ViewNode>` and {cfg}`limits <ViewNode>` and the groups
+{cfg}`grpContacts <ViewNode>`, {cfg}`grpEvents <ViewNode>` and
+{cfg}`grpMasterData <ViewNode>`; below them are the `ENTITY_LIST` views,
+such as {cfg}`contacts <ViewNode>` (label {ui}`All contacts`),
+{cfg}`events <ViewNode>` (label {ui}`Events`) and
+{cfg}`germanSpeaking <ViewNode>` (label {ui}`German-speaking addresses`).
 
 From now on, requests read the configuration only through
 `AppConfigStore.getAppConfig()`, never from the configuration tables. Every
@@ -203,10 +217,11 @@ schema as a string:
 
 - `javaSchemaGenerator()` creates a {cls}`JavaSchemaGenerator` and registers
   the classes that appear in results with `addType(...)`: the configuration
-  classes ({cls}`AppConfig`, {cls}`ViewNode`, {cls}`DataForm`, …), helper
-  result classes, and the camera entities ({cls}`Camera`,
-  {cls}`CameraProducer`, {cls}`CameraLensMount`,
-  {cls}`CameraLensMount2CameraProducer`).
+  classes ({cls}`AppConfig`, {cls}`ViewNode`, {cls}`DataForm`, …) and helper
+  result classes. No entity class of the application is registered: list
+  views, forms and pickers return rows as `JSON`
+  (`SchemaFrameworkOnlyTest` checks that the schema names no class of the
+  model package; see {doc}`../framework-vs-app`).
 - `graphqlSchemaSDL()` calls `generateSDL(QUERY_SDL, MUTATION_SDL,
   INPUT_AND_HELPER_TYPES_SDL)`. The generator reads the getters of each
   registered class by reflection and turns them into GraphQL fields. Classes
@@ -234,9 +249,9 @@ When everything is ready, the backend answers GraphQL requests on
 ### 5. The frontend starts
 
 The frontend is two repos: the library `cyrodracs_frontend` holds every
-screen, the application's web app (`photracs_frontend`) only starts it.
-`main()` in the app's `lib/main.dart` calls
-`runCyrodracsApp(fallbackName: 'photracs')` from the library
+screen, the application's web app (in the demo `cyrodracs_demo_frontend`)
+only starts it. `main()` in the app's `lib/main.dart` calls
+`runCyrodracsApp(fallbackName: 'cyrodracs demo')` from the library
 (`lib/cyrodracs_app.dart`), which starts {cls}`CyrodracsApp`; that one
 shows {cls}`HomePage`. In a UI-test build (`--dart-define=E2E=true`)
 `runCyrodracsApp` first switches on Flutter's semantics tree, so the UI
@@ -246,10 +261,11 @@ open by default, is {cls}`AppView`. The app bar shows the application's
 name: {cls}`HomePage` asks the backend once with `query AppInfo { appInfo
 { name } }` and wraps the page in a `Title`, so the browser tab shows the
 name too. The backend answers with the setting `cyrodracs.app.name` from
-`application.properties` (`photracs` for the camera catalog; `cyrodracs` if
-the setting is missing). Until the answer arrives the app bar is empty and
-the browser tab shows the application's fallback name (`fallbackName`,
-`photracs`); if the backend cannot be reached, both show the fallback name.
+`application.properties` (`cyrodracs demo` for the demo, `photracs` for
+the camera catalog; `cyrodracs` if the setting is missing). Until the
+answer arrives the app bar is empty and the browser tab shows the
+application's fallback name (`fallbackName`, `cyrodracs demo`); if the
+backend cannot be reached, both show the fallback name.
 
 `AppView.initState()` calls `_loadViewTree()`, which calls
 `AppConfigService.fetchTree()` (`lib/app_config_editor/app_config_service.dart`).
@@ -299,9 +315,11 @@ From here, a double-click on an entry opens the view, see
 - **A wrong database path does not fail the start.** If `app.bootstrap.path`
   points to a missing file, a new bootstrap database is created with the
   default URL. If the JDBC URL points to a missing SQLite file, SQLite
-  creates an empty one, Hibernate creates the tables and the seeder adds the
-  types and an empty `default` root. The backend then starts with an empty
-  configuration. If the view tree is suddenly empty, check the paths first.
+  creates an empty one; Hibernate creates no tables (`ddl-auto=none`), so
+  the start then stops with `no such table: app_config_type`, and the
+  empty files stay behind: delete them and fix the paths. (With
+  `ddl-auto=update`, as in photracs' tests, Hibernate would create the
+  tables and the backend would start with an empty configuration.)
 - **Existing types are never updated.** `ensureType` only creates missing
   types. If the parent, field name or Java type of an existing type is
   changed in `seedTypes()`, the database keeps the old values until a
@@ -316,6 +334,14 @@ From here, a double-click on an entry opens the view, see
   in `app_config_service.dart` spells out five levels (GraphQL has no
   recursive fragments). Deeper views exist in the backend but never reach
   the frontend.
+
+  ```{known-issue}
+  A view nested deeper than five levels does not appear in the
+  navigation tree. The demo's test configuration pins it: its list
+  `tLevel5` (`tTests` › `tMenu` › `tLevel2` … `tLevel5`, level six) is in
+  the configuration but not in the menu (`AppLoadsTest.deepMenuShowsFiveLevels`;
+  the demo lists it as gap 19).
+  ```
 - **The view tree is loaded again on every return to the tab.**
   {cls}`AppView` is kept alive while another tab is shown
   (`AutomaticKeepAliveClientMixin`), so open forms and their values stay;
@@ -344,7 +370,7 @@ From here, a double-click on an entry opens the view, see
 
 | What | Where |
 |---|---|
-| Path of the bootstrap database | `photracs/src/main/resources/application.properties` (`app.bootstrap.path`, `app.default-db.url`) |
+| Path of the bootstrap database | the application's `application.properties`, in the demo `cyrodracs_demo/src/main/resources/application.properties` (`app.bootstrap.path`, `app.default-db.url`) |
 | Bootstrap database, data source | `BootstrapDataSourceConfig.dataSource`, `ensureBootstrapDbExists` |
 | Configuration types, empty root | `AppConfigTypeSeeder.seedTypes`, `seedDefaultRootIfAbsent` |
 | Entity types of the application's model package (setting `cyrodracs.app.model-package`; built at start, the backend stops if the package is missing or empty; the services get every entity class from it) | {cls}`EntityTypeRegistry` |
@@ -354,7 +380,7 @@ From here, a double-click on an entry opens the view, see
 | Rebuild after editor changes | `AppConfigChangeService.apply`, called by {cls}`AppConfigMutationController` |
 | GraphQL schema | `GraphQLSchemaConfig`, `JavaSchemaGenerator.generateSDL`, `GraphQlSourceConfig.graphQlSource` |
 | `appConfig` query, maps as lists | `AppConfigQueryController.appConfig`, {cls}`AppConfigSchemaController` |
-| Frontend start, tabs | `photracs_frontend/lib/main.dart`, `cyrodracs_frontend/lib/cyrodracs_app.dart` (`runCyrodracsApp`), `lib/home_page.dart` |
+| Frontend start, tabs | `cyrodracs_demo_frontend/lib/main.dart`, `cyrodracs_frontend/lib/cyrodracs_app.dart` (`runCyrodracsApp`), `lib/home_page.dart` |
 | Configuration query and fragment | `cyrodracs_frontend/lib/app_config_editor/app_config_service.dart` (`fetchTree`, `AppConfigFields`) |
 | JSON → generic node tree | `cyrodracs_frontend/lib/models/app_config_node.dart` (`AppConfigNode.fromJson`) |
 | View tree on the left | `cyrodracs_frontend/lib/app/app_view.dart` (`_loadViewTree`, `_buildViewDefs`, `_buildTreeNodes`, `_TreeNode`) |

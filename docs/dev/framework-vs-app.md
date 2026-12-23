@@ -1,4 +1,5 @@
 ---
+examples: demo          # {cfg} names come from the demo's configuration
 covers:
   cyrodracs:
     - framework/src/main/java/sciens/cyrodracs/EnableCyrodracs.java
@@ -45,27 +46,46 @@ covers:
     - lib/main.dart
     - pubspec.yaml
     - tools/prepare-build.sh
+  cyrodracs_demo:
+    - src/main/java/demo/DemoApplication.java
+    - src/main/java/demo/model
+    - src/main/resources/application.properties
+    - src/test/resources/application.properties
+    - pom.xml
+    - db/demo-db.sh
+    - tools/ensure-framework.sh
+    - dev-app.sh
+  cyrodracs_demo_frontend:
+    - lib/main.dart
+    - pubspec.yaml
+    - tools/prepare-build.sh
 verified:
-  cyrodracs: 4e3353c
+  cyrodracs: 1edc2ac
   cyrodracs_frontend: a6e9412
   photracs: 48bd8e3
   photracs_frontend: 2718df4
+  cyrodracs_demo: 277d1e5
+  cyrodracs_demo_frontend: 023a37f
 ---
 
 # Framework vs. application
 
 cyrodracs is a **framework**: lists, forms, filters and expressions are
 described by the **configuration** ({cls}`AppConfig`, see
-{doc}`/concepts/configuration`) and rendered by generic code. The
-**camera catalog** photracs (cameras, lenses, producers, lens mounts) is the
-one application built on it today. Each has its own repositories side by
-side in one workspace: the framework in `cyrodracs` (backend library),
-`cyrodracs_frontend` (Flutter library) and `cyrodracs_docs`, photracs in
-`photracs` (backend), `photracs_frontend` (web app), `photracs_tests_ui`
-(UI tests) and `photracs_docs`.
+{doc}`/concepts/configuration`) and rendered by generic code. Two
+applications are built on it today: the **camera catalog** photracs
+(cameras, lenses, producers, lens mounts) and the framework's own small
+**demo app**, a contact book (contacts, addresses, events; see
+{doc}`demo-app`), which the guides take their examples from. Each has its
+own repositories side by side in one workspace: the framework in
+`cyrodracs` (backend library), `cyrodracs_frontend` (Flutter library) and
+`cyrodracs_docs`; photracs in `photracs` (backend), `photracs_frontend`
+(web app), `photracs_tests_ui` (UI tests) and `photracs_docs`; the demo in
+`cyrodracs_demo` (backend with its browser tests), `cyrodracs_demo_frontend`
+(web app) and `cyrodracs_demo_docs`.
 
 This page says which code belongs to which side, lists the few places where
-the framework still leans on the camera application, and describes **how an
+the framework still leans on an application, and describes **how an
 application plugs into the framework**: what a second application has to
 provide.
 
@@ -80,36 +100,40 @@ provide.
   the camera rows in the configuration database, its migration scripts,
   tools and tests. It is a Maven project of its own in its own repository,
   `photracs`; it uses the framework as the installed
-  jar, so the framework builds and runs its unit tests without it (its
-  Spring tests run in the photracs project, see {doc}`testing`).
+  jar, so the framework builds and runs its unit tests without it. The
+  demo is the same in small: the boot class {cls}`DemoApplication`, the
+  JPA entities in `demo.model`, its database as a dump. The framework's
+  Spring tests run in the demo project `cyrodracs_demo` (see
+  {doc}`testing`).
 - **The coupling:** the configuration names entity types by text, for
-  example `CAMERA_LENS_MOUNT`. {cls}`EntityTypeRegistry` finds the entity
+  example `PHONE_NUMBER` (the demo's {cls}`PhoneNumber`). {cls}`EntityTypeRegistry` finds the entity
   types at start as the JPA entities of the package the setting
   `cyrodracs.app.model-package` names, derives each name from the class
   name, and turns a name into its class for the services; no service loads
-  a class by its name, and no framework list names the camera entities.
+  a class by its name, and no framework list names an application's entities.
   The configuration editor gets the names from the registry too (query
   `entityTypeNames`). Expressions import the same package: the setting
   gives the wildcard import ({cls}`InjectableSourceBuilder`), and the
   expression editor shows the import block the backend sends (query
-  `expressionImports`). No framework main file names the camera package any
-  more: the framework project does not depend on the application, and
+  `expressionImports`). No framework main file names an application's package: the framework project does not depend on the application, and
   the framework unit test `FrameworkBoundaryTest` also keeps names in
   comments and strings out of framework code and framework unit tests.
 
 ## Repos, versions and releases
 
-Seven repos, all public on GitHub, in two families. The **framework**:
+Ten repos in three families; all but the demo's docs are public on GitHub. The **framework**:
 `cyrodracs` (the backend library jar with the framework's migration
 scripts), `cyrodracs_frontend` (the Flutter library with all screens) and
 `cyrodracs_docs`. The **application** photracs: `photracs` (backend, its
-migration scripts and tools, the framework's Spring tests),
+migration scripts, tools, app tests and app-side guards),
 `photracs_frontend` (the thin web app), `photracs_tests_ui` (UI tests and
-their snapshot database) and `photracs_docs`. The databases you work with
-(`cyrodracs_db/`) are in no repo. Next to them sit the two repos of the
-framework's own small application, the demo app (`cyrodracs_demo`,
-`cyrodracs_demo_frontend`, see {doc}`demo-app`), which finds the framework
-the same way as photracs; they are not on GitHub yet.
+their snapshot database) and `photracs_docs`. The framework's own small
+application, the **demo app**: `cyrodracs_demo` (backend, its database as
+the dump `db/demo.sql`, the framework's Spring tests and the demo's
+browser tests), `cyrodracs_demo_frontend` (the thin web app) and
+`cyrodracs_demo_docs` (not pushed yet); it finds the framework the same
+way as photracs (see {doc}`demo-app`). The databases you work with
+(`cyrodracs_db/`) are in no repo.
 
 ```{uml} ../diagrams/framework-end-state.puml
 :caption: Who uses what: release mode (dashed, what is committed) and local mode (solid, your workspace)
@@ -117,6 +141,12 @@ the same way as photracs; they are not on GitHub yet.
 ```
 
 An application finds the framework in one of two ways:
+
+Both applications do it the same way, with the same file names; photracs
+stands for both below (the demo's files: `cyrodracs_demo/pom.xml`,
+`cyrodracs_demo/.mvn/maven.config`, `cyrodracs_demo/tools/ensure-framework.sh`,
+`cyrodracs_demo_frontend/pubspec.yaml`, `pubspec_overrides.yaml` and
+`tools/prepare-build.sh`, `cyrodracs_demo/dev-app.sh`).
 
 - **Release mode** is what is committed and pushed. `photracs/pom.xml`
   names a released framework, `com.github.nidwe72.cyrodracs:cyrodracs:vX.Y.Z`
@@ -171,7 +201,19 @@ layout and the history of the split are in the spec
 | Users | `cyrodracs/framework/src/main/java/sciens/cyrodracs/user/` | Default user |
 | Frontend | `cyrodracs_frontend/lib/` | `app/app_view.dart` (view tree, list views, form editing), `basic/form_renderer_view.dart` (form widgets), `app_config_editor/` (configuration editor), `widgets/` (filters, grid) |
 
-### Camera application
+### Demo application
+
+| Part | Where |
+|---|---|
+| Project | `cyrodracs_demo/pom.xml`: Spring Boot application on the framework release from JitPack, for the tests also `cyrodracs-test-support` (locally group `sciens` through the ignored switch `cyrodracs_demo/.mvn/maven.config`, written by `cyrodracs_demo/tools/ensure-framework.sh`); builds `cyrodracs_demo/target/cyrodracs-demo-*.jar` |
+| Boot class | `cyrodracs_demo/src/main/java/demo/DemoApplication.java` |
+| JPA entities | `cyrodracs_demo/src/main/java/demo/model/` (the model package): {cls}`Contact`, {cls}`Address`, {cls}`PhoneNumber`, {cls}`Country`, {cls}`Tag`, {cls}`Contact2Tag`, {cls}`Employment`, {cls}`EventSeries`, {cls}`Event`, {cls}`Registration` and the enums {cls}`ContactKind`, {cls}`AddressType`, {cls}`PhoneType`, {cls}`EmploymentType`, {cls}`PriceKind`; no repositories |
+| Web app | `cyrodracs_demo_frontend`: `lib/main.dart` (`runCyrodracsApp(fallbackName: 'cyrodracs demo')`), `web/`, `pubspec.yaml` on the library tag, `tools/prepare-build.sh`, `tools/update-lock.sh`, `test/smoke_test.dart` |
+| Data and configuration | the dump `cyrodracs_demo/db/demo.sql` (schema, configuration, seed data, ledger), built into `cyrodracs_db/demo.db` by `db/demo-db.sh build`; no `A` migration scripts |
+| Settings, scripts | `cyrodracs_demo/src/main/resources/application.properties`, `db/demo-db.sh` (build, dump, add-column), `dev-app.sh` (start, status, stop, reset, dump; 8091/8384) |
+| Tests | the demo's own in `src/test/java/demo/` (`DemoApplicationTests`, `SeedTests`, …), the framework's Spring tests in `src/test/java/sciens/cyrodracs/`, extra test configuration in `src/test/resources/test-config.sql`, the browser tests in `ui-tests/` (see {doc}`testing`) |
+
+### Camera application (photracs)
 
 | Part | Where |
 |---|---|
@@ -179,25 +221,26 @@ layout and the history of the split are in the spec
 | Boot class | `photracs/src/main/java/photracs/PhotracsApplication.java`: `@SpringBootApplication` and {cls}`EnableCyrodracs` (see "How an application plugs in" below) |
 | JPA entities and repositories | `photracs/src/main/java/photracs/model/` (the model package): {cls}`Camera`, {cls}`CameraProducer`, {cls}`CameraLensMount`, {cls}`CameraLensMount2CameraProducer`, the lens entities {cls}`PhotoEquipmentCompany`, {cls}`CompanyName`, {cls}`CameraLensProducer`, {cls}`CameraLensModel`, {cls}`CameraLensVersion`, {cls}`CameraLens`, {cls}`CameraLensMountGeneration`, {cls}`CameraLensShutterProducer`, {cls}`CameraLensShutter`, {cls}`CameraLensShutterSize`, {cls}`CameraLensShutterOption`, the sources {cls}`Source`, {cls}`SourceKeyHistory`, {cls}`CameraLensMarketPrice`, {cls}`ImageFormat`, {cls}`CameraLensAdapter`, {cls}`CameraLensModelName`, {cls}`CameraLensModelRelation`, {cls}`CompanyRelation`, {cls}`Brand`, {cls}`BrandOwnership`, {cls}`CameraLensModelBuilder`, {cls}`FilterSystem`, {cls}`CameraLensVersionFilterSystem`, {cls}`LensHood`, {cls}`FocusDrive`, {cls}`CameraLensNote` and {cls}`CameraLensPrice`, the constructions {cls}`CameraLensConstruction`, {cls}`CameraLensConstructionType`, {cls}`CameraLensFeature`, {cls}`CameraLensConstructionFeature`, {cls}`Patent`, {cls}`CameraLensConstructionPatent` and {cls}`CameraLensModelConstruction`, the lens setup {cls}`CameraLensSurface`, {cls}`CameraLensAsphericCoefficient`, {cls}`CameraLensZoomPosition` and {cls}`CameraLensZoomGap`, the lines {cls}`CameraLensLine` and {cls}`CameraLensLineMember` (`lenses.md`), their `*Repository` interfaces, the enums {cls}`PhotoEquipmentMarketSegment`, {cls}`CameraLensKind`, {cls}`FocalKind`, {cls}`CameraLensMountKind`, {cls}`Certainty`, {cls}`ApplicationArea`, {cls}`SourceKind`, {cls}`SourceKeyRecordType`, {cls}`CameraLensModelNameKind`, {cls}`CameraLensModelRelationKind`, {cls}`CompanyRelationKind`, {cls}`BrandOwnershipKind`, {cls}`FilterSystemKind`, {cls}`ApertureMechanism`, {cls}`ApertureScale`, {cls}`CameraLensNoteKind`, {cls}`CameraLensModelConstructionKind`, {cls}`CameraLensLineKind` |
 | Web app | `photracs_frontend`: `lib/main.dart` (`runCyrodracsApp(fallbackName: 'photracs')`), `web/` (page title and manifest photracs), `pubspec.yaml` with the library dependency on the release tag `v0.3.0`, `tools/prepare-build.sh` (local build on the library's working copy), the smoke test `test/smoke_test.dart` |
-| Data and configuration | `cyrodracs_db/appConfig.db`: tables `camera`, `camera_producer`, `camera_lens_mount`, `camera_lens_mount_2_camera_producer`, plus all configuration rows (views such as {cfg}`cameras <ViewNode>`, forms such as {cfg}`camera <DataForm>`, expressions such as {cfg}`cameraMountFilter <Expression>`) |
+| Data and configuration | `cyrodracs_db/appConfig.db`: tables `camera`, `camera_producer`, `camera_lens_mount`, `camera_lens_mount_2_camera_producer`, plus all configuration rows (views such as `cameras`, forms such as `camera`, expressions such as `cameraMountFilter`) |
 | Settings, scripts, tools | `photracs/src/main/resources/application.properties` (database paths, `cyrodracs.app.name`, `cyrodracs.app.model-package`), the migration scripts `photracs/src/main/resources/db/migrations-app/`, and `photracs/tools/`: the lens data importer `importer/`, the lens sources `migrations/lenses/`, `config-diff.sh`, `apply-migrations.sh`, `ensure-framework.sh`; `photracs/dev-app.sh` starts the development app |
 | Tests | `photracs/src/test/java/photracs/model/` (insert tests, the producer views' cameras, lens data and lens configuration tests, the data fit of the year rules, of the lens model form and of the focal rules of the lens form, a run of every form rule on a stored record; they start {cls}`PhotracsApplication`), `photracs/src/test/java/photracs/PhotracsApplicationTests.java`, the app-side guards in `photracs/src/test/java/photracs/guards/` (what only the photo app has, next to the framework halves in the demo: its 45 entity types, its `A` migration scripts and snapshot ledger, its schema and configuration, its web app's GraphQL documents, and in `PhotoAppDataTest` the camera data the framework tests used to check). The framework's Spring tests (for example `ListFilterAndSortTest`, `EnumValuesServiceTest`, `DeleteGuardTest`) run in the demo app `cyrodracs_demo` since playground phase D7e, see {doc}`demo-app`. The photo app's tests use the camera configuration in a temporary copy of the UI-test snapshot `photracs_tests_ui/snapshot/photracs.db` made for each test run; the UI tests in `photracs_tests_ui` click through the camera screens, with extra test forms and views from `snapshot/test-config.sql` (see {doc}`testing`) |
 
-Application data and framework configuration share one database
-(`appConfig.db`): the application's migration scripts create the entity
-tables there next to `app_config_type` and `app_config_object` (Hibernate
-changes no tables, `spring.jpa.hibernate.ddl-auto=none`).
+Application data and framework configuration share one database (the
+demo's `demo.db`, photracs' `appConfig.db`): the entity tables sit next to
+`app_config_type` and `app_config_object`, made by the dump (demo) or the
+application's migration scripts (photracs). Hibernate changes no tables
+of the dev database (`spring.jpa.hibernate.ddl-auto=none`).
 
-The frontend contains no camera screens. Everything the user sees in the
+The frontend contains no application screens. Everything the user sees in the
 tab {ui}`App` comes from the configuration.
 
-## Where the framework hard-codes the camera application
+## Where the framework hard-codes an application
 
 Line numbers refer to the verified commits in the footer.
 
 ### Backend
 
-No framework main file names the camera package or a camera class: the
+No framework main file names an application's package or class: the
 entity types come from {cls}`EntityTypeRegistry`, and the expression imports
 from the setting `cyrodracs.app.model-package` ({cls}`InjectableSourceBuilder`,
 used by {cls}`InjectableExecutor`, {cls}`CompileCheckService` and
@@ -206,28 +249,28 @@ used by {cls}`InjectableExecutor`, {cls}`CompileCheckService` and
 the application's namespace `photracs` or the model package's former name
 `sciens.cyrodracs.camera`, even in a comment.
 
-The GraphQL schema registers no camera entity types: list views, forms and
+The GraphQL schema registers no application entity types: list views, forms and
 pickers return rows as `JSON`, and the entity type fields are `String`.
 GraphQL enum types follow automatically from the registered classes
-({cls}`JavaSchemaGenerator` adds every enum it meets); none of them has camera
-names.
+({cls}`JavaSchemaGenerator` adds every enum it meets); none of them is an
+application's.
 
 Comments in framework code use a neutral example model (books, authors,
-publishers) instead of camera classes.
+publishers) instead of an application's classes.
 
 ### Frontend
 
-| # | Place | Why it is camera-specific | What a new application has to do |
+| # | Place | Why it leans on an application | What a new application has to do |
 |---|---|---|---|
-| 1 | `lib/app/app_view.dart:655` — `_confirmDelete(id, entity?['name'])` | Not camera code, but a soft assumption all camera list views happen to meet: the delete confirmation shows the row's `name` column and falls back to the id | Nothing required; give list views a column with the {attribute}`key <TableColumn>` `name` to get a readable confirmation |
+| 1 | `lib/app/app_view.dart:655` — `_confirmDelete(id, entity?['name'])` | Not application code, but a soft assumption: the delete confirmation shows the row's `name` column and falls back to the id. In the demo, {cfg}`contacts <ViewNode>`, {cfg}`series <ViewNode>` and {cfg}`countries <ViewNode>` have a `name` column; {cfg}`persons <ViewNode>`, {cfg}`addresses <ViewNode>`, {cfg}`employments <ViewNode>`, {cfg}`events <ViewNode>` and {cfg}`registrations <ViewNode>` have none and confirm with the id | Nothing required; give list views a column with the {attribute}`key <TableColumn>` `name` to get a readable confirmation |
 
 ### Outside the code
 
 | # | Place | What a new application has to do |
 |---|---|---|
-| 2 | `cyrodracs_db/appConfig.db` and the test database `photracs_tests_ui/snapshot/photracs.db` | Contain the camera tables and the camera configuration. A new application starts with its own database (selected in `appConfigBootstrap.db`); the configuration types are created on startup by {cls}`AppConfigTypeSeeder` |
+| 2 | `cyrodracs_db/appConfig.db` and the test database `photracs_tests_ui/snapshot/photracs.db` | Contain the camera tables and the camera configuration (the demo's are `cyrodracs_db/demo.db`, selected in `demoBootstrap.db` and built from the dump `cyrodracs_demo/db/demo.sql`). A new application starts with its own database (selected in its bootstrap file); the configuration types are created on startup by {cls}`AppConfigTypeSeeder` |
 | 3 | Backend tests in `photracs/src/test/java/sciens/cyrodracs/` | None are left there (`photracs.guards.PackageBoundaryTest` keeps it so). The framework's Spring tests used camera entities and camera configuration until they moved to the framework's own small application, the demo app `cyrodracs_demo` (playground phases D6–D7e); a new application needs none of them, only its own tests and, like photracs' `photracs.guards`, checks of what only it has |
-| 4 | `photracs_docs/docs/diagrams/domain-entities.puml` (shown on `domainEntities.md`) | Describes the camera entities in the application's docs; a new application draws its own. The list of entity types in {doc}`/reference/config` is generated from the model package |
+| 4 | `photracs_docs/docs/diagrams/domain-entities.puml` (shown on `domainEntities.md`) | Describes the camera entities in the application's docs; the demo draws its own (`cyrodracs_demo_docs/docs/diagrams/demo-model.puml`), and so does a new application. The list of entity types in {doc}`/reference/config` is generated from the model package |
 
 ## How an application plugs in
 
@@ -235,7 +278,8 @@ An application is a Spring Boot program of its own that uses the framework
 as a library. It brings its entity classes, its database with its
 configuration, and a few settings; the framework brings everything else:
 the GraphQL API, the services behind lists, forms and expressions, and the
-web app. photracs is built this way; the steps below are what it does.
+web app. The demo and photracs are built this way; the steps below are
+what the demo does, with photracs' differences where there are any.
 
 1. **A Maven project on the framework jar.** The framework repo is a
    Maven reactor: the parent `cyrodracs/pom.xml` (`sciens:cyrodracs-parent`,
@@ -243,13 +287,14 @@ web app. photracs is built this way; the steps below are what it does.
    `cyrodracs/framework/` makes a plain library jar, `sciens:cyrodracs`;
    a second module, `cyrodracs/test-support/`, makes
    `sciens:cyrodracs-test-support`, helpers for an application's tests
-   (see {doc}`testing`; photracs uses it with test scope); a third,
+   (see {doc}`testing`; the demo and photracs use it with test scope); a third,
    `cyrodracs/testkit/`, makes `sciens:cyrodracs-testkit`, the Playwright
    helpers for an application's browser tests (with its own JUnit 5.12.2;
-   released from 0.3.0 on, photracs' UI tests use it). `./mvnw install` at
+   released from 0.3.0 on, the browser tests of both applications use it). `./mvnw install` at
    the repo root puts all of them into the local Maven repository (`~/.m2`). The application's `pom.xml` uses the Spring Boot parent, the
    framework dependency and the Spring Boot plugin, which builds the
-   runnable jar (for photracs `photracs/target/photracs-*.jar`). The
+   runnable jar (for the demo `cyrodracs_demo/target/cyrodracs-demo-*.jar`,
+   for photracs `photracs/target/photracs-*.jar`). The
    committed dependency is a **released framework version**,
    `com.github.nidwe72.cyrodracs:cyrodracs:vX.Y.Z` (and for the tests
    `com.github.nidwe72.cyrodracs:cyrodracs-test-support:vX.Y.Z`) with the
@@ -259,26 +304,26 @@ web app. photracs is built this way; the steps below are what it does.
    application alone builds.
    Group and version are the properties `cyrodracs.groupId` and
    `cyrodracs.version`. For local work the git-ignored
-   `photracs/.mvn/maven.config` (the private switch) sets them to the jar
+   `cyrodracs_demo/.mvn/maven.config` (the private switch) sets them to the jar
    installed from the framework folder, group `sciens` in the version
    of `cyrodracs/pom.xml`. The application never sees the framework's
    sources, only a jar, so after a framework change the jar is installed
-   again first: `photracs/tools/ensure-framework.sh` does that when the
+   again first: `cyrodracs_demo/tools/ensure-framework.sh` does that when the
    framework repo changed (its commit, uncommitted edits or new files) and
    writes the switch. The framework version is also the frontend library's
    version, and the app names the same one in its web app's `pubspec.yaml`
    ({doc}`howtos`, "Release a framework version"). One detail: the Spring Boot parent manages its own
    version of the SQLite driver, which would replace the framework's, so
-   photracs pins the framework's version (`sqlite-jdbc` 3.47.1.0) in its
-   `dependencyManagement`.
+   the demo (like photracs) pins the framework's version (`sqlite-jdbc`
+   3.47.1.0) in its `dependencyManagement`.
 2. **A boot class with {cls}`EnableCyrodracs`**, in a package of the
-   application's own, for photracs {cls}`PhotracsApplication` in
-   `photracs`:
+   application's own, for the demo {cls}`DemoApplication` in `demo`
+   (photracs: {cls}`PhotracsApplication` in `photracs`):
 
    ```java
    @SpringBootApplication
    @EnableCyrodracs
-   public class PhotracsApplication { … }
+   public class DemoApplication { … }
    ```
 
    The annotation imports the framework's beans and registers the framework
@@ -287,23 +332,33 @@ web app. photracs is built this way; the steps below are what it does.
    {doc}`architecture`). The boot class lies above or beside its model
    package, never inside the framework package `sciens.cyrodracs`.
 3. **Settings** in its `application.properties`
-   (`photracs/src/main/resources/application.properties`):
-   - `cyrodracs.app.model-package` (for photracs `photracs.model`) names the
+   (`cyrodracs_demo/src/main/resources/application.properties`):
+   - `cyrodracs.app.model-package` (for the demo `demo.model`) names the
      package whose JPA entities are the entity types, and which every
      expression imports. The backend does not start without it.
-   - `cyrodracs.app.name` (`photracs`) is the title the web app shows
+   - `cyrodracs.app.name` (`cyrodracs demo`) is the title the web app shows
      (query `appInfo`).
    - `app.bootstrap.path` and `app.default-db.url` select the database (see
-     {doc}`/admin/setup`); the framework has no default for them.
+     {doc}`/admin/setup`); the framework has no default for them. The
+     demo's point to `cyrodracs_db/demoBootstrap.db` and
+     `cyrodracs_db/demo.db`.
    - `spring.jpa.hibernate.ddl-auto=none` and the SQLite dialect: Hibernate
-     never changes the tables, scripts do (step 5).
+     never changes the tables (step 5).
 4. **Entities and repositories** below the model package: each `@Entity`
    class is an entity type, its name derived from the class name (next
    section); no list in the framework has to be extended (see
    {doc}`howtos`, "Add a domain entity"). The application's other Spring
    code (beans, its own services) is ordinary Spring code in its own
-   packages; `@SpringBootApplication` scans them.
-5. **Migration scripts** in the application's resources folder
+   packages; `@SpringBootApplication` scans them. Repositories are
+   optional: the demo has none.
+5. **The database: a dump or migration scripts.** The demo keeps its
+   whole database (tables, configuration rows, seed data, migration
+   ledger) as the dump `cyrodracs_demo/db/demo.sql`;
+   `db/demo-db.sh build <db>` builds a database from it and applies the
+   framework's `V` scripts that are newer than the dump, and
+   `db/demo-db.sh add-column` takes new entities or attributes into the
+   dump. It has no scripts of its own. photracs instead has **migration
+   scripts** in the application's resources folder
    `db/migrations-app/` (`A<nnnn>__<name>.sql` or `.py`, with
    `side: app` in the header). They create the application's tables and
    write its configuration rows (views, forms, expressions). The framework's
@@ -318,17 +373,20 @@ web app. photracs is built this way; the steps below are what it does.
    {doc}`howtos`, "Write and apply a database migration").
 6. **Tests** with `@SpringBootTest` in the application's packages: they
    find the application's boot class by walking up the packages and run
-   against a temporary copy of the application's test database (photracs:
-   `TestDatabaseSession` with the UI-test snapshot, see {doc}`testing`).
+   against a temporary test database made by `TestDatabaseSession` (demo:
+   built fresh from the dump, `test.db.build` = `db/demo-db.sh build {db}`
+   in `cyrodracs_demo/pom.xml`; photracs: a copy of the UI-test snapshot;
+   see {doc}`testing`).
 7. **A thin web app** of its own, a Flutter project on the frontend
-   library `cyrodracs_frontend` (for photracs the repo `photracs_frontend`).
+   library `cyrodracs_frontend` (for the demo the repo
+   `cyrodracs_demo_frontend`, for photracs `photracs_frontend`).
    Its `lib/main.dart` only starts the library with the name to show until
    the backend answers:
 
    ```dart
    import 'package:cyrodracs_frontend/cyrodracs_frontend.dart';
 
-   const fallbackName = 'photracs';
+   const fallbackName = 'cyrodracs demo';
 
    void main() => runCyrodracsApp(fallbackName: fallbackName);
    ```
@@ -337,7 +395,7 @@ web app. photracs is built this way; the steps below are what it does.
    and a smoke test. Its `pubspec.yaml` depends on a **released version**
    of the library, a git tag (`ref: v0.3.0`). For local work an ignored
    `pubspec_overrides.yaml` points the dependency to the library's working
-   copy `../cyrodracs_frontend`; `photracs_frontend/tools/prepare-build.sh`
+   copy `../cyrodracs_frontend`; `cyrodracs_demo_frontend/tools/prepare-build.sh`
    writes it and copies the library's lock in before a build, and puts
    the app's own lock back afterwards. That lock is committed, resolved
    against the tag, so a fresh clone builds with exactly the tested
@@ -346,8 +404,9 @@ web app. photracs is built this way; the steps below are what it does.
    new library version: {doc}`howtos`, "Release a framework frontend
    version".
 8. **Running**: the application's jar is the backend
-   (`photracs/dev-app.sh start` builds and starts it with the web app, see
-   {doc}`/admin/setup`).
+   (`cyrodracs_demo/dev-app.sh start` builds and starts it with the web
+   app, backend on 8091 and web app on 8384; photracs' `photracs/dev-app.sh`
+   uses 8090 and 8383; see {doc}`/admin/setup`).
 
 What an application does **not** bring:
 
@@ -382,14 +441,14 @@ form, provider or renderer has no entity type. Before a change is written,
 `java.lang.String`), and the GraphQL answer is a `BAD_REQUEST` error naming
 it. The query `bindingProposals` answers an unknown name the same way. A new
 application only puts its entities below its model package; the names follow
-from the class names (`CameraLensMount2CameraProducer` →
-`CAMERA_LENS_MOUNT_2_CAMERA_PRODUCER`), the rule `CompileCheckService`
+from the class names ({cls}`EventSeries` → `EVENT_SERIES`,
+{cls}`Contact2Tag` → `CONTACT_2_TAG`), the rule `CompileCheckService`
 (`checkEntityTypeMismatch`) relies on when it compares an expression's
 `getEditorEntity(…class)` with the expected entity type.
 
 ## Good to know
 
-- **There are no camera queries**: the frontend reads and writes all data
+- **There are no application queries**: the frontend reads and writes all data
   through the configuration-driven queries and mutations. Data rows are deleted only
   through `deleteViewEntity` and `deleteGridEntity`, which refuse a row
   that other rows still reference ({cls}`ReferenceGuard`);
