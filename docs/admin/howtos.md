@@ -1,4 +1,5 @@
 ---
+examples: demo          # {cfg} names come from the demo's configuration
 covers:
   cyrodracs:
     - framework/src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTreeBuilder.java
@@ -21,20 +22,23 @@ covers:
     - lib/basic/form_renderer_view.dart
     - lib/app/app_view.dart
     - lib/widgets/filters/entity_ref_filter_input.dart
-  photracs:
+  cyrodracs_demo:
+    - db/demo.sql
     - src/main/resources/application.properties
 verified:
-  cyrodracs: a21191c
-  cyrodracs_frontend: e326686
-  photracs: 8b224af
+  cyrodracs: 1edc2ac
+  cyrodracs_frontend: a6e9412
+  cyrodracs_demo: 277d1e5
 ---
 
 # How-to guides
 
 Short recipes for common configuration tasks. Each one names the goal, the
-steps and a real example from the camera catalog's configuration. The basics
-of the config editor (tree, *Add* forms, {ui}`Save`) are explained in
-{doc}`tutorial`.
+steps and a real example from the configuration of the framework's demo
+app, the contact book ({doc}`/dev/demo-app`), with the screen of the demo
+where you can try it (dev app: `cyrodracs_demo/dev-app.sh start`, then
+`http://localhost:8384`). The basics of the config editor (tree, *Add*
+forms, {ui}`Save`) are explained in {doc}`tutorial`.
 
 Several recipes need a field that the config editor does not show yet. The
 first recipe explains how to set such a field; the others refer to it.
@@ -58,8 +62,9 @@ record with a **type code** and a **code** (the value itself) or an **enum
 value**. The backend's GraphQL API can add such a record directly, and the
 backend ships with GraphiQL, a query page in the browser.
 
-1. Open `http://localhost:8090/graphiql` while the backend runs (started
-   with `photracs/dev-app.sh start`).
+1. Open GraphiQL while the backend runs: `http://localhost:8091/graphiql`
+   for the demo (started with `cyrodracs_demo/dev-app.sh start`; photracs'
+   backend: port 8090).
 2. Find the id of the element that gets the field. For form elements:
 
    ```graphql
@@ -72,14 +77,14 @@ backend ships with GraphiQL, a query page in the browser.
    `entityRenderers { id code }` or
    `dataForms { elements { code contextBindings { id code } } }`.
 3. Add the field record with `addAppConfigNode`. Example: the element
-   {cfg}`cameraLensMount2CameraProducer <DataFormElement>` (id 265) of the
-   form {cfg}`camera <DataForm>` is reloaded when
-   {cfg}`cameraProducer <DataFormElement>` changes (the configuration already
+   {cfg}`workplace <DataFormElement>` (id 908 in the demo's dump) of the
+   form {cfg}`employmentForm <DataForm>` is reloaded when
+   {cfg}`employer <DataFormElement>` changes (the configuration already
    holds this record; don't add it twice):
 
    ```graphql
    mutation {
-     addAppConfigNode(input: {parentObjectId: 265, typeCode: "ReloadOnChangeOf", code: "cameraProducer"}) { code }
+     addAppConfigNode(input: {parentObjectId: 908, typeCode: "ReloadOnChangeOf", code: "employer"}) { code }
    }
    ```
 
@@ -113,18 +118,19 @@ that does not exist in the same form, an unknown enum value or an entity
 type that is not an entity of the application: the mutation
 reports an error and nothing is saved. Records of list fields (such as
 `ReloadOnChangeOf` or `EntityRendererSearchField`) cannot be removed from
-the editor. Make a backup first ({doc}`setup`).
+the editor. In the demo, `cyrodracs_demo/dev-app.sh reset` brings the
+database back to its dump; in photracs, make a backup first ({doc}`setup`).
 ```
 
 To change or remove a single-value field such as
 {attribute}`label <DataForm>`, use `setAppConfigChildValues` on its
 parent: it changes the stored record in place, and an empty `code` removes
-it. Example for the form {cfg}`lensMountMappingForm <DataForm>` (id 197),
-whose label the configuration already holds:
+it. Example for the form {cfg}`addressForm <DataForm>` (id 684 in the
+demo's dump), whose label the configuration already holds:
 
 ```graphql
 mutation {
-  setAppConfigChildValues(input: {id: 197, values: [{typeCode: "DataFormLabel", code: "LensMount Assignment"}]}) { code }
+  setAppConfigChildValues(input: {id: 684, values: [{typeCode: "DataFormLabel", code: "Address"}]}) { code }
 }
 ```
 
@@ -136,23 +142,21 @@ mutation {
 
 **What you need:** a form for one row (the **row form**), and an attribute
 of the row's entity that points to the edited record (the **parent
-reference**). Example: the assignments
-{cls}`CameraLensMount2CameraProducer` point to their producer through
-{attribute}`cameraProducer <CameraLensMount2CameraProducer>`.
+reference**). Example: the addresses ({cls}`Address`) point to their
+contact through {attribute}`contact <Address>`.
 
 **Steps:**
 
 1. Make sure the row form exists, here
-   {cfg}`lensMountMappingForm <DataForm>` with entity
-   `CAMERA_LENS_MOUNT_2_CAMERA_PRODUCER`. It may have an ordinary
-   selection list for the parent; opened from the table it is shown
-   locked with the edited record, opened from elsewhere it is a normal
-   choice.
+   {cfg}`addressForm <DataForm>` with entity `ADDRESS`. It may have an
+   ordinary selection list for the parent; opened from the table it is
+   shown locked with the edited record, opened from elsewhere it is a
+   normal choice.
 2. In the parent form's {ui}`elements`, add an element of {ui}`Type`
-   `GRID`, here {cfg}`lensMountMappings <DataFormElement>` in
-   {cfg}`cameraProducer <DataForm>`.
+   `GRID`, here {cfg}`addresses <DataFormElement>` in
+   {cfg}`contactForm <DataForm>`.
 3. Double-click it, choose the row form in {ui}`Data Form`, {ui}`Save`.
-4. Set its {ui}`Parent reference`, here {val}`cameraProducer`.
+4. Set its {ui}`Parent reference`, here {val}`contact`.
 5. Add the columns under its {ui}`tableColumns`
    ([Column settings](#column-settings)).
 6. Tick {ui}`Editable`, {ui}`Save`. A new element starts as not editable,
@@ -165,17 +169,22 @@ edited record, sorted by id; {ui}`+` opens the row form, and on save the
 server sets the parent reference to the edited record. Rows added to a
 record that is not saved yet wait and are saved with it.
 
+**Try it:** {ui}`Contacts` › {ui}`All contacts`, open a contact: its
+tables {ui}`addresses`, {ui}`phones` and {ui}`tags` all work this way. A
+parent can have several tables of the same row entity with different
+parent references: an organisation's {ui}`staff`
+({attribute}`employer <Employment>`) and a person's {ui}`jobs`
+({attribute}`employee <Employment>`) both show employments.
+
 **Refinements:**
 
 - *Sort or filter further:* choose an {ui}`Entity Provider` of the same
   entity type. Its sort and filters apply on top of the parent reference.
-  The real grid uses {cfg}`mountsForCurrentProducer <EntityProvider>` only
-  to sort the rows by
-  {attribute}`cameraLensMount.name <CameraLensMount2CameraProducer>`.
+  The address table uses {cfg}`allAddresses <EntityProvider>` only to sort
+  the rows by {attribute}`city <Address>`.
 - *A name for the row:* give the row form a {attribute}`label <DataForm>`
-  (type code `DataFormLabel`): {val}`LensMount Assignment` makes the
-  tooltip {ui}`Add LensMount Assignment` and the path
-  {ui}`New LensMount Assignment`.
+  (type code `DataFormLabel`): {val}`Address` makes the tooltip
+  {ui}`Add Address` and the path {ui}`New Address`.
 - *No {ui}`+`:* next recipe.
 
 The {ui}`Config issues` tab reports a parent reference that is no
@@ -193,9 +202,15 @@ the `GRID` element, clear {ui}`Allow add`, {ui}`Save`. This sets
 to `false`; {ui}`+` disappears, {ui}`✎` and delete stay. Without a value
 {ui}`+` is shown, as long as a data form is set.
 
-**Example:** the list {cfg}`Nikon <ViewNode>` shows only Nikon cameras;
-a camera added there would not be a Nikon, so it has no {ui}`+`. The same
-holds for {cfg}`Minolta <ViewNode>` and {cfg}`chinonCameras <ViewNode>`.
+**Example:** the list {cfg}`newsletter <ViewNode>`
+({ui}`Contacts` › {ui}`Filter examples` › {ui}`Newsletter readers`) shows
+only the contacts who want the newsletter; a contact added there would not
+necessarily be one, so it has no {ui}`+`. The same holds for the other
+filtered lists, such as {cfg}`persons <ViewNode>` and
+{cfg}`euCountries <ViewNode>`. In a form: an organisation's table
+{cfg}`members <DataFormElement>` (the organisations that are part of it)
+has no {ui}`+`, because a member is linked on its own form, field
+{ui}`partOf`.
 
 ## A read-only table
 
@@ -206,13 +221,16 @@ holds for {cfg}`Minolta <ViewNode>` and {cfg}`chinonCameras <ViewNode>`.
 {ui}`Save`. On a table, {attribute}`editable <DataFormElement>` says whether
 users may add, edit and delete rows there. The backend refuses a delete or
 a new row sent for a read-only table anyway
-({ui}`Table 'lenses' of form 'lensModelForm' is read-only`).
+({ui}`Table 'registrations' of form 'contactForm' is read-only`).
 
-**Example:** the model form {cfg}`lensModelForm <DataForm>` lists the
-model's lenses in {cfg}`lenses <DataFormElement>`, read-only: a lens is
-added in its version's table. The table
-{cfg}`relationsTo <DataFormElement>` shows the relations other models name
-this model in; a relation is added on the model that carries it.
+**Example:** the contact form {cfg}`contactForm <DataForm>` lists a
+person's registrations for events in {cfg}`registrations <DataFormElement>`,
+read-only: a registration is added in the event's own
+{cfg}`registrations <DataFormElement>` table. The address form
+{cfg}`addressForm <DataForm>` lists the people who work at the address in
+{cfg}`employees <DataFormElement>`, read-only too: an employment is added
+in the person's {ui}`jobs` or the employer's {ui}`staff`. Try it:
+{ui}`Contacts` › {ui}`Persons`, open a person.
 
 ## Required fields
 
@@ -223,18 +241,21 @@ their input: {doc}`/concepts/building-a-form`.
 **Steps:** double-click the form element in the config editor, tick
 {ui}`Mandatory`, {ui}`Save`.
 
-**Example:** in the form {cfg}`camera <DataForm>`, the elements
-{cfg}`name <DataFormElement>` and {cfg}`cameraProducer <DataFormElement>` are
-mandatory. A user who clicks {ui}`Submit` without choosing a producer gets
-the message {ui}`cameraProducer is mandatory` below the field, and nothing
-is sent.
+**Example:** in the form {cfg}`addressForm <DataForm>`, the elements
+{cfg}`contact <DataFormElement>`, {cfg}`type <DataFormElement>`,
+{cfg}`city <DataFormElement>` and {cfg}`country <DataFormElement>` are
+mandatory. A user who clicks {ui}`Submit` without a city gets the message
+{ui}`city is mandatory` below the field, and nothing is sent. Try it:
+{ui}`Contacts` › {ui}`Addresses`, {ui}`Add`.
 
 The form marks mandatory fields with {ui}`*` after the label and checks them
 before sending; the backend checks again when the form is saved (message
-{ui}`Error: Field 'cameraProducer' is mandatory and must not be empty`). A
+{ui}`Error: Field 'city' is mandatory and must not be empty`). A
 text that is empty or only spaces counts as missing. An element of type
 `GRID`, an element that is not editable and an element hidden by its
-visibility rule are never checked (a hidden field is saved empty).
+visibility rule are never checked (a hidden field is saved empty): the
+contact form's {cfg}`lastName <DataFormElement>` is mandatory, but only
+checked for a person, because it is hidden for an organisation.
 
 ## Editable and locked fields
 
@@ -244,14 +265,21 @@ that is not editable shows a lock and its value is never saved.
 
 **Steps:** double-click the form element in the config editor, tick or
 clear {ui}`Editable`, {ui}`Save`. The {ui}`Add DataFormElement` form has the
-same checkbox; a new element starts as not editable.
+same checkbox; a new element starts as not editable. Example: the contact
+form's {cfg}`created <DataFormElement>` shows when the contact was
+created, locked.
 
 **Per record:** choose an expression of base class `BOOLEAN_VALUE` in
 {ui}`Editability Expression (Boolean)`
 ({attribute}`editabilityRule <DataFormElement>`). While it is set, it
 decides for each record instead of the checkbox: the form shows the field
 locked until the expression says yes, and the backend checks it again
-before saving and drops the value if it says no.
+before saving and drops the value if it says no. Example: the
+{cfg}`rating <DataFormElement>` of a registration
+({cfg}`registrationForm <DataForm>`) can be given only once the event is
+over (expression {cfg}`eventIsOver <Expression>`). Try it:
+{ui}`Events` › {ui}`Registrations`, {ui}`Add`: the rating stays locked
+until you choose an event that is over.
 
 **A locked selection list** (`ENTITY_SELECT`
 that is not editable, or bound to the table's parent reference when the
@@ -261,9 +289,13 @@ exists is shown as "(record 7 not found)"; a new row of a parent that is
 not saved yet shows "(will be assigned on save)".
 
 **A field of a related record** (a dotted binding such as
-`producer.company.foundedYear`) that is editable changes the related record
-when the form is saved, the company here, for every form that shows it.
-The editor warns about this. If the relation is empty, nothing is written.
+{attribute}`employer.website <Employment>`) that is editable changes the
+related record when the form is saved, the employer here, for every form
+that shows it. The editor warns about this. If the relation is empty,
+nothing is written. The demo shows such fields locked only: the
+employment form's {cfg}`employerWebsite <DataFormElement>` and the phone
+number form's {cfg}`callingCode <DataFormElement>`
+({attribute}`country.callingCode <PhoneNumber>`).
 
 The Admin tab's {ui}`Config issues` gives a hint for a form without any
 editable field.
@@ -279,13 +311,16 @@ flexible (background: {doc}`/concepts/dynamic-forms`):
 
 1. **Fixed filter.** Give the provider a filter in the config editor (its
    {ui}`filter` collection, {ui}`Add Filter Condition`), as for the
-   {ui}`Nikon` list in the {doc}`tutorial`. Every user sees the same choices.
+   {ui}`Newsletter readers` list in the {doc}`tutorial`. Every user sees
+   the same choices. Example: the employment form's
+   {cfg}`employer <DataFormElement>` offers only organisations, through
+   the provider {cfg}`organisations <EntityProvider>`
+   ({attribute}`kind <Contact>` `EQUALS` {val}`ORGANISATION`).
 2. **Filter value from an expression.** A comparison's value can come from
    an expression instead of the {ui}`Value` field (filter node field
    {attribute}`expressionRef <FilterNode>`), for example a `CONTEXT_PATH`
    expression that reads a value of the form being edited. Set it as
-   described in *Set a field the editor does not show*. The configuration
-   does not use this yet.
+   described in *Set a field the editor does not show*. Example below.
 3. **Filter from an expression.** The provider's field
    {ui}`Filter Injectable (Expression)`
    ({attribute}`filterInjectableRef <EntityProvider>`) names an expression with
@@ -300,40 +335,64 @@ grids in forms use both. For a list view, choose a provider without
 expressions.
 ```
 
-**Example (way 3):** in the form {cfg}`camera <DataForm>`, the field
-{cfg}`cameraLensMount2CameraProducer <DataFormElement>` lets the user pick a
-lens mount, but only one that belongs to the camera's producer. The
-configuration:
+**Example (way 3):** in the form {cfg}`employmentForm <DataForm>`, the
+field {cfg}`workplace <DataFormElement>` lets the user pick an address,
+but only one of the chosen employer. The configuration:
 
 | Element | Setting |
 |---|---|
-| Form element {cfg}`cameraLensMount2CameraProducer <DataFormElement>` | type `ENTITY_SELECT`, binding {attribute}`cameraLensMount2CameraProducer <Camera>`, provider {cfg}`mountsForCamera <EntityProvider>`, renderer {cfg}`mountMappingCaption <EntityRenderer>` |
-| Provider {cfg}`mountsForCamera <EntityProvider>` | entity `CAMERA_LENS_MOUNT_2_CAMERA_PRODUCER`, {ui}`Filter Injectable (Expression)` {cfg}`cameraMountFilter <Expression>`, sort {attribute}`cameraLensMount.name <CameraLensMount2CameraProducer>` `ASC` |
-| Expression {cfg}`cameraMountFilter <Expression>` | type `INJECTABLE_CLASS`, base class `FILTER` |
+| Form element {cfg}`workplace <DataFormElement>` | type `ENTITY_SELECT`, binding {attribute}`workplace <Employment>`, provider {cfg}`addressesOfEmployer <EntityProvider>`, renderer {cfg}`addressCaption <EntityRenderer>` |
+| Provider {cfg}`addressesOfEmployer <EntityProvider>` | entity `ADDRESS`, {ui}`Filter Injectable (Expression)` {cfg}`addressesOfEmployerFilter <Expression>`, sort {attribute}`city <Address>` `ASC` |
+| Expression {cfg}`addressesOfEmployerFilter <Expression>` | type `INJECTABLE_CLASS`, base class `FILTER` |
 
 The expression's source:
 
 ```java
 @Override
 public void execute() {
-    Camera c = (Camera) getInjectionContext().getEditorEntity();
-    if (c == null || c.getProducer() == null) {
-        setResult(null);
+    Employment e = (Employment) getInjectionContext().getEditorEntity();
+    if (e == null || e.getEmployer() == null || e.getEmployer().getId() == null) {
+        setResult(isNull("contact.id"));
         return;
     }
-    setResult(
-        comparison("cameraProducer.id", FilterOperator.EQUALS, c.getProducer().getId())
-    );
+    setResult(comparison("contact.id", FilterOperator.EQUALS, e.getEmployer().getId()));
 }
 ```
 
-`getEditorEntity()` is the camera as currently entered in the form, including
-values not saved yet. To write such an expression: add it under
+`getEditorEntity()` is the employment as currently entered in the form,
+including values not saved yet. Without an employer the filter
+`contact.id` `IS_NULL` offers nothing. Try it: {ui}`Contacts` ›
+{ui}`Employments`, {ui}`Add`, choose an employer and open
+{ui}`workplace`.
+
+To write such an expression: add it under
 {ui}`expressions`, open it, choose {ui}`Expression Type` `INJECTABLE_CLASS`
 (or `INJECTABLE_SNIPPET` for just the method body) and {ui}`Base Class`
 `FILTER`, click {ui}`Edit Source`, write the code, use {ui}`Check` to compile
 it, click {ui}`Save` in the dialog and then {ui}`Save` in the panel. See
 {doc}`/reference/expression-types`.
+
+**Example (way 2):** the venue of an event may only be one of the
+addresses of the organiser of its series. In the form
+{cfg}`eventForm <DataForm>`, the field {cfg}`venue <DataFormElement>` uses
+the provider {cfg}`venuesOfOrganiser <EntityProvider>` (entity `ADDRESS`)
+with the filter condition {cfg}`ofOrganiser <FilterNode>`:
+{attribute}`contact.id <Address>` `EQUALS` the value of the `CONTEXT_PATH`
+expression {cfg}`organiserIdOfEditor <Expression>`, whose source is the
+path `editor.series.organiser.id`: from the event being edited to its
+series, its organiser and the organiser's id. Try it: {ui}`Events` ›
+{ui}`Events`, open an event and its {ui}`venue`.
+
+```{known-issue}
+A selection list hands the form being edited to its provider's filter only
+when the provider also has a {ui}`Filter Injectable (Expression)`. With
+only a condition whose value comes from an expression (way 2), the
+expression sees no form and the list stays empty. The demo works around
+it: {cfg}`venuesOfOrganiser <EntityProvider>` also names the filter
+expression {cfg}`formContextOn <Expression>`, a `FILTER` snippet
+`setResult(null);` that adds no condition. Do the same until the bug is
+fixed.
+```
 
 An expression only reads: it gets the record to look at, never changes
 data, and runs in a read-only transaction. A run that takes longer than
@@ -355,19 +414,25 @@ new choices, for example because its filter depends on the first field.
 code of the field it depends on (see *Set a field the editor does not show*).
 An element can depend on several fields; add one record per field.
 
-**Example:** {cfg}`cameraLensMount2CameraProducer <DataFormElement>` in the
-form {cfg}`camera <DataForm>` has
-{attribute}`reloadOnChangeOf <DataFormElement>` = {val}`cameraProducer`. When
-the user picks another producer, the lens mount field is emptied and its list
-is loaded again, now filtered by the new producer (see the previous recipe).
+**Example:** {cfg}`workplace <DataFormElement>` in the form
+{cfg}`employmentForm <DataForm>` has
+{attribute}`reloadOnChangeOf <DataFormElement>` = {val}`employer`. When
+the user picks another employer, the workplace field is emptied and its
+list is loaded again, now filtered by the new employer (see the previous
+recipe). The event form's {cfg}`venue <DataFormElement>` depends on
+{val}`series` the same way.
 
 What happens on a change: the form clears every editable element that
 lists the changed field, and the backend computes the choices, the
 visibility and, for a read-only field showing a related record's value,
 the value of these elements again. A read-only field keeps its old value
-until the new one arrives. This works in chains too: if a third field depended on
-{cfg}`cameraLensMount2CameraProducer <DataFormElement>`, it would be updated
-as well. More on forms that react to input: {doc}`/concepts/dynamic-forms`.
+until the new one arrives. Example of such a field: the phone number
+form's {cfg}`callingCode <DataFormElement>` (binding
+{attribute}`country.callingCode <PhoneNumber>`, locked) depends on
+{val}`country` and shows the new country's calling code at once. This
+works in chains too: if a third field depended on
+{cfg}`workplace <DataFormElement>`, it would be updated as well. More on
+forms that react to input: {doc}`/concepts/dynamic-forms`.
 
 The value is a **code of an element of the same form** — not a data binding.
 Renaming an element in the config editor updates these references
@@ -389,14 +454,15 @@ set as described in
 [Set a field the editor does not show](#set-a-field-the-editor-does-not-show)).
 A record matches when one of them contains the text.
 
-**Example:** {cfg}`producerCaption <EntityRenderer>` has the search fields
-`company.name`, `company.foundedYear` and `company.closedYear` (a search
-field can follow a relation with dots); a producer selection list using it
-would find {rec}`Nikon <CameraProducer>` by {val}`nik`. With the lens data,
-two selection lists of the camera catalog are searchable: a lens mount
-(129 mounts, renderer {cfg}`lensMountWithProducerCaption <EntityRenderer>`,
-search field {attribute}`name <CameraLensMount>`) and the company of a
-producer (325 companies, renderer {cfg}`companyName <EntityRenderer>`).
+**Example:** the demo holds all 249 countries, so every country selection
+list is searchable, such as the contact form's
+{cfg}`nationality <DataFormElement>`. Its renderer
+{cfg}`countryCaption <EntityRenderer>` has the search fields
+{attribute}`name <Country>` and {attribute}`code <Country>`: typing
+{val}`aus` finds {rec}`Austria <Country>` and {rec}`Australia <Country>`. A
+search field can follow a relation with dots: the series renderer
+{cfg}`seriesCaption <EntityRenderer>` searches
+{attribute}`organiser.name <EventSeries>` too.
 
 Without search fields typing does not narrow; the {ui}`Config issues` tab
 gives the hint `SEARCH_WITHOUT_SEARCH_FIELDS` for a selection list whose
@@ -423,28 +489,33 @@ entity has more than 50 records and whose renderer has none.
    for the saved record: `getInjectionContext().getGridRowCount()` (0 for a
    new record). A rule that hides a table should keep it visible while it
    has rows, or the rows can no longer be seen or removed (example:
-   {cfg}`lensHasShutterMount <Expression>`). After a row is deleted the
-   form evaluates the table's rule again, so such a table disappears with
-   its last row. A table that is hidden when the record is saved drops the
-   rows added there but not saved yet.
+   {cfg}`showJobs <Expression>`, the rule of a contact's {ui}`jobs`: shown
+   for a person, and for any contact that still has jobs). After a row is
+   deleted the form evaluates the table's rule again, so such a table
+   disappears with its last row. A table that is hidden when the record is
+   saved drops the rows added there but not saved yet.
 
 To remove the condition again, choose {ui}`(none — always visible)` and
 click {ui}`Save`.
 
-**Example:** {cfg}`cameraLensMount2CameraProducer <DataFormElement>` in the
-form {cfg}`camera <DataForm>` is visible only once a producer is chosen. Its
-visibility expression is {cfg}`isCameraProducerSelected <Expression>`, type
-`INJECTABLE_SNIPPET`, base class `BOOLEAN_VALUE`, description
-{val}`True when a CameraProducer has been selected on the Camera`:
+**Example:** the person fields of the form {cfg}`contactForm <DataForm>`
+({cfg}`firstName <DataFormElement>`, {cfg}`lastName <DataFormElement>`,
+{cfg}`birthDate <DataFormElement>`, {cfg}`nationality <DataFormElement>`)
+are visible only for a person. Their visibility expression is
+{cfg}`isPerson <Expression>`, type `INJECTABLE_SNIPPET`, base class
+`BOOLEAN_VALUE`:
 
 ```java
-Camera c = (Camera) getInjectionContext().getEditorEntity();
-setResult(c != null && c.getProducer() != null);
+Contact c = (Contact) getInjectionContext().getEditorEntity();
+setResult(c == null || c.getKind() != ContactKind.ORGANISATION);
 ```
 
-Because the element also has
-{attribute}`reloadOnChangeOf <DataFormElement>` = {val}`cameraProducer`, the
-field appears as soon as the user picks a producer.
+Because the elements also have
+{attribute}`reloadOnChangeOf <DataFormElement>` = {val}`kind`, the fields
+change as soon as the user switches the kind; the organisation fields use
+{cfg}`isOrganisation <Expression>` the other way round. Try it:
+{ui}`Contacts` › {ui}`All contacts`, open a contact and switch
+{ui}`kind`.
 
 ## Check a field's value
 
@@ -477,36 +548,35 @@ record whatever the browser did. A field that is hidden or locked is not
 checked. A value of the wrong kind, such as 19.5 in a whole-number field,
 gets the message {ui}`whole number expected` the same way.
 
-**Example:** every editable year field of the camera catalog has such a
-rule, for example {cfg}`closedYear <DataFormElement>` of the form
-{cfg}`companyForm <DataForm>` with the expression
-{cfg}`companyClosedYearValid <Expression>`: a year between 1700 and next
-year (worked out when the rule runs), and not before the founding year,
-each with its own message:
+**Example:** the contact form's {cfg}`email <DataFormElement>` has the
+rule {cfg}`emailValid <Expression>`, a class with its own message:
 
 ```java
 private String message;
 
 @Override
 public void execute() {
-    PhotoEquipmentCompany r = (PhotoEquipmentCompany) getInjectionContext().getEditorEntity();
-    Integer year = r == null ? null : r.getClosedYear();
-    if (year == null) { setResult(true); return; }
-    int y = year.intValue();
-    int last = Year.now().getValue() + 1;
-    if (y < 1700 || y > last) {
-        message = "Year must be between 1700 and " + last + ".";
+    Contact c = (Contact) getInjectionContext().getEditorEntity();
+    String email = c == null ? null : c.getEmail();
+    if (email == null || email.trim().length() == 0) { setResult(true); return; }
+    if (!email.trim().matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+")) {
+        message = "Enter an e-mail address like anna@example.org.";
         setResult(false);
         return;
     }
-    Integer from = r.getFoundedYear();
-    message = "Must not be before foundedYear.";
-    setResult(from == null || y >= from.intValue());
+    setResult(true);
 }
 
 @Override
 public String getMessage() { return message; }
 ```
+
+A rule can compare two fields: an organisation's
+{cfg}`closed <DataFormElement>` year has the snippet
+{cfg}`closedYearValid <Expression>` (not before the founding year), so it
+shows {ui}`Invalid value`. Try both: {ui}`Contacts` ›
+{ui}`Organisations`, open an organisation, enter an e-mail address without
+{val}`@`, or a closing year before the founding year.
 
 ## Column settings
 
@@ -518,26 +588,29 @@ element's {ui}`tableColumns`). The fields of the **table column**
 ({cls}`TableColumn`):
 
 - {ui}`Key (entity attribute, dot-path)` ({attribute}`key <TableColumn>`):
-  the attribute shown, e.g. {attribute}`name <Camera>`,
-  {attribute}`producer <Camera>` or
-  {attribute}`cameraLensMount.producer <CameraLensMount2CameraProducer>`. The
+  the attribute shown, e.g. {attribute}`name <Contact>`,
+  {attribute}`nationality <Contact>` or
+  {attribute}`event.series.organiser <Registration>` (the list
+  {ui}`Events` › {ui}`Registrations`, column {ui}`Organiser`). The
   key also decides the column filter: text, number, date, year-month, enum or
   related entity. See {doc}`/reference/filters`.
 - {ui}`Header (display text)` ({attribute}`header <TableColumn>`): the column
-  title, e.g. {val}`Producer`. Without it the column's code is shown.
+  title, e.g. {val}`Nationality`. Without it the column's code is shown.
 - {ui}`Renderer (for relationship columns)`
   ({attribute}`entityRendererRef <TableColumn>`): needed when the key ends at
-  a related entity. Example: the column {cfg}`col_mount <TableColumn>` of the
-  list {cfg}`lensMountMappings <ViewNode>` has key
-  {attribute}`cameraLensMount <CameraLensMount2CameraProducer>` and renderer
-  {cfg}`lensMountWithProducerCaption <EntityRenderer>`.
+  a related entity. Example: the column
+  {cfg}`col_nationality <TableColumn>` of the list
+  {cfg}`contacts <ViewNode>` has key {attribute}`nationality <Contact>` and
+  renderer {cfg}`countryCaption <EntityRenderer>`.
 - {ui}`Restrict filter options to visible rows`
   ({attribute}`restrictByVisibleRows <TableColumn>`): on by default. A column
   filter for an enum or a related entity then offers only values that occur
   in the rows matching the other column filters. Off offers all values.
-  Example: the column {cfg}`col_segment <TableColumn>` (key
-  {attribute}`photoEquipmentMarketSegment <Camera>`, an enum) of the list
-  {cfg}`cameras <ViewNode>`; the setting is on there.
+  Example: in the list {cfg}`contacts <ViewNode>`
+  ({ui}`Contacts` › {ui}`All contacts`), the column
+  {cfg}`col_kind <TableColumn>` (key {attribute}`kind <Contact>`, an enum)
+  keeps the setting on; {cfg}`col_nationality <TableColumn>` has it off,
+  so its filter offers every country.
 
 ### Renderer templates
 
@@ -546,14 +619,15 @@ can follow relations with dots and show parts only when a value exists:
 
 | Renderer | Entity | Template |
 |---|---|---|
-| {cfg}`producerCaption <EntityRenderer>` | `CAMERA_PRODUCER` | `{{#company}}{{company.name}}{{/company}}` |
-| {cfg}`lensMountWithProducerCaption <EntityRenderer>` | `CAMERA_LENS_MOUNT` | `{{name}}{{#producer.company}} ({{producer.company.name}}){{/producer.company}}` |
-| {cfg}`mountMappingCaption <EntityRenderer>` | `CAMERA_LENS_MOUNT_2_CAMERA_PRODUCER` | `{{cameraLensMount.name}}{{#cameraLensMount.producer.company}} ({{cameraLensMount.producer.company.name}}){{/cameraLensMount.producer.company}}` |
-| {cfg}`cameraProducerName <EntityRenderer>` | `CAMERA_PRODUCER` | `{{#company}}{{company.name}}{{#company.foundedYear}} ({{company.foundedYear}}-…){{/company.foundedYear}}{{/company}}` (shortened; full text in the {doc}`tutorial`) |
+| {cfg}`contactName <EntityRenderer>` | `CONTACT` | `{{name}}` |
+| {cfg}`countryCaption <EntityRenderer>` | `COUNTRY` | `{{name}} ({{code}})` |
+| {cfg}`seriesCaption <EntityRenderer>` | `EVENT_SERIES` | `{{name}} ({{organiser.name}})` |
+| {cfg}`eventWithOrganiser <EntityRenderer>` | `EVENT` | `{{series.name}} · {{year}} ({{series.organiser.name}})` |
+| {cfg}`addressCaption <EntityRenderer>` | `ADDRESS` | `{{street}}, {{postalCode}} {{city}}{{#country}} ({{country.code}}){{/country}}{{^country}} (no country){{/country}}` |
 
-A section around a relation (`{{#company}}…{{/company}}`) keeps the
+A section around a relation (`{{#country}}…{{/country}}`) keeps the
 template working when the relation is empty: without it, a missing value
-in `{{company.name}}` stops the rendering with an error.
+in `{{country.code}}` stops the rendering with an error.
 
 ### Filters on related-entity columns
 
@@ -565,16 +639,18 @@ the user types to search) only if its renderer has **search fields**
 Both are set as described in *Set a field the editor does not show*. More on
 related records: {doc}`/concepts/related-data`.
 
-**Example:** {cfg}`producerCaption <EntityRenderer>` has the search fields
-`company.name`, `company.foundedYear` and `company.closedYear` and the sort
-field {cfg}`sortByName <EntityRendererSortField>` (`company.name`, `ASC`).
-The renderer {cfg}`lensMountWithProducerCaption <EntityRenderer>` has the
-search field {attribute}`name <CameraLensMount>`, so the {ui}`Lens Mount`
-column of the list {cfg}`lensMountMappings <ViewNode>` has a filter too; a
-renderer without search fields gives its column none.
+**Example:** {cfg}`countryCaption <EntityRenderer>` has the search fields
+{attribute}`name <Country>` and {attribute}`code <Country>` and the sort
+field {cfg}`sortByName <EntityRendererSortField>` (`name`, `ASC`), so the
+{ui}`Nationality` column of {ui}`All contacts` has a filter that lists the
+countries by name. {cfg}`addressCaption <EntityRenderer>` has search fields
+but no sort field: its candidates come in id order. A renderer without
+search fields gives its column no filter.
 
 ## Good to know
 
-- **No undo in the editor.** Changes are saved immediately. Use
+- **No undo in the editor.** Changes are saved immediately. In the demo,
+  `cyrodracs_demo/dev-app.sh reset` builds the database again from its
+  dump (and `dev-app.sh dump` keeps your changes in it); in photracs, run
   `photracs/tools/backup.sh` (or its shortcut `cyrodracs_db/backup.sh`)
   before larger changes ({doc}`setup`).

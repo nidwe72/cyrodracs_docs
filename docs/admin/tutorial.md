@@ -1,4 +1,5 @@
 ---
+examples: demo          # {cfg} names come from the demo's configuration
 covers:
   cyrodracs:
     - framework/src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTypeSeeder.java
@@ -16,52 +17,61 @@ covers:
     - lib/models/app_config_node.dart
     - lib/app/app_view.dart
     - lib/basic/form_renderer_view.dart
+    - lib/app_config_editor/app_config_service.dart
+  cyrodracs_demo:
+    - db/demo.sql
+    - src/main/java/demo/model/Contact.java
 verified:
-  cyrodracs: a21191c
-  cyrodracs_frontend: e326686
+  cyrodracs: 1edc2ac
+  cyrodracs_frontend: a6e9412
+  cyrodracs_demo: 277d1e5
 ---
 
 # Tutorial: build an application
 
 This tutorial builds a small application step by step with the built-in
-**config editor** ({cls}`AppConfigEditorView`): a list of cameras with a form
-to edit them, a second list that shows only Nikon cameras, and a producer
-form with an embedded table. No programming is needed for most steps; where
-the editor does not offer a field yet, the tutorial says so and shows the way
-around it.
+**config editor** ({cls}`AppConfigEditorView`): a list of contacts with a
+form to edit them, a second list that shows only the newsletter readers,
+and a table of a contact's addresses inside the contact form. No
+programming is needed for most steps; where the editor does not offer a
+field yet, the tutorial says so and shows the way around it.
 
-Every value used below is the one in the camera catalog's real
-**configuration** ({cls}`AppConfig`, stored in `cyrodracs_db/appConfig.db`),
-so you can compare your result with the finished example at any time. What
-the configuration is and how its parts refer to each other:
-{doc}`/concepts/configuration`.
+Every value used below is the one in the real **configuration**
+({cls}`AppConfig`) of the framework's demo app, a small contact book
+({doc}`/dev/demo-app`). Its configuration is stored in the demo's database
+dump `cyrodracs_demo/db/demo.sql`, from which the dev app builds its
+database `cyrodracs_db/demo.db`, so you can compare your result with the
+finished example at any time: every step names the screen of the demo
+where you see it. What the configuration is and how its parts refer to
+each other: {doc}`/concepts/configuration`.
 
-```{admonition} Why the camera entities?
+```{admonition} Why the contact entities?
 :class: note
 
 The configuration can only refer to entity classes that exist in the
 backend: the JPA entities of the application's model package, each under a
-name derived from its class. Today these are the camera entities `CAMERA`,
-`CAMERA_PRODUCER`, `CAMERA_LENS_MOUNT` and
-`CAMERA_LENS_MOUNT_2_CAMERA_PRODUCER`, and the lens entities (lens models,
-versions, mounts, shutters, sources and more; the full list is in
-{doc}`../reference/config`). The
+name derived from its class. In the demo these are `CONTACT` (persons and
+organisations), `ADDRESS`, `PHONE_NUMBER`, `EMPLOYMENT`, `COUNTRY`, `TAG`,
+`CONTACT_2_TAG`, `EVENT_SERIES`, `EVENT` and `REGISTRATION`. The
 configuration editor's drop-down {ui}`Entity` offers all of them in
-alphabetical order. This tutorial uses
-only the camera entities. A new kind of record (say, a book)
-needs Java code first; see {doc}`../dev/framework-vs-app`. Everything else
-in this tutorial (lists, forms, filters, renderers) is pure configuration.
+alphabetical order. This tutorial uses `CONTACT`, `COUNTRY` and `ADDRESS`.
+A new kind of record (say, a book) needs Java code first; see
+{doc}`../dev/framework-vs-app`. Everything else in this tutorial (lists,
+forms, filters, renderers) is pure configuration.
 ```
 
 ## Before you start
 
-- Backend and frontend are running ({doc}`setup`).
+- The demo runs: `cyrodracs_demo/dev-app.sh start`, then open
+  `http://localhost:8384` ({doc}`setup`).
 - You know the terms *entity provider*, *entity renderer*, *data form* and
   *view node*; see {doc}`/concepts/configuration` or {doc}`/intro/glossary`
   if not.
-- The dev database already holds the full camera configuration. If you
-  follow the tutorial there, pick new codes (for example {val}`myCameras`
-  instead of {val}`cameras`), because codes must be unique within their kind.
+- The demo's database already holds the full configuration. Pick new codes
+  (for example {val}`myContacts` instead of {val}`allContacts`), because
+  codes must be unique within their kind. Nothing can break for good:
+  `cyrodracs_demo/dev-app.sh reset` builds the database again from the
+  dump.
 
 ## The config editor in two minutes
 
@@ -83,7 +93,7 @@ What the detail panel shows depends on the node:
 | Double-clicked node | Panel | Buttons |
 |---|---|---|
 | A collection, e.g. {ui}`entityProviders` | An *Add …* form for a new child | {ui}`Add` |
-| An element, e.g. the provider {cfg}`cameras <EntityProvider>` | Its fields | {ui}`Save`, {ui}`Copy`, {ui}`Delete` |
+| An element, e.g. the provider {cfg}`allContacts <EntityProvider>` | Its fields | {ui}`Save`, {ui}`Copy`, {ui}`Delete` |
 
 {ui}`Copy` asks for a {ui}`New code` and duplicates the element with
 everything below it. {ui}`Delete` removes the element and all its children
@@ -98,35 +108,39 @@ To clear a field, empty it (or choose {ui}`(none)`) and click {ui}`Save`.
 
 ## Step 1: an entity renderer
 
-A related entity, such as a camera's producer, needs an **entity renderer**
-({cls}`EntityRenderer`): a template that turns it into text. Create it first,
-because lists and forms refer to it. Why lists need renderers:
-{doc}`/concepts/showing-data`.
+A related entity, such as a contact's nationality (a country), needs an
+**entity renderer** ({cls}`EntityRenderer`): a template that turns it into
+text. Create it first, because lists and forms refer to it. Why lists need
+renderers: {doc}`/concepts/showing-data`.
 
 1. Double-click {ui}`entityRenderers`. The panel shows {ui}`Add EntityRenderer`.
-2. {ui}`Code`: {val}`cameraProducerName`. {ui}`Entity`: `CAMERA_PRODUCER`.
+2. {ui}`Code`: {val}`countryCaption`. {ui}`Entity`: `COUNTRY`.
    Click {ui}`Add`.
-3. Double-click the new {cfg}`cameraProducerName <EntityRenderer>`. Fill in
+3. Double-click the new {cfg}`countryCaption <EntityRenderer>`. Fill in
    {ui}`Mustache Template` (field {attribute}`template <EntityRenderer>`) and
    click {ui}`Save`:
 
    ```text
-   {{#company}}{{company.name}}{{#company.foundedYear}} ({{company.foundedYear}}-{{#company.closedYear}}{{company.closedYear}}{{/company.closedYear}}{{^company.closedYear}}Now{{/company.closedYear}}){{/company.foundedYear}}{{/company}}
+   {{name}} ({{code}})
    ```
 
-   A producer is the camera-making role of a company
-   ({attribute}`company <CameraProducer>`); name and years belong to the
-   company. `{{company.name}}` inserts an attribute of that related record
-   ({attribute}`name <PhotoEquipmentCompany>`). `{{#x}}…{{/x}}` is shown
-   only if `x` has a value, `{{^x}}…{{/x}}` only if it has none. So the
-   producer {rec}`Mamiya <CameraProducer>` is shown as
-   {ui}`Mamiya (1940-Now)`, a producer without company as an empty text.
-   While you type `{{`, the editor suggests the attributes of the chosen
-   entity.
+   `{{name}}` inserts an attribute of the country
+   ({attribute}`name <Country>`), so the country {rec}`Austria <Country>`
+   is shown as {ui}`Austria (AT)`. While you type `{{`, the editor
+   suggests the attributes of the chosen entity.
 
-A shorter renderer from the same configuration is
-{cfg}`producerCaption <EntityRenderer>` with the template
-{val}`{{#company}}{{company.name}}{{/company}}`.
+A template can also follow a relation with a dot and show a part only when
+a value exists. The demo's address renderer
+{cfg}`addressCaption <EntityRenderer>` (entity `ADDRESS`) shows the
+country's code, or a note when the address has no country:
+
+```text
+{{street}}, {{postalCode}} {{city}}{{#country}} ({{country.code}}){{/country}}{{^country}} (no country){{/country}}
+```
+
+`{{#x}}…{{/x}}` is shown only if `x` has a value, `{{^x}}…{{/x}}` only if
+it has none. The shortest renderer of the demo is
+{cfg}`contactName <EntityRenderer>` with the template {val}`{{name}}`.
 
 ## Step 2: entity providers
 
@@ -134,18 +148,17 @@ An **entity provider** ({cls}`EntityProvider`) says which entities to load.
 Create two:
 
 1. Double-click {ui}`entityProviders` ({ui}`Add EntityProvider`).
-2. {ui}`Code`: {val}`cameraProducers`, {ui}`Entity`: `CAMERA_PRODUCER`,
-   {ui}`Add`.
-3. Again: {ui}`Code`: {val}`cameras`, {ui}`Entity`: `CAMERA`, {ui}`Add`.
+2. {ui}`Code`: {val}`allCountries`, {ui}`Entity`: `COUNTRY`, {ui}`Add`.
+3. Again: {ui}`Code`: {val}`allContacts`, {ui}`Entity`: `CONTACT`, {ui}`Add`.
 
 A provider without filter loads all entities of its type. Each provider in
 the tree has two collections:
 
 - {ui}`sortFields` ({attribute}`sortFields <EntityProvider>`): double-click
   it for {ui}`Add Sort Field` with {ui}`Code`, {ui}`Field (dot-path)` and
-  {ui}`Direction`. The provider {cfg}`allCameraLensMounts <EntityProvider>`,
-  for example, has the sort field {cfg}`sortByName <SortField>` with field
-  {attribute}`name <CameraLensMount>` and direction `ASC`.
+  {ui}`Direction`. The provider {cfg}`allCountries <EntityProvider>`, for
+  example, has the sort field {cfg}`sortByName <SortField>` with field
+  {attribute}`name <Country>` and direction `ASC`.
 - {ui}`filter` ({attribute}`filter <EntityProvider>`): see Step 6.
 
 ## Step 3: a data form
@@ -154,27 +167,31 @@ A **data form** ({cls}`DataForm`) is the form for creating and editing one
 kind of entity. What a form is made of: {doc}`/concepts/building-a-form`.
 
 1. Double-click {ui}`dataForms`. The panel shows {ui}`Add DataForm` with only
-   a {ui}`Code`: enter {val}`camera` and click {ui}`Add`.
-2. Double-click the new {cfg}`camera <DataForm>`, choose {ui}`Entity` `CAMERA`
-   and click {ui}`Save`. Set the entity before adding fields: only then does
-   the editor offer the {ui}`Data Binding` field and its suggestions.
-3. Below {cfg}`camera <DataForm>`, double-click {ui}`elements`
+   a {ui}`Code`: enter {val}`contactForm` and click {ui}`Add`.
+2. Double-click the new {cfg}`contactForm <DataForm>`, choose {ui}`Entity`
+   `CONTACT` and click {ui}`Save`. Set the entity before adding fields:
+   only then does the editor offer the {ui}`Data Binding` field and its
+   suggestions.
+3. Below {cfg}`contactForm <DataForm>`, double-click {ui}`elements`
    ({ui}`Add DataFormElement`) and add the fields, the **form elements**
    ({cls}`DataFormElement`). {ui}`Code` is the element's name; {ui}`Type` is
    the input (see {doc}`/reference/element-types`); {ui}`Data Binding`
-   ({attribute}`dataBinding <DataFormElement>`) is the attribute of the camera
-   that the field shows and changes. While typing a binding the editor
-   proposes attributes; the {ui}`Browse attributes` button opens a picker.
-   Tick {ui}`Editable` for all three fields: a new field starts as not
-   editable and would be shown with a lock.
+   ({attribute}`dataBinding <DataFormElement>`) is the attribute of the
+   contact that the field shows and changes. While typing a binding the
+   editor proposes attributes; the {ui}`Browse attributes` button opens a
+   picker. Tick {ui}`Editable` for all four fields: a new field starts as
+   not editable and would be shown with a lock.
 
    | Code | Type | Data Binding | Entity Provider | Entity Renderer |
    |---|---|---|---|---|
-   | {val}`name` | `INPUT_STRING` | {attribute}`name <Camera>` | | |
-   | {val}`cameraProducer` | `ENTITY_SELECT` | {attribute}`producer <Camera>` | {cfg}`cameraProducers <EntityProvider>` | {cfg}`cameraProducerName <EntityRenderer>` |
-   | {val}`releaseYear` | `DATE_PICKER__YEAR_MONTH` | {attribute}`releaseYear <Camera>` | | |
+   | {val}`kind` | `RADIO_GROUP` | {attribute}`kind <Contact>` | | |
+   | {val}`firstName` | `INPUT_STRING` | {attribute}`firstName <Contact>` | | |
+   | {val}`lastName` | `INPUT_STRING` | {attribute}`lastName <Contact>` | | |
+   | {val}`nationality` | `ENTITY_SELECT` | {attribute}`nationality <Contact>` | {cfg}`allCountries <EntityProvider>` | {cfg}`countryCaption <EntityRenderer>` |
 
-   The {ui}`Entity Provider` and {ui}`Entity Renderer` fields
+   The radio buttons of {val}`kind` (person or organisation) come from the
+   values of the attribute's enum. The {ui}`Entity Provider` and
+   {ui}`Entity Renderer` fields
    ({attribute}`entityProviderRef <DataFormElement>`,
    {attribute}`entityRendererRef <DataFormElement>`) appear only when the type
    is `ENTITY_SELECT`. The provider supplies the choices, the renderer their
@@ -182,14 +199,18 @@ kind of entity. What a form is made of: {doc}`/concepts/building-a-form`.
 
    ```{known-issue}
    A form element has no label field yet: the form shows the element's code
-   as the field label ({ui}`cameraProducer`, not {ui}`Producer`). Choose codes
+   as the field label ({ui}`nationality`, not {ui}`Nationality`). Choose codes
    that read well.
    ```
 
-The fields appear in the form in the order you add them. The real
-{cfg}`camera <DataForm>` form also has a fourth field,
-{cfg}`cameraLensMount2CameraProducer <DataFormElement>`, which is explained in
-{doc}`howtos`.
+The fields appear in the form in the order you add them. The contact's
+{attribute}`name <Contact>` is not a field: the contact class fills it
+when it is saved ("Berger, Anna" for a person, the organisation's name for
+an organisation). The real {cfg}`contactForm <DataForm>` has many more
+fields; the person fields show only for a person and the organisation
+fields only for an organisation. That is a visibility rule, explained in
+{doc}`howtos`. Try it in the demo: {ui}`Contacts` › {ui}`All contacts`,
+open a contact and switch its {ui}`kind`.
 
 ## Step 4: a list view
 
@@ -201,11 +222,11 @@ how view nodes make up the navigation: {doc}`/concepts/screens-and-navigation`.
 
    | Field | Value |
    |---|---|
-   | {ui}`Code` | {val}`cameras` |
+   | {ui}`Code` | {val}`contacts` |
    | {ui}`View Node Type` | `ENTITY_LIST` |
-   | {ui}`Label` | {val}`Cameras` |
-   | {ui}`Entity Provider` | {cfg}`cameras <EntityProvider>` |
-   | {ui}`Data Form` | {cfg}`camera <DataForm>` |
+   | {ui}`Label` | {val}`All contacts` |
+   | {ui}`Entity Provider` | {cfg}`allContacts <EntityProvider>` |
+   | {ui}`Data Form` | {cfg}`contactForm <DataForm>` |
 
    Click {ui}`Add`. A view node needs a {ui}`View Node Type`: one without
    it is not shown in the {ui}`App` tab, and {ui}`Config issues` warns about
@@ -226,74 +247,101 @@ how view nodes make up the navigation: {doc}`/concepts/screens-and-navigation`.
 
    | Code | Key | Header | Renderer |
    |---|---|---|---|
-   | {val}`name` | {attribute}`name <Camera>` | {val}`Name` | |
-   | {val}`cameraProducer` | {attribute}`producer <Camera>` | {val}`Producer` | {cfg}`cameraProducerName <EntityRenderer>` |
-   | {val}`releaseYear` | {attribute}`releaseYear <Camera>` | {val}`Release` | |
+   | {val}`col_name` | {attribute}`name <Contact>` | {val}`Name` | |
+   | {val}`col_kind` | {attribute}`kind <Contact>` | {val}`Kind` | |
+   | {val}`col_nationality` | {attribute}`nationality <Contact>` | {val}`Nationality` | {cfg}`countryCaption <EntityRenderer>` |
 
-   {attribute}`producer <Camera>` is a related entity, so the column needs a
-   renderer (field {ui}`Renderer (for relationship columns)`,
+   {attribute}`nationality <Contact>` is a related entity, so the column
+   needs a renderer (field {ui}`Renderer (for relationship columns)`,
    {attribute}`entityRendererRef <TableColumn>`); without one the cell shows
-   the producer's id. The checkbox {ui}`Restrict filter options to visible rows`
+   the country's id. The checkbox {ui}`Restrict filter options to visible rows`
    ({attribute}`restrictByVisibleRows <TableColumn>`) can stay on;
    {doc}`howtos` explains it.
 
-Columns appear in the order you add them. How provider, view node and
-renderer work together: {doc}`/concepts/showing-data`.
+Columns appear in the order you add them. The real list
+{cfg}`contacts <ViewNode>` also shows the e-mail, {ui}`Active` and
+{ui}`Created`. How provider, view node and renderer work together:
+{doc}`/concepts/showing-data`.
+
+In the demo the list sits in a group: {cfg}`grpContacts <ViewNode>`, type
+`GROUP`, label {val}`Contacts`. A group is a view node that only holds
+other view nodes in its {ui}`children`; it opens nothing itself.
+
+```{known-issue}
+The navigation tree shows five levels of view nodes. A list or group
+nested deeper is stored in the configuration but does not appear in the
+{ui}`App` tab (the demo lists this as gap 19 on its page
+{ui}`What the framework does not do (yet)`). Keep the tree at most five
+levels deep.
+```
 
 ## Step 5: try it
 
 Switch to the {ui}`App` tab. The navigation tree on the left now has the
-entry {ui}`Cameras`; double-click it.
+entry {ui}`All contacts`; double-click it. (In the demo:
+{ui}`Contacts` › {ui}`All contacts`.)
 
 - The table shows {codeval}`10 <cyrodracs_frontend/lib/app/app_view.dart _pageSize>`
-  cameras per page, with page buttons below.
+  contacts per page, with page buttons below.
 - Every column header has a filter input that fits the attribute: text for
-  {attribute}`name <Camera>`, a from/to range for
-  {attribute}`releaseYear <Camera>`, a picker for
-  {attribute}`producer <Camera>`. These come automatically from the attribute
+  {attribute}`name <Contact>`, a choice of the values for the enum
+  {attribute}`kind <Contact>`, a picker for
+  {attribute}`nationality <Contact>` (the renderer needs search fields for
+  it, see {doc}`howtos`). These come automatically from the attribute
   types; see {doc}`/reference/filters`.
 - The {ui}`Add` button and the {ui}`Edit` icon open the
-  {cfg}`camera <DataForm>` form. Pick a producer from the dropdown and click
-  {ui}`Submit`; the camera is saved and the table returns.
+  {cfg}`contactForm <DataForm>` form. Pick a nationality from the dropdown
+  and click {ui}`Submit`; the contact is saved and the table returns.
 
 ## Step 6: a filtered list
 
-A provider can carry a fixed **filter** ({cls}`FilterNode`). The
-configuration has a list {ui}`Nikon` that shows only Nikon cameras. Its
-provider {cfg}`nikonCameras <EntityProvider>` has this filter tree:
+A provider can carry a fixed **filter** ({cls}`FilterNode`). The demo has a
+list {ui}`Newsletter readers` that shows only the active contacts who want
+the newsletter and have an e-mail address. Its provider
+{cfg}`newsletterReaders <EntityProvider>` has this filter tree:
 
 ```text
-and          AND_GROUP
-└─ isNikon   COMPARISON  producer.id EQUALS 3
+newsletterReader   AND_GROUP
+├─ wantsNewsletter COMPARISON  newsletter EQUALS true
+├─ isActive        COMPARISON  active EQUALS true
+└─ hasEmail        COMPARISON  email IS_NOT_NULL
 ```
-
-`3` is the id of the producer {rec}`Nikon <CameraProducer>`. A filter on the
-id keeps working when a name changes; {attribute}`producer.company.name <Camera>`
-`EQUALS` {val}`Nikon` would also find the Nikon cameras.
 
 To build it:
 
-1. Add a provider {val}`nikonCameras` with entity `CAMERA` (as in Step 2).
+1. Add a provider {val}`newsletterReaders` with entity `CONTACT` (as in
+   Step 2).
 2. Below it, double-click {ui}`filter`. The panel shows
-   {ui}`Add Filter Condition`. {ui}`Code` {val}`and`, {ui}`Filter Type`
-   `AND_GROUP`, {ui}`Add`.
-3. Below the new {cfg}`and <FilterNode>`, double-click {ui}`children` and add
-   the condition: {ui}`Code` {val}`isNikon`, {ui}`Filter Type` `COMPARISON`,
-   {ui}`Field (dot-path)` {attribute}`producer.id <Camera>`, {ui}`Operator`
-   `EQUALS`, {ui}`Value` {val}`3`.
+   {ui}`Add Filter Condition`. {ui}`Code` {val}`newsletterReader`,
+   {ui}`Filter Type` `AND_GROUP`, {ui}`Add`.
+3. Below the new {cfg}`newsletterReader <FilterNode>`, double-click
+   {ui}`children` and add the three conditions, each with {ui}`Filter Type`
+   `COMPARISON`: {val}`wantsNewsletter` with {ui}`Field (dot-path)`
+   {attribute}`newsletter <Contact>`, {ui}`Operator` `EQUALS`, {ui}`Value`
+   {val}`true`; {val}`isActive` the same with
+   {attribute}`active <Contact>`; {val}`hasEmail` with
+   {attribute}`email <Contact>` and `IS_NOT_NULL`, which needs no value.
 4. Create the view node. The quickest way: double-click the view node
-   {cfg}`cameras <ViewNode>`, click {ui}`Copy`, enter the new code
-   {val}`Nikon`, then open the copy and change {ui}`Label` to {val}`Nikon` and
-   {ui}`Entity Provider` to {cfg}`nikonCameras <EntityProvider>`. The copy
-   keeps all columns.
-5. Clear {ui}`Allow add` and {ui}`Save`: a camera added in this list would
-   not necessarily be a Nikon. Editing stays
+   {cfg}`contacts <ViewNode>`, click {ui}`Copy`, enter the new code
+   {val}`newsletter`, then open the copy and change {ui}`Label` to
+   {val}`Newsletter readers` and {ui}`Entity Provider` to
+   {cfg}`newsletterReaders <EntityProvider>`. The copy keeps all columns.
+5. Clear {ui}`Allow add` and {ui}`Save`: a contact added in this list would
+   not necessarily be a newsletter reader. Editing stays
    ([how-to](howtos.md#switch-off-the-add-button)).
 
-A single comparison would also work directly under {ui}`filter`; the group
-makes it easy to add more conditions later. A provider uses only one root
-filter node, so put further conditions under the group's {ui}`children`. The
-operators are listed in {doc}`/reference/filters`.
+Try it in the demo: {ui}`Contacts` › {ui}`Filter examples` ›
+{ui}`Newsletter readers`. The same group holds more examples, one per
+operator: {ui}`Needs attention` (an `OR_GROUP`), {ui}`E-mail ending in .at`
+(`LIKE`), {ui}`Founded before 1900` (`LESS_THAN`).
+
+A single comparison also works directly under {ui}`filter`: the provider
+{cfg}`persons <EntityProvider>` of the list {ui}`Persons` has only
+{cfg}`isPerson <FilterNode>`, {attribute}`kind <Contact>` `EQUALS`
+{val}`PERSON`. A group makes it easy to add more conditions later. A
+provider uses only one root filter node, so put further conditions under
+the group's {ui}`children`. The operators are listed in
+{doc}`/reference/filters`.
 
 Users can still use the column filters in this list; they narrow the
 provider's result but never widen it ({doc}`/concepts/showing-data`).
@@ -301,61 +349,65 @@ provider's result but never widen it ({doc}`/concepts/showing-data`).
 ## Step 7: an embedded table (grid)
 
 A form can contain a table of the records that belong to the edited
-record, its children. In the camera catalog, the producer form
-{cfg}`cameraProducer <DataForm>` has the element
-{cfg}`lensMountMappings <DataFormElement>` of type `GRID`: it lists the lens
-mounts assigned to the producer and lets the user add, edit and remove
-assignments. How forms show related records: {doc}`/concepts/related-data`.
+record, its children. In the demo, the contact form
+{cfg}`contactForm <DataForm>` has the elements
+{cfg}`phones <DataFormElement>` and {cfg}`addresses <DataFormElement>` of
+type `GRID`: they list the contact's phone numbers and addresses and let
+the user add, edit and remove them. How forms show related records:
+{doc}`/concepts/related-data`.
 
 **The shortest configuration** of such a table names two things: the form
 for one row, and the attribute of a row that points to the edited record.
+The phone table is exactly that:
 
 ```text
-lensMountMappings          GRID
-├─ dataFormRef             lensMountMappingForm
-├─ parentReference         cameraProducer
+phones                     GRID
+├─ dataFormRef             phoneNumberForm
+├─ parentReference         contact
 └─ tableColumns
-   ├─ col_mount            key cameraLensMount          header Lens Mount  renderer lensMountCaption
-   ├─ col_inventor         key cameraLensMount.producer header Inventor    renderer producerCaption
-   └─ col_comment          key comment                  header Comment
+   ├─ col_type                 key type                 header Type
+   ├─ col_number               key number               header Number
+   ├─ col_country_callingCode  key country.callingCode  header Calling code
+   └─ col_preferred            key preferred            header Preferred
 ```
 
 - **Row form.** The grid's {attribute}`dataFormRef <DataFormElement>`
   ({ui}`Data Form` in the editor) is the form that opens for a new or an
-  existing row, {cfg}`lensMountMappingForm <DataForm>`, like the form of a
-  list view. Its entity also says what the rows are:
-  `CAMERA_LENS_MOUNT_2_CAMERA_PRODUCER`.
+  existing row, {cfg}`phoneNumberForm <DataForm>`, like the form of a
+  list view. Its entity also says what the rows are: `PHONE_NUMBER`.
 - **Parent reference.** {attribute}`parentReference <DataFormElement>`
-  names the attribute of a row that points to the producer,
-  {attribute}`cameraProducer <CameraLensMount2CameraProducer>`. It keeps
-  only the rows of the producer being edited, and it links new rows: the
-  row form's {cfg}`cameraProducer <DataFormElement>` field (bound to that
-  attribute) shows the producer, locked, and the server sets it on save.
+  names the attribute of a row that points to the contact,
+  {attribute}`contact <PhoneNumber>`. It keeps only the rows of the contact
+  being edited, and it links new rows: the row form's
+  {cfg}`contact <DataFormElement>` field (bound to that attribute) shows the
+  contact, locked, and the server sets it on save.
 - **Columns.** Double-click the element's {ui}`tableColumns` collection
-  ({ui}`Add GridTableColumn`). The fields are the same as for list columns.
+  ({ui}`Add GridTableColumn`). The fields are the same as for list columns;
+  a key can follow a relation ({attribute}`country.callingCode <PhoneNumber>`).
 
-Without an entity provider the rows are sorted by id. **The real
-configuration** adds two refinements:
+Without an entity provider the rows are sorted by id. **The address
+table** adds two refinements:
 
 ```text
-lensMountMappings          GRID
-└─ entityProviderRef       mountsForCurrentProducer   (sort: cameraLensMount.name ASC)
+addresses                  GRID
+├─ entityProviderRef       allAddresses   (sort: city ASC)
+├─ dataFormRef             addressForm
+└─ parentReference         contact
 
-lensMountMappingForm       DataForm
-└─ label                   LensMount Assignment
+addressForm                DataForm
+└─ label                   Address
 ```
 
-- **A provider for the sort.** {cfg}`mountsForCurrentProducer <EntityProvider>`
-  has no filter; it only sorts the rows by mount name. A provider can also
-  add filters; they apply on top of the parent reference.
+- **A provider for the sort.** {cfg}`allAddresses <EntityProvider>` has no
+  filter; it only sorts the rows by city. A provider can also add filters;
+  they apply on top of the parent reference.
 - **A label.** The row form's {attribute}`label <DataForm>` names a row in
-  the {ui}`+` tooltip ({ui}`Add LensMount Assignment`) and in the path above
-  a new row's form ({ui}`New LensMount Assignment`); without it the form's
-  code is used.
+  the {ui}`+` tooltip ({ui}`Add Address`) and in the path above a new
+  row's form ({ui}`New Address`); without it the form's code is used.
 
 To build such a grid:
 
-1. Create the form for one row (here {cfg}`lensMountMappingForm <DataForm>`).
+1. Create the form for one row (here {cfg}`addressForm <DataForm>`).
    It can have a normal selection list for the parent.
 2. In the parent form's {ui}`elements`, add an element with {ui}`Type`
    `GRID`. The editor shows a {ui}`tableColumns` collection below it; add the
@@ -364,7 +416,7 @@ To build such a grid:
    {ui}`Entity Provider` (optional), the {ui}`Data Form`, the checkbox
    {ui}`Allow add` (unchecked hides {ui}`+`, editing stays) and the
    {ui}`Parent reference`: the row's references to the form's entity type
-   (here only {val}`cameraProducer`). Choose the data form and the parent
+   (here only {val}`contact`). Choose the data form and the parent
    reference, tick {ui}`Editable` (a table that is not editable is
    read-only: no {ui}`+`, no edit, no delete), {ui}`Save`.
 
@@ -381,15 +433,18 @@ then sets their parent reference. A grid without parent reference cannot
 link new rows: saving pending rows of such a grid is refused. A grid that
 its visibility rule hides when the parent is saved drops its pending rows.
 
+Try it in the demo: {ui}`Contacts` › {ui}`All contacts`, open a contact,
+and add an address in its {ui}`addresses` table.
+
 ## What you built
 
 | Element | Code | Role |
 |---|---|---|
-| Entity renderer | {cfg}`cameraProducerName <EntityRenderer>` | Producer as text in lists and dropdowns |
-| Entity providers | {cfg}`cameraProducers <EntityProvider>`, {cfg}`cameras <EntityProvider>`, {cfg}`nikonCameras <EntityProvider>` | What to load |
-| Data form | {cfg}`camera <DataForm>` | Create and edit a camera |
-| View nodes | {cfg}`cameras <ViewNode>`, {cfg}`Nikon <ViewNode>` | The list entries in the {ui}`App` tab |
-| Grid element | {cfg}`lensMountMappings <DataFormElement>` in {cfg}`cameraProducer <DataForm>` | Lens mounts of a producer |
+| Entity renderer | {cfg}`countryCaption <EntityRenderer>` | Country as text in lists and dropdowns |
+| Entity providers | {cfg}`allCountries <EntityProvider>`, {cfg}`allContacts <EntityProvider>`, {cfg}`newsletterReaders <EntityProvider>` | What to load |
+| Data form | {cfg}`contactForm <DataForm>` | Create and edit a contact |
+| View nodes | {cfg}`contacts <ViewNode>`, {cfg}`newsletter <ViewNode>` | The list entries in the {ui}`App` tab |
+| Grid elements | {cfg}`phones <DataFormElement>`, {cfg}`addresses <DataFormElement>` in {cfg}`contactForm <DataForm>` | Phone numbers and addresses of a contact |
 
 Next: {doc}`howtos` for selection lists that depend on other fields, required
 fields and visibility rules. All elements and fields are listed in

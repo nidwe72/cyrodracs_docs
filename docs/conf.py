@@ -66,6 +66,10 @@ import codefacts  # noqa: E402  (docs/_ext, on the path above)
 # this one holding cyrodracs_db/ (dev/howtos.md, "Find the workspace from a script or test").
 cyrodracs_workspace = str(codefacts.find_workspace(Path(__file__).parent))
 cyrodracs_config_db = str(Path(cyrodracs_workspace) / "cyrodracs_db" / "appConfig.db")  # read-only
+# The demo's configuration, for guide pages with `examples: demo` in their front
+# matter (QB = A, Work phase DF4b): notation.py builds it from the versioned dump
+# into the doctree folder at each build (docs/_ext/notation.py, demo_config_db).
+cyrodracs_demo_dump = str(Path(cyrodracs_workspace) / "cyrodracs_demo" / "db" / "demo.sql")
 # Old test forms (testForm, testForm2) in the configuration that are not part of the camera
 # application; called cyrodracs_demo_config before playground phase D10 (review5 N1: not the demo app).
 cyrodracs_leftover_config = ["DataForm:testForm", "DataForm:testForm2"]

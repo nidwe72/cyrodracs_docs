@@ -6,7 +6,9 @@ Roles (MyST: {cls}`EntityProvider`):
                                       orange if application (by source root, BACKEND).
                                       Must exist in the backend or frontend sources.
 {cfg}`nikonCameras <EntityProvider>`  configuration element (a stored row with a code)
-                                      and its type. Must exist in appConfig.db.
+                                      and its type. Must exist in appConfig.db, or, on a
+                                      page with ``examples: demo`` in its front matter,
+                                      in the demo's configuration (its dump demo.sql).
 {attribute}`producer.name <Camera>`        an attribute (path) of a class: the class's colour,
                                       no background. The class must exist and its
                                       source must mention the first part of the path.
@@ -44,6 +46,13 @@ logger = logging.getLogger(__name__)
 BACKEND = codefacts.BACKEND_SOURCES
 APP_PACKAGE = "photracs/"
 FRONTEND = "cyrodracs_frontend/lib"
+# The framework's demo app (QB = A, Work phase DF4b): the framework guides take
+# their examples from it. Its classes are application classes like photracs'
+# (no class name occurs in both); its configuration is read from its dump.
+# A guide page says which application its {cfg} names come from in its front
+# matter: ``examples: demo``; without it, photracs' appConfig.db (concept pages).
+DEMO_JAVA = "cyrodracs_demo/src/main/java"
+EXAMPLES = ("demo",)
 _TARGET = re.compile(r"^(.*?)\s*<([^<>]+)>$", re.S)
 
 
@@ -89,7 +98,7 @@ def _class_index(ws: Path) -> dict[str, tuple[str, str]]:
     """Class name -> (owner 'framework' | 'application', where: Java package or Dart file)."""
     if "classes" not in _cache:
         found = {}
-        for root, root_owner in BACKEND:
+        for root, root_owner in [*BACKEND, (DEMO_JAVA, "application")]:
             if not (ws / root).is_dir():
                 logger.warning(f"backend source root {ws / root} not found (wrong CYRODRACS_WORKSPACE?)",
                                type="notation")
@@ -97,7 +106,12 @@ def _class_index(ws: Path) -> dict[str, tuple[str, str]]:
             for f in sorted((ws / root).rglob("*.java")):
                 rel = f.relative_to(ws / root).as_posix()
                 owner = _owner(root_owner, rel)
+                if f.stem in found and root == DEMO_JAVA:
+                    logger.warning(f"class {f.stem} of the demo also exists in {found[f.stem][1]}: "
+                                   "{cls} cannot tell them apart", type="notation")
                 found[f.stem] = (owner, "Java · " + rel.rsplit("/", 1)[0].replace("/", "."))
+                if root == DEMO_JAVA:
+                    _cache.setdefault("demo_classes", set()).add(f.stem)
                 _cache.setdefault("files", {})[f.stem] = f
         for f in (ws / FRONTEND).rglob("*.dart"):
             for m in re.finditer(r"^(?:abstract |sealed )?(?:class|enum|mixin) ([A-Za-z_]\w*)",
@@ -123,19 +137,61 @@ def _classes(ws: Path) -> dict[str, str]:
 
 def _elements(db: Path) -> dict[str, list[str]]:
     """'Kind:code' -> detail lines of the top-level configuration elements."""
-    if "elements" not in _cache:
+    key = ("elements", str(db))
+    if key not in _cache:
         import configmap
-        _cache["elements"] = {e.key: e.body for e in configmap.load(db)}
-    return _cache["elements"]
+        _cache[key] = {e.key: e.body for e in configmap.load(db)}
+    return _cache[key]
 
 
 def _config(db: Path) -> set[tuple[str, str]]:
-    if "config" not in _cache:
+    key = ("config", str(db))
+    if key not in _cache:
         con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
-        _cache["config"] = set(con.execute(
+        _cache[key] = set(con.execute(
             "SELECT o.code, t.code FROM app_config_object o JOIN app_config_type t ON t.id = o.type_id"))
         con.close()
-    return _cache["config"]
+    return _cache[key]
+
+
+def demo_config_db(dump: Path, folder: Path) -> Path:
+    """The demo's configuration as a SQLite file in ``folder``, made from its
+    dump (cyrodracs_demo/db/demo.sql, the source of every demo database) and
+    made again when the dump changed. Read-only afterwards."""
+    import hashlib
+    text = dump.read_text(encoding="utf-8")
+    db = folder / "demo-config.db"
+    stamp = folder / "demo-config.sha"
+    sha = hashlib.sha256(text.encode("utf-8")).hexdigest()
+    if not (db.is_file() and stamp.is_file() and stamp.read_text() == sha):
+        folder.mkdir(parents=True, exist_ok=True)
+        tmp = folder / "demo-config.db.tmp"
+        tmp.unlink(missing_ok=True)
+        con = sqlite3.connect(tmp)
+        con.executescript(text)
+        con.commit()
+        con.close()
+        tmp.replace(db)
+        stamp.write_text(sha)
+    return db
+
+
+def _page_db(env, lineno) -> Path:
+    """The configuration a page's {cfg} names come from (see EXAMPLES)."""
+    import frontmatter
+    key = ("examples", env.docname)
+    if key not in _cache:
+        examples = frontmatter.read(env.doc2path(env.docname)).get("examples")
+        if examples is not None and examples not in EXAMPLES:
+            logger.warning(f"front matter: examples: {examples!r} is unknown (allowed: {', '.join(EXAMPLES)})",
+                           location=(env.docname, 1), type="notation")
+        _cache[key] = examples
+    if _cache[key] == "demo":
+        if not env.config.cyrodracs_demo_config_db:
+            logger.warning("examples: demo, but this site's conf.py names no cyrodracs_demo_dump",
+                           location=(env.docname, lineno), type="notation")
+        return Path(env.config.cyrodracs_demo_config_db)
+    return Path(env.config.cyrodracs_config_db)
 
 
 def _split(text: str) -> tuple[str, str | None]:
@@ -216,6 +272,7 @@ def cls_role(name, rawtext, text, lineno, inliner, options=None, content=None):
     tooltip = f"Class in the code ({owner})"
     tip = _tip(f"cy-{owner}", f"Class · {owner}", [("name", text, owner), ("in", where, "text")],
                "Part of the framework, the same for every application." if owner == "framework"
+               else "Part of the demo application." if text in _cache.get("demo_classes", ())
                else "Part of the camera application.")
     node = typed(rawtext, text, kinds=["cy-cls", f"cy-{owner}"], tooltip=tooltip, tip=tip, code=True)
     return [node], []
@@ -227,11 +284,12 @@ def cfg_role(name, rawtext, text, lineno, inliner, options=None, content=None):
     if type_code is None:
         logger.warning(f"{{cfg}}`{text}`: write it as `code <Type>`", location=(env.docname, lineno),
                        type="notation")
-    elif (code, type_code) not in _config(Path(env.config.cyrodracs_config_db)):
-        logger.warning(f"{{cfg}}`{text}`: no {type_code} with code {code!r} in the configuration",
+    db = _page_db(env, lineno)
+    if type_code is not None and (code, type_code) not in _config(db):
+        logger.warning(f"{{cfg}}`{text}`: no {type_code} with code {code!r} in the configuration ({db.name})",
                        location=(env.docname, lineno), type="notation")
     tooltip = f"Configuration element of type {type_code}"
-    details = _elements(Path(env.config.cyrodracs_config_db)).get(f"{type_code}:{code}", [])
+    details = _elements(db).get(f"{type_code}:{code}", [])
     rows = [("code", code, "cfg"), ("class", type_code or "?", "framework")]
     rows += [_detail_row(line) for line in details]
     tip = _tip("cy-config", "Configuration element", rows,
@@ -311,7 +369,17 @@ def codeval_role(name, rawtext, text, lineno, inliner, options=None, content=Non
     return [nodes.Text(value)], []
 
 
+def _make_demo_db(app):
+    """Only on a site whose conf.py names the dump (this one; photracs_docs does not)."""
+    if app.config.cyrodracs_demo_dump:
+        app.config.cyrodracs_demo_config_db = str(demo_config_db(Path(app.config.cyrodracs_demo_dump),
+                                                                  Path(app.doctreedir)))
+
+
 def setup(app):
+    app.add_config_value("cyrodracs_demo_dump", "", "env")
+    app.add_config_value("cyrodracs_demo_config_db", "", "env")
+    app.connect("builder-inited", _make_demo_db)
     app.add_node(typed, html=(visit_typed_html, depart_typed_html),
                  latex=(visit_typed_text, depart_typed_text), text=(visit_typed_text, depart_typed_text))
     app.add_role("cls", cls_role)

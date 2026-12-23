@@ -9,6 +9,11 @@ For people who install, run and configure a cyrodracs application. No
 programming needed: lists, forms and the navigation are configuration, edited
 in the browser.
 
+The examples come from the framework's demo app, a small contact book
+(persons, organisations, addresses, events; {doc}`/dev/demo-app`). Start
+it with `cyrodracs_demo/dev-app.sh start` and open `http://localhost:8384`:
+each example names the screen where you can try it.
+
 ## Your path
 
 | Step | Read | You learn |

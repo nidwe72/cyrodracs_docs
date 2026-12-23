@@ -927,6 +927,8 @@ description, ✗ not a bug, + new (found by the review).
 | A hidden table saves its unsaved rows (LB4) | + | **fixed (LB)** 2026-12-18, `gridElement.md` G9.8.2 |
 | A table visible while it has rows stays after its last row is deleted (LB5) | + | **fixed (LB)** 2026-12-18, `gridElement.md` G9.8.3 |
 | Model form does not show the relations to the model (LB6) | + | **fixed (LB)** 2026-12-18, V0066 |
+| An entity select hands the open form to its provider's filter only with a `FilterInjectableRef`: a condition with only a `FilterExpressionRef` sees no form (framework bug FB10, found in D4b) | + | open: CW51B bugs; the demo works around it with `formContextOn` on `venuesOfOrganiser` (known-issue box in admin/howtos, "Filtered selection lists") |
+| The menu shows the view tree only 5 levels deep; deeper nodes are stored but not shown (library gap B3, demo gap 19) | + | open: CW51B bugs; known-issue box in admin/tutorial, Step 4 |
 
 ### Other open tracks
 

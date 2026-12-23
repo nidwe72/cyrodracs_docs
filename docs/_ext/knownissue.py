@@ -1,7 +1,8 @@
 """Sphinx extension: ``{known-issue}`` — a box for a bug that affects the reader now.
 
 The page text describes the intended behaviour ("check, don't sync"); the box
-says what currently deviates and links to the bug list in the roadmap. When the
+says what currently deviates and links to the bug list in the roadmap
+(specs/specifications.md, "Bug list and where each bug goes"). When the
 bug is fixed, delete the box; the text around it stays.
 
     ```{known-issue}
@@ -16,7 +17,9 @@ from docutils import nodes
 from sphinx.util.docutils import SphinxDirective
 
 BUG_LIST = "specs/specifications"
-BUG_ANCHOR = "bugs-found-while-writing-the-guides-2026-12-10"
+# The table "Bug list and where each bug goes" (the heading this link used
+# before, "Bugs found while writing the guides", no longer exists).
+BUG_ANCHOR = "bug-list-and-where-each-bug-goes"
 
 
 class KnownIssue(SphinxDirective):
@@ -29,7 +32,7 @@ class KnownIssue(SphinxDirective):
         para = nodes.paragraph()
         para += nodes.Text("Listed in the roadmap: ")
         target = self.env.app.builder.get_relative_uri(self.env.docname, BUG_LIST) if hasattr(self.env.app.builder, "get_relative_uri") else ""
-        para += nodes.reference("", "bugs found while writing the guides",
+        para += nodes.reference("", "bug list",
                                 refuri=f"{target}#{BUG_ANCHOR}", internal=True)
         para += nodes.Text(".")
         box += para
