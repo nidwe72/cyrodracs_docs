@@ -6,7 +6,9 @@ cyrodracs_docs (framework) and photracs_docs (application).
 * a reference to the other site links there (built folder or serve URL),
 * a missing sibling is an error in the check and in the build,
 * check_refs scans .py and .sh, but never the migration folders (V and A
-  scripts are never edited) or the importer's export data.
+  scripts are never edited) or the importer's export data,
+* check_refs reads the guide pages of the application docs sites
+  (photracs_docs, cyrodracs_demo_docs: playground phase DF2).
 
   .venv/bin/python tools/test_spec_sites.py     (or ./build.sh test)
 """
@@ -46,6 +48,8 @@ def workspace(tmp: str) -> Path:
     (ws / "cyrodracs_db").mkdir()
     write(ws / "cyrodracs_docs/docs/specs/filters.md", FW_SPEC)
     write(ws / "photracs_docs/docs/specs/lenses.md", APP_SPEC)
+    for _, rel in check_refs.PAGE_SITES:
+        (ws / rel).mkdir(parents=True, exist_ok=True)
     for rel in check_refs.CODE_DIRS:
         if rel.endswith(".sh"):
             write(ws / rel, "#!/usr/bin/env bash\n")
@@ -98,6 +102,51 @@ class UnionIndexTest(unittest.TestCase):
             self.assertEqual([], errors)
             n_sh = sum(1 for rel in check_refs.CODE_DIRS if rel.endswith(".sh"))
             self.assertEqual(1 + n_sh, scanned)  # A.java and the .sh files of CODE_DIRS
+
+
+class SitePagesTest(unittest.TestCase):
+    """The guide pages of the app docs sites are checked; specs/, _build/ and
+    code blocks are not read as pages."""
+
+    def test_reference_in_a_demo_docs_page_is_checked(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = workspace(tmp)
+            write(ws / "cyrodracs_demo_docs/docs/tests.md",
+                  "See `filters.md` and `filters.md` F1.2.\n\nAlso `nosuch.md`.\n")
+            _, errors, _ = check_refs.check(ws)
+            self.assertEqual(1, len(errors), errors)
+            self.assertIn("cyrodracs_demo_docs/docs/tests.md:3", errors[0])
+
+    def test_photracs_docs_pages_are_checked_but_not_twice_its_specs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = workspace(tmp)
+            write(ws / "photracs_docs/docs/running.md", "See `lenses.md` L9.9.\n")
+            _, errors, _ = check_refs.check(ws)
+            self.assertEqual(1, len(errors), errors)
+            self.assertIn("photracs_docs/docs/running.md:1", errors[0])
+
+    def test_code_blocks_and_build_output_are_skipped(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = workspace(tmp)
+            write(ws / "cyrodracs_demo_docs/docs/data.md", "```bash\n# nosuch.md F9.9\n```\n")
+            write(ws / "cyrodracs_demo_docs/docs/_build/html/_sources/x.md", "`nosuch.md`\n")
+            _, errors, _ = check_refs.check(ws)
+            self.assertEqual([], errors)
+
+    def test_missing_docs_folder_is_an_error(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = workspace(tmp)
+            (ws / "cyrodracs_demo_docs/docs").rmdir()
+            _, errors, _ = check_refs.check(ws)
+            self.assertTrue(any("cyrodracs_demo_docs/docs" in e and "not found" in e for e in errors),
+                            errors)
+
+    def test_the_real_workspace_reads_the_demo_docs(self):
+        pages = {p.relative_to(check_refs.WORKSPACE).as_posix()
+                 for p in check_refs.site_pages(check_refs.WORKSPACE, [])}
+        self.assertIn("cyrodracs_demo_docs/docs/index.md", pages)
+        self.assertIn("photracs_docs/docs/running.md", pages)
+        self.assertFalse([p for p in pages if "/specs/" in p or "/_build/" in p])
 
 
 class CodeScanTest(unittest.TestCase):

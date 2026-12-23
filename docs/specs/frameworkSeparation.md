@@ -2,7 +2,7 @@
 area: infrastructure
 status: done
 topic: "Framework / application separation: decisions, phases S0a–F4, publishing P, DP1, VR1, CS1 (history)"
-status_note: "framework repos cyrodracs + cyrodracs_frontend, app photracs in four repos; one framework version, released by tags; playground backlog done 2026-12-22 as the demo app (topic cyrodracs-demo, D1a–D10); open after it: FB10, FB11, B3, TK1–TK5, JitPack for the reactor modules"
+status_note: "framework repos cyrodracs + cyrodracs_frontend, app photracs in four repos; one framework version, released by tags; playground backlog done 2026-12-22 as the demo app (topic cyrodracs-demo, D1a–D10), its own docs site cyrodracs_demo_docs since DF2; open after it: FB10, FB11, B3, TK1–TK5, JitPack for the reactor modules"
 shipped: 2026-12-20
 ---
 
@@ -407,7 +407,14 @@ parley `review-6-*.md`): list of 17 phases for A–F, 73–101 h,
   still used by photracs' backend tests or UI tests, nothing removed); the
   docs setting `cyrodracs_demo_config` became `cyrodracs_leftover_config`
   (review5 N1); the guide page `dev/demo-app.md` describes the finished
-  demo. Counts at the end: framework gate framework 98, flutter 102, demo
+  demo. DF2 (2026-12-23, decision QD = D) moved the demo's own facts
+  (model, dump and `db/demo-db.sh`, dev app, tests, limits, how to run)
+  into a docs site of its own, the new repo `cyrodracs_demo_docs` (local;
+  on the shared docs tools, serve port 8002, the template for an
+  application's docs); `dev/demo-app.md` now only points there and keeps
+  the framework-side facts (the framework's tests in the demo, the gate);
+  `tools/check_refs.py` reads the guide pages of both app docs sites
+  (`PAGE_SITES`). Counts at the end: framework gate framework 98, flutter 102, demo
   244, demo-ui 40 (+7 skipped); photracs backend 227, webapp 1, importer
   38, ui 174. The playground was planned as a small domain-free application of
   the framework's own, in the framework repo, so the framework can test

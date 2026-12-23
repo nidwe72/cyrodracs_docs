@@ -1,15 +1,19 @@
 #!/usr/bin/env python3
-"""Check spec references in the specs of both docs sites and in the code repos.
+"""Check spec references in the specs of both docs sites, in the pages of the
+application docs sites and in the code repos.
 
 Uses docs/_ext/specids.py, the same parser as the Sphinx extension, so the
-check and the rendered links can never disagree. One index over both sites
-(repo split F2): the framework's specs here and the application's in the
+check and the rendered links can never disagree. One index over both spec
+sites (repo split F2): the framework's specs here and the application's in the
 sibling repo photracs_docs; spec file names and prefixes are unique over both.
+The guide pages of the application docs sites (PAGE_SITES: photracs_docs and
+the demo's cyrodracs_demo_docs, which has no specs, playground phase DF2) are
+read too, so a spec file they name must exist.
 
 Exit code 1 if any reference points to a missing spec file or section, the
 specs define duplicate / conflicting IDs (also across the sites), a spec
-folder of a site or a code folder of CODE_DIRS is missing (a wrong workspace
-or a missing sibling must not pass silently).
+folder of a site, a docs folder of PAGE_SITES or a code folder of CODE_DIRS is
+missing (a wrong workspace or a missing sibling must not pass silently).
 """
 from __future__ import annotations
 
@@ -28,6 +32,14 @@ WORKSPACE = codefacts.find_workspace(ROOT)  # $CYRODRACS_WORKSPACE, else walk up
 SITES = [
     ("cyrodracs_docs", "cyrodracs_docs/docs/specs"),
     ("photracs_docs", "photracs_docs/docs/specs"),  # the application's docs, since repo split F1
+]
+
+# The application docs sites on these tools (repo, docs folder relative to the
+# workspace): their guide pages (every .md outside specs/ and _build/) are
+# checked like the specs. The demo's docs have no specs (playground DF2).
+PAGE_SITES = [
+    ("photracs_docs", "photracs_docs/docs"),
+    ("cyrodracs_demo_docs", "cyrodracs_demo_docs/docs"),  # the demo's docs, since playground DF2
 ]
 
 # Code locations that cite specs (relative to the workspace): folders or single files.
@@ -113,6 +125,17 @@ def spec_sites(workspace: Path) -> list[specids.SpecSite]:
     return [specids.SpecSite(name, workspace / rel) for name, rel in SITES]
 
 
+def site_pages(workspace: Path, errors: list[str]):
+    """The guide pages of PAGE_SITES; a missing docs folder is an error."""
+    for _, rel in PAGE_SITES:
+        docs = workspace / rel
+        if not docs.is_dir():
+            errors.append(f"docs folder {docs} not found (wrong CYRODRACS_WORKSPACE?)")
+            continue
+        yield from sorted(p for p in docs.rglob("*.md")
+                          if not {"_build", "specs"}.intersection(p.relative_to(docs).parts))
+
+
 def code_files(workspace: Path, errors: list[str]):
     """The code files to scan; a missing folder or file is an error."""
     for rel in CODE_DIRS:
@@ -132,7 +155,8 @@ def code_files(workspace: Path, errors: list[str]):
 
 
 def check(workspace: Path) -> tuple[specids.SpecIndex, list[str], int]:
-    """Index both sites, check their specs and the code. Returns (index, errors, code files)."""
+    """Index both sites, check their specs, the app sites' pages and the code.
+    Returns (index, errors, code files)."""
     sites = spec_sites(workspace)
     index = specids.index_specs(sites)
     errors = list(index.problems)
@@ -141,6 +165,10 @@ def check(workspace: Path) -> tuple[specids.SpecIndex, list[str], int]:
         for path in sorted(Path(site.spec_dir).glob("*.md")):
             errors += check_text(path.read_text(encoding="utf-8"),
                                  f"{site.name}/docs/specs/{path.name}", index, skip_fences=True)
+
+    for path in site_pages(workspace, errors):
+        errors += check_text(path.read_text(encoding="utf-8"),
+                             str(path.relative_to(workspace)), index, skip_fences=True)
 
     scanned = 0
     for path in code_files(workspace, errors):
@@ -155,8 +183,9 @@ def main() -> int:
     n_ids = sum(len(v) for v in index.ids.values())
     per_site = ", ".join(f"{name} {sum(1 for s in index.site_of.values() if s == name)}"
                          for name, _ in SITES)
+    pages = len(list(site_pages(WORKSPACE, [])))
     print(f"check: {len(index.specs)} specs ({per_site}), {n_ids} section IDs, "
-          f"{scanned} code files scanned")
+          f"{pages} pages of the app sites, {scanned} code files scanned")
     for e in errors:
         print(f"  {e}")
     print(f"check: {'FAILED' if errors else 'OK'} ({len(errors)} problem(s))")

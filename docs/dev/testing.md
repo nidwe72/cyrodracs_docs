@@ -287,8 +287,9 @@ demo app ({doc}`demo-app`). It runs:
    demo's dump, see {doc}`demo-app`) and the `backend.log` of that run,
    which must say `Database migrations: up to date (`.
 5. `cyrodracs_docs/build.sh build` and `check` (`--strict` with `--strict`
-   or `full`). The docs check also reads the photo app's repos, so the
-   small gate needs them too.
+   or `full`). The docs check also reads the photo app's repos and the
+   pages of the app docs sites (`photracs_docs`, `cyrodracs_demo_docs`), so
+   the small gate needs them too.
 
 It keeps its own logs and counts in `cyrodracs/.cache/`. Each suite must
 have 0 failed and more than 0 passed tests, and not more skipped tests than

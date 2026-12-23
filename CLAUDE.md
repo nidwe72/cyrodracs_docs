@@ -4,8 +4,13 @@ Documentation and the development specifications for cyrodracs
 (framework `../cyrodracs`, the application photracs `../photracs`, frontend
 library `../cyrodracs_frontend`, the photracs web app `../photracs_frontend`,
 UI tests `../photracs_tests_ui`, DBs `../cyrodracs_db`; the framework's own
-demo app `../cyrodracs_demo` + `../cyrodracs_demo_frontend`, guide page
-`dev/demo-app.md`).
+demo app `../cyrodracs_demo` + `../cyrodracs_demo_frontend`, documented in
+its own site `../cyrodracs_demo_docs`; guide page `dev/demo-app.md` here
+only points there).
+
+Three docs sites run on the tools of this repo: this one (serve port 8000),
+`../photracs_docs` (the photo app, 8001) and `../cyrodracs_demo_docs` (the
+demo, 8002; no specs, the template for an application's docs).
 Sphinx + MyST Markdown + Furo, built locally only.
 
 ## Working agreements
@@ -76,7 +81,8 @@ Run `build` and `check` after every spec change. Both must pass.
   STALE every page whose covered files changed since `verified`.
   `check_drift.py --site <docs folder>` does the same for another site on
   these tools (`../photracs_docs/build.sh check` and `verified`, repo
-  split F4), without the MISSING and HINT lists of this site.
+  split F4; `../cyrodracs_demo_docs` the same, playground DF2), without the
+  MISSING and HINT lists of this site.
 - **Done rule:** when code changes, run `./build.sh check`. For every STALE
   page: re-read the changed code, update the page (text and diagram) if the
   behaviour changed, then `./build.sh verified <page>`. A page is never
@@ -147,7 +153,8 @@ in dark mode). Generated SVGs and `tools/plantuml.jar` are not versioned.
 Diagrams are hand-written from the code: `appconfig-model` (appconfig package, without the `*NodeId` fields),
 `storage-model` (app_config_type/object + bootstrap DB); the application's
 `domain-entities` (package `photracs.model`) lives in
-`../photracs_docs/docs/diagrams/` since repo split F3. When one of these
+`../photracs_docs/docs/diagrams/` since repo split F3, the demo's `demo-model`
+(package `demo.model`) in `../cyrodracs_demo_docs/docs/diagrams/`. When one of these
 models changes, update its diagram in the same piece of work. Click on a
 diagram opens it full size (`docs/_static/diagram-zoom.js`).
 
@@ -155,8 +162,10 @@ diagram opens it full size (`docs/_static/diagram-zoom.js`).
 
 `specids.py` is the single parser for IDs and references (one index over
 both docs sites); `specrefs.py` (Sphinx, links to the sibling site) and
-`tools/check_refs.py` (check, both spec folders and the code repos incl.
-`.py`/`.sh`, never the migration folders or importer exports) both use it. Change rules there,
+`tools/check_refs.py` (check, both spec folders, the guide pages of the app
+docs sites in `PAGE_SITES` (`photracs_docs`, `cyrodracs_demo_docs`) and the
+code repos incl. `.py`/`.sh`, never the migration folders or importer
+exports) both use it. Change rules there,
 not in two places. `specstatus.py` validates the front matter and generates
 the index table and the shipped list.
 

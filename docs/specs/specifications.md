@@ -140,7 +140,8 @@ in the Developer Guide, `dev/framework-vs-app.md`.
 - ✅ **Playground backlog** (PG, GE, FT, R5-R3 in `frameworkSeparation.md`,
   "Open"): done 2026-12-22 as the demo app, a contact book in the repos
   `cyrodracs_demo` and `cyrodracs_demo_frontend` (local, not pushed; parley
-  topic cyrodracs-demo, chain D1a–D10; guide page `dev/demo-app.md`). The
+  topic cyrodracs-demo, chain D1a–D10; guide page `dev/demo-app.md`; since
+  DF2 its own docs site in the repo `cyrodracs_demo_docs`, local). The
   framework repo is a Maven reactor (`framework/`, `test-support/`,
   `testkit/`), released as 0.2.0 and 0.3.0 with local tags; the framework's
   Spring tests (demo 244) and browser tests of the framework's features
