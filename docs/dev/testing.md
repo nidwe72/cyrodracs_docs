@@ -8,6 +8,8 @@ covers:
     - framework/src/test/java/sciens/cyrodracs/graphql/SchemaSnapshotTest.java
     - framework/src/main/java/sciens/cyrodracs/expression/InjectableExecutor.java
     - tools/gate.sh
+    - tools/gate-lib.sh
+    - tools/test-gate-lib.sh
     - tools/app-release-check.sh
     - test-support/pom.xml
     - test-support/src/main/java/sciens/cyrodracs/testsupport
@@ -61,7 +63,7 @@ covers:
     - test/smoke_test.dart
     - tools/prepare-build.sh
 verified:
-  cyrodracs: d12845e
+  cyrodracs: 74a55e6
   cyrodracs_frontend: a6e9412
   photracs_tests_ui: f2fb3a3
   photracs: e9dca09

@@ -11,7 +11,7 @@ covers:
     - src/test/java/photracs/guards/PhotoAppDataTest.java
 verified:
   photracs: e9dca09
-  cyrodracs: d12845e
+  cyrodracs: 74a55e6
   cyrodracs_demo: 277d1e5
 ---
 
