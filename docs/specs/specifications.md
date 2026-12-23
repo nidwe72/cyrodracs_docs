@@ -44,7 +44,11 @@ Generated from the `shipped` dates in the specs' front matter.
    follow-ups DP1, VR1 and the clean-up CS1 done 2026-12-20): summary
    below, decisions and phase history in `frameworkSeparation.md`; the
    playground ran as the demo app (topic cyrodracs-demo, chain D1a–D10,
-   **done 2026-12-22**, local only, push PD on the user's word; stage 1, the first slice "Contacts", built 2026-12-22, local only;
+   **done 2026-12-22**, pushed 2026-12-23 (PD); final phases DF1–DF4
+   2026-12-23: workspace CLAUDE.md, the demo docs repo
+   `cyrodracs_demo_docs`, leftovers, the clean-up of the topic and of
+   `frameworkSeparation.md` (result first, history at the end); DF5, the
+   push of DF1–DF4 and the close of the topic, on the user's word; stage 1, the first slice "Contacts", built 2026-12-22, local only;
    stage 2 started: the framework repo is a Maven reactor, module
    `framework/`, D2a; module `test-support/` and the ISO date converters,
    D2b; one shared release check for all apps, D2c; framework 0.2.0
@@ -108,7 +112,11 @@ VR1 and the clean-up CS1 (2026-12-20). The decisions, the phase tables
 and one Done note per phase moved unchanged to
 [`frameworkSeparation.md`](frameworkSeparation.md); the end state for
 people (picture, release mode and private switch, what gets tagged) is
-in the Developer Guide, `dev/framework-vs-app.md`.
+in the Developer Guide, `dev/framework-vs-app.md`. Since the playground
+(the demo app, 2026-12-22/23) there are three more repos,
+`cyrodracs_demo`, `cyrodracs_demo_frontend` and `cyrodracs_demo_docs`, and
+`frameworkSeparation.md` starts with the result: repo map, where tests run,
+releases, the open list.
 
 **Final decisions** (details and the replaced ones in
 `frameworkSeparation.md`):
@@ -138,12 +146,13 @@ in the Developer Guide, `dev/framework-vs-app.md`.
 **Open:**
 
 - ✅ **Playground backlog** (PG, GE, FT, R5-R3 in `frameworkSeparation.md`,
-  "Open"): done 2026-12-22 as the demo app, a contact book in the repos
-  `cyrodracs_demo` and `cyrodracs_demo_frontend` (local, not pushed; parley
+  "History"): done 2026-12-22 as the demo app, a contact book in the repos
+  `cyrodracs_demo` and `cyrodracs_demo_frontend` (public, pushed 2026-12-23; parley
   topic cyrodracs-demo, chain D1a–D10; guide page `dev/demo-app.md`; since
-  DF2 its own docs site in the repo `cyrodracs_demo_docs`, local). The
+  DF2 its own docs site in the repo `cyrodracs_demo_docs`, local until DF5). The
   framework repo is a Maven reactor (`framework/`, `test-support/`,
-  `testkit/`), released as 0.2.0 and 0.3.0 with local tags; the framework's
+  `testkit/`), released as 0.2.0 and 0.3.0 (tags pushed, JitPack BUILD
+  SUCCESS); the framework's
   Spring tests (demo 244) and browser tests of the framework's features
   (demo-ui 40, 7 skipped by testkit gaps) run in the demo, in the framework
   gate, which photracs' gate runs first; one release check
@@ -152,22 +161,26 @@ in the Developer Guide, `dev/framework-vs-app.md`.
   (`photracs.guards`, its boundary checked by `PackageBoundaryTest`). Phase
   history in `frameworkSeparation.md`.
 - **Open after the playground** (list with details in
-  `frameworkSeparation.md`, "Open"): framework bugs FB10 (an entity select's
-  provider with only a filter expression sees no form) and FB11 (a row
-  without its type row stops the reload); library gap B3 (the menu reads 5
-  levels, demo gap 19); testkit gaps TK1–TK5 (walker: fields behind a
-  visibility rule, reference key columns, `Editable` false; `Field` methods
-  for check boxes, sliders, ratings, pickers; slow `EntityForm.save`); the
-  runner's `.py` predecessor rule; JitPack serving the reactor modules,
-  unverified until the push PD; first app tags (D11). Built or closed in
-  DF3: the gate warning when the demo's dump lags behind a new `V` script,
-  the demo's gap 16.
+  `frameworkSeparation.md`, section "Open after the playground"; the
+  framework bugs and testkit gaps are tracked in the parley tab CW51B:
+  bugs): framework bugs FB10 (an entity select's provider with only a
+  filter expression sees no form) and FB11 (a row without its type row
+  stops the reload); library gap B3 (the menu reads 5 levels, demo gap
+  19); testkit gaps TK1–TK5 (walker: fields behind a visibility rule,
+  reference key columns, `Editable` false; `Field` methods for check
+  boxes, sliders, ratings, pickers; slow `EntityForm.save`); the runner's
+  `.py` predecessor rule; the `Workspace` javadoc (next framework
+  release); the guides with demo examples (QB, Work phase DF4b, after
+  release 0.4.0 by BT = A). Closed: JitPack serves the reactor modules
+  (verified at PD), app tags (QA = A: none for now), the dump-lag gate
+  note and the demo's gap 16 (DF3).
 - Tags of the app repos (photracs releases), GitHub Actions, a license:
   not decided, to be taken up in later topics.
-- The first push of the framework tags `v0.1.0` (`cyrodracs`, created
-  locally in VR1), `v0.2.0` and `v0.3.0` (both framework repos, local since
-  the playground), of the app repos and of the two demo repos, and
-  JitPack's first build: on the user's word (PD).
+- ~~The first push of the framework tags `v0.1.0`, `v0.2.0` and `v0.3.0`,
+  of the app repos and of the two demo repos, and JitPack's first build~~
+  — done in PD (2026-12-23, the user's word): all nine repos equal GitHub.
+- DF5, on the user's word: `cyrodracs_demo_docs` on GitHub (public), the
+  push of DF1–DF4, the close of the parley topic cyrodracs-demo.
 
 ### ✅ UI tests (Playwright for Java)
 

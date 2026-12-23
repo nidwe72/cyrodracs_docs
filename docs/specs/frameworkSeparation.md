@@ -1,12 +1,181 @@
 ---
 area: infrastructure
 status: done
-topic: "Framework / application separation: decisions, phases S0a–F4, publishing P, DP1, VR1, CS1 (history)"
-status_note: "framework repos cyrodracs + cyrodracs_frontend, app photracs in four repos; one framework version, released by tags; playground backlog done 2026-12-22 as the demo app (topic cyrodracs-demo, D1a–D10), its own docs site cyrodracs_demo_docs since DF2; open after it: FB10, FB11, B3, TK1–TK5, JitPack for the reactor modules"
-shipped: 2026-12-20
+topic: "Framework / application separation and its demo app: result (repos, tests, releases), open items, history (S0a–F4, P, DP1, VR1, CS1, D1a–D10, DF1–DF4)"
+status_note: "done: framework repos cyrodracs (reactor framework/, test-support/, testkit/) + cyrodracs_frontend, released 0.3.0; photracs in four repos; the demo app in cyrodracs_demo, cyrodracs_demo_frontend and cyrodracs_demo_docs runs the framework's Spring and browser tests; pushed 2026-12-23 except DF1–DF4 (DF5); open: FB10, FB11, B3, TK1–TK5 (CW51B: bugs), the .py predecessor rule"
+shipped: 2026-12-23
 ---
 
 # Framework / application separation
+
+**Status: done.** The separation (blocks A–D, repo and docs split E/F,
+published 2026-12-20) and its playground, the demo app (topic
+cyrodracs-demo, chain D1a–D10 2026-12-22, pushed 2026-12-23, final phases
+DF1–DF4 2026-12-23), are finished. This page gives the result first, then
+what is still open, then the history (decisions, phase tables, one Done
+note per phase, superseded plans). For people, the end state is explained
+in the Developer Guide, `dev/framework-vs-app.md` (picture, release mode
+and private switch, what gets tagged), and the demo in its own docs site
+`cyrodracs_demo_docs`.
+
+## Result
+
+**What the separation produced.** The framework names no application: one
+setting names the app's model package (`cyrodracs.app.model-package`),
+the framework scans it for entities and attribute types, expressions
+import it, and the app switches the framework on with `@EnableCyrodracs`
+(T1, R5-QA); framework main code, the frontend library and the GraphQL
+schema hold no app type names (boundary tests). Migrations live in two
+folders with one ledger and one number sequence: framework `V` scripts in
+`cyrodracs/framework/src/main/resources/db/migrations`, app `A` scripts in
+`photracs/src/main/resources/db/migrations-app` (T3, D3; the demo has no
+`A` scripts, its DB is a dump). The framework is one version, released
+by the same tag `vX.Y.Z` in `cyrodracs` and `cyrodracs_frontend`; apps
+name that release on both sides (backend through JitPack, web app as a
+git dependency with a committed `pubspec.lock`) and use private switches
+for local work (`.mvn/maven.config`, `pubspec_overrides.yaml`, never
+committed) (ED, DP, VM, VN, VH).
+
+**What the demo produced.** The playground of the separation became the
+demo app, a contact book (contacts of kind person or organisation,
+addresses, phones, employments, event series → events → registrations) in
+repos of its own. With it the framework tests itself without photracs:
+the framework's Spring tests and browser tests of the framework's
+features run in the demo. On the way the framework repo became a Maven
+reactor with the modules `framework/` (`sciens:cyrodracs`),
+`test-support/` (`cyrodracs-test-support`: `Workspace`,
+`TestDatabaseSession`, `FrameworkSwitchOnCheck`; decision QB of the demo
+topic) and `testkit/` (`cyrodracs-testkit`, the Playwright UI test kit;
+QU), released as 0.2.0 and 0.3.0 (JitPack group
+`com.github.nidwe72.cyrodracs`, BUILD SUCCESS for both, checked at the
+push PD 2026-12-23). photracs holds no framework test any more
+(`photracs.guards.PackageBoundaryTest`).
+
+**Repo map** (ten repos, all on github.com/nidwe72 except
+`cyrodracs_demo_docs`, local until DF5; plus `cyrodracs_db`, not a repo):
+
+| Repo | Side | What |
+|---|---|---|
+| `cyrodracs` | framework | backend reactor `framework/`, `test-support/`, `testkit/`; V scripts, migration runner, shared release check `tools/app-release-check.sh`, small framework gate `tools/gate.sh`; tags `vX.Y.Z` |
+| `cyrodracs_frontend` | framework | Flutter library (`runCyrodracsApp`, all screens); tags `vX.Y.Z` (same as `cyrodracs`) |
+| `cyrodracs_docs` | framework | framework docs and specs, the shared docs tools (serve 8000) |
+| `photracs` | photracs | photo app backend on the framework release, A scripts, app tests and guards, tools, full gate `tools/gate.sh`, `dev-app.sh` (8090/8383) |
+| `photracs_frontend` | photracs | thin web app on a library tag |
+| `photracs_tests_ui` | photracs | UI tests on the released testkit, snapshot DB |
+| `photracs_docs` | photracs | photracs docs and its specs (`lenses.md`, `domainEntities.md`; serve 8001) |
+| `cyrodracs_demo` | demo | demo backend on the framework release, DB dump `db/demo.sql` (`db/demo-db.sh build\|dump\|add-column`), the framework's Spring tests, browser tests `ui-tests/` (8191/8292), `dev-app.sh` (8091/8384) |
+| `cyrodracs_demo_frontend` | demo | thin web app of the demo on a library tag |
+| `cyrodracs_demo_docs` | demo | the demo's docs site (model, data, dev app, tests, limits; serve 8002), the template for an app's docs (QD = D) |
+
+**Where tests run** (counts at DF3, 2026-12-23):
+
+| Suite | Where | Gate | Count |
+|---|---|---|---|
+| framework unit tests (all modules) | `cyrodracs` | framework gate | 98 |
+| library tests | `cyrodracs_frontend` | framework gate | 102 |
+| the framework's Spring tests | `cyrodracs_demo` (DB from the dump) | framework gate | 244 |
+| browser tests of the framework's features (`demo-ui`) | `cyrodracs_demo/ui-tests` | framework gate `full` | 40 (+7 skipped by testkit gaps TK1–TK3) |
+| photracs app tests and guards (`photracs.guards`) | `photracs` (snapshot copy) | photracs gate | 227 |
+| photracs web app | `photracs_frontend` | photracs gate | 1 |
+| lens importer | `photracs/tools/importer` | photracs gate | 38 |
+| photracs UI tests | `photracs_tests_ui` | photracs gate | 174 |
+
+`photracs/tools/gate.sh fast|full` runs the framework gate
+`cyrodracs/tools/gate.sh` in the same mode first (QG = A); that gate also
+runs the demo's release check, the demo dump ledger note (DF3) and builds
+and checks the docs sites. Details: Developer Guide, `dev/testing.md`.
+
+**Releases.** How-to "Release a framework version" (`dev/howtos.md`: both
+framework repos tagged together, apps moved, locks via
+`tools/update-lock.sh`, full check, push order, JitPack warm-up) and
+"Release a framework frontend version"; releases, tags and pushes only on
+the user's word. Apps get no tags until they are released to someone
+(QA = A).
+
+**Final decisions** (the ones that hold; details and the replaced ones in
+the history below): T1, R5-QA (model package, `@EnableCyrodracs`); T3, D3
+(two script folders, one ledger, one number sequence); EL, EV, EH (repos,
+all public, import commits); ED, DP (library as a git dependency on a tag,
+committed lock); VM, VN, VH (JitPack, one version, private switch); EF
+(app specs in the app's docs); CS (this spec file). From the demo topic:
+QP = B (own repos), QB = B (test support as a framework module), QU = A
+(testkit as a framework module), QG = A (the framework gate runs the
+framework's Spring tests), DB = C (the demo DB as a SQL dump), QJ = B
+(push at the end), QA = A (no app tags), QD = D (demo docs repo); the full
+list with one line each is the top block "The demo: decisions and result"
+of the parley topic cyrodracs-demo.
+
+## Open after the playground
+
+Found during D1a–D10, not fixed in the chain (framework and library
+unchanged except for the planned work). The framework bugs and testkit
+gaps are tracked in the parley tab CW51B: bugs (details:
+`cw51b/blocks/fw-bugs.html`).
+
+- Framework bug **FB10**: an entity select hands the open form to its
+  provider's filter only when the provider has a `FilterInjectableRef`;
+  a provider with only a `FilterExpressionRef` (the demo's
+  `venuesOfOrganiser`) sees no editor (the demo works around it with
+  `formContextOn`; pinned in `FilteredEntitySelectEndToEndTest`).
+- Framework bug **FB11**: a configuration row whose type row is missing
+  stops the reload (`ObjectNotFoundException` while the rows are read),
+  so `MISSING_TYPE` is unreachable (pinned in `ConfigIssueCodesTest`).
+- Library gap **B3**: the menu reads the view tree only 5 levels deep
+  (demo gap 19; pinned in the demo's `AppLoadsTest`, test list
+  `tLevel5`).
+- Testkit gaps **TK1–TK5**: the walker fills no field behind a
+  visibility rule (TK1), cannot find a new record again when the key
+  column is a reference (TK2), its lock check ignores a configured
+  `Editable` false (TK3, the 7 skipped demo browser tests); `Field` has
+  no methods for check boxes, toggles, sliders, ratings and picker
+  dialogs (TK4, the demo's `Widgets` helper is a candidate); and
+  `EntityForm.save` needs about 15 s on long forms (TK5). Details:
+  parley `cw51b/blocks/fw-bugs.html`.
+- The runner's `.py` predecessor rule (model v5 5.4; worked around in
+  `db/demo-db.sh`).
+- ~~Whether JitPack serves the reactor modules under the group
+  `com.github.nidwe72.cyrodracs` (`cyrodracs`, `cyrodracs-test-support`,
+  `cyrodracs-testkit` for v0.2.0 and v0.3.0): unverified until the push
+  (PD, on the user's word); the release check runs offline.~~ — verified
+  at the push PD (2026-12-23): BUILD SUCCESS for both versions, all three
+  modules served under that group; fresh clones of photracs and the demo
+  from GitHub build on `cyrodracs-v0.3.0.jar` from JitPack.
+- ~~The gate does not warn when the demo's dump lags behind a new `V`
+  script (model v5 5.6)~~ — built in DF3 (2026-12-23): the small
+  framework gate's step "demo dump ledger" notes a `V` script missing
+  from the ledger of `db/demo.sql` (red only with an explicit
+  `--strict`); the gate also builds and checks the demo's docs site.
+- ~~The demo's limits page still lists gap 16 (pending duplicates)~~ —
+  closed in DF3 (2026-12-23): it does not occur (`UniqueConstraintSaveTest`,
+  D6c); the limits page in the dump and the demo docs' limits page drop
+  it, the other gaps keep their numbers (`SeedTests`: 18 numbered gaps).
+- The javadoc of `sciens.cyrodracs.testsupport.Workspace` names only
+  the framework repos and "the applications' repos"; naming the demo
+  repos changes `test-support/src/main`, which the release check
+  counts as "framework ahead of the tag" (a failure with `--strict`),
+  so it waits for the next framework release.
+- ~~First app tags of photracs and the demo (D11, the user's decision).~~
+  — decided QA = A (2026-12-23): no app tags now; the apps stay untagged
+  until they are released to someone.
+- Tags of the app repos (releases), GitHub Actions, a license: not
+  decided, to be taken up in later topics.
+- The guides (Administrator and Developer Guide) switch to examples from
+  the demo (decision QB of the demo topic, round 33; the specs keep their
+  photracs examples): the approved Work phase DF4b, which by decision BT
+  = A runs after the framework release 0.4.0 of the bug run, so the
+  guides are rewritten once.
+- **DF5, on the user's word:** create `cyrodracs_demo_docs` on GitHub
+  (public) and push the commits of DF1–DF4 (`cyrodracs`,
+  `cyrodracs_docs`, `photracs_docs`, `cyrodracs_demo`,
+  `cyrodracs_demo_docs`); then the parley topic cyrodracs-demo is closed
+  (archived).
+
+## History
+
+The decisions, phase tables and Done notes of the separation and of the
+playground backlog, in the order they were written (dated; statements
+such as "local, not pushed" are true for their date). The list "Open
+after the playground" moved to the section of that name above in DF4.
 
 *Moved here unchanged from `specifications.md` in phase CS1 (2026-12-20,
 decision CS = A); the short summary and the roadmap stay there. Former
@@ -14,7 +183,6 @@ heading: "✅ Framework / application separation (blocks A–D done
 2026-12-19; E/F done 2026-12-19; published 2026-12-20; backend releases
 VR1 2026-12-20)". For a reader who wants the end state rather than the
 history: Developer Guide, `dev/framework-vs-app.md`.*
-
 
 **Discussed and decided 2026-12-14** (parley topic
 `application-framework-separation`, rounds 1–12; inventory
@@ -247,7 +415,8 @@ parley `review-6-*.md`): list of 17 phases for A–F, 73–101 h,
   phases stay committed) or at 83 % of the week limit (user raised the
   week budget to 85 %, 2026-12-18).
 
-**Open:**
+**Open** (as written in S4c2 and kept up to D10; the current list is the
+section "Open after the playground" above):
 
 - ✅ **Playground backlog** (PG, GE, FT; written in S4c2, its own topic).
   **Done 2026-12-22 as the demo app** (D1a–D10, everything local, nothing
@@ -467,48 +636,8 @@ parley `review-6-*.md`): list of 17 phases for A–F, 73–101 h,
     *Superseded by FS (2026-12-19):* E and F come before the playground;
     after the split the playground backlog applies to the `cyrodracs`
     and `photracs` repos.
-- **Open after the playground** (found during D1a–D10, not fixed in the
-  chain; framework and library unchanged except for the planned work):
-  - Framework bug **FB10**: an entity select hands the open form to its
-    provider's filter only when the provider has a `FilterInjectableRef`;
-    a provider with only a `FilterExpressionRef` (the demo's
-    `venuesOfOrganiser`) sees no editor (the demo works around it with
-    `formContextOn`; pinned in `FilteredEntitySelectEndToEndTest`).
-  - Framework bug **FB11**: a configuration row whose type row is missing
-    stops the reload (`ObjectNotFoundException` while the rows are read),
-    so `MISSING_TYPE` is unreachable (pinned in `ConfigIssueCodesTest`).
-  - Library gap **B3**: the menu reads the view tree only 5 levels deep
-    (demo gap 19; pinned in the demo's `AppLoadsTest`, test list
-    `tLevel5`).
-  - Testkit gaps **TK1–TK5**: the walker fills no field behind a
-    visibility rule (TK1), cannot find a new record again when the key
-    column is a reference (TK2), its lock check ignores a configured
-    `Editable` false (TK3, the 7 skipped demo browser tests); `Field` has
-    no methods for check boxes, toggles, sliders, ratings and picker
-    dialogs (TK4, the demo's `Widgets` helper is a candidate); and
-    `EntityForm.save` needs about 15 s on long forms (TK5). Details:
-    parley `cw51b/blocks/fw-bugs.html`.
-  - The runner's `.py` predecessor rule (model v5 5.4; worked around in
-    `db/demo-db.sh`).
-  - Whether JitPack serves the reactor modules under the group
-    `com.github.nidwe72.cyrodracs` (`cyrodracs`, `cyrodracs-test-support`,
-    `cyrodracs-testkit` for v0.2.0 and v0.3.0): unverified until the push
-    (PD, on the user's word); the release check runs offline.
-  - ~~The gate does not warn when the demo's dump lags behind a new `V`
-    script (model v5 5.6)~~ — built in DF3 (2026-12-23): the small
-    framework gate's step "demo dump ledger" notes a `V` script missing
-    from the ledger of `db/demo.sql` (red only with an explicit
-    `--strict`); the gate also builds and checks the demo's docs site.
-  - ~~The demo's limits page still lists gap 16 (pending duplicates)~~ —
-    closed in DF3 (2026-12-23): it does not occur (`UniqueConstraintSaveTest`,
-    D6c); the limits page in the dump and the demo docs' limits page drop
-    it, the other gaps keep their numbers (`SeedTests`: 18 numbered gaps).
-  - The javadoc of `sciens.cyrodracs.testsupport.Workspace` names only
-    the framework repos and "the applications' repos"; naming the demo
-    repos changes `test-support/src/main`, which the release check
-    counts as "framework ahead of the tag" (a failure with `--strict`),
-    so it waits for the next framework release.
-  - First app tags of photracs and the demo (D11, the user's decision).
+- **Open after the playground**: moved up to the section of that name
+  (DF4, 2026-12-23).
 - ~~`cyrodracs_db/backup.sh` is not versioned in any repo~~ — decided by
   BS (2026-12-19) and done in E0: the script is versioned as
   `photracs/tools/backup.sh`; `cyrodracs_db/backup.sh` is a pointer.
@@ -1820,3 +1949,21 @@ parley separation tab stays open (only on the user's word). Checks: both
 docs sites `build` and `check --strict` (20 specs, 560 IDs, 0 STALE),
 `build.sh test` 46 passed, `photracs/tools/gate.sh fast` green; dev DB and
 snapshot sha256 unchanged.
+
+**DF1–DF4 — Done 2026-12-23** (decision QC = B of the demo topic: one
+run after the push PD, then close). DF1: the workspace `CLAUDE.md` names
+the ten repos, the demo, its ports and DBs and where tests run (the
+proposal block of the demo topic, applied; not a repo). DF2 (QD = D):
+new local repo `cyrodracs_demo_docs` (above, under the playground
+backlog). DF3: the gate note "demo dump ledger", the demo's gap 16
+closed, the test address `info@example.at`, a flaky `createdAt` check in
+`SliceConfigurationTests` fixed; full gate green (framework 98, flutter
+102, demo 244, demo-ui 40 + 7 skipped; photracs backend 227, webapp 1,
+importer 38, ui 174). DF4 (docs only): this page restructured, result
+first, then the open list, then this history (nothing removed; the
+"Open after the playground" list moved up and updated: JitPack verified,
+app tags decided QA = A, DF5 and the guide rewrite QB (DF4b) added);
+`specifications.md` follows; the parley topic got the top block "The
+demo: decisions and result", the older blocks are under "History". DF5
+(push of DF1–DF4, `cyrodracs_demo_docs` on GitHub, close of the topic)
+waits for the user's word.
