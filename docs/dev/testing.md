@@ -61,10 +61,10 @@ covers:
     - test/smoke_test.dart
     - tools/prepare-build.sh
 verified:
-  cyrodracs: 036e3b8
+  cyrodracs: d12845e
   cyrodracs_frontend: a6e9412
   photracs_tests_ui: f2fb3a3
-  photracs: d4da860
+  photracs: e9dca09
   cyrodracs_demo: 277d1e5
   cyrodracs_demo_frontend: 023a37f
   photracs_frontend: 2718df4
@@ -192,8 +192,50 @@ the small gate. Only one gate runs at a time: both take the gate lock
 names the gate that holds the lock. The small gate started by the full
 gate shares the lock of the full gate. Ctrl-C stops every lane: the gate
 sends TERM to each lane's processes, and KILL after 10 s. The job runner
-has its own tests: `cyrodracs/tools/test-gate-lib.sh`, with fake lanes,
-about 15 s.
+has its own tests: `cyrodracs/tools/test-gate-lib.sh`, with fake lanes and
+a workspace of tiny git repos, about 30 s. With `PARLEY_CHECKPOINT=<id>`
+set, the gate you started reports its start and its result (exit code and a
+one-line summary) to parley as that check point
+(`parley.sh gate-report`). The small gate inside the full gate stays
+silent. Without the variable nothing is reported, and the report never
+changes a result.
+
+**Unchanged suites are skipped.** Each expensive suite has a key over the
+repos it reads, the tools (Java, the Flutter SDK, the Playwright browsers,
+the Maven wrappers, Python) and the files git does not see (private
+switches, `pubspec_overrides.yaml`, the tags of the two framework repos).
+The gate takes the key of every repo once at its start. When a suite is
+green, the gate writes a record with its key (`cyrodracs/.cache/gate.suites`
+for the small gate, `photracs/.cache/gate.suites` for the full gate),
+even if another suite in the same run is red. When the key equals the
+record, the next gate does not run the suite and prints
+`SKIP  UI tests: skipped: unchanged since <commit> (photracs_tests_ui; cyrodracs …; green <date>, 174/0/0)`.
+The first commit named is the suite's own repo; a `+` means it had
+uncommitted changes. The suites and the repos they read:
+
+| Suite | Repos |
+|---|---|
+| `framework` (with the schema check) | `cyrodracs`, `cyrodracs_docs` |
+| `flutter` | `cyrodracs_frontend` |
+| `demo`, `demo-release`, `demo-ui` | `cyrodracs_demo`, `cyrodracs`, `cyrodracs_frontend`, `cyrodracs_demo_frontend` |
+| `backend`, `release` | `photracs`, `cyrodracs`, `cyrodracs_frontend`, `photracs_frontend`, `photracs_tests_ui` |
+| `webapp` | `photracs_frontend`, `cyrodracs_frontend` |
+| `importer` | `photracs` |
+| `ui` | `photracs_tests_ui`, `cyrodracs`, `cyrodracs_frontend`, `photracs`, `photracs_frontend` |
+
+A record from `full` also counts for `fast`, but a record from `fast` does
+not count for `full`. Records have no age limit (`GATE_SKIP_MAX_AGE=<days>`
+sets one). `--strict` and `--no-skip` never skip, so the strict check
+before a push runs everything. The other checks always run: the port check,
+the dump ledger, migrations, ledgers, config-diff, the snapshot, the pushed
+state and the docs of the three sites. `--plan` prints `RUN` or `SKIP` for
+every suite, with the reason (which repo changed, no record, `--strict`),
+and runs nothing:
+
+```bash
+photracs/tools/gate.sh full --plan    # what would run, in under a second
+photracs/tools/gate.sh full --no-skip # everything, but "ahead of the tag" stays a note
+```
 
 The full gate's steps:
 
@@ -220,11 +262,10 @@ The full gate's steps:
    in the demo in step 2). They must pass at
    least one test.
 3. **Web app tests**, but only when something on
-   the frontend side changed since the last green gate: the library
+   the frontend side changed since their last green run: the library
    `cyrodracs_frontend`, the web app `photracs_frontend`, the app's
-   `pubspec_overrides.yaml` or the release tag the app names. The gate keys
-   the code like `run.sh` does (commit, uncommitted diff, new files) and
-   stores the key in `photracs/.cache/gate.frontend.key`. It runs
+   `pubspec_overrides.yaml` or the framework's tags (the skip rule above,
+   suite `webapp`). It runs
    `flutter test` in the app after
    `photracs_frontend/tools/prepare-build.sh` (suite `webapp`;
    the app is built on the library's working copy through the override;
@@ -236,9 +277,10 @@ The full gate's steps:
    `cyrodracs/tools/app-release-check.sh photracs photracs_frontend
    photracs_tests_ui` (section "The release check" below; the small gate runs the same script
    for the demo). Its lines become the gate's own. "Ahead of the tag" is
-   red only with an explicit `--strict`. In `full` both release builds
-   run always, in `fast` only when their key changed (keys in
-   `photracs/.cache/release-*.key`).
+   red only with an explicit `--strict`. The two release builds run only
+   when their key changed (keys in `photracs/.cache/release-*.key`), and
+   always with `--strict` or `--no-skip`. The whole check is the suite
+   `release` of the skip rule.
 
    3p. **Pushed state** (needs the network; not part of the shared check):
    - Once `photracs_frontend` is pushed (its `origin` is a remote and has
@@ -269,7 +311,7 @@ The full gate's steps:
    migration scripts or the importer's export data, which may not be
    edited. `cyrodracs_docs` and the schema snapshot were checked in step 2.
 
-**`full`** runs `fast` with the small gate in `full`, the web app tests and both release builds always, then the UI tests
+**`full`** runs `fast` with the small gate in `full`, then the UI tests (suite `ui`; skipped when unchanged)
 (`photracs_tests_ui/run.sh`), and checks that the backend log of that run
 says `Database migrations: up to date (` and never `lags behind` (`run.sh`
 itself does not look at this line). In `full` the docs check is always
@@ -306,8 +348,8 @@ demo app (backend, web app, docs site; {doc}`demo-app`). It runs:
    the run also writes the GraphQL schema to a scratch file.
 2. That schema must equal
    `cyrodracs_docs/docs/reference/_generated/schema.graphqls`.
-3. `flutter test` in `cyrodracs_frontend`, when the frontend changed since
-   the last green small gate (`full`: always).
+3. `flutter test` in `cyrodracs_frontend` (suite `flutter`; skipped when the
+   library is unchanged since its last green run).
 4. The demo app, the framework's own small application:
    `cyrodracs_demo/tools/ensure-framework.sh` installs the framework when it
    changed and must leave the demo's private switch on (otherwise the demo
