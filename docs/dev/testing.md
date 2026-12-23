@@ -63,11 +63,11 @@ covers:
     - test/smoke_test.dart
     - tools/prepare-build.sh
 verified:
-  cyrodracs: 74a55e6
+  cyrodracs: 115b5a7
   cyrodracs_frontend: a6e9412
-  photracs_tests_ui: f2fb3a3
-  photracs: e9dca09
-  cyrodracs_demo: 277d1e5
+  photracs_tests_ui: 1338440
+  photracs: 082b995
+  cyrodracs_demo: 4cbcb7a
   cyrodracs_demo_frontend: 023a37f
   photracs_frontend: 2718df4
 ---
@@ -316,7 +316,20 @@ The full gate's steps:
 **`full`** runs `fast` with the small gate in `full`, then the UI tests (suite `ui`; skipped when unchanged)
 (`photracs_tests_ui/run.sh`), and checks that the backend log of that run
 says `Database migrations: up to date (` and never `lags behind` (`run.sh`
-itself does not look at this line). In `full` the docs check is always
+itself does not look at this line). The UI tests run as **two shards at
+the same time** (impl-speed GS4, spec `testing.md`): the gate builds
+once per shard (`run.sh --build-only`, ports 8181/8282 and 8183/8283, one
+after the other, as both web builds use `photracs_frontend`), then starts
+`run.sh --no-build --shard 1/2` and `--shard 2/2 --ports 8183 8283`
+together. Each shard has its own database copy, reports folder and
+artifacts folder. The shards' counts are added up into the suite `ui`
+(one line `ui tests: 174 passed, …`), the line `UI shards: …` names each
+shard's counts and time and checks that every test class ran in exactly
+one shard, and the backend log of every shard is checked
+(`UI backend.log: … (2 shards)`). The lane's logs: `ui-build.log`,
+`ui-tests-s1.log`, `ui-tests-s2.log` (both also in `ui-tests.log`) and
+`ui-load.log` (load average and free memory every 10 s).
+`GATE_UI_SHARDS=1` runs one plain `run.sh` as before. In `full` the docs check is always
 strict: `build.sh check --strict` fails on every STALE guide page. An
 explicit `--strict` (`full --strict`, the check at the end of a piece of
 work) also turns a library or framework that is ahead of its release tag red. During
@@ -566,7 +579,8 @@ The demo's runner `cyrodracs_demo/ui-tests/run.sh` is a copy of photracs'
 with the demo's ports (backend 8191, web app 8292) and a database built
 fresh from the dump plus `src/test/resources/test-config.sql`; options
 `--rebuild`, `--headed`, `--keep-running`, `-- <filter>` (for example
-`-- AppLoadsTest`). photracs' runner, described in detail below, works on
+`-- AppLoadsTest`), and the build and port options below (not the shards).
+photracs' runner, described in detail below, works on
 a copy of its snapshot:
 
 ```bash
@@ -580,12 +594,53 @@ PHOTRACS_SNAPSHOT=/tmp/trial.db photracs_tests_ui/run.sh   # against a copy of a
 The last form tries a new migration before it reaches the snapshot:
 apply it to a copy of the snapshot, then run the tests against that copy.
 
+Building and testing can be split, and several runs can test at the same
+time on other ports (impl-speed GS3/GS4; the gate uses this for its two
+shards):
+
+```bash
+photracs_tests_ui/run.sh --build-only                     # build what changed, then exit
+photracs_tests_ui/run.sh --build-only --ports 8183 8283   # the web app for backend 8183 too
+photracs_tests_ui/run.sh --no-build --shard 1/2 &         # test without building ...
+photracs_tests_ui/run.sh --no-build --shard 2/2 --ports 8183 8283 &   # ... at the same time
+photracs_tests_ui/run.sh --plan-shards 2                  # rewrite shards.txt from the last times
+```
+
+- `--build-only` builds the backend jar, the web app for the given
+  backend port, installs the testkit and compiles the tests
+  (`mvn test-compile`), each only when needed, and exits.
+- `--no-build` builds nothing: it tests with `.cache/` and the compiled
+  tests as they are. It refuses (exit 2) when something is missing and
+  prints a note when a build is older than the code. Every run, also the
+  plain one, tests with `mvn surefire:test`, which compiles nothing, so
+  runs at the same time share the compiled tests but nothing else.
+- `--ports <backend> <web>` (default 8181 8282): the web app is built for
+  its backend URL, so every other backend port has its own build
+  `.cache/web-<port>` with its own key.
+- `--reports-dir <dir>`: the surefire reports (default
+  `suite/target/surefire-reports`, with `--shard k/n`
+  `suite/target/surefire-reports-s<k>`); `--run-id <id>` names the
+  artifacts folder (a shard adds `-s<k>`, other ports without a shard
+  `-p<port>`, `--build-only` `-build`).
+- `--shard k/n` runs the classes that `shards.txt` (committed) gives to
+  shard k; a class missing there goes to the lightest shard. Inside a
+  shard the classes keep their `@Order`. `--plan-shards n` writes the
+  file, balanced by the times of the last surefire reports; a line
+  `together A B` keeps classes in one shard and is kept by the planner.
+- Artifacts of the **last 3 runs** are kept (decision G5 = A), older run
+  folders are deleted at the start of a run; the folders of one run id
+  (its shards, its build) count as one run, a run still going is never
+  deleted. `UI_ARTIFACTS_KEEP=<n>` changes the number (0 keeps all).
+
 The output is a few lines:
 
 ```text
-UI tests  snapshot migrations 0066 (8bd0bb3e2666)  backend 0d7e670  frontend b67c844
-PASS 27  FAIL 0  SKIP 0   58 s
+UI tests  snapshot migrations 0067 (8fb3049dd898)  framework 74a55e6  photracs e9dca09  web app 2718df4  library a6e9412
+artifacts: …/photracs_tests_ui/artifacts/2026-12-23T23-51-00/  reports: …/suite/target/surefire-reports/
+PASS 3  FAIL 0  SKIP 0   7 s
 ```
+
+(with `--shard k/n` a line `shard k/n (ports …): <classes>` too).
 
 A failed test adds its name, the first line of the error with the element
 it waited for, and a folder with `screenshot.png` and `trace.zip` (for a
@@ -605,7 +660,8 @@ The demo's runner does the same with its own jar
 `db/demo-db.sh build` instead of a copied snapshot.
 
 1. Builds the backend jar and the web app, but only when their code
-   changed since the last run. The backend jar is the photo app's
+   changed since the last run (nothing with `--no-build`; only this step
+   with `--build-only`). The backend jar is the photo app's
    (`photracs/target/photracs-*.jar`, built with `./mvnw package` in
    `photracs` after `photracs/tools/ensure-framework.sh`); its key covers
    both repos, `cyrodracs` and `photracs` (commit, uncommitted changes and
@@ -628,14 +684,16 @@ The demo's runner does the same with its own jar
    expects (for example because a type code is unknown), the run stops
    with exit code 2.
 3. Starts the backend on port 8181 against that copy, and a static web
-   server for the web app on port 8282. The bootstrap database is created
+   server for the web app on port 8282 (or the ports of `--ports`). The bootstrap database is created
    by the backend in the temporary folder, pointing at the copy;
    `run.sh` checks that before the tests start.
-4. Runs `photracs/tools/ensure-framework.sh` (installs the framework with
-   its testkit when the framework changed, writes the private switch
-   `photracs_tests_ui/.mvn/maven.config`), then the tests (`mvn test`, on
-   the testkit installed from `../cyrodracs`), stops both servers and
-   prints the summary.
+4. Runs the tests (`mvn surefire:test` with the reports folder of this
+   run, on the testkit installed from `../cyrodracs`), stops both servers
+   and prints the summary. Before that, in step 1 (not with `--no-build`),
+   `photracs/tools/ensure-framework.sh` installs the framework with its
+   testkit when the framework changed and writes the private switch
+   `photracs_tests_ui/.mvn/maven.config`, and `mvn test-compile` compiles
+   the tests.
 
 Every run starts from the same data, and the development database is
 never touched.

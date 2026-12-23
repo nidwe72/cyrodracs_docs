@@ -2,7 +2,7 @@
 area: infrastructure
 status: done
 topic: "UI tests (Playwright for Java): test layers, test IDs, runner, test data"
-status_note: "smoke set T7 plus the generic walk-through T10 (CW51A W0) green"
+status_note: "smoke set T7 plus the generic walk-through T10 (CW51A W0) green; T11 faster gate: runner options and two UI shards (impl-speed GS3/GS4) done, parallel gate stages follow (GS5–GS7)"
 shipped: 2026-12-15
 ---
 
@@ -231,6 +231,8 @@ One command for people and assistants.
 
 ```text
 ./run.sh [--rebuild] [--headed] [--keep-running] [--help] [-- <JUnit filter>]
+./run.sh [--build-only | --no-build] [--ports <backend> <web>] [--reports-dir <dir>]
+         [--run-id <id>] [--shard <k>/<n> | --plan-shards <n>]      (since GS3/GS4, T11.1)
 ```
 
 Steps:
@@ -251,7 +253,8 @@ Steps:
 6. Wait until a POST to `/graphql` answers (timeout 60 s). Then check
    that `jdbc_url` in `<tmp>/bootstrap.db` is the temp DB, to catch the
    "silently created empty DB" case.
-7. Run the tests (`mvn test`); Maven output goes to a log file.
+7. Run the tests (`mvn test`; since GS3 `mvn test-compile` in step 2 and
+   `mvn surefire:test` here, T11.1); Maven output goes to a log file.
 8. Stop backend and web server (also on error and Ctrl-C, via `trap`);
    delete the temp folder unless `--keep-running`.
 9. Print the summary, built from `target/surefire-reports/*.xml`.
@@ -541,3 +544,90 @@ artifacts.
 - The surefire report names invocations `method(Type)[n]`; the
   artifacts folder of a failed invocation is
   `Class.method[n_<display name>]`, and `run.sh` prints that folder.
+
+## T11 Faster gate (impl-speed, 2026-12-23)
+
+Decisions S2 = C, S3 = A, G1–G5 (parley topic impl-speed; plan
+`impl-speed/gate-plan.md`). The gate's job runner, the suite records and
+the skip rule (GS1, GS2) are described in the Developer Guide ("The
+gate"); this section holds the parts the UI runners and the shards add.
+The parallel stages of both gates (GS5, GS6) and the proof (GS7) follow.
+
+### T11.1 Runner options (GS3) — done 2026-12-23
+
+Both runners (`photracs_tests_ui/run.sh`, `cyrodracs_demo/ui-tests/run.sh`)
+can split building and testing, so that the gate builds once and then
+runs several test runs at the same time:
+
+- `--build-only`: build what changed (backend jar, the web app for the
+  given backend port, testkit install through `ensure-framework.sh`, the
+  test classes through `mvn test-compile`) and exit 0.
+- `--no-build`: build nothing; refuse (exit 2) when the backend jar, the
+  web build of the port, the private switch or the compiled tests are
+  missing; a note (no failure) when a build key is older than the code.
+- Every run tests with `mvn surefire:test` (no compile), so concurrent
+  runs only read `target/test-classes`.
+- `--ports <backend> <web>`: the web app is built with
+  `BACKEND_URL=http://localhost:<backend>`, so a port other than the
+  default has its own build `.cache/web-<backend>` and key file.
+- `--reports-dir <dir>` (pom property `ui.reports.dir`, surefire's
+  `reportsDirectory` has no user property) and `-DtempDir=surefire-<port>`
+  keep the reports and surefire's temporary files apart.
+- The artifacts folder `artifacts/<run id>[-s<k>|-p<port>][-build]` is
+  claimed with `mkdir` (a second run in the same second gets `-2`); the
+  run prints `artifacts: <folder>  reports: <folder>`, which the gates read.
+- G5 = A: at its start a run deletes the artifacts of all but the newest
+  3 runs (folders grouped by the time stamp at the start of their name;
+  a folder whose `.running` names a live process stays).
+  `UI_ARTIFACTS_KEEP=<n>` changes the number, 0 keeps everything.
+- Without these options a run behaves as before (same ports, folders,
+  summary; one more output line `artifacts: …`).
+
+### T11.2 Shards of the photracs UI suite (GS4)
+
+- `photracs_tests_ui/shards.txt` (committed): `shards <n>`, optional
+  `together <A> <B> …` lines (classes that must share a shard), one
+  `<class> <shard> <seconds>` line per class. `run.sh --plan-shards <n>`
+  writes it: the newest surefire time of every class (all
+  `suite/target/surefire-reports*` folders; a class without a time gets
+  the median), longest first to the shard with the least time,
+  `together` groups as one unit.
+- `run.sh --shard k/n` runs the classes of shard k (`-Dtest=A,B,…`); a
+  test class missing from the file goes to the lightest shard, a class in
+  the file that no longer exists is ignored, a file for another n
+  refuses. Inside a shard the classes keep their `@Order`
+  (`junit-platform.properties`), so the T7 rule (read-only classes first)
+  holds per shard. Reports: `suite/target/surefire-reports-s<k>`.
+- The gate (`photracs/tools/gate.sh full`, suite `ui`): `run.sh
+  --build-only` once per port pair (8181/8282, 8183/8283; serial, both web
+  builds use `photracs_frontend`), then `run.sh --no-build --shard k/2` for
+  both shards at the same time, each on its own DB copy. One
+  `judge_counts ui` over the summed counts; `UI shards: …` is red unless
+  every test class of `suite/src` ran in exactly one shard; every shard's
+  `backend.log` is checked. `GATE_UI_SHARDS=1` runs one plain `run.sh`.
+  Ports 8185/8285 are reserved for a third shard (not used: G1 = A).
+- Order dependencies between classes of different shards (O2, G1 = A):
+  none found so far (T11.3); found ones go into a `together` line and are
+  noted here for the bug run.
+
+### T11.3 Results of the shard trial (GS4)
+
+Machine: 16 cores, 30 GB RAM. Times of the test run (surefire), all
+174 test cases compared by class and name with the single run before.
+
+| Run | Result | Shard 1 (15 classes, 8181/8282) | Shard 2 (17 classes, 8183/8283) | Wall time of the tests |
+|---|---|---|---|---|
+| single run, `run.sh` alone (GS3) | 174/0/0 | – | – | 1364 s |
+| trial 1, both shards by hand | 174/0/0, same 174 names | 125/0/0, 720 s | 49/0/0, 728 s | 736 s |
+| trial 2, the gate's lane code | 174/0/0, same 174 names | 125/0/0, 706 s | 49/0/0, 715 s | 727 s (lane, with the two `--build-only`) |
+
+- Under two shards every class is about 5 % slower (sum of the class
+  times 1362 s → 1442 s; `WalkThroughTest` 462 s → 483–491 s). Peak load
+  average 11.7 (trial 1), at least 21.5 GB memory free.
+- No order dependency between the shards: every class passed with only
+  the writing classes of its own shard before it. `shards.txt` has no
+  `together` line.
+- No trial with three shards: G1 = A decided two, and
+  `WalkThroughTest` alone (~480 s) would set the floor of a third.
+- The check point GCP2 (full gate, still serial lanes) ran the shards
+  inside the `ui` lane; its result is in the Work tab.
