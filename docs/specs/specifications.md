@@ -943,6 +943,7 @@ topic CW51B: bugs, fixed in the Work phases BF1–BF8 and released as 0.4.0
 | FB3 | a reference circle breaks every label (demo gap 17, partly) | **fixed (BF1)** 2026-12-24, V6; the framework still does not forbid circles (the demo's rule `partOfNoCycle` stays) |
 | FB6 | one label template gives different texts in different places (demo gap 13) | **fixed (BF1)** 2026-12-24, V6 |
 | FB12 | "Berger &amp;amp; Söhne" in the demo's series select and event list | **fixed (BF1)** 2026-12-24 with FB1 |
+| BF1a | the browser tests and the dev apps could run on an old framework jar (`package` without clean kept the old app jar; found by BCP2) | **fixed (BF1a)** 2026-12-24: `cyrodracs/tools/app-jar.sh` (build key with the installed framework jar's hash; an old app jar on another framework jar is deleted before package) |
 | FB10, FB11, FB9 | config and select fixes | open: BF2 |
 | FB8, FB5 | list values in filters; the runner's predecessor rule | open: BF3 |
 | FB2 | entity defaults on new records | open: BF4 |

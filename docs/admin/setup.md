@@ -39,10 +39,10 @@ covers:
     - pubspec.yaml
     - web/index.html
 verified:
-  cyrodracs: 81da814
+  cyrodracs: c8432e3
   cyrodracs_frontend: a6e9412
-  photracs: ae8615e
-  cyrodracs_demo: 4cbcb7a
+  photracs: 720ae68
+  cyrodracs_demo: 136a3da
   cyrodracs_demo_frontend: 023a37f
   photracs_frontend: 2718df4
 ---
@@ -363,8 +363,12 @@ Then open `http://localhost:8384` in the browser. `start` does, in order:
    when the framework changed and keep the switch
    `cyrodracs_demo/.mvn/maven.config` pointing to it
    (`cyrodracs_demo/tools/ensure-framework.sh`), then build the demo jar
-   (`./mvnw package` in `cyrodracs_demo`) when either repo, `cyrodracs` or
-   `cyrodracs_demo`, changed: the jar holds both. The web app is built from
+   (`./mvnw package` in `cyrodracs_demo`, through
+   `cyrodracs/tools/app-jar.sh package`) when either repo, `cyrodracs` or
+   `cyrodracs_demo`, or the installed framework jar changed: the jar holds
+   both. An old `target/` jar that holds another framework jar is deleted
+   before the build, and the new one must hold the installed framework
+   jar. The web app is built from
    `cyrodracs_demo_frontend` with `BACKEND_URL=http://localhost:8091` into
    `cyrodracs_demo/.cache/dev-web` when the web app, `cyrodracs_frontend`
    or the override file changed. Before the build the web app's

@@ -12,6 +12,7 @@ covers:
     - tools/test-gate-lib.sh
     - tools/gate-compare.py
     - tools/app-release-check.sh
+    - tools/app-jar.sh
     - test-support/pom.xml
     - test-support/src/main/java/sciens/cyrodracs/testsupport
     - testkit/pom.xml
@@ -64,11 +65,11 @@ covers:
     - test/smoke_test.dart
     - tools/prepare-build.sh
 verified:
-  cyrodracs: 312ac99
+  cyrodracs: c8432e3
   cyrodracs_frontend: a6e9412
-  photracs_tests_ui: 1338440
-  photracs: 0421b07
-  cyrodracs_demo: 2c3be25
+  photracs_tests_ui: 8c4dec8
+  photracs: 720ae68
+  cyrodracs_demo: 136a3da
   cyrodracs_demo_frontend: 023a37f
   photracs_frontend: 2718df4
 ---
@@ -229,7 +230,9 @@ sends TERM to each lane's processes, and KILL after 10 s.
 `photracs/dev-app.sh start` refuses while a gate holds the lock (the gate
 builds the same folders). The job runner
 has its own tests: `cyrodracs/tools/test-gate-lib.sh`, with fake lanes and
-a workspace of tiny git repos, about 30 s.
+a workspace of tiny git repos, about 30 s; they also check the app jar
+helper `cyrodracs/tools/app-jar.sh` (a changed framework jar rebuilds the
+app jar, see the UI tests' step 1 below).
 
 **Old against new: `gate-compare.py`.** The parallel gate replaced a
 serial one (about 29 min; now about 16 min when everything runs, seconds
@@ -730,7 +733,15 @@ The demo's runner does the same with its own jar
    (`photracs/target/photracs-*.jar`, built with `./mvnw package` in
    `photracs` after `photracs/tools/ensure-framework.sh`); its key covers
    both repos, `cyrodracs` and `photracs` (commit, uncommitted changes and
-   new files of each), so a change to the framework alone rebuilds it too.
+   new files of each), so a change to the framework alone rebuilds it too,
+   and the hash of the installed framework jar. The build goes through
+   `cyrodracs/tools/app-jar.sh package`: Maven's `package` without
+   `clean` keeps an existing app jar when the app's code is unchanged
+   (the framework keeps its version while we work), so the helper first
+   deletes an app jar whose `BOOT-INF/lib` framework jar differs from the
+   installed one, and after the build checks that the new jar holds
+   exactly the installed one (BF1a; the same helper builds the dev apps'
+   jars and `db/demo-db.sh add-column`'s).
    The web app is `photracs_frontend`, built on the library
    `cyrodracs_frontend` through the app's git-ignored
    `pubspec_overrides.yaml` (path `../cyrodracs_frontend`). Before the
