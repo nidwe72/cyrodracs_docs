@@ -65,7 +65,7 @@ covers:
     - test/smoke_test.dart
     - tools/prepare-build.sh
 verified:
-  cyrodracs: c8432e3
+  cyrodracs: 48639ae
   cyrodracs_frontend: a6e9412
   photracs_tests_ui: 8c4dec8
   photracs: 720ae68
@@ -839,8 +839,13 @@ helper.
   away, or on another page, have no elements. Tests find a row by
   filtering, not by scrolling.
 - **Menu nodes open on double-click**, and Flutter ignores a second click
-  that comes less than 40 ms after the first. `FlutterUi.doubleTap` clicks
-  twice, 100 ms apart. Elements without their own click handler are
+  that comes less than 40 ms after the first, and one that comes more
+  than 300 ms after it. `FlutterUi.doubleTap` clicks twice with the mouse
+  on the node's centre, 100 ms apart, and repeats the pair when the page
+  was too busy and the clicks came more than 250 ms apart (BF1c: right
+  after going back from a form, two locator clicks took over 300 ms).
+  `EntityForm.back` waits until the form has left the page before the
+  next step. Elements without their own click handler are
   marked `pointer-events: none` in the hidden tree, so clicks are forced.
 - **A select's list must be fully closed before the next click.** While
   its closing animation runs, the form ignores the scroll that a click on
