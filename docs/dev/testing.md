@@ -66,11 +66,11 @@ covers:
     - test/smoke_test.dart
     - tools/prepare-build.sh
 verified:
-  cyrodracs: b1d4bfe
-  cyrodracs_frontend: 8d65333
+  cyrodracs: a782468
+  cyrodracs_frontend: a9f77b6
   photracs_tests_ui: 8c4dec8
   photracs: 9ce1766
-  cyrodracs_demo: 8ccfa15
+  cyrodracs_demo: 77b30ee
   cyrodracs_demo_frontend: 023a37f
   photracs_frontend: 2718df4
 ---
@@ -906,19 +906,14 @@ dump `cyrodracs_demo/db/demo.sql` (`db/demo-db.sh build`), the source of
 the dev database too, and applies `src/test/resources/test-config.sql`.
 That file adds what the demo's own screens do not show, under the group
 {ui}`Framework tests` (`tTests`): more field types (`tFieldsList`,
-`tFields`), a menu six levels deep (`tMenu` > `tLevel2` … `tLevel5`, which
-pins the five-level limit of the navigation tree), a list on a provider
+`tFields`), a menu six levels deep (`tMenu` > `tLevel2` … `tLevel5`) and a
+filter six groups deep (`tDeepFilter`, list `tDeepFilterList`), both for
+trees of any depth, a list on a provider
 with a filter expression (`tExpressionProviderList`), a list and a form
 whose labels must read the same everywhere (`tLabelList`, `tLabels`), and
 forms that pin known gaps (`tFilterValues` among others). Its rows use ids from 100000
 up. The backend tests and the browser tests use the same two files.
 
-```{known-issue}
-The navigation tree shows five levels of view nodes; a deeper list (the
-demo's test list `tLevel5`) is in the configuration but not in the menu.
-`AppLoadsTest.deepMenuShowsFiveLevels` pins it and turns red when the
-library is fixed (the demo lists it as gap 19).
-```
 
 **photracs:** `snapshot/photracs.db` is the one test database, committed in git: the
 configuration (which defines the screens) and the camera data. It started

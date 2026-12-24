@@ -22,9 +22,9 @@ covers:
     - db/demo.sql
     - src/main/java/demo/model/Contact.java
 verified:
-  cyrodracs: b1d4bfe
-  cyrodracs_frontend: 8d65333
-  cyrodracs_demo: 8ccfa15
+  cyrodracs: a782468
+  cyrodracs_frontend: a9f77b6
+  cyrodracs_demo: 77b30ee
 ---
 
 # Tutorial: build an application
@@ -267,13 +267,8 @@ In the demo the list sits in a group: {cfg}`grpContacts <ViewNode>`, type
 `GROUP`, label {val}`Contacts`. A group is a view node that only holds
 other view nodes in its {ui}`children`; it opens nothing itself.
 
-```{known-issue}
-The navigation tree shows five levels of view nodes. A list or group
-nested deeper is stored in the configuration but does not appear in the
-{ui}`App` tab (the demo lists this as gap 19 on its page
-{ui}`What the framework does not do (yet)`). Keep the tree at most five
-levels deep.
-```
+Groups can be nested to any depth; every level appears in the {ui}`App`
+tab.
 
 ## Step 5: try it
 

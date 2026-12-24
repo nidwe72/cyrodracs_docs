@@ -26,10 +26,11 @@ covers:
     - lib/app_config_editor/app_config_detail_panel.dart
     - lib/app_config_editor/app_config_service.dart
     - lib/models/app_config_node.dart
+    - lib/models/flat_tree.dart
     - lib/app/app_view.dart
 verified:
-  cyrodracs: b1d4bfe
-  cyrodracs_frontend: 8d65333
+  cyrodracs: a782468
+  cyrodracs_frontend: a9f77b6
 ---
 
 # The AppConfig editor
@@ -132,11 +133,13 @@ not read from the backend:
   collections a node shows (for example `tableColumns` only for an
   `ENTITY_LIST` {cls}`ViewNode` or a `GRID` element, `children` only for a
   `GROUP` {cls}`ViewNode` or an `AND_GROUP`/`OR_GROUP` filter). Views and
-  filter groups are read five levels deep: GraphQL has no recursive
-  fragments, so `ViewNodeFields` and `FilterFields` in
-  `app_config_service.dart` spell the levels out (the demo's test
-  configuration has a list on level six, `tLevel5`, which the App tab's
-  menu does not show either; see {doc}`app-start`, "Good to know").
+  filter nodes of any depth reach it: GraphQL has no recursive fragments,
+  so the fragment `AppConfigFields` in `app_config_service.dart` asks for
+  the flat lists `viewNodes` and `filterNodes` (each node with its
+  `parentId`), and `nestByParent` (`lib/models/flat_tree.dart`) builds the
+  trees from them before `fromJson` reads them (the demo's test
+  configuration has a list on level six, `tLevel5`, and a filter six
+  groups deep, `tDeepFilter`).
 - The values of the enum dropdowns are constant lists at the top of
   `app_config_detail_panel.dart` (`_kTypeValues`, `_kViewNodeTypes`,
   `_kFilterOperators`, …). They mirror the Java enums such as
@@ -415,7 +418,7 @@ a notice that the configuration changed, with {ui}`Reload form`.
 |---|---|
 | How the editor is reached | `cyrodracs_frontend/lib/home_page.dart`, `lib/admin/admin_tab.dart` |
 | Tree, keyboard, search | `lib/app_config_editor/app_config_editor_view.dart`, `app_config_tree_row.dart` |
-| Tree model, tree shape | `lib/models/app_config_node.dart` (`AppConfigNode.fromJson`) |
+| Tree model, tree shape | `lib/models/app_config_node.dart` (`AppConfigNode.fromJson`), `lib/models/flat_tree.dart` (`nestByParent`) |
 | Add / edit forms, enum lists, completion, save logic | `lib/app_config_editor/app_config_detail_panel.dart` (`_buildEditForm`, `_onSave`, `_onAdd`, `_fetchCompletions`) |
 | GraphQL calls | `lib/app_config_editor/app_config_service.dart` |
 | Mutations | {cls}`AppConfigMutationController` |

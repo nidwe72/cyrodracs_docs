@@ -13,9 +13,9 @@ covers:
   cyrodracs_demo:
     - db/demo.sql
 verified:
-  cyrodracs: b1d4bfe
-  cyrodracs_frontend: 8d65333
-  cyrodracs_demo: 8ccfa15
+  cyrodracs: a782468
+  cyrodracs_frontend: a9f77b6
+  cyrodracs_demo: 77b30ee
 ---
 
 # 2. Screens and navigation
@@ -72,10 +72,7 @@ The entries of a `GROUP` are shown indented below it. Groups are always
 expanded; there is no collapsing. Children of a view node of another type are
 not shown.
 
-```{known-issue}
-The App tab receives five levels of the view tree. Entries nested deeper
-are not shown.
-```
+Groups can be nested to any depth: the App tab shows every level.
 
 The demo has two pages at the top ({cfg}`welcome <ViewNode>` and
 {cfg}`limits <ViewNode>`, type `STATIC_PAGE`) and three groups,
@@ -222,9 +219,9 @@ started from.
 
 A view node of type `GROUP` with the label {val}`Contacts by country`, and
 the three list view nodes as its {attribute}`children <ViewNode>` instead of
-directly under the root. Group plus children are two levels, well within the
-five levels the App tab shows; the demo's {ui}`Filter examples` inside
-{ui}`Contacts` already use three.
+directly under the root. Group plus children are two levels; the demo's
+{ui}`Filter examples` inside {ui}`Contacts` use three, and any depth is
+shown.
 </details>
 
 ## As an administrator

@@ -43,7 +43,7 @@ covers:
     - framework/src/main/java/sciens/cyrodracs/appconfig/ViewNodeType.java
     - framework/src/main/java/sciens/cyrodracs/appconfig/VisibilityRule.java
 verified:
-  cyrodracs: 4d5412c
+  cyrodracs: a782468
 ---
 
 # GraphQL API
@@ -59,6 +59,13 @@ This page shows a snapshot of the schema. When the backend's API changes,
 `build.sh check` lists this page as stale; `./build.sh schema` writes a new
 snapshot and marks the page as checked.
 ```
+
+Trees come also as flat lists: `AppConfig.viewNodes` (every view node) and
+`EntityProvider.filterNodes` (a provider's filter nodes), each node with the
+id of its parent in `parentId`, so a client can build them at any depth. The
+nested `AppConfig.viewTree` and `EntityProvider.filter` are deprecated: a
+query reaches only the levels it writes out, and they stay only for web apps
+on library 0.3.0.
 
 ```{graphql-schema}
 ```

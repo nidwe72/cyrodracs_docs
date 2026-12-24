@@ -17,9 +17,9 @@ covers:
     - db/demo.sql
     - src/main/java/demo/model/Employment.java
 verified:
-  cyrodracs: b1d4bfe
-  cyrodracs_frontend: 8d65333
-  cyrodracs_demo: 8ccfa15
+  cyrodracs: a782468
+  cyrodracs_frontend: a9f77b6
+  cyrodracs_demo: 77b30ee
 ---
 
 # 3. Building a form

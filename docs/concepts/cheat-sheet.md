@@ -20,9 +20,9 @@ covers:
   cyrodracs_demo:
     - db/demo.sql
 verified:
-  cyrodracs: b1d4bfe
-  cyrodracs_frontend: 8d65333
-  cyrodracs_demo: 8ccfa15
+  cyrodracs: a782468
+  cyrodracs_frontend: a9f77b6
+  cyrodracs_demo: 77b30ee
 ---
 
 # Cheat sheet
@@ -54,8 +54,7 @@ today. Set it as described in the how-to
 | make a second list that looks like an existing one | copy the view node, then change {attribute}`label <ViewNode>` and {attribute}`entityProviderRef <ViewNode>` | {ui}`Copy`, {ui}`New code` | [tutorial, step 6](../admin/tutorial.md#step-6-a-filtered-list) |
 
 ```{note}
-The App tab reads the view tree each time it is selected. Entries nested
-deeper than five levels are not shown.
+The App tab reads the view tree each time it is selected, at any depth.
 ```
 
 ## Lists
@@ -140,6 +139,6 @@ for a list view the editor offers only providers without one.
 | a related-record column has no filter input | its renderer has no {attribute}`searchFields <EntityRenderer>` | not in the editor yet | [filters on related-entity columns](../admin/howtos.md#filters-on-related-entity-columns) |
 | a list ignores a provider's filter expression | expression filters apply only in selection lists and grids | – | [filtered selection lists](../admin/howtos.md#filtered-selection-lists) |
 | a field shows a lock and its value is not saved | the element is not editable (new elements start that way), or its editability expression says no for this record | {ui}`Editable`, {ui}`Editability Expression (Boolean)` | [editable and locked fields](../admin/howtos.md#editable-and-locked-fields) |
-| a new view does not appear in the App tab | it has no {attribute}`type <ViewNode>`, or it is nested deeper than five levels | {ui}`View Node Type` | {doc}`screens-and-navigation` |
+| a new view does not appear in the App tab | it has no {attribute}`type <ViewNode>` (or a group above it has none) | {ui}`View Node Type` | {doc}`screens-and-navigation` |
 | the configuration has a problem but everything starts | broken pieces are skipped and listed | tab {ui}`Admin` → {ui}`Config issues` | [setup](../admin/setup.md#the-databases) |
 | all lists are empty and the tree shows nothing | the backend opened a wrong, new database: check the paths | – | [setup, troubleshooting](../admin/setup.md#troubleshooting) |

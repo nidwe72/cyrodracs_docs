@@ -58,8 +58,8 @@ AV -> ACSV : fetchTree()
 ACSV -> QC : query { appConfig\n{ ...AppConfigFields } }
 QC -> ACS : getAppConfig()
 ACS --> QC : AppConfig (in memory)
-QC --> ACSV : AppConfig as JSON
-ACSV -> ACSV : AppConfigNode.fromJson(...)
+QC --> ACSV : AppConfig as JSON\n(viewNodes, filterNodes: flat, with parentId)
+ACSV -> ACSV : AppConfigNode.fromJson(...)\nnestByParent: flat lists → trees
 ACSV --> AV : AppConfigNode (root)
 AV -> AV : _buildViewDefs(root)\n→ _ViewDef per ViewNode
 AV -> AV : _buildTreeNodes(...)\n→ _TreeNode per entry

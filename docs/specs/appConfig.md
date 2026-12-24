@@ -2,6 +2,8 @@
 area: configuration-model
 status: done
 topic: "AppConfig tree model, type system, persistence"
+shipped: 2026-12-24
+status_note: "views and filter nodes also as flat lists, menus and filter groups of any depth (2026-12-24, bug run BF6, AC1)"
 ---
 
 # App Configuration Specification
@@ -392,6 +394,41 @@ enum DataFormElementType {
   GRID = "GRID"
 }
 ```
+
+## AC1 Menus and filter groups of any depth
+
+Shipped 2026-12-24 (bug run CW51B, phase BF6; library gap B3, decision A,
+chosen although the question page recommended B, a higher fixed depth;
+closes the demo's gap 19). Before, the library's query wrote out 5 levels
+of views and 5 of filter groups (`app_config_service.dart`, fragments
+`ViewNodeFields` and `FilterFields`): a sixth level was in the
+configuration and served by the backend but never asked for, so the menu
+and the Admin config tree silently left it out.
+
+- **Backend:** beside the nested fields, `AppConfig.getViewNodes()` and
+  `EntityProvider.getFilterNodes()` list every node of the view tree and of
+  a provider's filter, depth first (a node before its children, siblings in
+  their order, which is the id order of the rows). Every `ViewNode` and
+  `FilterNode` the tree builder makes carries `parentId`, the id of the node
+  it is nested in (null on the top level and for a provider's top filter
+  node). GraphQL: `viewNodes`, `filterNodes`, `parentId` (`graphql.md`,
+  "Recursive Types"); `viewTree` and `filter` are kept and deprecated.
+- **Library:** the fragment `AppConfigFields` asks for the flat lists once;
+  `nestByParent` (`lib/models/flat_tree.dart`) turns them back into nested
+  maps of any depth, and `AppConfigNode.fromJson` reads those (it still
+  reads the nested fields of an older backend). The menu (`AppView`), a
+  provider's filter groups and the Admin config tree all come from that
+  one model, so they show every level. Node ids are unchanged, so the
+  config editor's save, copy and move work as before. No new package.
+- Tests: framework `FlatNodeListsTest`; Flutter `flat_tree_test.dart` (7
+  view levels, a filter 6 groups deep, an older backend's nested fields);
+  demo `DeepTreesTest` (through GraphQL: tLevel5 on level 6, the test
+  provider `tDeepFilter` six groups deep, its list `tDeepFilterList` finds
+  the 10 organisations); demo browser test
+  `AppLoadsTest.deepMenuShowsEveryLevel` (tLevel5 in the menu), and the
+  walk-through walks tLevel5 too.
+- photracs: its menu is 2 levels deep and its filters at most 2; nothing
+  changes there.
 
 ### Loading
 

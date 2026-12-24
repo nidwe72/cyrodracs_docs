@@ -245,6 +245,17 @@ enum DataFormElementType {
 FilterNode (AND/OR groups), ViewNode (tree), and PendingChild contain `children: List<Self>`.
 The generator handles self-referencing types by emitting type references in the SDL.
 
+A query cannot ask for a recursive type to any depth: GraphQL has no
+recursive fragments, so a client writes out a fixed number of levels and
+loses everything deeper. Since 0.4.0 (library gap B3, `appConfig.md` AC1)
+the backend therefore also serves both trees flat:
+`AppConfig.viewNodes: [ViewNode]` (every view node, a node before its
+children) and `EntityProvider.filterNodes: [FilterNode]` (the filter's
+nodes), each node with `parentId: Int` (null on the top level). The library
+reads only these. **Deprecated:** the nested fields `AppConfig.viewTree`
+and `EntityProvider.filter` stay unchanged for web apps on library 0.3.0;
+they may be removed in a later release (an API change).
+
 ### Custom Scalars
 
 | Java Type | GraphQL Scalar | Serialized as | Used by |

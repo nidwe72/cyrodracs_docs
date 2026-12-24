@@ -74,11 +74,11 @@ covers:
     - tools/ensure-framework.sh
     - dev-app.sh
 verified:
-  cyrodracs: b1d4bfe
-  cyrodracs_frontend: 8d65333
+  cyrodracs: a782468
+  cyrodracs_frontend: a9f77b6
   photracs: 9ce1766
   photracs_frontend: 2718df4
-  cyrodracs_demo: 8ccfa15
+  cyrodracs_demo: 77b30ee
 ---
 
 # How-to guides
@@ -442,7 +442,9 @@ model on {doc}`architecture`). The real example below is
    {ui}`Config issues`. A single-value field stored twice is found
    generically.
 6. **Frontend model.** Add the field to the fragment `AppConfigFields` in
-   `lib/app_config_editor/app_config_service.dart`, read it in
+   `lib/app_config_editor/app_config_service.dart` (a field of a view node
+   or a filter node goes into the flat lists `viewNodes { … }` or
+   `filterNodes { … }`, which hold every level), read it in
    `AppConfigNode.fromJson` (`lib/models/app_config_node.dart`) and, if
    forms need it, pass it on in `_buildDataFormByCode`
    (`lib/app/app_view.dart`) to the Flutter {cls}`DataFormElement`.

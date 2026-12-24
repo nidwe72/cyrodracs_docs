@@ -90,6 +90,7 @@ type AppConfig {
   expressions: [Expression]
   id: Int
   version: String
+  viewNodes: [ViewNode]
   viewTree: [ViewNode]
 }
 
@@ -135,6 +136,7 @@ type EntityProvider {
   entityType: String
   filter: FilterNode
   filterInjectableRef: String
+  filterNodes: [FilterNode]
   id: Int
   sortFields: [SortField]
 }
@@ -156,6 +158,7 @@ type ViewNode {
   entityProviderRef: String
   id: Int
   label: String
+  parentId: Int
   tableColumns: [TableColumn]
   type: ViewNodeType
   allowAdd: Boolean
@@ -168,6 +171,7 @@ type FilterNode {
   field: String
   id: Int
   operator: FilterOperator
+  parentId: Int
   type: FilterNodeType
   value: String
   values: [String]

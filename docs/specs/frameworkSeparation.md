@@ -121,9 +121,11 @@ unchanged except for the planned work). The framework bugs and testkit
 gaps are tracked in the parley tab CW51B: bugs (details:
 `cw51b/blocks/fw-bugs.html`).
 
-- Library gap **B3**: the menu reads the view tree only 5 levels deep
+- ~~Library gap **B3**: the menu reads the view tree only 5 levels deep
   (demo gap 19; pinned in the demo's `AppLoadsTest`, test list
-  `tLevel5`).
+  `tLevel5`)~~ — fixed in BF6 (2026-12-24, `appConfig.md` AC1): flat
+  lists with `parentId`, the library builds the trees; gap 19 is off the
+  limits page (10 numbered gaps).
 - Testkit gaps **TK1–TK5**: the walker fills no field behind a
   visibility rule (TK1), cannot find a new record again when the key
   column is a reference (TK2), its lock check ignores a configured
