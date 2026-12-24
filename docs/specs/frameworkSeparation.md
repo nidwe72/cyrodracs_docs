@@ -2,7 +2,7 @@
 area: infrastructure
 status: done
 topic: "Framework / application separation and its demo app: result (repos, tests, releases), open items, history (S0a–F4, P, DP1, VR1, CS1, D1a–D10, DF1–DF4)"
-status_note: "done: framework repos cyrodracs (reactor framework/, test-support/, testkit/) + cyrodracs_frontend, released 0.3.0; photracs in four repos; the demo app in cyrodracs_demo, cyrodracs_demo_frontend and cyrodracs_demo_docs runs the framework's Spring and browser tests; pushed 2026-12-23 except DF1–DF4 (DF5); open: TK4–TK5 (CW51B: bugs), the .py predecessor rule"
+status_note: "done: framework repos cyrodracs (reactor framework/, test-support/, testkit/) + cyrodracs_frontend, released 0.3.0; photracs in four repos; the demo app in cyrodracs_demo, cyrodracs_demo_frontend and cyrodracs_demo_docs runs the framework's Spring and browser tests; pushed 2026-12-23 except DF1–DF4 (DF5); open: the .py predecessor rule"
 shipped: 2026-12-23
 ---
 
@@ -131,11 +131,12 @@ gaps are tracked in the parley tab CW51B: bugs (details:
   column is a reference (TK2), its lock check ignores a configured
   `Editable` false (TK3, the 7 skipped demo browser tests)~~ — fixed in
   BF7 (2026-12-24, `testing.md` T10.5).
-- Testkit gaps **TK4–TK5**: `Field` has
+- ~~Testkit gaps **TK4–TK5**: `Field` has
   no methods for check boxes, toggles, sliders, ratings and picker
   dialogs (TK4, the demo's `Widgets` helper is a candidate); and
-  `EntityForm.save` needs about 15 s on long forms (TK5). Details:
-  parley `cw51b/blocks/fw-bugs.html`.
+  `EntityForm.save` needs about 15 s on long forms (TK5)~~ — fixed in
+  BF8 (2026-12-24, `testing.md` T10.6); the demo's `FormWidgetsTest`
+  moves from its `Widgets` to the new `Field` methods in BR.
 - ~~The demo's gaps 1 (`&` and `'` shown as HTML codes), 13 (templates see
   only stored attributes) and 17 (a reference circle breaks labels)~~ —
   fixed in BF1 (2026-12-24, framework bugs FB1, FB3, FB6, FB12,

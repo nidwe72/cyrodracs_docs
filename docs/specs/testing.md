@@ -111,14 +111,14 @@ photracs_tests_ui/
   DATE_TIME_PICKER (Material dialogs, the time typed in their text mode),
   locked and dotted values, a refused save (`endTimeAfterStart`), the
   new-form defaults (pins gap 11), and a static page in `AppLoadsTest`.
-  More testkit gaps: `Field` has no methods for these widgets (the demo's
-  `Widgets` helper drives them through the semantics tree; a RATING's
-  filled stars are not in it, so the saved value is checked); a picker's
-  text is in its input only while focused (T4.3); `EntityForm.save` and
-  `FlutterUi.scrollIntoWindow` wheel over the middle of the form, where a
-  table takes the wheel, and want the Submit button 60 px above the lower
-  edge, which a button at the end of a long form never reaches (15 s
-  per save on `contactForm`).
+  More testkit gaps it showed: `Field` had no methods for these widgets
+  (the demo's `Widgets` helper drives them through the semantics tree; a
+  RATING's filled stars are not in it, so the saved value is checked); a
+  picker's text is in its input only while focused (T4.3); `EntityForm.save`
+  wheeled over the middle of the form, where a table takes the wheel, and
+  wanted the Submit button 60 px above the lower edge, which a button at
+  the end of a long form never reaches (15 s per save on `contactForm`).
+  Both closed in BF8 (T10.6).
 - Until the framework/application split, the backend and frontend are
   built from `cyrodracs` and `cyrodracs_frontend`; `run.sh` finds them
   through the workspace folder (`..`), not through absolute paths.
@@ -581,6 +581,33 @@ The demo's suite dropped its workarounds (`fillable`,
 `NOT_FOUND_AFTER_SAVE`, the known gap `locked:contactForm.created`): its
 walk creates contacts and registrations, and the seven tests that ended
 skipped pass.
+
+### T10.6 Widget helpers in Field, fast save (BF8, 2026-12-24)
+
+Testkit gaps TK4 and TK5 (CW51B: bugs, decisions TK = A and BF8a = A):
+
+- **Widget helpers (TK4).** `Field` has the methods of the demo's
+  `Widgets`, with their waits unchanged: `isChecked`, `boxRole` and
+  `toggle` (CHECKBOX, TOGGLE: role checkbox / switch, aria-checked),
+  `sliderValue` and `slideTo(percent)` (SLIDER: the value in the group's
+  label, a click on the track 24 px inside the input's ends), `stars` and
+  `rate(n)` (RATING), `pickerText`, `openPicker`, `pickDay(day)`,
+  `pickTime(hour, minute)`, `pickDayAndTime(day, hour, minute)` and
+  `clearPicker` (DATE_PICKER calendar, Material date and time dialogs,
+  the time typed in the dialog's text mode, AM/PM in a 12-hour locale).
+  Each first wheels the field into the window. `Field` knows its form's
+  code for that (package-private constructor). `FieldTest` covers the
+  arithmetic (slider label and position, 12-hour dial). The demo's
+  `FormWidgetsTest` keeps calling its own `Widgets` until release 0.4.0
+  (phase BR): the release check compiles the UI tests against the
+  released testkit, which has no such methods yet.
+- **Fast save (TK5).** `EntityForm.save` (and `saveBlocked`) wheel
+  beside the form, 800 px per turn with 150 ms between turns, until the
+  Submit button is inside the window or stops moving (the form's end), at
+  most 30 turns: the way of the demo's `Widgets.submit`.
+  `FlutterUi.scrollIntoWindow` is unchanged (tables and fields of the
+  apps' tests use it). The demo's event form (a table of registrations)
+  saved in 15.9 s before and 1.0 s after.
 
 ## T11 Faster gate (impl-speed, 2026-12-23)
 

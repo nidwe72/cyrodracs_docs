@@ -164,9 +164,8 @@ releases, the open list.
   `frameworkSeparation.md`, section "Open after the playground"; the
   framework bugs and testkit gaps are tracked in the parley tab CW51B:
   bugs): library gap B3 (the menu reads 5 levels, demo gap
-  19); testkit gaps TK4–TK5 (`Field` methods for check
-  boxes, sliders, ratings, pickers; slow `EntityForm.save`; TK1–TK3
-  fixed in BF7); the `Workspace` javadoc (next framework
+  19); testkit gaps TK1–TK5 fixed in BF7 and BF8 (the demo's
+  `FormWidgetsTest` moves to the new `Field` methods in BR); the `Workspace` javadoc (next framework
   release); the guides with demo examples (QB, Work phase DF4b, after
   release 0.4.0 by BT = A). Closed: JitPack serves the reactor modules
   (verified at PD), app tags (QA = A: none for now), the dump-lag gate
@@ -956,7 +955,7 @@ topic CW51B: bugs, fixed in the Work phases BF1–BF8 and released as 0.4.0
 | FB7 | a decimal loses its scale: 12.50 comes back as 12.5 (demo gap 7) | **fixed (BF5)** 2026-12-24, `dataForms.md` DF2: the scale is set when a record loads, decimals reach the client as text; filters and sorting stay numeric |
 | B3 | the menu, a provider's filter groups and the Admin config tree read only 5 levels (demo gap 19) | **fixed (BF6)** 2026-12-24, `appConfig.md` AC1: flat lists `viewNodes` / `filterNodes` with `parentId`, the library builds the trees of any depth; `viewTree` and `filter` kept, deprecated |
 | TK1–TK3 | the testkit's walker fills no field behind a visibility rule, filters a reference key column as text, and counts a field locked by `Editable` false as an error (the demo left contacts and registrations out, 7 tests skipped) | **fixed (BF7)** 2026-12-24, `testing.md` T10.5 |
-| TK4–TK5 | testkit field helpers and slow `EntityForm.save` | open: BF8 |
+| TK4–TK5 | the testkit's `Field` has no methods for check boxes, toggles, sliders, ratings and the picker dialogs, and `EntityForm.save` needs about 15 s on a long form | **fixed (BF8)** 2026-12-24, `testing.md` T10.6; the demo's `FormWidgetsTest` moves to the new methods in BR |
 
 ### Other open tracks
 

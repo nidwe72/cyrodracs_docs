@@ -863,10 +863,13 @@ helper.
   "into view" can land beside the widget (the delete icon of a new row in
   a table at the end of a long form). `FormGrid.deleteRow` first scrolls
   the form with the mouse wheel until the icon sits well inside the
-  window (`FlutterUi.scrollIntoWindow`). `EntityForm.save` does the same
-  for the save button of a form that ends below the window (photracs'
+  window (`FlutterUi.scrollIntoWindow`). `EntityForm.save` brings the
+  save button of a form that ends below the window into it (photracs'
   lens form, since its lens notes table), where Playwright's own "scroll
-  into view" reports the button outside the viewport.
+  into view" reports the button outside the viewport. It turns the wheel
+  beside the form, not over it, because a table in the form takes the
+  wheel for itself, and stops as soon as the button is inside the window
+  or no longer moves (the form's end).
 - **A node of the navigation tree below the window must be scrolled in
   with the wheel.** A forced click on a node outside the window scrolls
   the semantics DOM instead of Flutter's list, after which every node
@@ -1054,7 +1057,7 @@ a release on GitHub.
 | `UiTest` | marks a test class: one browser per class, trace and screenshot kept only for failed tests |
 | `FlutterUi` | open the app, double tap, wait for a GraphQL operation (returns the response body), type, read text |
 | `EntityList` | an entity list: open, total, filter, sort, pages, reload, row IDs, cells, add, edit, delete, a refused delete (`deleteRefused`); `focusFilter` + `typeSlowly` type into a filter one key at a time and check after each key that the filter kept focus, text and cursor; `dragColumnBorder` and `columnWidth` resize a column and read its width (the same four on `FormGrid`) |
-| `EntityForm`, `Field`, `FormGrid` | an open form: field values (also of locked fields, `Field.isLocked`), typing, choosing in a select (in a searchable select `Field.choose` types the option text up to its first " (" as search term, or the term given, and chooses with the arrow keys and Enter: with semantics on, a click on a candidate would reopen the list), `Field.chooseFirst` picks the first option of any choice field, saving (`EntityForm.save` returns the response, with the new record's id); GRID elements: rows, opening a saved row in its form (`FormGrid.edit`), pending rows, "+" (`FormGrid.add`), deleting a row, and keeping a child row as pending (`EntityForm.keepAsPending`); validity messages: `Field.message` (the text under a field), `Field.focusAndWaitForCheck` (leave the field that has the focus and wait for the check call `CheckDataForm`), `EntityForm.saveBlocked` (Submit that the check must stop), `EntityForm.result`, `EntityForm.discard` (back to the list, discarding changes) |
+| `EntityForm`, `Field`, `FormGrid` | an open form: field values (also of locked fields, `Field.isLocked`), typing, choosing in a select (in a searchable select `Field.choose` types the option text up to its first " (" as search term, or the term given, and chooses with the arrow keys and Enter: with semantics on, a click on a candidate would reopen the list), `Field.chooseFirst` picks the first option of any choice field; check boxes and toggles (`Field.isChecked`, `Field.toggle`), sliders (`Field.sliderValue`, `Field.slideTo`), ratings (`Field.stars`, `Field.rate`) and the date and time pickers (`Field.pickerText`, `Field.pickDay`, `Field.pickTime`, `Field.pickDayAndTime`, `Field.clearPicker`, through the picker's dialog like a user); saving (`EntityForm.save` returns the response, with the new record's id); GRID elements: rows, opening a saved row in its form (`FormGrid.edit`), pending rows, "+" (`FormGrid.add`), deleting a row, and keeping a child row as pending (`EntityForm.keepAsPending`); validity messages: `Field.message` (the text under a field), `Field.focusAndWaitForCheck` (leave the field that has the focus and wait for the check call `CheckDataForm`), `EntityForm.saveBlocked` (Submit that the check must stop), `EntityForm.result`, `EntityForm.discard` (back to the list, discarding changes) |
 | `GraphQl` | expected values from the backend |
 | `ScreenConfig` | the views (all menu levels), forms, elements and table columns of the configuration, read through GraphQL |
 | `WalkThrough`, `FieldValues`, `KnownGaps` | the walk-through: its steps, the values it enters, and the application's known gaps (a test meeting one ends as skipped) |
