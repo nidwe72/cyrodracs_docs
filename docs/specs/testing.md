@@ -678,9 +678,12 @@ as "not run" with the reason.
   the framework's expression pool of 4 threads with a `SynchronousQueue`
   refuses a task when its threads have not yet gone back to waiting;
   UI `LensListTest.aLensIsAddedInItsVersionsLensTable`: 15 s timeout).
-  Since then `full` caps the lanes: `GATE_JOBS` defaults to 3 in the full
-  gate (`ui`, `framework-gate`, one short lane) and 2 in the small gate
-  (`demo-ui`, one other lane); the wall time stays the UI shards' time.
-  `fast` has no cap.
+  Fix attempt: a cap of 3 in the full gate (`ui`, `framework-gate`, one
+  short lane) and 2 in the small gate: load 14, still a UI timeout
+  (`LensFormsTest`). Since then `full` caps the lanes: `GATE_JOBS`
+  defaults to 2 in the full gate (`ui` and one other lane, `framework-gate`
+  among them; the others take ~450 s against the shards' ~750 s) and 2 in
+  the small gate (`demo-ui`, one other lane); the wall time stays the UI
+  shards' time. `fast` has no cap.
 - Results of the check point GCP3 are in the Work tab; the proof
   (old against new gate) follows in GS7.
