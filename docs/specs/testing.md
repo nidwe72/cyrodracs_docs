@@ -551,7 +551,7 @@ Decisions S2 = C, S3 = A, G1–G5 (parley topic impl-speed; plan
 `impl-speed/gate-plan.md`). The gate's job runner, the suite records and
 the skip rule (GS1, GS2) are described in the Developer Guide ("The
 gate"); this section holds the parts the UI runners and the shards add.
-The parallel stages of both gates (GS5, GS6) and the proof (GS7) follow.
+The parallel stages of both gates (GS5, GS6): T11.4; the proof (GS7) follows.
 
 ### T11.1 Runner options (GS3) — done 2026-12-23
 
@@ -631,3 +631,46 @@ Machine: 16 cores, 30 GB RAM. Times of the test run (surefire), all
   `WalkThroughTest` alone (~480 s) would set the floor of a third.
 - The check point GCP2 (full gate, still serial lanes) ran the shards
   inside the `ui` lane; its result is in the Work tab.
+
+### T11.4 Parallel stages of both gates (GS5, GS6) — built 2026-12-24
+
+Plan 4.2. The job runner `cyrodracs/tools/gate-lib.sh` queues the lanes
+when `GL_PARALLEL=1` and starts them in `wait_jobs`: the lanes named by
+`gl_first` first (the longest), then in queue order, each only when the
+lanes named by `gl_after` have ended (also when they failed), at most
+`GATE_JOBS` at once. The result lines keep the queue order (= the order
+of the steps), so the summary stays diffable. `--serial` runs the queue
+one after another. A lane without result lines (a build) ends as `DONE`.
+A gate may set `GL_STOP=1` itself (a red build stage); the rest is listed
+as "not run" with the reason.
+
+- **Small gate** `cyrodracs/tools/gate.sh [--stage prepare|run]`:
+  prepare (serial) = `framework` (verify + schema), `demo-install`
+  (`cyrodracs_demo/tools/ensure-framework.sh`, when `demo` or `demo-ui`
+  runs), `demo-ui-build` (full, when `demo-ui` runs: `ui-tests/run.sh
+  --build-only`). A FAIL of the install or the build stops the gate
+  ("prepare: red"). Run (parallel) = `demo-ui` (`run.sh --no-build`),
+  `demo`, `demo-release` after `demo`, `flutter`, `docs`, `demo-docs`,
+  `demo-ledger`. Alone it runs both in one call; `--stage` runs one, with
+  its own run folder `<time>-prepare` / `<time>-run`.
+- **Full gate** `photracs/tools/gate.sh`: stage 0 (lock, keys, port
+  check), stage A (serial) = `framework-prepare` (the small gate's
+  `--stage prepare`), `photracs-install` (`photracs/tools/ensure-framework.sh`,
+  when `backend` or `ui` runs), `ui-build` (full, when `ui` runs:
+  `run.sh --build-only` per shard port pair); stage B (parallel) = `ui`
+  (both shards, `--no-build`), `framework-gate` (the small gate's
+  `--stage run`, whose lanes run in parallel again), `backend`, `webapp`,
+  `release` after `webapp` (both use `photracs_frontend`'s lock),
+  `importer`, `appdocs`, `pushed`, `migrations`, `ledger`, `config-diff`,
+  `snapshot`; stage C = summary, timing table with the start of every
+  lane and the small gate's lanes of both stages as `fw:<lane>`.
+- Why the split is safe: after stage A no lane writes `cyrodracs/*/target`,
+  the framework in `~/.m2` (every `ensure-framework.sh` is a no-op: its
+  key matches), `photracs/target` (only `backend`), `cyrodracs_demo/target`
+  (only `demo`) or a web app's lock (`photracs_frontend`: only
+  `webapp` → `release`; `cyrodracs_demo_frontend`: nobody, the demo's
+  release check copies it). The gate's counts file
+  `photracs/.cache/gate.counts` is written under `flock`.
+  `photracs/dev-app.sh start` refuses while the gate lock is held.
+- Results of the check point GCP3 are in the Work tab; the proof
+  (old against new gate) follows in GS7.

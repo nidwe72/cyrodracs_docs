@@ -63,10 +63,10 @@ covers:
     - test/smoke_test.dart
     - tools/prepare-build.sh
 verified:
-  cyrodracs: 115b5a7
+  cyrodracs: 1a182d4
   cyrodracs_frontend: a6e9412
   photracs_tests_ui: 1338440
-  photracs: 082b995
+  photracs: 9e7bba0
   cyrodracs_demo: 4cbcb7a
   cyrodracs_demo_frontend: 023a37f
   photracs_frontend: 2718df4
@@ -166,9 +166,9 @@ needs is missing).
 
 ```bash
 photracs/tools/gate.sh fast            # during the work, about 2-3 min
-photracs/tools/gate.sh full --strict   # at the end of a piece of work, before its commits, about 25-30 min
+photracs/tools/gate.sh full --strict   # at the end of a piece of work, before its commits, about 13-15 min
 photracs/tools/gate.sh start <name>    # at the start of a piece of work
-cyrodracs/tools/gate.sh fast           # framework and its demo app, about 30 s
+cyrodracs/tools/gate.sh fast           # framework and its demo app, about 1 min (full: about 4-4.5 min)
 ```
 
 The full gate needs seven repos side by side in the workspace (`cyrodracs`,
@@ -179,21 +179,46 @@ repos of the demo app too (`cyrodracs_demo`, `cyrodracs_demo_frontend`, see
 {doc}`demo-app`); without them that step is red.
 
 **How a gate runs its steps.** Both gates run each step as a *lane* of a
-shared job runner, `cyrodracs/tools/gate-lib.sh`. Today the lanes still run
-one after another, in the order below. For each lane the terminal shows a
-`start` and a `done` line with its result and duration, and then its PASS,
-FAIL and SKIP lines. The summary lists the result lines in the fixed order
-of the steps. Below them is a timing table (lane, seconds, result, log;
-the full gate adds the small gate's lanes as `fw:<lane>`), also kept in
-`<run>/timings.tsv`. For each failed lane, the gate prints the last 15 lines
-of its log under the summary. `--fail-fast` stops at the first FAIL and
-lists the remaining lanes as "not run". `--serial` keeps the lanes one
-after another (as they are today). The full gate passes both options on to
-the small gate. Only one gate runs at a time: both take the gate lock
+shared job runner, `cyrodracs/tools/gate-lib.sh`, in stages (impl-speed
+GS5/GS6, spec `testing.md`):
+
+- **Stage A (serial)**: the builds that write shared folders, one after
+  another: the small gate's *prepare* stage (`./mvnw verify` + schema, the
+  demo's framework install, in `full` the demo's UI build), the photo
+  app's framework install (`photracs/tools/ensure-framework.sh`), and in
+  `full` the photo app's UI builds (`run.sh --build-only` per shard port
+  pair: backend jar, web builds, `mvn test-compile`). Builds are only done
+  for suites that run. A red build here stops the gate: the lanes of
+  stage B are listed as "not run (stage A is red)".
+- **Stage B (parallel)**: every other step as a lane of its own, side by
+  side, the longest first: `ui` (both UI shards), `framework-gate` (the
+  small gate's *run* stage, which again runs its own lanes side by side:
+  `demo-ui`, `demo` then `demo-release`, `flutter`, the docs), `backend`,
+  `webapp` then `release` (both use `photracs_frontend`'s lock, so one
+  after the other), `importer`, the docs of the photo app and the cheap
+  checks. After stage A nothing writes a folder another lane reads.
+- **Stage C**: the summary.
+
+For each lane the terminal shows a `start` and a `done` line with its
+result and duration, and then its PASS, FAIL and SKIP lines (so a lane's
+output never mixes with another's). The summary lists the result lines in
+the fixed order of the steps below, whatever order the lanes ended in.
+Below them is a timing table (lane, seconds, result, start in seconds
+after the gate's start, log; the full gate adds the small gate's lanes as
+`fw:<lane>`), also kept in `<run>/timings.tsv`; a lane that only builds
+and has no result line shows `DONE`. For each failed lane, the gate prints
+the last 15 lines of its log under the summary. `--fail-fast` stops at the
+first FAIL and lists the remaining lanes as "not run". `--serial` runs the
+lanes one after another in the order of the steps (the way to rule out
+parallel effects), and `GATE_JOBS=<n>` caps the lanes running at once
+(each gate applies it to its own lanes). The full gate passes `--serial`
+and `--fail-fast` on to the small gate. Only one gate runs at a time: both take the gate lock
 `cyrodracs/.cache/gate.lock`. A second gate refuses with exit code 2 and
 names the gate that holds the lock. The small gate started by the full
 gate shares the lock of the full gate. Ctrl-C stops every lane: the gate
-sends TERM to each lane's processes, and KILL after 10 s. The job runner
+sends TERM to each lane's processes, and KILL after 10 s.
+`photracs/dev-app.sh start` refuses while a gate holds the lock (the gate
+builds the same folders). The job runner
 has its own tests: `cyrodracs/tools/test-gate-lib.sh`, with fake lanes and
 a workspace of tiny git repos, about 30 s. With `PARLEY_CHECKPOINT=<id>`
 set, the gate you started reports its start and its result (exit code and a
@@ -317,11 +342,12 @@ The full gate's steps:
 (`photracs_tests_ui/run.sh`), and checks that the backend log of that run
 says `Database migrations: up to date (` and never `lags behind` (`run.sh`
 itself does not look at this line). The UI tests run as **two shards at
-the same time** (impl-speed GS4, spec `testing.md`): the gate builds
-once per shard (`run.sh --build-only`, ports 8181/8282 and 8183/8283, one
-after the other, as both web builds use `photracs_frontend`), then starts
+the same time** (impl-speed GS4, spec `testing.md`): stage A builds
+once per shard (lane `ui-build`: `run.sh --build-only`, ports 8181/8282
+and 8183/8283, one after the other, as both web builds use
+`photracs_frontend`), then the lane `ui` starts
 `run.sh --no-build --shard 1/2` and `--shard 2/2 --ports 8183 8283`
-together. Each shard has its own database copy, reports folder and
+together, beside the other lanes of stage B. Each shard has its own database copy, reports folder and
 artifacts folder. The shards' counts are added up into the suite `ui`
 (one line `ui tests: 174 passed, …`), the line `UI shards: …` names each
 shard's counts and time and checks that every test class ran in exactly
@@ -329,7 +355,7 @@ one shard, and the backend log of every shard is checked
 (`UI backend.log: … (2 shards)`). The lane's logs: `ui-build.log`,
 `ui-tests-s1.log`, `ui-tests-s2.log` (both also in `ui-tests.log`) and
 `ui-load.log` (load average and free memory every 10 s).
-`GATE_UI_SHARDS=1` runs one plain `run.sh` as before. In `full` the docs check is always
+`GATE_UI_SHARDS=1` runs one `run.sh --no-build` (built in stage A). In `full` the docs check is always
 strict: `build.sh check --strict` fails on every STALE guide page. An
 explicit `--strict` (`full --strict`, the check at the end of a piece of
 work) also turns a library or framework that is ahead of its release tag red. During
@@ -355,7 +381,17 @@ that changed without a migration shows up.
 
 `cyrodracs/tools/gate.sh fast` (or `full`) is for work on the framework
 alone. It needs six repos: the three framework repos and the three of the
-demo app (backend, web app, docs site; {doc}`demo-app`). It runs:
+demo app (backend, web app, docs site; {doc}`demo-app`). It runs in two
+stages (impl-speed GS5): **prepare**, one after another, step 1 and 2, the
+demo's framework install (`cyrodracs_demo/tools/ensure-framework.sh`, when
+the demo's tests or browser tests run) and in `full` the demo's UI build
+(`ui-tests/run.sh --build-only`, when its browser tests run); a red
+install or build stops the gate. Then **run**: steps 3 to 5 as parallel
+lanes, the longest first (`demo-ui` with `run.sh --no-build`, `demo`, then
+`demo-release`, `flutter`, the docs, the dump ledger). Alone it does both;
+`--stage prepare` or `--stage run` does one (the full gate runs prepare in
+its stage A and run as one lane of its stage B; run needs the builds of
+prepare). It runs:
 
 1. `./mvnw verify` in `cyrodracs`, a Maven reactor (parent `pom.xml`, the
    framework in the module `framework/`): the unit tests of every module,

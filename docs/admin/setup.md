@@ -39,10 +39,10 @@ covers:
     - pubspec.yaml
     - web/index.html
 verified:
-  cyrodracs: 1edc2ac
+  cyrodracs: 1a182d4
   cyrodracs_frontend: a6e9412
-  photracs: 48bd8e3
-  cyrodracs_demo: 277d1e5
+  photracs: 9e7bba0
+  cyrodracs_demo: 4cbcb7a
   cyrodracs_demo_frontend: 023a37f
   photracs_frontend: 2718df4
 ---
@@ -386,7 +386,9 @@ photracs' `photracs/dev-app.sh start|status|stop` works the same way on
 ports 8090 and 8383 (`http://localhost:8383`), with two differences: it
 backs up photracs' development databases with `photracs/tools/backup.sh`
 first and stops if that fails, and it never builds a database (photracs
-has no dump). The two never touch each other's ports.
+has no dump). It also refuses to start while a gate runs (the gate holds
+the lock `cyrodracs/.cache/gate.lock` and builds the same folders); start
+it again when the gate has finished. The two never touch each other's ports.
 
 The backend has no hot reload: after a code change run
 `dev-app.sh start` again. `status` and `stop` find both processes by their

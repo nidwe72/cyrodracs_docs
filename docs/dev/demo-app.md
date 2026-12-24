@@ -10,8 +10,8 @@ covers:
     - src/test/java/photracs/guards/PackageBoundaryTest.java
     - src/test/java/photracs/guards/PhotoAppDataTest.java
 verified:
-  photracs: 082b995
-  cyrodracs: 115b5a7
+  photracs: 9e7bba0
+  cyrodracs: 1a182d4
   cyrodracs_demo: 4cbcb7a
 ---
 
@@ -68,7 +68,8 @@ the same version on both sides, the web app and the backend built offline
 on the released library and framework without the switches, and the
 browser tests compiled without their switch on the released testkit. In
 `full` the small gate also runs the browser tests (`ui-tests/run.sh`, suite
-`demo-ui`). It also notes when the dump's migration ledger lags behind a
+`demo-ui`; built in the gate's prepare stage, then run beside the other
+lanes with `run.sh --no-build`). It also notes when the dump's migration ledger lags behind a
 new `V` script (a re-dump is due; red only with an explicit `--strict`)
 and builds and checks the demo's docs site. Photracs' full gate `photracs/tools/gate.sh` starts with the
 small gate, so the demo is checked there too. The steps are listed in
