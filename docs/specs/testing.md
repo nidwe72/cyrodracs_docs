@@ -672,5 +672,15 @@ as "not run" with the reason.
   release check copies it). The gate's counts file
   `photracs/.cache/gate.counts` is written under `flock`.
   `photracs/dev-app.sh start` refuses while the gate lock is held.
+- Load (GCP3, first run, no cap): at the start of stage B every lane
+  started at once; load 16-18 on 16 cores for about 2 min, and two tests
+  timed out (backend `YearRulesTest`: "All expression threads are busy",
+  the framework's expression pool of 4 threads with a `SynchronousQueue`
+  refuses a task when its threads have not yet gone back to waiting;
+  UI `LensListTest.aLensIsAddedInItsVersionsLensTable`: 15 s timeout).
+  Since then `full` caps the lanes: `GATE_JOBS` defaults to 3 in the full
+  gate (`ui`, `framework-gate`, one short lane) and 2 in the small gate
+  (`demo-ui`, one other lane); the wall time stays the UI shards' time.
+  `fast` has no cap.
 - Results of the check point GCP3 are in the Work tab; the proof
   (old against new gate) follows in GS7.

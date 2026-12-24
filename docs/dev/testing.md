@@ -63,10 +63,10 @@ covers:
     - test/smoke_test.dart
     - tools/prepare-build.sh
 verified:
-  cyrodracs: 1a182d4
+  cyrodracs: 81da814
   cyrodracs_frontend: a6e9412
   photracs_tests_ui: 1338440
-  photracs: 9e7bba0
+  photracs: c5e7028
   cyrodracs_demo: 4cbcb7a
   cyrodracs_demo_frontend: 023a37f
   photracs_frontend: 2718df4
@@ -211,7 +211,11 @@ the last 15 lines of its log under the summary. `--fail-fast` stops at the
 first FAIL and lists the remaining lanes as "not run". `--serial` runs the
 lanes one after another in the order of the steps (the way to rule out
 parallel effects), and `GATE_JOBS=<n>` caps the lanes running at once
-(each gate applies it to its own lanes). The full gate passes `--serial`
+(each gate applies it to its own lanes). In `full` the cap is 3 in the full
+gate (`ui`, `framework-gate` and one short lane at a time) and 2 in the
+small gate (`demo-ui` and one other lane); the short lanes still end long
+before the UI tests, and the machine is not overloaded (without a cap the
+load reached 16-18 on 16 cores and tests timed out). `fast` has no cap. The full gate passes `--serial`
 and `--fail-fast` on to the small gate. Only one gate runs at a time: both take the gate lock
 `cyrodracs/.cache/gate.lock`. A second gate refuses with exit code 2 and
 names the gate that holds the lock. The small gate started by the full
