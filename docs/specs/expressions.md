@@ -2,6 +2,8 @@
 area: expressions
 status: done
 topic: "Expression system, FilterInjectable, type resolver"
+status_note: "E2.11 a list expression feeds the operator IN (bug fix FB8, 2026-12-24)"
+shipped: 2026-12-24
 ---
 
 # Expression System Specification (IInjectible)
@@ -588,6 +590,37 @@ expression has the correct `baseClass`:
 Validation happens:
 1. **At save time** in the admin editor (prevents saving invalid references).
 2. **At config load time** in `AppConfigTreeBuilder` (logs warning for existing invalid references).
+
+### E2.11 A list expression feeds the operator IN (bug fix FB8, 0.4.0)
+
+A filter condition whose value comes from an expression (`FilterNode.expressionRef`)
+and whose operator is `IN` takes the expression's **list**:
+`FilterExecutor.resolveFilterExpressions` asks `ExpressionResolver.resolveList`, which runs
+a `LIST_VALUE` snippet or class through `InjectableExecutor.executeList` and gives its
+list as it is (no comma split, so a value may contain a comma), and puts it into the
+condition's `values`; `value` stays empty. Every other operator takes one value as
+before (`ExpressionResolver.resolve`). Before, every result went into `value` (a list
+joined with commas, `InjectableExecutor.executeAndExtractString`) and `IN` read the
+still empty `values`: no row, no error (demo gap 5).
+
+- **No values, no rows.** An `IN` with no values (a null result, which a
+  `LIST_VALUE` snippet turns into an empty list, an empty list, or no stored values)
+  matches no row (`cb.disjunction()` in `FilterExecutor.buildComparison`), never an
+  empty `in ()`.
+- **Mismatches are config warnings** (`ConfigIntegrityChecker.checkListValue`, for the
+  filter conditions of every provider): `LIST_VALUE_WITHOUT_IN` for a `LIST_VALUE`
+  expression on another operator (it compares with the list joined with commas), and
+  `IN_WITHOUT_LIST_VALUE` for any other expression on `IN` (a `SCALAR_VALUE` snippet or
+  class, a `CONTEXT_PATH`, a `STATIC`; `IN` then compares with that one value, a list of
+  one). The rule "is a list" is `ExpressionResolver.isListValue`: an injectable snippet
+  or class with base class `LIST_VALUE`.
+- Checked on 2026-12-24: photracs (dev DB and snapshot) has no filter condition with an
+  expression; the demo's one (`venuesOfOrganiser`, `EQUALS` with a `CONTEXT_PATH`) is a
+  match; the checker reports no issue on any of the three databases.
+- Tests: the demo's `FilteredEntitySelectEndToEndTest` (`aListValueForInGivesItsList`:
+  VIP and Press; `anEmptyOrNullListForInGivesNoRows`; `aListValueOnAnotherOperatorIsAWarning`;
+  `aSingleValueOnInIsAWarningAndActsAsAListOfOne`) and the framework's
+  `ListValueInjectableExecutorTest`.
 
 ---
 

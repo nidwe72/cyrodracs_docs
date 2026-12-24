@@ -166,14 +166,15 @@ releases, the open list.
   bugs): library gap B3 (the menu reads 5 levels, demo gap
   19); testkit gaps TK1–TK5 (walker: fields behind a visibility rule,
   reference key columns, `Editable` false; `Field` methods for check
-  boxes, sliders, ratings, pickers; slow `EntityForm.save`); the runner's
-  `.py` predecessor rule; the `Workspace` javadoc (next framework
+  boxes, sliders, ratings, pickers; slow `EntityForm.save`); the `Workspace` javadoc (next framework
   release); the guides with demo examples (QB, Work phase DF4b, after
   release 0.4.0 by BT = A). Closed: JitPack serves the reactor modules
   (verified at PD), app tags (QA = A: none for now), the dump-lag gate
   note and the demo's gap 16 (DF3); the label bugs FB1, FB3, FB6, FB12
   (BF1, demo gaps 1 and 13; see "Bug-fix release 0.4.0 (CW51B)"); the
-  config and select bugs FB10, FB11, FB9 (BF2).
+  config and select bugs FB10, FB11, FB9 (BF2); the list expressions in
+  filters FB8 and the runner's `.py` predecessor rule FB5 (BF3, demo gaps
+  5 and 15).
 - Tags of the app repos (photracs releases), GitHub Actions, a license:
   not decided, to be taken up in later topics.
 - ~~The first push of the framework tags `v0.1.0`, `v0.2.0` and `v0.3.0`,
@@ -947,7 +948,8 @@ topic CW51B: bugs, fixed in the Work phases BF1–BF8 and released as 0.4.0
 | FB10 | an entity select's provider with only a filter expression sees no form | **fixed (BF2)** 2026-12-24, `filteredEntitySelect.md` F2.4; the demo's workaround `formContextOn` removed |
 | FB11 | a configuration row whose type row is missing stops the reload (and the start) | **fixed (BF2)** 2026-12-24, `appConfig.md` (Persistence, table `APP_CONFIG_OBJECT`): reported once as `MISSING_TYPE`; such a row is never saved over |
 | FB9 | false `PARENT_REFERENCE_DOTTED_WITH_ADD` on a read-only table | **fixed (BF2)** 2026-12-24, `gridElement.md` G9.8.5 |
-| FB8, FB5 | list values in filters; the runner's predecessor rule | open: BF3 |
+| FB8 | an "is one of" (`IN`) filter with a list expression finds nothing (demo gap 5) | **fixed (BF3)** 2026-12-24, `expressions.md` E2.11: the list feeds `IN`; new config warnings `LIST_VALUE_WITHOUT_IN`, `IN_WITHOUT_LIST_VALUE`; an empty list matches no row |
+| FB5 | a framework `.py` script needs the application's number before it (V0067 needs photracs' 0066; demo gap 15) | **fixed (BF3)** 2026-12-24, `frameworkSeparation.md` "Result": own-side predecessor for new scripts, the runner's rule V0067; the demo's workaround in `db/demo-db.sh` removed |
 | FB2 | entity defaults on new records | open: BF4 |
 | FB4, FB7 | all unique rules in the save check; decimal scale | open: BF5 |
 | B3 | menu and filter groups of any depth | open: BF6 |

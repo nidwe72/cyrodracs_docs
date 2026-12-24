@@ -29,7 +29,16 @@ schema hold no app type names (boundary tests). Migrations live in two
 folders with one ledger and one number sequence: framework `V` scripts in
 `cyrodracs/framework/src/main/resources/db/migrations`, app `A` scripts in
 `photracs/src/main/resources/db/migrations-app` (T3, D3; the demo has no
-`A` scripts, its DB is a dump). The framework is one version, released
+`A` scripts, its DB is a dump). Since 0.4.0 (bug fix FB5) a new `.py`
+script checks the previous script **of its own side** as its predecessor
+(the previous `V` for a `V` script, the previous `A` for an `A` script),
+no longer the number before it in the shared sequence; the one older
+script with the old check, `V0067__entity_type_kinds_text.py` (it needed
+photracs' `A0066`), runs through the runner's rule V0067
+(`tools/apply_migrations.py`: loaded as a module, its `migrate()` in one
+transaction, the ledger row with the file's sha256 written by the runner),
+so no application needs photracs' script and the demo's workaround in
+`db/demo-db.sh` is gone. The framework is one version, released
 by the same tag `vX.Y.Z` in `cyrodracs` and `cyrodracs_frontend`; apps
 name that release on both sides (backend through JitPack, web app as a
 git dependency with a committed `pubspec.lock`) and use private switches
@@ -123,8 +132,6 @@ gaps are tracked in the parley tab CW51B: bugs (details:
   dialogs (TK4, the demo's `Widgets` helper is a candidate); and
   `EntityForm.save` needs about 15 s on long forms (TK5). Details:
   parley `cw51b/blocks/fw-bugs.html`.
-- The runner's `.py` predecessor rule (model v5 5.4; worked around in
-  `db/demo-db.sh`).
 - ~~The demo's gaps 1 (`&` and `'` shown as HTML codes), 13 (templates see
   only stored attributes) and 17 (a reference circle breaks labels)~~ —
   fixed in BF1 (2026-12-24, framework bugs FB1, FB3, FB6, FB12,
@@ -137,6 +144,11 @@ gaps are tracked in the parley tab CW51B: bugs (details:
   reload)~~ — fixed in BF2 (2026-12-24, `filteredEntitySelect.md` F2.4,
   `appConfig.md` Persistence; with FB9, `gridElement.md` G9.8.5): the
   workaround is gone from the dump, `MISSING_TYPE` is reported once.
+- ~~The runner's `.py` predecessor rule (model v5 5.4; worked around in
+  `db/demo-db.sh`) and the empty `IN` of a list expression (demo gap 5)~~
+  — fixed in BF3 (2026-12-24, FB5: own-side predecessor and the runner's
+  rule V0067, section "Result"; FB8: `expressions.md` E2.11): gaps 5 and 15
+  are off the limits page (14 numbered gaps).
 - ~~Whether JitPack serves the reactor modules under the group
   `com.github.nidwe72.cyrodracs` (`cyrodracs`, `cyrodracs-test-support`,
   `cyrodracs-testkit` for v0.2.0 and v0.3.0): unverified until the push

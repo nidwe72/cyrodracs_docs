@@ -31,9 +31,9 @@ covers:
     - src/main/java/demo/model/Employment.java
     - src/main/java/demo/model/Contact.java
 verified:
-  cyrodracs: 7c61078
+  cyrodracs: df16be6
   cyrodracs_frontend: a6e9412
-  cyrodracs_demo: cb605d9
+  cyrodracs_demo: 374c7f0
 ---
 
 # 5. Dynamic forms
@@ -178,7 +178,7 @@ extends one of four framework classes, all with the method `execute()` of
 | `BOOLEAN_VALUE` | {cls}`BooleanInjectable` | true or false | visibility rules, editability rules, validity rules |
 | `FILTER` | {cls}`FilterInjectable` | a filter; helpers `comparison`, `and`, `or`, `in`, `isNull`, `isNotNull` | a provider's {attribute}`filterInjectableRef <EntityProvider>` |
 | `SCALAR_VALUE` | {cls}`ScalarValueInjectable` | one value | a filter condition's value from an expression; not used in the demo's configuration (it takes such a value from a `CONTEXT_PATH` expression, see below) |
-| `LIST_VALUE` | {cls}`ListValueInjectable` | a list of values | not used in the demo's configuration |
+| `LIST_VALUE` | {cls}`ListValueInjectable` | a list of values | the values of a filter condition with the operator `IN` (the configuration check warns about a list on another operator, and about a single value on `IN`); not used in the demo's configuration |
 
 The only thing the code receives is the **injection context**
 ({cls}`InjectionContext`), through `getInjectionContext()`:

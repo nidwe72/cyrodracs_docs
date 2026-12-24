@@ -5,7 +5,7 @@ covers:
     - framework/src/main/java/sciens/cyrodracs/appconfig/InjectableBaseClass.java
     - framework/src/main/java/sciens/cyrodracs/expression/ExpressionResolver.java
 verified:
-  cyrodracs: a21191c
+  cyrodracs: df16be6
 ---
 
 # Expression types

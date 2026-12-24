@@ -40,9 +40,9 @@ covers:
   photracs:
     - src/main/java/photracs/PhotracsApplication.java
 verified:
-  cyrodracs: 7c61078
+  cyrodracs: df16be6
   cyrodracs_frontend: a6e9412
-  cyrodracs_demo: cb605d9
+  cyrodracs_demo: 374c7f0
   photracs: 720ae68
 ---
 

@@ -9,7 +9,7 @@ covers:
     - framework/src/main/java/sciens/cyrodracs/appconfig/service/ColumnFilterMetadataService.java
   cyrodracs_frontend: [lib/app/app_view.dart, lib/widgets/filters/column_filter_input.dart]
 verified:
-  cyrodracs: 1edc2ac
+  cyrodracs: df16be6
   cyrodracs_frontend: a6e9412
 ---
 
@@ -33,7 +33,11 @@ no form to compute it from.
 
 The `field` of a comparison is an attribute path of the entity, e.g. `name`
 or `country.code`. The value is text and is converted to the
-attribute's type before comparing.
+attribute's type before comparing. `IN` compares with a list of values
+(`values`); with no values it matches no row. When the value comes from an
+expression, `IN` takes the list of a `LIST_VALUE` expression and every
+other operator one value; the configuration check warns about a mismatch
+(`LIST_VALUE_WITHOUT_IN`, `IN_WITHOUT_LIST_VALUE`).
 
 ```{enum-table} FilterOperator
 ```

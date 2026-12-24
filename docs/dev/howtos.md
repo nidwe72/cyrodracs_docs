@@ -74,11 +74,11 @@ covers:
     - tools/ensure-framework.sh
     - dev-app.sh
 verified:
-  cyrodracs: 7c61078
+  cyrodracs: df16be6
   cyrodracs_frontend: a6e9412
   photracs: 720ae68
   photracs_frontend: 2718df4
-  cyrodracs_demo: cb605d9
+  cyrodracs_demo: 374c7f0
 ---
 
 # How-to guides
@@ -648,22 +648,37 @@ Scripts come in two sets that share **one number sequence**:
   instead of writing it into the code: the file may be renamed from `V` to
   `A` later.
 - **Checks by number, never by name.** A `.py` script checks "already
-  applied" for its own number and "predecessor present" for the number
-  before it in the shared sequence (whichever folder that script is in),
-  comparing the number without the letter:
+  applied" for its own number and "predecessor present" for the previous
+  script **of its own side**: the previous `V` script for a `V` script, the
+  previous `A` script for an `A` script (the highest lower number in the
+  script's own folder), never simply the number before it, which may be a
+  script of the other side that an application does not have. It compares
+  the number without the letter:
 
   ```python
   n = int(VERSION[1:])
   def applied(number):
       return conn.execute('SELECT 1 FROM db_migration WHERE substr(version, 2) = ?',
                           (f'{number:04d}',)).fetchone() is not None
+  def predecessor():
+      """The previous script of this script's side: the highest lower number in its own folder."""
+      here = os.path.dirname(os.path.abspath(__file__))
+      lower = [int(f[1:5]) for f in os.listdir(here)
+               if re.match(r'^[VA][0-9]{4}__[A-Za-z0-9_]+\.(sql|py)$', f) and int(f[1:5]) < n]
+      return max(lower, default=None)
   if applied(n): stop('already applied')
-  if not applied(n - 1): stop(f'needs {n - 1:04d}')
+  p = predecessor()
+  if p is not None and not applied(p): stop(f'needs {p:04d}')
   ```
 
   A check by full name (`version = 'V0065'`) breaks when the script or its
   predecessor moves to the application folder, because the ledger keeps
-  the old name (next point).
+  the old name (next point). The one older script that still checks the
+  number before it, `V0067__entity_type_kinds_text.py` (it needed photracs'
+  `A0066`), is run by the runner itself without that check (rule V0067 in
+  `tools/apply_migrations.py`: its `migrate()` in one transaction, the
+  ledger row written by the runner with the file's sha256), so it needs no
+  application script.
 - **Old scripts keep their names in the ledger.** Every script that exists
   before the move to two folders keeps its ledger row under its `V` name,
   also after its file is renamed to `A<nnnn>`. The highest such number is
