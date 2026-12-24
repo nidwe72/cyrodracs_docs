@@ -658,11 +658,11 @@ as "not run" with the reason.
   `--stage prepare`), `photracs-install` (`photracs/tools/ensure-framework.sh`,
   when `backend` or `ui` runs), `ui-build` (full, when `ui` runs:
   `run.sh --build-only` per shard port pair); stage B (parallel) = `ui`
-  (both shards, `--no-build`), `framework-gate` (the small gate's
-  `--stage run`, whose lanes run in parallel again), `backend`, `webapp`,
-  `release` after `webapp` (both use `photracs_frontend`'s lock),
+  (both shards, `--no-build`) first, beside it the short lanes `backend`,
+  `webapp`, `release` after `webapp` (both use `photracs_frontend`'s lock),
   `importer`, `appdocs`, `pushed`, `migrations`, `ledger`, `config-diff`,
-  `snapshot`; stage C = summary, timing table with the start of every
+  `snapshot`, and `framework-gate` (the small gate's `--stage run`, whose
+  lanes run in parallel again) only after `ui` (G6 = A); stage C = summary, timing table with the start of every
   lane and the small gate's lanes of both stages as `fw:<lane>`.
 - Why the split is safe: after stage A no lane writes `cyrodracs/*/target`,
   the framework in `~/.m2` (every `ensure-framework.sh` is a no-op: its
@@ -680,10 +680,14 @@ as "not run" with the reason.
   UI `LensListTest.aLensIsAddedInItsVersionsLensTable`: 15 s timeout).
   Fix attempt: a cap of 3 in the full gate (`ui`, `framework-gate`, one
   short lane) and 2 in the small gate: load 14, still a UI timeout
-  (`LensFormsTest`). Since then `full` caps the lanes: `GATE_JOBS`
-  defaults to 2 in the full gate (`ui` and one other lane, `framework-gate`
-  among them; the others take ~450 s against the shards' ~750 s) and 2 in
-  the small gate (`demo-ui`, one other lane); the wall time stays the UI
-  shards' time. `fast` has no cap.
+  (`LensFormsTest`). A cap of 2 (`ui` and one other lane,
+  `framework-gate` among them): peak load 10.5, still a UI timeout
+  (`LensListTest.theListShowsAllLensesAndFiltersByModelName`, opening the
+  list of 14049 lenses while `demo-ui` ran beside the shards). Decision
+  G6 = A: `framework-gate` (with `demo-ui`) runs after `ui`; only the short
+  photracs lanes run beside the shards, `GATE_JOBS` defaults to 2 in the
+  full gate (`ui` and one short lane) and 2 in the small gate (`demo-ui`,
+  one other lane); `fast` has no cap. Expected wall time: stage A + the
+  shards (~12.5 min) + the small gate's run stage (~4.5 min), about 17 min.
 - Results of the check point GCP3 are in the Work tab; the proof
   (old against new gate) follows in GS7.

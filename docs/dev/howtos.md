@@ -74,9 +74,9 @@ covers:
     - tools/ensure-framework.sh
     - dev-app.sh
 verified:
-  cyrodracs: 81da814
+  cyrodracs: b870ec6
   cyrodracs_frontend: a6e9412
-  photracs: ae8615e
+  photracs: 07f9532
   photracs_frontend: 2718df4
   cyrodracs_demo: 4cbcb7a
 ---

@@ -63,10 +63,10 @@ covers:
     - test/smoke_test.dart
     - tools/prepare-build.sh
 verified:
-  cyrodracs: 81da814
+  cyrodracs: b870ec6
   cyrodracs_frontend: a6e9412
   photracs_tests_ui: 1338440
-  photracs: ae8615e
+  photracs: 07f9532
   cyrodracs_demo: 4cbcb7a
   cyrodracs_demo_frontend: 023a37f
   photracs_frontend: 2718df4
@@ -166,7 +166,7 @@ needs is missing).
 
 ```bash
 photracs/tools/gate.sh fast            # during the work, about 2-3 min
-photracs/tools/gate.sh full --strict   # at the end of a piece of work, before its commits, about 13-15 min
+photracs/tools/gate.sh full --strict   # at the end of a piece of work, before its commits, about 17 min
 photracs/tools/gate.sh start <name>    # at the start of a piece of work
 cyrodracs/tools/gate.sh fast           # framework and its demo app, about 1 min (full: about 4-4.5 min)
 ```
@@ -190,13 +190,16 @@ GS5/GS6, spec `testing.md`):
   pair: backend jar, web builds, `mvn test-compile`). Builds are only done
   for suites that run. A red build here stops the gate: the lanes of
   stage B are listed as "not run (stage A is red)".
-- **Stage B (parallel)**: every other step as a lane of its own, side by
-  side, the longest first: `ui` (both UI shards), `framework-gate` (the
-  small gate's *run* stage, which again runs its own lanes side by side:
-  `demo-ui`, `demo` then `demo-release`, `flutter`, the docs), `backend`,
+- **Stage B (parallel)**: every other step as a lane of its own. `ui`
+  (both UI shards) starts first; beside it run the short lanes `backend`,
   `webapp` then `release` (both use `photracs_frontend`'s lock, so one
   after the other), `importer`, the docs of the photo app and the cheap
-  checks. After stage A nothing writes a folder another lane reads.
+  checks. `framework-gate` (the small gate's *run* stage, which again runs
+  its own lanes side by side: `demo-ui`, `demo` then `demo-release`,
+  `flutter`, the docs) starts only when `ui` has ended, so the demo's
+  browser tests never run beside the two UI shards (with a third browser
+  suite beside them, heavy UI steps missed their 15 s timeout). After
+  stage A nothing writes a folder another lane reads.
 - **Stage C**: the summary.
 
 For each lane the terminal shows a `start` and a `done` line with its
@@ -212,10 +215,11 @@ first FAIL and lists the remaining lanes as "not run". `--serial` runs the
 lanes one after another in the order of the steps (the way to rule out
 parallel effects), and `GATE_JOBS=<n>` caps the lanes running at once
 (each gate applies it to its own lanes). In `full` the cap is 2 in the full
-gate (`ui` and one other lane at a time, `framework-gate` among them) and 2
-in the small gate (`demo-ui` and one other lane); the other lanes still end
-long before the UI tests, and the machine is not overloaded (without a cap
-the load reached 16-18 on 16 cores and tests timed out). `fast` has no cap. The full gate passes `--serial`
+gate (`ui` and one short lane at a time) and 2 in the small gate
+(`demo-ui` and one other lane); the short lanes still end long before the
+UI tests, and the machine is not overloaded (without a cap the load
+reached 16-18 on 16 cores and tests timed out). `fast` has no cap and no
+`ui` lane, so there `framework-gate` starts at once. The full gate passes `--serial`
 and `--fail-fast` on to the small gate. Only one gate runs at a time: both take the gate lock
 `cyrodracs/.cache/gate.lock`. A second gate refuses with exit code 2 and
 names the gate that holds the lock. The small gate started by the full
