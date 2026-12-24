@@ -10,6 +10,7 @@ covers:
     - tools/gate.sh
     - tools/gate-lib.sh
     - tools/test-gate-lib.sh
+    - tools/gate-compare.py
     - tools/app-release-check.sh
     - test-support/pom.xml
     - test-support/src/main/java/sciens/cyrodracs/testsupport
@@ -63,10 +64,10 @@ covers:
     - test/smoke_test.dart
     - tools/prepare-build.sh
 verified:
-  cyrodracs: b870ec6
+  cyrodracs: b81b04c
   cyrodracs_frontend: a6e9412
   photracs_tests_ui: 1338440
-  photracs: 07f9532
+  photracs: 0421b07
   cyrodracs_demo: 4cbcb7a
   cyrodracs_demo_frontend: 023a37f
   photracs_frontend: 2718df4
@@ -166,7 +167,7 @@ needs is missing).
 
 ```bash
 photracs/tools/gate.sh fast            # during the work, about 2-3 min
-photracs/tools/gate.sh full --strict   # at the end of a piece of work, before its commits, about 17 min
+photracs/tools/gate.sh full --strict   # at the end of a piece of work, before its commits, about 16 min
 photracs/tools/gate.sh start <name>    # at the start of a piece of work
 cyrodracs/tools/gate.sh fast           # framework and its demo app, about 1 min (full: about 4-4.5 min)
 ```
@@ -228,7 +229,27 @@ sends TERM to each lane's processes, and KILL after 10 s.
 `photracs/dev-app.sh start` refuses while a gate holds the lock (the gate
 builds the same folders). The job runner
 has its own tests: `cyrodracs/tools/test-gate-lib.sh`, with fake lanes and
-a workspace of tiny git repos, about 30 s. With `PARLEY_CHECKPOINT=<id>`
+a workspace of tiny git repos, about 30 s.
+
+**Old against new: `gate-compare.py`.** The parallel gate replaced a
+serial one (about 29 min; now about 16 min when everything runs, seconds
+when nothing changed, about 12.5 min when only the photo app changed).
+That it gives the same results was shown on one set of commits (spec
+`testing.md`, proof of the speed work) with `cyrodracs/tools/gate-compare.py`, which you can
+use again whenever you change a gate:
+
+```bash
+photracs/tools/gate.sh full --no-skip > new.log 2>&1
+photracs/tools/gate.sh full --serial --no-skip > old.log 2>&1   # or GATE_UI_SHARDS=1, or an old script
+cyrodracs/tools/gate-compare.py old.log new.log                 # exit 0 = the same result
+cyrodracs/tools/gate-compare.py old/ new/                       # folders with console.log and reports/<suite>/
+```
+
+It compares the verdict, the set of check lines (paths, hashes, times and
+the shard suffixes masked), the test counts per suite and, given the
+surefire reports, every test case by class and name with its outcome. The
+timing table and the lines of a red run (`stage A: red`, "not run") are
+shown, not compared. With `PARLEY_CHECKPOINT=<id>`
 set, the gate you started reports its start and its result (exit code and a
 one-line summary) to parley as that check point
 (`parley.sh gate-report`). The small gate inside the full gate stays

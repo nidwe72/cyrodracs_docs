@@ -2,7 +2,7 @@
 area: infrastructure
 status: done
 topic: "UI tests (Playwright for Java): test layers, test IDs, runner, test data"
-status_note: "smoke set T7 plus the generic walk-through T10 (CW51A W0) green; T11 faster gate: runner options and two UI shards (impl-speed GS3/GS4) done, parallel gate stages follow (GS5–GS7)"
+status_note: "smoke set T7 plus the generic walk-through T10 (CW51A W0) green; T11 faster gate (impl-speed GS1–GS7) done: parallel stages, two UI shards, skip rule; full gate 29 → 16 min, proven equal to the old gate (T11.5)"
 shipped: 2026-12-15
 ---
 
@@ -551,7 +551,8 @@ Decisions S2 = C, S3 = A, G1–G5 (parley topic impl-speed; plan
 `impl-speed/gate-plan.md`). The gate's job runner, the suite records and
 the skip rule (GS1, GS2) are described in the Developer Guide ("The
 gate"); this section holds the parts the UI runners and the shards add.
-The parallel stages of both gates (GS5, GS6): T11.4; the proof (GS7) follows.
+The parallel stages of both gates (GS5, GS6): T11.4; the proof and the
+final times (GS7): T11.5.
 
 ### T11.1 Runner options (GS3) — done 2026-12-23
 
@@ -632,7 +633,7 @@ Machine: 16 cores, 30 GB RAM. Times of the test run (surefire), all
 - The check point GCP2 (full gate, still serial lanes) ran the shards
   inside the `ui` lane; its result is in the Work tab.
 
-### T11.4 Parallel stages of both gates (GS5, GS6) — built 2026-12-24
+### T11.4 Parallel stages of both gates (GS5, GS6) — done 2026-12-24
 
 Plan 4.2. The job runner `cyrodracs/tools/gate-lib.sh` queues the lanes
 when `GL_PARALLEL=1` and starts them in `wait_jobs`: the lanes named by
@@ -689,5 +690,69 @@ as "not run" with the reason.
   full gate (`ui` and one short lane) and 2 in the small gate (`demo-ui`,
   one other lane); `fast` has no cap. Expected wall time: stage A + the
   shards (~12.5 min) + the small gate's run stage (~4.5 min), about 17 min.
-- Results of the check point GCP3 are in the Work tab; the proof
-  (old against new gate) follows in GS7.
+- Check point GCP3: the first green full run with this order, 977 s
+  (Work tab); the proof against the old gate: T11.5.
+
+### T11.5 Proof and times (GS7) — done 2026-12-24
+
+Plan 7. All runs on one frozen commit set (cyrodracs b870ec6,
+cyrodracs_frontend a6e9412, cyrodracs_docs c8d7ff3, cyrodracs_demo
+4cbcb7a, cyrodracs_demo_frontend 023a37f, cyrodracs_demo_docs 5bf7367,
+photracs 07f9532, photracs_frontend 2718df4, photracs_tests_ui 1338440,
+photracs_docs 8fd9202), machine 16 cores, 30 GB RAM.
+
+- **Old gate**: the pre-speed scripts of both gates (`git show` of
+  `photracs` and `cyrodracs` `tools/gate.sh` before the first GS1
+  commit, into a scratch folder; only the old full gate's path to the old
+  small gate changed), run with `CYRODRACS_WORKSPACE` as `full --strict`
+  on the current runners without options (one plain `run.sh` each, the
+  behaviour before GS3).
+- **Compare tool** `cyrodracs/tools/gate-compare.py OLD NEW [OLD_REPORTS
+  NEW_REPORTS]`: console outputs (or folders with `console.log` and
+  `reports/<suite>/`) of two runs; compares the verdict, the set of check
+  lines (paths, hashes, times, dates, `(rc N, see …)`, `--stage <stage>`,
+  `(as at start)` and `(N shards)` masked; `UI shards: …` lines are only
+  listed), the counts per suite and, with reports, every test case
+  (`class#name`) and its outcome; it reads the timing table (start column,
+  `DONE` build lanes, "not run") and the lines of a red run ("prepare:
+  red", "stage A: red", "not run (stage A is red)") without comparing
+  them. Exit 0 = same, 1 = different. Its tests: section 9 of
+  `cyrodracs/tools/test-gate-lib.sh` (113 checks in all).
+- **Result**: old against each of the three new runs `gate-compare: SAME
+  (verdict GREEN, 60 checks, 8 suites with counts, test cases compared)`:
+  framework 98, flutter 102, demo 244, demo-ui 40/0/7, backend 227,
+  webapp 1, importer 38, ui 174 (the union of the two shards' reports =
+  the 174 test cases of the single run, each with the same outcome); 790
+  test cases compared by name in all.
+- **Stability**: three new `full --no-skip` runs in a row green (GCP3 not
+  counted).
+- **Skip**: `full` right after, nothing changed: green in 14 s, the 10
+  expensive suites `SKIP … unchanged since …`.
+- **Failure paths**: a failing assertion in a backend test
+  (`LensCertaintyTest`) and in a UI test (`AppLoadsTest`, shard 1), not
+  committed: `full` red, exit 1, `FAIL  backend tests: 226 passed, 1
+  failed, 0 skipped` and `FAIL  ui tests: 173 passed, 1 failed, 0 skipped`
+  with the last 15 log lines naming the assertion, every other lane
+  finished; the drift check of `cyrodracs_docs` was red too (two guide
+  pages track the changed test files), as it should be. Ctrl-C during the
+  UI shards: exit 130, no listener left on the UI ports, no java or
+  browser process of the gate left. A second gate (either gate) during a
+  run: `REFUSED … gate lock … pid …`, exit 2.
+
+| Run (same commits) | Result | Wall time | Peak load (1 min) |
+|---|---|---|---|
+| old gate, `full --strict`, serial, one UI run | GREEN | 1744 s (29 min) | 5.1 |
+| new gate, `full --no-skip`, run 1 | GREEN, SAME | 958 s (16 min) | 8.5 |
+| new gate, `full --no-skip`, run 2 | GREEN, SAME | 965 s (16 min) | 8.5 |
+| new gate, `full --no-skip`, run 3 | GREEN, SAME | 963 s (16 min) | 6.5 |
+| new gate, `full`, nothing changed | GREEN, all suites skipped | 14 s | 2.3 |
+| new gate, `full`, photracs and photracs_tests_ui changed (broken tests) | RED as intended | 749 s (12.5 min) | 7.7 |
+
+Where the new full run spends its time (run 1): stage A 9 s (builds
+up to date), the `ui` lane 731 s (shards 712 s and 720 s), beside it the
+short lanes (all done by +146 s), then `framework-gate` 218 s (its
+`demo-ui` 218 s, the other lanes beside it). The floor is the UI shards
+plus the demo's browser tests (G6 = A); when the framework or the
+library changed, stage A adds the builds (framework install, backend
+jars, web builds; about 3–4 min by the plan, not measured here). A change to the
+photo app alone skips the framework gate's suites: about 12.5 min.
