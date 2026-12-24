@@ -133,6 +133,12 @@ gaps are tracked in the parley tab CW51B: bugs (details:
   parley `cw51b/blocks/fw-bugs.html`.
 - The runner's `.py` predecessor rule (model v5 5.4; worked around in
   `db/demo-db.sh`).
+- ~~The demo's gaps 1 (`&` and `'` shown as HTML codes), 13 (templates see
+  only stored attributes) and 17 (a reference circle breaks labels)~~ —
+  fixed in BF1 (2026-12-24, framework bugs FB1, FB3, FB6, FB12,
+  `viewIntegration.md` V6): gaps 1 and 13 are off the limits page (16
+  numbered gaps), gap 17 now says only that the framework does not forbid
+  circles.
 - ~~Whether JitPack serves the reactor modules under the group
   `com.github.nidwe72.cyrodracs` (`cyrodracs`, `cyrodracs-test-support`,
   `cyrodracs-testkit` for v0.2.0 and v0.3.0): unverified until the push

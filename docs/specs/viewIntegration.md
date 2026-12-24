@@ -2,7 +2,8 @@
 area: lists
 status: done
 topic: "ViewTree navigation, ViewNode types, view data endpoint"
-status_note: "V1–V5 done (V5 \"+\" switch on list views 2026-12-14; allowAdd on GRIDs V5.1 built by G9c1)"
+status_note: "V1–V5 done (V5 \"+\" switch on list views 2026-12-14; allowAdd on GRIDs V5.1 built by G9c1); V6 one label renderer on the record (bug fixes FB1, FB3, FB6, 2026-12-24)"
+shipped: 2026-12-24
 ---
 
 # View Integration Specification
@@ -332,6 +333,76 @@ Decided with the user on 2026-12-14 in a three-round discussion (interactive pag
 - On a GRID the form is named by `dataForm`, like on a list view; the
   `AddAction` piece is removed (`gridElement.md` G9.6, decided
   2026-12-14).
+
+## Task V6 — Labels: one renderer, run on the record (done, bug-fix release 0.4.0)
+
+**Goal:** every label of a record (the text an `EntityRenderer` template
+makes of it, `dataBinding.md` Task 2) is rendered the same way in every
+place: list columns (`ViewDataService`), table columns (`GridDataService`),
+selects and their shown value (`EntitySelectService.candidates`,
+`renderOne`), column-filter pickers (`PickerCandidatesService`) and pending
+table rows (`PendingDotPathResolverService`). Fixes framework bugs FB1 (`&`
+and `'` shown as `&amp;` / `&#39;`), FB3 (a reference circle ran out of
+stack), FB6 (one template gave different texts) and FB12 (the same as FB1,
+found in the demo's series select and event list); decisions FB1 = A,
+FB3 = A, FB6 = A (parley topic CW51B: bugs).
+
+### V6.1 The shared renderer
+
+`sciens.cyrodracs.appconfig.service.LabelRenderer` (a Spring bean) holds
+the framework's only Mustache compiler,
+`Mustache.compiler().escapeHTML(false)`, and a cache of compiled templates
+by template text (a template edited in the config editor gets a new
+entry). The six places that compiled their own template with jmustache's
+default compiler use it; `ColumnRenderer.buildEntityContext` and
+`EntitySelectService.buildContext` (copies of the record as maps of text)
+are gone. `grep Mustache.compiler` finds one place.
+
+### V6.2 Behaviour
+
+- **No HTML escaping.** The library shows labels only as plain Flutter
+  `Text` (no HTML or markdown widget in `cyrodracs_frontend/lib`, none in
+  its pubspec), so escaping only made `&`, `'`, `"`, `<`, `>`, `` ` `` and
+  `=` visible as codes. Do not add escaping back unless labels go into
+  HTML.
+- **On the record.** The template runs on the record itself, so it reads
+  only the paths it names (`{{series.organiser.name}}`): a circle of
+  references no longer matters, and fewer records are loaded. Getters,
+  other public methods without arguments (the demo's
+  `{{displayName}}`) and `{{id}}` work; a section over a `Boolean` false
+  is hidden (the text copy turned it into the non-empty text "false",
+  which showed the section). Numbers and texts render as before
+  (`toString`); a section over a number or text shows when it is not null,
+  as before.
+- **Null (pinned).** Unchanged and the same in every place: jmustache's
+  default. A null value in a variable tag (`{{website}}`, also behind a
+  null reference, `{{partOf.name}}`) throws (`MustacheException`), so the
+  request fails; a section over null is empty and an inverted section
+  shows. Optional values belong in a section:
+  `{{name}}{{#partOf}} ({{partOf.name}}){{/partOf}}`. Before 0.4.0 the
+  text copy left nulls out and the default compiler threw on the missing
+  key; the record gives null and the default compiler throws on it: the
+  same result (the demo's `LabelRenderingTest` recorded every place
+  before and after).
+- **Behaviour change** for templates that use a section over a yes/no
+  value, a method, `{{id}}` or a section over a collection (it now
+  iterates the records, loading a lazy list per row). None of the 27
+  templates of photracs (dev DB and UI-test snapshot, identical) or the
+  demo's 7 uses one; their only change is the unescaped text (photracs has
+  about 40 company names, 79 lens model names and 7 source titles with
+  `&`, `'` or similar).
+
+### V6.3 Tests
+
+Framework unit test `LabelRendererTest`; the demo's `LabelRenderingTest`
+renders the test configuration's renderer `tLabel` (list `tLabelList`,
+form `tLabels` with the table `tLabelStaff`) in all six places for `&`,
+`'`, a false section, a method and the id, a two-record circle and the
+null cases. The demo's limits page dropped gaps 1 and 13; gap 17 now says
+only that the framework does not forbid circles (the demo keeps its data
+rule `partOfNoCycle`).
+
+---
 
 ## Task Dependency Order
 

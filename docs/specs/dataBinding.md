@@ -425,6 +425,13 @@ Chosen because:
 - Intentionally logic-less — no full programming language, just the right granularity
 - Single JAR, zero dependencies
 
+**Since 0.4.0 (`viewIntegration.md` V6):** every label is rendered by the
+one `LabelRenderer`: no HTML escaping, the template runs on the record
+itself (getters, methods such as `{{displayName}}`, `{{id}}`, real yes/no
+in sections), a null value in a variable tag throws (guard it with a
+section, as in the example below). The map of all attributes in 2.6 is
+gone.
+
 **Example template for CameraProducer:**
 
 ```mustache
@@ -506,8 +513,8 @@ public class EntitySelectService {
         // 1. Look up EntityProvider and EntityRenderer from AppConfigStore
         // 2. Resolve entity class from provider's entityType
         // 3. Query all entities: entityManager.createQuery("SELECT e FROM X e").getResultList()
-        // 4. For each entity, build a Map<String, Object> of all attributes (via reflection)
-        // 5. Compile Mustache template, execute against the map
+        // 4.–5. (since 0.4.0, viewIntegration.md V6) run the renderer's template,
+        //       compiled by the shared LabelRenderer, on each entity itself
         // 6. Return list of { id, label }
     }
 }

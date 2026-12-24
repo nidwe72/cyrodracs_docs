@@ -22,9 +22,9 @@ covers:
     - db/demo.sql
     - src/main/java/demo/model/Contact.java
 verified:
-  cyrodracs: 1edc2ac
+  cyrodracs: 312ac99
   cyrodracs_frontend: a6e9412
-  cyrodracs_demo: 277d1e5
+  cyrodracs_demo: 2c3be25
 ---
 
 # Tutorial: build an application
@@ -138,8 +138,8 @@ country's code, or a note when the address has no country:
 {{street}}, {{postalCode}} {{city}}{{#country}} ({{country.code}}){{/country}}{{^country}} (no country){{/country}}
 ```
 
-`{{#x}}…{{/x}}` is shown only if `x` has a value, `{{^x}}…{{/x}}` only if
-it has none. The shortest renderer of the demo is
+`{{#x}}…{{/x}}` is shown only if `x` has a value (for a yes/no value: only
+for yes), `{{^x}}…{{/x}}` only if it has none. The shortest renderer of the demo is
 {cfg}`contactName <EntityRenderer>` with the template {val}`{{name}}`.
 
 ## Step 2: entity providers

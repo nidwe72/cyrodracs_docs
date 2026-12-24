@@ -16,9 +16,9 @@ covers:
     - db/demo.sql
     - src/main/java/demo/model/Contact.java
 verified:
-  cyrodracs: 1edc2ac
+  cyrodracs: 312ac99
   cyrodracs_frontend: a6e9412
-  cyrodracs_demo: 277d1e5
+  cyrodracs_demo: 2c3be25
 ---
 
 # 1. Showing data
@@ -96,6 +96,9 @@ A template can also reach further, through a dot path, and show a part only
 when it is there: {cfg}`addressCaption <EntityRenderer>` reads
 `{{street}}, {{postalCode}} {{city}}{{#country}} ({{country.code}}){{/country}}`,
 so an address in Vienna reads {ui}`Donaulände 15, 1020 Wien (AT)`.
+The template works on the record itself and gives the same text wherever
+the record appears (a list, a table, a selection list, a column filter);
+names with `&` or `'` show as they are.
 
 Plain values like a name or a year need no renderer. A yes/no value shows
 as {ui}`✓` when it is true and as an empty cell when it is false, in every

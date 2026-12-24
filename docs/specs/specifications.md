@@ -173,7 +173,8 @@ releases, the open list.
   release); the guides with demo examples (QB, Work phase DF4b, after
   release 0.4.0 by BT = A). Closed: JitPack serves the reactor modules
   (verified at PD), app tags (QA = A: none for now), the dump-lag gate
-  note and the demo's gap 16 (DF3).
+  note and the demo's gap 16 (DF3); the label bugs FB1, FB3, FB6, FB12
+  (BF1, demo gaps 1 and 13; see "Bug-fix release 0.4.0 (CW51B)").
 - Tags of the app repos (photracs releases), GitHub Actions, a license:
   not decided, to be taken up in later topics.
 - ~~The first push of the framework tags `v0.1.0`, `v0.2.0` and `v0.3.0`,
@@ -929,6 +930,25 @@ description, ✗ not a bug, + new (found by the review).
 | Model form does not show the relations to the model (LB6) | + | **fixed (LB)** 2026-12-18, V0066 |
 | An entity select hands the open form to its provider's filter only with a `FilterInjectableRef`: a condition with only a `FilterExpressionRef` sees no form (framework bug FB10, found in D4b) | + | open: CW51B bugs; the demo works around it with `formContextOn` on `venuesOfOrganiser` (known-issue box in admin/howtos, "Filtered selection lists") |
 | The menu shows the view tree only 5 levels deep; deeper nodes are stored but not shown (library gap B3, demo gap 19) | + | open: CW51B bugs; known-issue box in admin/tutorial, Step 4 |
+
+### Bug-fix release 0.4.0 (CW51B)
+
+The framework bugs, the library gap and the testkit gaps of the parley
+topic CW51B: bugs, fixed in the Work phases BF1–BF8 and released as 0.4.0
+(phase BR; plan `cw51b-bugs/plan.md` in parley). One line per bug:
+
+| Bug | What | Status |
+|---|---|---|
+| FB1 | `&` and `'` in labels shown as `&amp;` / `&#39;` (demo gap 1) | **fixed (BF1)** 2026-12-24, `viewIntegration.md` V6 |
+| FB3 | a reference circle breaks every label (demo gap 17, partly) | **fixed (BF1)** 2026-12-24, V6; the framework still does not forbid circles (the demo's rule `partOfNoCycle` stays) |
+| FB6 | one label template gives different texts in different places (demo gap 13) | **fixed (BF1)** 2026-12-24, V6 |
+| FB12 | "Berger &amp;amp; Söhne" in the demo's series select and event list | **fixed (BF1)** 2026-12-24 with FB1 |
+| FB10, FB11, FB9 | config and select fixes | open: BF2 |
+| FB8, FB5 | list values in filters; the runner's predecessor rule | open: BF3 |
+| FB2 | entity defaults on new records | open: BF4 |
+| FB4, FB7 | all unique rules in the save check; decimal scale | open: BF5 |
+| B3 | menu and filter groups of any depth | open: BF6 |
+| TK1–TK5 | testkit walker and field helpers | open: BF7, BF8 |
 
 ### Other open tracks
 

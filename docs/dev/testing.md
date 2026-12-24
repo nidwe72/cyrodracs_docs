@@ -64,11 +64,11 @@ covers:
     - test/smoke_test.dart
     - tools/prepare-build.sh
 verified:
-  cyrodracs: b81b04c
+  cyrodracs: 312ac99
   cyrodracs_frontend: a6e9412
   photracs_tests_ui: 1338440
   photracs: 0421b07
-  cyrodracs_demo: 4cbcb7a
+  cyrodracs_demo: 2c3be25
   cyrodracs_demo_frontend: 023a37f
   photracs_frontend: 2718df4
 ---
@@ -891,8 +891,9 @@ That file adds what the demo's own screens do not show, under the group
 {ui}`Framework tests` (`tTests`): more field types (`tFieldsList`,
 `tFields`), a menu six levels deep (`tMenu` > `tLevel2` … `tLevel5`, which
 pins the five-level limit of the navigation tree), a list on a provider
-with a filter expression (`tExpressionProviderList`), and forms that pin
-known gaps (`tFilterValues` among others). Its rows use ids from 100000
+with a filter expression (`tExpressionProviderList`), a list and a form
+whose labels must read the same everywhere (`tLabelList`, `tLabels`), and
+forms that pin known gaps (`tFilterValues` among others). Its rows use ids from 100000
 up. The backend tests and the browser tests use the same two files.
 
 ```{known-issue}

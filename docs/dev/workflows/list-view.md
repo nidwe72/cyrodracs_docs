@@ -7,6 +7,7 @@ covers:
     - framework/src/main/java/sciens/cyrodracs/appconfig/service/ViewDataService.java
     - framework/src/main/java/sciens/cyrodracs/appconfig/service/FilterExecutor.java
     - framework/src/main/java/sciens/cyrodracs/appconfig/service/ColumnRenderer.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/LabelRenderer.java
     - framework/src/main/java/sciens/cyrodracs/appconfig/service/ColumnFilterMetadataService.java
     - framework/src/main/java/sciens/cyrodracs/appconfig/service/UserFilterInputs.java
     - framework/src/main/java/sciens/cyrodracs/appconfig/AppConfigStore.java
@@ -14,7 +15,7 @@ covers:
     - lib/app/app_view.dart
     - lib/widgets/grid/trina_grid_adapter.dart
 verified:
-  cyrodracs: 1edc2ac
+  cyrodracs: 312ac99
   cyrodracs_frontend: a6e9412
 ---
 
@@ -151,6 +152,13 @@ has the template `{{name}} ({{code}})` and turns the record
 sections, shown only when a value is there, and inverted sections, shown
 only when it is not: {cfg}`addressCaption <EntityRenderer>`
 (`…{{#country}} ({{country.code}}){{/country}}{{^country}} (no country){{/country}}`). Without a renderer, the entity's id is shown.
+The template comes compiled from {cls}`LabelRenderer`, the one place that
+renders labels (also for tables in forms, selects, column pickers and
+unsaved table rows), and runs on the record itself: it reads only the paths
+it names, may use a method of the entity without arguments, and its text
+is not HTML-escaped ({rec}`Berger & Söhne <Contact>` shows as it is). A
+null value in a variable tag (`{{country.code}}` without the section) stops
+the request with an error.
 Each row is returned as a map from column key to display value, plus the
 entity's `id`.
 
@@ -210,5 +218,5 @@ previous or next page number; the whole sequence from step 3 repeats.
 | View → provider → page of rows | `ViewDataService.getDataPaged` |
 | Fixed conditions only, sort by shown text | `FilterExecutor.listViewFilter`, `FilterExecutor.sortByShownText` |
 | Filter merge, sort, count and data query | `FilterExecutor.executePagedQuery` |
-| Display values, renderer templates | `ColumnRenderer.resolveAndRender` |
+| Display values, renderer templates | `ColumnRenderer.resolveAndRender`, `LabelRenderer.compile` |
 | Configuration in memory | {cls}`AppConfigStore` |

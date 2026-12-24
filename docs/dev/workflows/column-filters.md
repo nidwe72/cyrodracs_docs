@@ -34,7 +34,7 @@ covers:
     - lib/widgets/grid/trina_grid_adapter.dart
     - lib/widgets/grid/trina_grid_header.dart
 verified:
-  cyrodracs: 1edc2ac
+  cyrodracs: 312ac99
   cyrodracs_frontend: a6e9412
 ---
 
@@ -221,7 +221,9 @@ current user filter. `PickerCandidatesService.getCandidates`:
   with OR;
 - sorts by the renderer's {attribute}`sortFields <EntityRenderer>`, then
   `id`, and renders each
-  candidate's label with the renderer's Mustache template.
+  candidate's label with the renderer's template, compiled by the shared
+  {cls}`LabelRenderer` and run on the candidate record (as in lists,
+  tables and selects; no HTML escaping).
 
 Picking a candidate reports `{id, label}`; the clear icon reports nothing.
 When any other column filter changes, the open overlay closes, because its

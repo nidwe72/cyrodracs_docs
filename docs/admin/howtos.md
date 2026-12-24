@@ -26,9 +26,9 @@ covers:
     - db/demo.sql
     - src/main/resources/application.properties
 verified:
-  cyrodracs: 1edc2ac
+  cyrodracs: 312ac99
   cyrodracs_frontend: a6e9412
-  cyrodracs_demo: 277d1e5
+  cyrodracs_demo: 2c3be25
 ---
 
 # How-to guides
@@ -627,7 +627,14 @@ can follow relations with dots and show parts only when a value exists:
 
 A section around a relation (`{{#country}}…{{/country}}`) keeps the
 template working when the relation is empty: without it, a missing value
-in `{{country.code}}` stops the rendering with an error.
+in `{{country.code}}` stops the rendering with an error. A section over a
+yes/no attribute shows only for yes.
+
+The template runs on the record itself, everywhere a label appears (lists,
+tables in forms, selection lists, column filters): besides attributes it
+can use a method of the entity without arguments (the demo's contacts have
+`{{displayName}}`) and `{{id}}`. The text is shown as it is, without HTML
+escaping: {rec}`Berger & Söhne <Contact>` reads "Berger & Söhne".
 
 ### Filters on related-entity columns
 
