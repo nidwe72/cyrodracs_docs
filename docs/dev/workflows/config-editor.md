@@ -28,7 +28,7 @@ covers:
     - lib/models/app_config_node.dart
     - lib/app/app_view.dart
 verified:
-  cyrodracs: 1edc2ac
+  cyrodracs: 7c61078
   cyrodracs_frontend: a6e9412
 ---
 

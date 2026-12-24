@@ -278,8 +278,8 @@ warning).
 
 A **broken configuration does not stop the backend.** A piece that cannot be
 loaded (for example an unknown enum value, a duplicate code or a
-{attribute}`reloadOnChangeOf <DataFormElement>` naming a missing element) is
-skipped and logged as a warning; the {ui}`Config issues` tab lists it.
+{attribute}`reloadOnChangeOf <DataFormElement>` naming a missing element, or a
+row whose type row is missing) is skipped and logged as a warning; the {ui}`Config issues` tab lists it.
 
 Only SQLite is used: the framework brings the SQLite driver, and the
 database dialect is set to SQLite in `application.properties`.

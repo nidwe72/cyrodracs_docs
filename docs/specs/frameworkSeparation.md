@@ -112,14 +112,6 @@ unchanged except for the planned work). The framework bugs and testkit
 gaps are tracked in the parley tab CW51B: bugs (details:
 `cw51b/blocks/fw-bugs.html`).
 
-- Framework bug **FB10**: an entity select hands the open form to its
-  provider's filter only when the provider has a `FilterInjectableRef`;
-  a provider with only a `FilterExpressionRef` (the demo's
-  `venuesOfOrganiser`) sees no editor (the demo works around it with
-  `formContextOn`; pinned in `FilteredEntitySelectEndToEndTest`).
-- Framework bug **FB11**: a configuration row whose type row is missing
-  stops the reload (`ObjectNotFoundException` while the rows are read),
-  so `MISSING_TYPE` is unreachable (pinned in `ConfigIssueCodesTest`).
 - Library gap **B3**: the menu reads the view tree only 5 levels deep
   (demo gap 19; pinned in the demo's `AppLoadsTest`, test list
   `tLevel5`).
@@ -139,6 +131,12 @@ gaps are tracked in the parley tab CW51B: bugs (details:
   `viewIntegration.md` V6): gaps 1 and 13 are off the limits page (16
   numbered gaps), gap 17 now says only that the framework does not forbid
   circles.
+- ~~Framework bugs FB10 (an entity select's provider with only a
+  `FilterExpressionRef` sees no form; the demo's workaround
+  `formContextOn`) and FB11 (a row whose type row is missing stops the
+  reload)~~ — fixed in BF2 (2026-12-24, `filteredEntitySelect.md` F2.4,
+  `appConfig.md` Persistence; with FB9, `gridElement.md` G9.8.5): the
+  workaround is gone from the dump, `MISSING_TYPE` is reported once.
 - ~~Whether JitPack serves the reactor modules under the group
   `com.github.nidwe72.cyrodracs` (`cyrodracs`, `cyrodracs-test-support`,
   `cyrodracs-testkit` for v0.2.0 and v0.3.0): unverified until the push

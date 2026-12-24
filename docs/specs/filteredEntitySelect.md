@@ -2,7 +2,7 @@
 area: forms
 status: done
 topic: "Filtered ENTITY_SELECT via FilterInjectable, reloadOnChangeOf, mandatory, save validation"
-status_note: "F1–F9 done (F8 locked field as text, F9 searchable field 2026-12-14; F9 UI test with the lenses)"
+status_note: "F1–F9 done (F8 locked field as text, F9 searchable field 2026-12-14; F9 UI test with the lenses); F2.4 form context for every expression filter (bug fix FB10, 2026-12-24)"
 ---
 
 # Filtered ENTITY_SELECT Specification
@@ -128,6 +128,25 @@ The existing GET endpoint remains for ENTITY_SELECTs without `filterInjectableRe
 The frontend uses the POST endpoint whenever the EntityProvider referenced by the
 ENTITY_SELECT has a `filterInjectableRef`. This applies both to initial form load and
 to reloads triggered by dependency changes.
+
+### F2.4 Form context for every expression filter (bug fix FB10, 0.4.0)
+
+Since 0.4.0 the select hands the form context (the editor record built from the form
+values, and the form values) to its provider's filter whenever the provider **filters by
+expression**: a `filterInjectableRef`, or a `filterExpressionRef` in any filter condition
+(`EntitySelectService.candidates`, rule `ConfigIntegrityChecker.usesExpression`, the same
+rule that warns about expression filters on list views and that `DataFormPersistenceService`
+uses). Before, only a `filterInjectableRef` brought the context: a condition whose value
+comes from a context path or a `SCALAR_VALUE` snippet (the demo's `venuesOfOrganiser` with
+`organiserIdOfEditor`) saw no editor and the select stayed empty; the demo worked around
+it with a filter snippet `formContextOn` that added no condition (removed from the dump).
+A provider without expressions behaves as before (no editor record is built). Today the
+form's selects get their options from the backend evaluation, so the library needs no
+change. Test: the demo's `FilteredEntitySelectEndToEndTest`
+(`aScalarValueFilterSeesTheEditorWithoutAnInjectableFilter`: event 8 gets Donau
+Software's 2 addresses) and the real `eventForm.venue` in `SliceConfigurationTests`.
+photracs has no provider with a filter expression (dev DB and snapshot), so its selects
+do not change.
 
 ---
 

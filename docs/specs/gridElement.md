@@ -2,8 +2,8 @@
 area: forms
 status: done
 topic: "GRID element, EditorStack, AddAction, context bindings, pending children"
-status_note: "G1–G9 done (G9.7: parentReference, row form dataFormRef/allowAdd, AddAction removed; G9.8: read-only tables, a hidden table drops its unsaved rows, evaluation after a row delete, key check of an edit without flush, 2026-12-18); G1.6.10 filter focus and column widths kept across refetches; G1.6.11 yes/no cells show ✓ or nothing"
-shipped: 2026-12-18
+status_note: "G1–G9 done (G9.7: parentReference, row form dataFormRef/allowAdd, AddAction removed; G9.8: read-only tables, a hidden table drops its unsaved rows, evaluation after a row delete, key check of an edit without flush, 2026-12-18); G1.6.10 filter focus and column widths kept across refetches; G1.6.11 yes/no cells show ✓ or nothing; G9.8.5 the dotted-path warning follows the read-only rule (bug fix FB9, 2026-12-24)"
+shipped: 2026-12-24
 ---
 
 # Grid Element Specification
@@ -2196,6 +2196,15 @@ walk-through checks every read-only table of a form a list opens
 tables),
 `LensModelTextsAndRelationsTest`, flutter `grid_row_form_test.dart`, UI
 `ModelTextsAndRelationsTest`, `WalkThroughTest`.
+
+#### G9.8.5 The configuration check follows the read-only rule (bug fix FB9, 0.4.0)
+
+The warning `PARENT_REFERENCE_DOTTED_WITH_ADD` (a dotted parent reference on a table
+with "+", G9) asks the table's own rule whether it has a "+": a row form, `AllowAdd`,
+and not read-only (`!DataFormElement.readOnlyGrid()`, G9.8.4) in
+`ConfigIntegrityChecker`. Before, it ignored `Editable` and warned about a "+" that a
+read-only table does not show (a row form left on a table that became read-only).
+Test: the demo's `ParentReferenceTest.aReadOnlyDottedTableWithARowFormGetsNoPlusWarning`.
 
 ## Task G5–G8 Dependency Order
 

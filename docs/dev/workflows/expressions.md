@@ -32,7 +32,7 @@ covers:
     - lib/app_config_editor/app_config_service.dart
     - lib/app_config_editor/expression_editor_dialog.dart
 verified:
-  cyrodracs: 312ac99
+  cyrodracs: 7c61078
   cyrodracs_frontend: a6e9412
 ---
 
@@ -265,9 +265,12 @@ flag.
 For an element with an entity provider (a drop-down), the service calls
 `EntitySelectService.candidates` with the same form values (a locked
 drop-down gets only the text of its record, without a query of the
-provider). If the provider
-has a {attribute}`filterInjectableRef <EntityProvider>`, it builds the same kind of context and calls
-`FilterExecutor.executePagedQuery` with it.
+provider). If the provider filters by expression (a
+{attribute}`filterInjectableRef <EntityProvider>` or an
+{attribute}`expressionRef <FilterNode>` in any filter node,
+`ConfigIntegrityChecker.usesExpression`), it builds the same kind of context and calls
+`FilterExecutor.executePagedQuery` with it; a provider without expressions is queried
+without context.
 
 `FilterExecutor.materialiseFilter` combines two parts:
 
@@ -283,17 +286,6 @@ has a {attribute}`filterInjectableRef <EntityProvider>`, it builds the same kind
   (`editor.series.organiser.id`), so the venue can only be one of the
   addresses of the series' organiser.
 
-  ```{known-issue}
-  An entity select hands the form being edited (`editor`) to its
-  provider's filter only when the provider also has a
-  {attribute}`filterInjectableRef <EntityProvider>`. With only a filter
-  node whose value comes from an expression, that expression sees no
-  editor and the drop-down stays empty. The demo works around it:
-  {cfg}`venuesOfOrganiser <EntityProvider>` also names the filter
-  expression {cfg}`formContextOn <Expression>`, a `FILTER` snippet
-  `setResult(null);` that adds no condition. The demo's test
-  `FilteredEntitySelectEndToEndTest` pins the case without it.
-  ```
 - the {attribute}`filterInjectableRef <EntityProvider>`:
   `ExpressionResolver.resolveFilter` checks that the base class is `FILTER`
   and runs it via `InjectableExecutor.executeFilter`. A

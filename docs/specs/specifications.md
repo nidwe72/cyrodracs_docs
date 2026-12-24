@@ -163,9 +163,7 @@ releases, the open list.
 - **Open after the playground** (list with details in
   `frameworkSeparation.md`, section "Open after the playground"; the
   framework bugs and testkit gaps are tracked in the parley tab CW51B:
-  bugs): framework bugs FB10 (an entity select's provider with only a
-  filter expression sees no form) and FB11 (a row without its type row
-  stops the reload); library gap B3 (the menu reads 5 levels, demo gap
+  bugs): library gap B3 (the menu reads 5 levels, demo gap
   19); testkit gaps TK1–TK5 (walker: fields behind a visibility rule,
   reference key columns, `Editable` false; `Field` methods for check
   boxes, sliders, ratings, pickers; slow `EntityForm.save`); the runner's
@@ -174,7 +172,8 @@ releases, the open list.
   release 0.4.0 by BT = A). Closed: JitPack serves the reactor modules
   (verified at PD), app tags (QA = A: none for now), the dump-lag gate
   note and the demo's gap 16 (DF3); the label bugs FB1, FB3, FB6, FB12
-  (BF1, demo gaps 1 and 13; see "Bug-fix release 0.4.0 (CW51B)").
+  (BF1, demo gaps 1 and 13; see "Bug-fix release 0.4.0 (CW51B)"); the
+  config and select bugs FB10, FB11, FB9 (BF2).
 - Tags of the app repos (photracs releases), GitHub Actions, a license:
   not decided, to be taken up in later topics.
 - ~~The first push of the framework tags `v0.1.0`, `v0.2.0` and `v0.3.0`,
@@ -928,7 +927,7 @@ description, ✗ not a bug, + new (found by the review).
 | A hidden table saves its unsaved rows (LB4) | + | **fixed (LB)** 2026-12-18, `gridElement.md` G9.8.2 |
 | A table visible while it has rows stays after its last row is deleted (LB5) | + | **fixed (LB)** 2026-12-18, `gridElement.md` G9.8.3 |
 | Model form does not show the relations to the model (LB6) | + | **fixed (LB)** 2026-12-18, V0066 |
-| An entity select hands the open form to its provider's filter only with a `FilterInjectableRef`: a condition with only a `FilterExpressionRef` sees no form (framework bug FB10, found in D4b) | + | open: CW51B bugs; the demo works around it with `formContextOn` on `venuesOfOrganiser` (known-issue box in admin/howtos, "Filtered selection lists") |
+| An entity select hands the open form to its provider's filter only with a `FilterInjectableRef`: a condition with only a `FilterExpressionRef` sees no form (framework bug FB10, found in D4b) | + | **fixed (BF2)** 2026-12-24, `filteredEntitySelect.md` F2.4; the demo's workaround `formContextOn` is gone |
 | The menu shows the view tree only 5 levels deep; deeper nodes are stored but not shown (library gap B3, demo gap 19) | + | open: CW51B bugs; known-issue box in admin/tutorial, Step 4 |
 
 ### Bug-fix release 0.4.0 (CW51B)
@@ -945,7 +944,9 @@ topic CW51B: bugs, fixed in the Work phases BF1–BF8 and released as 0.4.0
 | FB12 | "Berger &amp;amp; Söhne" in the demo's series select and event list | **fixed (BF1)** 2026-12-24 with FB1 |
 | BF1a | the browser tests and the dev apps could run on an old framework jar (`package` without clean kept the old app jar; found by BCP2) | **fixed (BF1a)** 2026-12-24: `cyrodracs/tools/app-jar.sh` (build key with the installed framework jar's hash; an old app jar on another framework jar is deleted before package) |
 | BF1b | an empty value in a label template broke the whole list, table or select | **fixed (BF1b)** 2026-12-24, V6.4: empty text |
-| FB10, FB11, FB9 | config and select fixes | open: BF2 |
+| FB10 | an entity select's provider with only a filter expression sees no form | **fixed (BF2)** 2026-12-24, `filteredEntitySelect.md` F2.4; the demo's workaround `formContextOn` removed |
+| FB11 | a configuration row whose type row is missing stops the reload (and the start) | **fixed (BF2)** 2026-12-24, `appConfig.md` (Persistence, table `APP_CONFIG_OBJECT`): reported once as `MISSING_TYPE`; such a row is never saved over |
+| FB9 | false `PARENT_REFERENCE_DOTTED_WITH_ADD` on a read-only table | **fixed (BF2)** 2026-12-24, `gridElement.md` G9.8.5 |
 | FB8, FB5 | list values in filters; the runner's predecessor rule | open: BF3 |
 | FB2 | entity defaults on new records | open: BF4 |
 | FB4, FB7 | all unique rules in the save check; decimal scale | open: BF5 |

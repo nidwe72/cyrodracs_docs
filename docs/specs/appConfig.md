@@ -222,6 +222,20 @@ Together these rows represent the full `AppConfig` tree.
 | 9 | 2 | productSearch | 1 | NULL |
 | … | … | … | … | … |
 
+**A row whose type row is missing** (bug fix FB11, 0.4.0). SQLite has no foreign key from
+`type_id` to `APP_CONFIG_TYPE`, so a hand-written script or a deleted type row can leave a
+row with a type number that names no type. The entity's `type` link carries Hibernate's
+`@NotFound(action = IGNORE)`: such a row reads as "no type", the tree builder reports it
+once as `MISSING_TYPE` ("Row … has no type; ignored", Admin › Config issues) and leaves it
+and its children out, as every broken row (the lenient load of bug-fix plan B1). Before,
+the eager type link threw while the rows were read, so the reload failed and a backend did
+not start on such a database. The `type_id` column is not updatable, and the config editor
+refuses to change or copy a typeless row (`AppConfigMutationService`: "has no type … can
+only be deleted"), so the dangling number stays for whoever repairs the database. The
+config checks skip typeless rows (`ConfigIntegrityChecker`). Tests: the demo's
+`ConfigIssueCodesTest` (`missingType`, `missingTypeUnderAFormIsReportedOnce`,
+`aTypelessRowIsNotSavedOver`) and `AppConfigMutationServiceTest`.
+
 ---
 
 ## Bootstrap Database

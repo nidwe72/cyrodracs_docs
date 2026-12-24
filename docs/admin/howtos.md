@@ -26,9 +26,9 @@ covers:
     - db/demo.sql
     - src/main/resources/application.properties
 verified:
-  cyrodracs: 312ac99
+  cyrodracs: 7c61078
   cyrodracs_frontend: a6e9412
-  cyrodracs_demo: 2c3be25
+  cyrodracs_demo: cb605d9
 ---
 
 # How-to guides
@@ -382,17 +382,6 @@ expression {cfg}`organiserIdOfEditor <Expression>`, whose source is the
 path `editor.series.organiser.id`: from the event being edited to its
 series, its organiser and the organiser's id. Try it: {ui}`Events` ›
 {ui}`Events`, open an event and its {ui}`venue`.
-
-```{known-issue}
-A selection list hands the form being edited to its provider's filter only
-when the provider also has a {ui}`Filter Injectable (Expression)`. With
-only a condition whose value comes from an expression (way 2), the
-expression sees no form and the list stays empty. The demo works around
-it: {cfg}`venuesOfOrganiser <EntityProvider>` also names the filter
-expression {cfg}`formContextOn <Expression>`, a `FILTER` snippet
-`setResult(null);` that adds no condition. Do the same until the bug is
-fixed.
-```
 
 An expression only reads: it gets the record to look at, never changes
 data, and runs in a read-only transaction. A run that takes longer than

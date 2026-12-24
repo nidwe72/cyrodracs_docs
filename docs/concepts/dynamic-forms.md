@@ -31,9 +31,9 @@ covers:
     - src/main/java/demo/model/Employment.java
     - src/main/java/demo/model/Contact.java
 verified:
-  cyrodracs: 312ac99
+  cyrodracs: 7c61078
   cyrodracs_frontend: a6e9412
-  cyrodracs_demo: 2c3be25
+  cyrodracs_demo: cb605d9
 ---
 
 # 5. Dynamic forms
@@ -220,7 +220,7 @@ expression editor shows the import lines above the code.
 
 ## Two expressions of the demo
 
-The demo's configuration has 32 expressions; these two drive the workplace
+The demo's configuration has 31 expressions; these two drive the workplace
 field of {cfg}`employmentForm <DataForm>`.
 
 **{cfg}`employerSelected <Expression>`** — type `INJECTABLE_SNIPPET`,
@@ -268,17 +268,6 @@ the value of {cfg}`organiserIdOfEditor <Expression>`, an expression of type
 `CONTEXT_PATH` with the path `editor.series.organiser.id`: the id of the
 organiser of the event's series. So a venue can only be one of the
 organiser's addresses.
-
-```{known-issue}
-A selection list hands the form being edited to its provider's filter only
-when the provider also has a
-{attribute}`filterInjectableRef <EntityProvider>`. With only a condition
-whose value comes from an expression, that expression sees no form and the
-list stays empty. The demo works around it:
-{cfg}`venuesOfOrganiser <EntityProvider>` also names the filter expression
-{cfg}`formContextOn <Expression>`, a `FILTER` snippet `setResult(null);`
-that adds no condition.
-```
 
 The expressions are written for the demo's entities; the mechanism is not.
 

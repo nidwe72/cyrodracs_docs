@@ -13,9 +13,9 @@ covers:
   cyrodracs_demo:
     - db/demo.sql
 verified:
-  cyrodracs: 312ac99
+  cyrodracs: 7c61078
   cyrodracs_frontend: a6e9412
-  cyrodracs_demo: 2c3be25
+  cyrodracs_demo: cb605d9
 ---
 
 # 2. Screens and navigation

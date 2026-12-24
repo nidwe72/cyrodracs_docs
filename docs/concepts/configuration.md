@@ -11,8 +11,8 @@ covers:
     - db/demo.sql
     - src/main/java/demo/model/Contact.java
 verified:
-  cyrodracs: 312ac99
-  cyrodracs_demo: 2c3be25
+  cyrodracs: 7c61078
+  cyrodracs_demo: cb605d9
 ---
 
 # 0. The configuration
