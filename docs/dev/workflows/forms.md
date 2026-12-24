@@ -17,6 +17,8 @@ covers:
     - framework/src/main/java/sciens/cyrodracs/appconfig/service/DataFormSaveService.java
     - framework/src/main/java/sciens/cyrodracs/appconfig/EditabilityRule.java
     - framework/src/main/java/sciens/cyrodracs/appconfig/service/ConfigIntegrityChecker.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/UniqueRules.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/value/DecimalScaleIntegrator.java
     - framework/src/main/java/sciens/cyrodracs/appconfig/ValidityRule.java
     - framework/src/main/java/sciens/cyrodracs/appconfig/ValidityResult.java
     - framework/src/main/java/sciens/cyrodracs/appconfig/value/InvalidValueException.java
@@ -29,8 +31,8 @@ covers:
     - lib/app_config_editor/app_config_service.dart
     - lib/models/app_config_node.dart
 verified:
-  cyrodracs: 4d5412c
-  cyrodracs_frontend: d897481
+  cyrodracs: b1d4bfe
+  cyrodracs_frontend: 8d65333
 ---
 
 # Opening, editing and saving a form
@@ -136,8 +138,14 @@ In the list view, each row has an edit icon if the {cls}`ViewNode` has a form
   there is no binding). The binding may be a **dotted path** through a
   relation, such as `country.callingCode`; it is followed with
   `ColumnRenderer.resolveValue`, and an empty step gives an empty value. A
-  related entity is returned as its id. Grid elements are skipped; they
-  load their own rows.
+  related entity is returned as its id, a decimal (`BigDecimal`) as text
+  with all the digits of its scale (`FormValues.toClient`): the price of
+  the event {rec}`Summer party · 2026 <Event>` arrives as `"12.50"`. As a
+  JSON number it would reach the web app as 12.5. The scale itself is set
+  when the record is loaded: SQLite stores 12.50 as the number 12.5, and
+  {cls}`DecimalScaleIntegrator` gives every `BigDecimal` attribute its
+  column's scale back (`@Column(scale)`, else 2). Grid elements are
+  skipped; they load their own rows.
 
   For a new entity it sends `dataFormDefaults(dataFormCode)` instead:
   `DataFormPersistenceService.loadDefaults` creates a fresh instance of
@@ -154,7 +162,8 @@ Leaving with unsaved changes asks for confirmation first: the form reports
 the values it starts with (`onBaselineReady`, stored as the frame's
 `baseline`), and `EditorFrame.hasUnsavedChanges` compares them with the
 current values (`formValuesEqual` in `lib/models/form_values.dart`: empty
-text equals no value, `12.0` equals `12`), or finds pending children.
+text equals no value, `12.0` equals `12`, the text `"12.50"` equals the
+number 12.5), or finds pending children.
 
 ### 2. Rendering the elements
 
@@ -531,10 +540,17 @@ calls `save` and itself inside the same transaction.
    mandatory; in {cfg}`eventForm <DataForm>` the mandatory
    {cfg}`price <DataFormElement>` is skipped while its visibility rule
    hides it (a free event).
-4. `checkUniqueConstraints`: for each `@UniqueConstraint` on the entity
-   class, count existing rows with the same values. For example
-   {cls}`Contact2Tag` may hold each pair of contact and tag only once, and
-   {cls}`Event` each pair of series and year. The count runs with flush mode `COMMIT`: an edited
+4. `checkUniqueConstraints`: for each unique rule of the entity class
+   ({cls}`UniqueRules`: every `@UniqueConstraint`, every
+   `@Index(unique = true)` and every `@Column(unique = true)`; the rule's
+   column names are mapped to attributes through Hibernate's metamodel,
+   default names and inherited attributes too), count existing rows with
+   the same values; a rule with an empty value is skipped. For example
+   {cls}`Contact2Tag` may hold each pair of contact and tag only once,
+   {cls}`Event` each pair of series and year, and {cls}`Registration` (a
+   unique index) each pair of event and attendee. A rule whose columns no
+   attribute maps is not checked here; the configuration check lists it
+   as the warning `UNIQUE_RULE_UNMAPPED`. The count runs with flush mode `COMMIT`: an edited
    record is already changed in memory, and an automatic flush would write
    it before the count, so the database would refuse it with its own
    error instead of the message "Duplicate: an entry with the same …

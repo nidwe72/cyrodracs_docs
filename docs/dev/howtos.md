@@ -74,11 +74,11 @@ covers:
     - tools/ensure-framework.sh
     - dev-app.sh
 verified:
-  cyrodracs: 4d5412c
-  cyrodracs_frontend: d897481
-  photracs: 720ae68
+  cyrodracs: b1d4bfe
+  cyrodracs_frontend: 8d65333
+  photracs: 9ce1766
   photracs_frontend: 2718df4
-  cyrodracs_demo: 5f5fa20
+  cyrodracs_demo: 8ccfa15
 ---
 
 # How-to guides
@@ -192,6 +192,20 @@ What the framework relies on:
   hand must have the same form: a blank instead of the `T`
   (`2026-06-01 18:30`) cannot be read. `Instant` and zoned date-times
   have no converter.
+- **Unique rules** are checked before a save, so a duplicate gets
+  "Duplicate: an entry with the same … already exists" instead of the
+  database's error: every `@Table(uniqueConstraints = …)`, every
+  `@Table(indexes = @Index(…, unique = true))` and every
+  `@Column(unique = true)`. A rule names database columns; the check maps
+  them to attributes through Hibernate's metamodel, so default column
+  names work ({cls}`EventSeries`: `organiser_id, name` without explicit
+  names; {cls}`Registration`: a unique index). A rule whose column no
+  attribute maps is listed under {ui}`Config issues`
+  (`UNIQUE_RULE_UNMAPPED`) and left to the database.
+- **Decimals** (`BigDecimal`) keep their column's scale: SQLite stores
+  12.50 as the number 12.5, and the framework gives the value its scale
+  back when it loads the record (`@Column(scale = …)`, else 2; the demo's
+  {attribute}`price <Event>`). Forms and lists get it as text, `12.50`.
 
 The backend does not create tables in the development database
 (`spring.jpa.hibernate.ddl-auto=none`), so the table has to come from the

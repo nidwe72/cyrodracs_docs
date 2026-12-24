@@ -952,7 +952,8 @@ topic CW51B: bugs, fixed in the Work phases BF1–BF8 and released as 0.4.0
 | FB8 | an "is one of" (`IN`) filter with a list expression finds nothing (demo gap 5) | **fixed (BF3)** 2026-12-24, `expressions.md` E2.11: the list feeds `IN`; new config warnings `LIST_VALUE_WITHOUT_IN`, `IN_WITHOUT_LIST_VALUE`; an empty list matches no row |
 | FB5 | a framework `.py` script needs the application's number before it (V0067 needs photracs' 0066; demo gap 15) | **fixed (BF3)** 2026-12-24, `frameworkSeparation.md` "Result": own-side predecessor for new scripts, the runner's rule V0067; the demo's workaround in `db/demo-db.sh` removed |
 | FB2 | a new record saves "no" for an untouched checkbox, 0 for slider and rating, and a rating cannot be cleared (demo gaps 11 and 9, partly) | **fixed (BF4)** 2026-12-24, `dataForms.md` DF1: new query `dataFormDefaults`, the form starts with the entity's defaults and sends only touched fields for a new record, a tap on the current star clears a rating; photracs' new lenses keep `stabilised` / `roundedBlades` empty |
-| FB4, FB7 | all unique rules in the save check; decimal scale | open: BF5 |
+| FB4 | the save check skips unique rules without explicit column names and every unique index (demo gap 18) | **fixed (BF5)** 2026-12-24, `gridElement.md` G9.8.6: every unique constraint, unique index and unique column, mapped through the metamodel; an unmappable rule is the config warning `UNIQUE_RULE_UNMAPPED`; pending rows need no code (insert before check) |
+| FB7 | a decimal loses its scale: 12.50 comes back as 12.5 (demo gap 7) | **fixed (BF5)** 2026-12-24, `dataForms.md` DF2: the scale is set when a record loads, decimals reach the client as text; filters and sorting stay numeric |
 | B3 | menu and filter groups of any depth | open: BF6 |
 | TK1–TK5 | testkit walker and field helpers | open: BF7, BF8 |
 

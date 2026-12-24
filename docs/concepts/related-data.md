@@ -26,9 +26,9 @@ covers:
     - src/main/java/demo/model/Address.java
     - src/main/java/demo/model/Employment.java
 verified:
-  cyrodracs: 4d5412c
-  cyrodracs_frontend: d897481
-  cyrodracs_demo: 5f5fa20
+  cyrodracs: b1d4bfe
+  cyrodracs_frontend: 8d65333
+  cyrodracs_demo: 8ccfa15
 ---
 
 # 4. Related data

@@ -153,6 +153,12 @@ gaps are tracked in the parley tab CW51B: bugs (details:
   save "no", the slider 0) and 9 in part (a rating cannot be cleared)~~ —
   fixed in BF4 (2026-12-24, FB2, `dataForms.md` DF1): gap 11 is off the
   limits page (13 numbered gaps), gap 9 keeps only the fixed ranges.
+- ~~The demo's gaps 7 (a decimal loses its scale) and 18 (a unique rule
+  needs explicit column names; unique indexes not checked)~~ — fixed in
+  BF5 (2026-12-24, FB7: `dataForms.md` DF2; FB4: `gridElement.md`
+  G9.8.6): both are off the limits page (11 numbered gaps); the demo's
+  EventSeries has no explicit column names any more, Registration's rule
+  is a unique index.
 - ~~Whether JitPack serves the reactor modules under the group
   `com.github.nidwe72.cyrodracs` (`cyrodracs`, `cyrodracs-test-support`,
   `cyrodracs-testkit` for v0.2.0 and v0.3.0): unverified until the push

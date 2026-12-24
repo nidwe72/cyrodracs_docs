@@ -33,11 +33,11 @@ covers:
   photracs:
     - src/test/resources/application.properties
 verified:
-  cyrodracs: 4d5412c
-  cyrodracs_frontend: d897481
-  cyrodracs_demo: 5f5fa20
+  cyrodracs: b1d4bfe
+  cyrodracs_frontend: 8d65333
+  cyrodracs_demo: 8ccfa15
   cyrodracs_demo_frontend: 023a37f
-  photracs: 720ae68
+  photracs: 9ce1766
 ---
 
 # App start and configuration loading

@@ -2,7 +2,7 @@
 area: forms
 status: done
 shipped: 2026-12-24
-status_note: "new records start with the entity's defaults, untouched fields are not sent, a rating can be cleared (2026-12-24, bug run BF4, DF1); enum-bound SELECT and RADIO_GROUP offer the enum's constants (2026-12-15, topic CW51A W3); validity messages under the fields (2026-12-15, CW51A W5b); element type YEAR_PICKER (2026-12-15, CW51A W6)"
+status_note: "decimals keep their column's scale (2026-12-24, bug run BF5, DF2); new records start with the entity's defaults, untouched fields are not sent, a rating can be cleared (2026-12-24, bug run BF4, DF1); enum-bound SELECT and RADIO_GROUP offer the enum's constants (2026-12-15, topic CW51A W3); validity messages under the fields (2026-12-15, CW51A W5b); element type YEAR_PICKER (2026-12-15, CW51A W6)"
 topic: "DataForm elements, field types, form rendering"
 ---
 
@@ -223,6 +223,56 @@ method, so they still compile on the released framework (the release
 check builds them on 0.3.0 without the private switch until BR); demo browser tests
 `FormWidgetsTest.newFormStartsWithTheEntityDefaults` (Active ticked,
 workload 100) and `aTapOnTheCurrentStarClearsTheRating`.
+
+## DF2 Decimals keep their scale
+
+Shipped 2026-12-24 (bug run CW51B, phase BF5; framework bug FB7, decision
+A: keep the stored number, show it with the column's scale; closes the
+demo's gap 7). SQLite has no exact decimal type: a `numeric(38,2)` column
+stores 12.50 as the number 12.5, Hibernate read it back as `BigDecimal`
+12.5, and a JSON number 12.50 reaches the web app as the Dart double
+12.5 anyway. Before, 12.50 came back as 12.5 and 9.00 as 9.
+
+### DF2.1 The scale is set when a record loads
+
+- `DecimalScaleIntegrator` (framework, registered for every application
+  through `META-INF/services/org.hibernate.integrator.spi.Integrator`)
+  adds a Hibernate post-load listener: after a record is loaded, every
+  `BigDecimal` attribute gets its column's scale (`@Column(scale)`, else
+  Hibernate's default 2, the scale its DDL writes: `numeric(38,2)`).
+  12.5 → 12.50, 9 → 9.00.
+- Only padded, never rounded: a stored value with more digits than its
+  scale stays as it is.
+- The record does not become dirty: Hibernate compares decimals with
+  `compareTo` (no UPDATE after a load).
+- Because the record itself carries the scale, every reader sees 12.50:
+  forms, lists, tables and label templates (`{{price}}` renders 12.50).
+  A new record's entity default is not loaded: it keeps the scale it was
+  written with in Java.
+
+### DF2.2 Decimals travel as text
+
+- The two exits to the client send a `BigDecimal` as text with all its
+  digits (`toPlainString`): `FormValues.toClient` (form values,
+  `dataFormData`, `dataFormDefaults`, dotted values of the evaluation) and
+  `ColumnRenderer.resolveAndRender` (list and table cells). No schema
+  change: the values are of the GraphQL type `Object`.
+- The library shows the text as it is (number field `_displayText`), sorts
+  a table column numerically (`num.tryParse`) and compares a number with
+  a text that parses to it as equal (`form_values.dart`, `_equal`:
+  `"12.50"` == 12.5), so typing the same number again does not mark the
+  form as changed.
+- Coming back, the text is parsed as before (`ValueConverter`:
+  `new BigDecimal(s)`). Filters and sorting of lists run in SQL on the
+  stored number and are unchanged: still numeric (option C, text storage,
+  was not chosen because it would sort and compare as text).
+- photracs has no `BigDecimal` attribute (prices are `Double`): no change
+  there.
+
+Tests: demo `SeedTests` (event 2's price is 12.50 with its scale),
+`SliceConfigurationTests.aNewRecordOfEveryNewFormSavesAndItsDatesComeBackAsIsoText`
+(saved 12.50, the form gets the text "12.50"); Flutter
+`form_values_test.dart` (a number field shows "12.50"; "12.50" equals 12.5).
 
 ## DataFormData — Generic Frontend Data Structure
 

@@ -15,8 +15,8 @@ covers:
     - lib/app/app_view.dart
     - lib/widgets/grid/trina_grid_adapter.dart
 verified:
-  cyrodracs: 4d5412c
-  cyrodracs_frontend: d897481
+  cyrodracs: b1d4bfe
+  cyrodracs_frontend: 8d65333
 ---
 
 # Rendering a list view
@@ -141,7 +141,9 @@ view, `ColumnRenderer.resolveAndRender` follows the column's
 {attribute}`key <TableColumn>` (a plain field like
 {attribute}`name <Contact>`, or a path like
 {attribute}`series.organiser <Event>`). If
-the result is a plain value (text, number, date), it is returned as is. If
+the result is a plain value (text, number, date), it is returned as is; a
+decimal (`BigDecimal`) is returned as text with the digits of its scale
+(`12.50`), so the web app shows it as stored. If
 it is another entity, the column's **entity renderer** ({cls}`EntityRenderer`,
 named in {attribute}`entityRendererRef <TableColumn>`) from the configuration
 is applied: a Mustache template. In the list {cfg}`addresses <ViewNode>`,

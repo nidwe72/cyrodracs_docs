@@ -2135,7 +2135,8 @@ count sees only the other records, and an edit onto another record's key
 gives "Duplicate: an entry with the same … already exists" as a create
 does. Only entities with `@UniqueConstraint` are affected (`CameraLens`,
 `CameraLensAdapter`, `CameraLensMount2CameraProducer`); keys that exist
-only in the database still give the raw error. A query added before the
+only in the database still give the raw error. Since 0.4.0 the check
+knows every unique rule, unique indexes too (G9.8.6). A query added before the
 check must not flush either. Tests:
 `LensFocalOnTheLensTest.anEditOntoTheKeyOfAnotherLensIsRefused`,
 `LensMountsAndFormatsTest.anAdapterEditedOntoTheKeyOfAnotherIsRefusedAsDuplicate`.
@@ -2205,6 +2206,56 @@ and not read-only (`!DataFormElement.readOnlyGrid()`, G9.8.4) in
 `ConfigIntegrityChecker`. Before, it ignored `Editable` and warned about a "+" that a
 read-only table does not show (a row form left on a table that became read-only).
 Test: the demo's `ParentReferenceTest.aReadOnlyDottedTableWithARowFormGetsNoPlusWarning`.
+
+#### G9.8.6 The save check knows every unique rule (bug fix FB4, 0.4.0)
+
+Shipped 2026-12-24 (bug run CW51B, phase BF5; framework bug FB4, decision
+A; closes the demo's gap 18). Before, `checkUniqueConstraints` read only
+`@Table(uniqueConstraints)` and found a rule's columns only through an
+explicit `@Column(name)` / `@JoinColumn(name)` on a field declared in the
+class itself; any other rule was skipped without a word, and the database
+answered a duplicate with its raw `UNIQUE constraint failed: …`.
+
+- **Which rules:** `UniqueRules` (framework, cached per entity class)
+  reads every `@Table(uniqueConstraints)`, every
+  `@Table(indexes = @Index(unique = true))` (column list in order, `ASC` /
+  `DESC` dropped) and every `@Column(unique = true)` /
+  `@JoinColumn(unique = true)`, also on inherited fields.
+- **Columns to attributes:** through Hibernate's mapping metamodel: every
+  attribute with exactly one column (default physical names, inherited
+  attributes, references: `organiser` → `organiser_id`). Compared without
+  case and quotes; as a fallback also without underscores (a rule that
+  names the logical column `filterSystemId`), unless two columns would
+  then share the name.
+- **A rule that cannot be mapped** (a column no single-column attribute
+  maps, such as a part of an embedded value) is not checked before the
+  save: the configuration check reports it as the warning
+  `UNIQUE_RULE_UNMAPPED` (Config issues tab, no row id), never a silent
+  skip. The database still refuses the duplicate.
+- Message and count as before (G9.8.1): "Duplicate: an entry with the same
+  `<attribute>` and `<attribute>` already exists", attributes in the
+  rule's column order, flush mode `COMMIT`; a rule with an empty value is
+  skipped (SQLite: NULLs are distinct). The JPQL names the entity by its
+  JPA entity name.
+- **Pending rows** (FB4 part 3, review F2 of the bug run): no in-memory
+  comparison is needed. Pending rows are always new records; they are
+  written one after the other in the save's transaction, and with
+  IDENTITY ids each insert runs at once, so the count of a later row sees
+  the earlier ones. The check therefore relies on insert-before-check
+  order; the demo's tests guard it for a new parent, a stored parent and
+  the unique-index path.
+- **photracs** (2026-12-24): 3 unique constraints and 21 unique indexes,
+  all mapped (`LensConfigurationTest.everyUniqueRuleIsKnownToTheSaveCheck`);
+  every index exists in the dev DB and the snapshot, so no stored data
+  breaks a rule. Behaviour change: a duplicate in the version, line,
+  construction and similar tables now gets "Duplicate: …" before the save
+  instead of the raw error (`LensVersionsAndFactsTest`: a filter system
+  twice on a version).
+
+Tests: framework `UniqueRulesTest` (every kind of rule, an unmapped one);
+demo `UniqueConstraintSaveTest` (EventSeries without explicit column
+names, Registration as a unique `@Index`, pending events of a stored
+series, two pending registrations of one person).
 
 ## Task G5–G8 Dependency Order
 

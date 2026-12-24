@@ -28,8 +28,8 @@ covers:
     - lib/models/app_config_node.dart
     - lib/app/app_view.dart
 verified:
-  cyrodracs: 4d5412c
-  cyrodracs_frontend: d897481
+  cyrodracs: b1d4bfe
+  cyrodracs_frontend: 8d65333
 ---
 
 # The AppConfig editor
@@ -333,7 +333,9 @@ in a single transaction:
    entity provider nor a {attribute}`dataFormRef <DataFormElement>`
    shows nothing (`GRID_WITHOUT_ROWS`), and a grid whose provider and row
    form name different entity types is a warning
-   (`GRID_FORM_TYPE_MISMATCH`). A context binding with source `ENTITY` is a warning
+   (`GRID_FORM_TYPE_MISMATCH`). A unique rule of an entity whose columns
+   no attribute maps is a warning (`UNIQUE_RULE_UNMAPPED`): the save check
+   cannot check it, and a duplicate gets the database's own error. A context binding with source `ENTITY` is a warning
    (`CONTEXT_BINDING_ENTITY_UNUSED`): it no longer sets anything. A grid's
    {attribute}`parentReference <DataFormElement>` is checked too: a path
    that does not exist (`UNKNOWN_ATTRIBUTE`), one that does not lead to one
