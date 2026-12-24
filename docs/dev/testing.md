@@ -70,7 +70,7 @@ verified:
   cyrodracs_frontend: a9f77b6
   photracs_tests_ui: 8c4dec8
   photracs: 9ce1766
-  cyrodracs_demo: 944e6be
+  cyrodracs_demo: eaba59f
   cyrodracs_demo_frontend: 023a37f
   photracs_frontend: 2718df4
 ---
