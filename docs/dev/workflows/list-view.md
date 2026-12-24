@@ -15,7 +15,7 @@ covers:
     - lib/app/app_view.dart
     - lib/widgets/grid/trina_grid_adapter.dart
 verified:
-  cyrodracs: 312ac99
+  cyrodracs: c8432e3
   cyrodracs_frontend: a6e9412
 ---
 
@@ -156,9 +156,10 @@ The template comes compiled from {cls}`LabelRenderer`, the one place that
 renders labels (also for tables in forms, selects, column pickers and
 unsaved table rows), and runs on the record itself: it reads only the paths
 it names, may use a method of the entity without arguments, and its text
-is not HTML-escaped ({rec}`Berger & Söhne <Contact>` shows as it is). A
-null value in a variable tag (`{{country.code}}` without the section) stops
-the request with an error.
+is not HTML-escaped ({rec}`Berger & Söhne <Contact>` shows as it is). An
+empty value in a variable tag (`{{country.code}}` without the section, the
+record has no country) renders as empty text; a name the record does not
+have stops the request with an error.
 Each row is returned as a map from column key to display value, plus the
 entity's `id`.
 

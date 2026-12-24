@@ -625,10 +625,12 @@ can follow relations with dots and show parts only when a value exists:
 | {cfg}`eventWithOrganiser <EntityRenderer>` | `EVENT` | `{{series.name}} · {{year}} ({{series.organiser.name}})` |
 | {cfg}`addressCaption <EntityRenderer>` | `ADDRESS` | `{{street}}, {{postalCode}} {{city}}{{#country}} ({{country.code}}){{/country}}{{^country}} (no country){{/country}}` |
 
-A section around a relation (`{{#country}}…{{/country}}`) keeps the
-template working when the relation is empty: without it, a missing value
-in `{{country.code}}` stops the rendering with an error. A section over a
-yes/no attribute shows only for yes.
+A section around a relation (`{{#country}}…{{/country}}`) shows its part
+only when the relation is set: without it, an empty value in
+`{{country.code}}` shows as empty text, and the label ends in empty
+brackets "()". Only a name the entity does not have (a typo)
+stops the rendering with an error. A section over a yes/no attribute shows
+only for yes.
 
 The template runs on the record itself, everywhere a label appears (lists,
 tables in forms, selection lists, column filters): besides attributes it

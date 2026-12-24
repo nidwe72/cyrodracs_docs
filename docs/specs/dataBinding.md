@@ -428,8 +428,9 @@ Chosen because:
 **Since 0.4.0 (`viewIntegration.md` V6):** every label is rendered by the
 one `LabelRenderer`: no HTML escaping, the template runs on the record
 itself (getters, methods such as `{{displayName}}`, `{{id}}`, real yes/no
-in sections), a null value in a variable tag throws (guard it with a
-section, as in the example below). The map of all attributes in 2.6 is
+in sections), a null value in a variable tag renders as empty text (since
+BF1b, V6.4; a section, as in the example below, avoids the empty
+brackets). The map of all attributes in 2.6 is
 gone.
 
 **Example template for CameraProducer:**

@@ -2,7 +2,7 @@
 area: lists
 status: done
 topic: "ViewTree navigation, ViewNode types, view data endpoint"
-status_note: "V1–V5 done (V5 \"+\" switch on list views 2026-12-14; allowAdd on GRIDs V5.1 built by G9c1); V6 one label renderer on the record (bug fixes FB1, FB3, FB6, 2026-12-24)"
+status_note: "V1–V5 done (V5 \"+\" switch on list views 2026-12-14; allowAdd on GRIDs V5.1 built by G9c1); V6 one label renderer on the record (bug fixes FB1, FB3, FB6, 2026-12-24; V6.4 empty values as empty text, BF1b)"
 shipped: 2026-12-24
 ---
 
@@ -351,7 +351,8 @@ FB3 = A, FB6 = A (parley topic CW51B: bugs).
 
 `sciens.cyrodracs.appconfig.service.LabelRenderer` (a Spring bean) holds
 the framework's only Mustache compiler,
-`Mustache.compiler().escapeHTML(false)`, and a cache of compiled templates
+`Mustache.compiler().escapeHTML(false).nullValue("")` (empty values:
+V6.4), and a cache of compiled templates
 by template text (a template edited in the config editor gets a new
 entry). The six places that compiled their own template with jmustache's
 default compiler use it; `ColumnRenderer.buildEntityContext` and
@@ -374,16 +375,13 @@ are gone. `grep Mustache.compiler` finds one place.
   which showed the section). Numbers and texts render as before
   (`toString`); a section over a number or text shows when it is not null,
   as before.
-- **Null (pinned).** Unchanged and the same in every place: jmustache's
-  default. A null value in a variable tag (`{{website}}`, also behind a
-  null reference, `{{partOf.name}}`) throws (`MustacheException`), so the
-  request fails; a section over null is empty and an inverted section
-  shows. Optional values belong in a section:
-  `{{name}}{{#partOf}} ({{partOf.name}}){{/partOf}}`. Before 0.4.0 the
-  text copy left nulls out and the default compiler threw on the missing
-  key; the record gives null and the default compiler throws on it: the
-  same result (the demo's `LabelRenderingTest` recorded every place
-  before and after).
+- **Null.** The same in every place; since BF1b an empty value renders
+  as empty text (V6.4). BF1 itself kept jmustache's default and pinned it:
+  a null value in a variable tag threw (`MustacheException`) and the whole
+  request failed. Before 0.4.0 the text copy left nulls out and the
+  default compiler threw on the missing key; the record gives null and
+  the default compiler threw on it: the same result (the demo's
+  `LabelRenderingTest` recorded every place before and after BF1).
 - **Behaviour change** for templates that use a section over a yes/no
   value, a method, `{{id}}` or a section over a collection (it now
   iterates the records, loading a lazy list per row). None of the 27
@@ -398,9 +396,24 @@ Framework unit test `LabelRendererTest`; the demo's `LabelRenderingTest`
 renders the test configuration's renderer `tLabel` (list `tLabelList`,
 form `tLabels` with the table `tLabelStaff`) in all six places for `&`,
 `'`, a false section, a method and the id, a two-record circle and the
-null cases. The demo's limits page dropped gaps 1 and 13; gap 17 now says
+null cases (V6.4). The demo's limits page dropped gaps 1 and 13; gap 17 now says
 only that the framework does not forbid circles (the demo keeps its data
 rule `partOfNoCycle`).
+
+### V6.4 Empty values render as empty text (BF1b, done 2026-12-24)
+
+Found while building BF1: one record with an empty value in a variable tag
+(`{{website}}`, also behind an empty reference, `{{partOf.name}}`) made
+the whole list, table or select fail, not just its own label. Decision
+BF1b = A (parley topic CW51B: bugs, round 6): the shared renderer sets
+jmustache's `nullValue("")`, so in every place such a tag renders as empty
+text (`{{name}} ({{partOf.name}})` gives "Berger & Söhne ()"). A section
+over null stays empty and an inverted section shows, so a template that
+wants no empty brackets still uses a section:
+`{{name}}{{#partOf}} ({{partOf.name}}){{/partOf}}`. A name the record does
+not have (a typo such as `{{nmae}}`) still throws, so a broken template is
+still seen. Tests: `LabelRendererTest` (empty value, empty reference,
+sections, a typo) and the demo's `LabelRenderingTest` (all six places).
 
 ---
 
