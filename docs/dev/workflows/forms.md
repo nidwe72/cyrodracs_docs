@@ -29,8 +29,8 @@ covers:
     - lib/app_config_editor/app_config_service.dart
     - lib/models/app_config_node.dart
 verified:
-  cyrodracs: df16be6
-  cyrodracs_frontend: a6e9412
+  cyrodracs: 4d5412c
+  cyrodracs_frontend: d897481
 ---
 
 # Opening, editing and saving a form
@@ -75,8 +75,9 @@ the selected employer.
 1. The user clicks the edit icon of a row (or the add button above the
    table for a new entity).
 2. The frontend loads the configuration, builds the form definition from
-   it and, for an existing entity, asks the backend for the field values
-   (query `dataFormData`).
+   it and asks the backend for the field values: of the stored entity
+   (query `dataFormData`), or for a new one the entity's own defaults
+   (query `dataFormDefaults`).
 3. The form is shown. At the same time, each grid loads its rows (query
    `gridData`) and the backend evaluates the form once (query
    `evaluateDataForm`): which elements are visible, which options each
@@ -92,8 +93,8 @@ the selected employer.
    the browser as **pending children** ({cls}`PendingChild`).
 6. {ui}`Submit` checks mandatory fields and formats, then asks
    `checkDataForm` again; a message stops it. Otherwise it sends one
-   mutation `saveDataFormData` with the field values
-   and all pending children. The backend first checks filtered selects and
+   mutation `saveDataFormData` with the field values (of a new entity only
+   the fields the user changed) and all pending children. The backend first checks filtered selects and
    editability rules in a read-only transaction, then saves parent and
    children in one database transaction, checking mandatory fields and
    unique constraints. If anything fails, nothing is saved.
@@ -138,6 +139,13 @@ In the list view, each row has an edit icon if the {cls}`ViewNode` has a form
   related entity is returned as its id. Grid elements are skipped; they
   load their own rows.
 
+  For a new entity it sends `dataFormDefaults(dataFormCode)` instead:
+  `DataFormPersistenceService.loadDefaults` creates a fresh instance of
+  the form's entity (its no-arg constructor; nothing is saved) and reads
+  its values the same way. So a new contact starts with Active ticked
+  ({attribute}`active <Contact>` is `true` in the entity class) and a new
+  employment with a workload of 100; a field without a default is empty.
+
 The result becomes an {cls}`EditorFrame` (`lib/models/editor_stack.dart`) that
 is pushed onto the {cls}`EditorStack`. The stack is what allows nested editing:
 opening a grid row's form pushes a second frame on top, and the path above
@@ -153,10 +161,15 @@ text equals no value, `12.0` equals `12`), or finds pending children.
 `_buildEditorView` shows the top frame as a {cls}`FormRendererView`
 (`lib/basic/form_renderer_view.dart`). On start it fills its value map:
 a value fixed by the frame wins (the parent of a new table row, see
-step 5), then the loaded value,
-otherwise a type default (for example `false` for a checkbox). Every field
+step 5), then the loaded value (of a new entity: its defaults),
+otherwise no value (an empty list for multiple choices). An empty
+checkbox or toggle is shown unticked, an empty slider at its minimum, an
+empty rating without a star, but the value stays empty. Every field
 widget starts with its value and reports each change through
-`_updateValue`; empty text is stored as no value (`null`). A widget with
+`_updateValue`; empty text is stored as no value (`null`). A tap on the
+star that is the current rating clears it. `_updateValue` also notes the
+element as **touched** (the set belongs to the frame,
+`EditorFrame.touched`, so it outlives the form when it is rebuilt). A widget with
 its own buttons says how the value changed: the year picker
 ({cls}`_YearPickerField`) passes `_ChangedBy.pick` for a year taken from
 its grid (checked at once) and `_ChangedBy.step` for its arrows (checked
@@ -391,7 +404,15 @@ fields, number and year–month formats), then a fresh `checkDataForm` (see
 under its field (a message of an element the page does not show is listed
 under {ui}`Submit`). Then `_persistEntity` collects the
 values of the form's own elements and all pending children of all grids
-and sends one mutation:
+and sends one mutation. Of a stored entity it sends every writable value;
+of a new one (also a pending child) only the touched elements and those
+fixed by the frame (`valuesToSend` in `lib/models/form_values.dart`;
+`PendingChild.sentKeys`), and the check call sends the same. The backend
+puts only the values it gets on the new instance, so an untouched field
+keeps the entity's default: a new contact saved without touching
+{ui}`active` is active, an untouched check box without a default stays
+empty. A mandatory field without a default that is left untouched is
+reported as mandatory.
 
 ```graphql
 mutation SaveFormData($input: DataFormDataInput!) {

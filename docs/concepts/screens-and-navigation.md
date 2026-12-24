@@ -13,9 +13,9 @@ covers:
   cyrodracs_demo:
     - db/demo.sql
 verified:
-  cyrodracs: df16be6
-  cyrodracs_frontend: a6e9412
-  cyrodracs_demo: 374c7f0
+  cyrodracs: 4d5412c
+  cyrodracs_frontend: d897481
+  cyrodracs_demo: 5f5fa20
 ---
 
 # 2. Screens and navigation
@@ -134,7 +134,8 @@ difference, and it explains where each one lives:
 So a form is opened from a list:
 
 - the **edit icon** {ui}`✎` in a row opens the form with that record,
-- the **{ui}`+` button** above the list opens it empty, for a new record.
+- the **{ui}`+` button** above the list opens it for a new record, with the
+  entity's default values.
 
 Both use the form named in the view node's {attribute}`dataFormRef <ViewNode>`.
 {attribute}`allowAdd <ViewNode>` `false` hides only the {ui}`+` button

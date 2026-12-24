@@ -149,6 +149,10 @@ gaps are tracked in the parley tab CW51B: bugs (details:
   — fixed in BF3 (2026-12-24, FB5: own-side predecessor and the runner's
   rule V0067, section "Result"; FB8: `expressions.md` E2.11): gaps 5 and 15
   are off the limits page (14 numbered gaps).
+- ~~The demo's gaps 11 (a new form shows no defaults; untouched checkboxes
+  save "no", the slider 0) and 9 in part (a rating cannot be cleared)~~ —
+  fixed in BF4 (2026-12-24, FB2, `dataForms.md` DF1): gap 11 is off the
+  limits page (13 numbered gaps), gap 9 keeps only the fixed ranges.
 - ~~Whether JitPack serves the reactor modules under the group
   `com.github.nidwe72.cyrodracs` (`cyrodracs`, `cyrodracs-test-support`,
   `cyrodracs-testkit` for v0.2.0 and v0.3.0): unverified until the push

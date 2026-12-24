@@ -40,9 +40,9 @@ covers:
   photracs:
     - src/main/java/photracs/PhotracsApplication.java
 verified:
-  cyrodracs: df16be6
-  cyrodracs_frontend: a6e9412
-  cyrodracs_demo: 374c7f0
+  cyrodracs: 4d5412c
+  cyrodracs_frontend: d897481
+  cyrodracs_demo: 5f5fa20
   photracs: 720ae68
 ---
 
@@ -175,7 +175,8 @@ editable and which choices each selection list offers; expressions are
 evaluated here, by {cls}`ExpressionResolver` and {cls}`InjectableExecutor`,
 always in a read-only transaction: expressions answer questions and never
 change data. When the user clicks *Submit*, all values go to the backend in
-one request. {cls}`DataFormSaveService` first lets
+one request (of a new record only the fields the user changed: the others
+keep the entity's defaults, which the form showed from the start). {cls}`DataFormSaveService` first lets
 {cls}`DataFormPersistenceService` run the expressions a save needs, in a
 read-only transaction: editability rules (values of fields that are not
 editable for this record are dropped), visibility rules (hidden fields are

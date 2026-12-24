@@ -264,6 +264,7 @@ appConfig                                          → AppConfig
 appConfigTypes                                     → [AppConfigType]
 appConfigTypeEnumValues(typeCode: String!)          → [String]
 dataFormData(dataFormCode: String!, entityId: Int!) → DataFormData
+dataFormDefaults(dataFormCode: String!)            → DataFormData   (values of a new record, `dataForms.md` DF1.1)
 evaluateDataForm(input: EvaluateInput!)             → EvaluateResult
 checkDataForm(input: DataFormDataInput!)           → [ValidityResult!]!
 bindingProposals(entityType: String!, prefix: String) → BindingProposalResult
@@ -728,7 +729,7 @@ public class CorsConfig implements WebMvcConfigurer {
 
 Create Java `@Controller` classes with `@QueryMapping`:
 1. `AppConfigQueryController` — appConfig, types, enumValues
-2. `DataFormQueryController` — evaluateDataForm, dataFormData
+2. `DataFormQueryController` — evaluateDataForm, dataFormData, dataFormDefaults (FB2, BF4)
 3. `EntityQueryController` — entitySelectOptions, bindingProposals
 4. `ViewQueryController` — viewData, gridData
 5. `CameraQueryController` — cameras, cameraProducers, cameraLensMounts

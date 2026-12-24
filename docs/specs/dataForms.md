@@ -1,8 +1,8 @@
 ---
 area: forms
 status: done
-shipped: 2026-12-15
-status_note: "enum-bound SELECT and RADIO_GROUP offer the enum's constants (2026-12-15, topic CW51A W3); validity messages under the fields (2026-12-15, CW51A W5b); element type YEAR_PICKER (2026-12-15, CW51A W6)"
+shipped: 2026-12-24
+status_note: "new records start with the entity's defaults, untouched fields are not sent, a rating can be cleared (2026-12-24, bug run BF4, DF1); enum-bound SELECT and RADIO_GROUP offer the enum's constants (2026-12-15, topic CW51A W3); validity messages under the fields (2026-12-15, CW51A W5b); element type YEAR_PICKER (2026-12-15, CW51A W6)"
 topic: "DataForm elements, field types, form rendering"
 ---
 
@@ -147,6 +147,82 @@ decided C2 → K2 A, R8 A, R3-10; mock-up W4 C).
   of `e2eValidity`). The photo app's 10 editable year fields are year pickers since
   `V0017` (topic CW51A W7, `lenses.md` L17.7), 4 more (the camera role
   years) since `V0020` (W9, `lenses.md` L17.9).
+
+## DF1 Values of a new record
+
+Shipped 2026-12-24 (bug run CW51B, phase BF4; framework bug FB2, decision
+A; closes the demo's gaps 11 and, partly, 9). Before, the web app filled
+the start values of a new record itself (checkbox and toggle `false`,
+slider its minimum, rating 0) and sent every writable field on save, so an
+untouched field overwrote the entity's default: a new contact was saved
+inactive, a new lens "not stabilised" although nobody said so.
+
+### DF1.1 The entity's defaults
+
+- Query `dataFormDefaults(dataFormCode: String!): DataFormData` (beside
+  `dataFormData`, which keeps meaning "a stored record"):
+  `DataFormPersistenceService.loadDefaults` makes a fresh instance of the
+  form's entity (no-arg constructor, nothing persisted) and reads its
+  values like `load` reads a stored record (`putValues`: by element code,
+  no GRID, a dotted path through its relation, empty on a null step).
+  A field without a default is null. `entityId` is null.
+- The web app (`AppView._pushEditor`) loads them for every new record of a
+  form with an entity (from a list, from "+" of a table, a row of an
+  unsaved parent too) and gives them to the form as its start values;
+  context bindings (the parent of a row) still win.
+- They are also the form's **baseline** for "unsaved changes": a new form
+  is not dirty after loading, and setting a field back to its default
+  makes it clean again. The first evaluation (visibility, options) and
+  every check run on them: a rule over a checkbox of a new record sees
+  the entity's default, or no value when there is none (no longer
+  `false`).
+- A field without a default is shown empty: a checkbox or toggle
+  unticked, a slider at its minimum, a rating without a star, but its
+  value stays empty (no three-state checkbox: option B of FB2, not
+  chosen).
+
+### DF1.2 Untouched fields are not sent
+
+- The form keeps a **touched** set: an element the user changed, or that
+  the form emptied because a field it depends on changed
+  (`reloadOnChangeOf`). The editor frame owns it (`EditorFrame.touched`),
+  so it survives the form being rebuilt after a row's form.
+- For a **new record** the check (`checkDataForm`) and the save send only
+  the touched elements and the context-bound ones
+  (`form_values.dart` `valuesToSend`); the server applies only the keys it
+  gets to the fresh instance (`applyValues`), so every other field keeps
+  the entity's default. A pending row of an unsaved parent keeps all its
+  values for its table and sends only these keys (`PendingChild.sentKeys`).
+  A stored record sends every writable value, as before.
+- Consequences: an untouched checkbox, slider or rating without a default
+  is saved empty; ticking and unticking a checkbox is an answer ("no").
+  A **mandatory** field without a default left untouched fails the
+  mandatory check (it reads the record); none of the checkbox, toggle,
+  slider and rating fields of photracs or the demo is mandatory
+  (2026-12-24). A mandatory field with a default (the lens's
+  `applicationArea` = CAMERA) passes untouched.
+- photracs: a new lens saved untouched keeps `stabilised` empty, a new
+  lens version `roundedBlades` (both have no default); before, both were
+  saved "no". Rows saved "no" earlier stay as they are: a true "no" and an
+  unanswered one cannot be told apart.
+
+### DF1.3 Clearing a rating
+
+A tap on the star that is the current rating clears it: no star, saved
+empty (`_RatingField`). Any other star sets 1..max as before.
+
+Tests: Flutter `new_record_test.dart` (defaults shown, untouched fields not
+sent, a touched one sent also when set back, bound fields, the touched set
+across a rebuild, baseline, first evaluation, clearing a rating, pending
+rows); backend `NewRecordDefaultsTest` (demo: the defaults of contact,
+employment and registration through the query `dataFormDefaults`; a
+contact saved untouched is active) and
+`SliceConfigurationTests.everyFormOpensForANewRecord` (every demo form
+loads its defaults). The demo's tests call the query, not the service
+method, so they still compile on the released framework (the release
+check builds them on 0.3.0 without the private switch until BR); demo browser tests
+`FormWidgetsTest.newFormStartsWithTheEntityDefaults` (Active ticked,
+workload 100) and `aTapOnTheCurrentStarClearsTheRating`.
 
 ## DataFormData — Generic Frontend Data Structure
 

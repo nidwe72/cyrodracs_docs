@@ -30,11 +30,18 @@ AV -> AV : _editEntity(entityId)\n_pushEditor(dataFormCode, entityId)
 AV -> ACQ : query appConfig
 ACQ --> AV : configuration tree
 AV -> AV : _buildDataFormByCode(root,\ndataFormCode)
-AV -> DFQ : query dataFormData(dataFormCode,\nentityId)
-DFQ -> PS : load(dataFormCode, entityId)
-PS -> DB : find entity by id
-DB --> PS : entity
-PS --> DFQ : DataFormData (values,\nGRID elements skipped)
+alt stored record
+  AV -> DFQ : query dataFormData(dataFormCode,\nentityId)
+  DFQ -> PS : load(dataFormCode, entityId)
+  PS -> DB : find entity by id
+  DB --> PS : entity
+  PS --> DFQ : DataFormData (values,\nGRID elements skipped)
+else new record
+  AV -> DFQ : query dataFormDefaults(dataFormCode)
+  DFQ -> PS : loadDefaults(dataFormCode)
+  PS -> PS : fresh entity: its defaults
+  PS --> DFQ : DataFormData (values)
+end
 DFQ --> AV : values
 AV -> AV : new EditorFrame\n_editorStack.push(frame)
 AV -> FR : _buildEditorView()\nFormRendererView(form, entityId,\ninitialValues)

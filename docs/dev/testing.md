@@ -25,6 +25,7 @@ covers:
     - lib/graphql_client.dart
     - test/support
     - test/widgets/form_field_types_test.dart
+    - test/widgets/new_record_test.dart
     - test/boundary_test.dart
   photracs_tests_ui:
     - run.sh
@@ -65,11 +66,11 @@ covers:
     - test/smoke_test.dart
     - tools/prepare-build.sh
 verified:
-  cyrodracs: df16be6
-  cyrodracs_frontend: a6e9412
+  cyrodracs: 4d5412c
+  cyrodracs_frontend: d897481
   photracs_tests_ui: 8c4dec8
   photracs: 720ae68
-  cyrodracs_demo: 374c7f0
+  cyrodracs_demo: 5f5fa20
   cyrodracs_demo_frontend: 023a37f
   photracs_frontend: 2718df4
 ---
@@ -1264,8 +1265,11 @@ and need no backend. Two helpers in `cyrodracs_frontend/test/support`:
   order.
 - `form_harness.dart`: `pumpForm(tester, [element(...), ...])` renders a
   `FormRendererView` for the given elements (JSON as the app receives
-  it), with optional initial values, entity id, `onGridAction` and
-`onGridDelete`. `element(...)` makes
+  it), with optional initial values, entity id, `onGridAction`,
+`onGridDelete`, context bindings, `onBaselineReady` and the `touched`
+set (a test without an entity id is a new record: it sends only the
+touched and bound fields, see `test/widgets/new_record_test.dart`).
+`element(...)` makes
   a field editable unless its binding is dotted, as the configuration
   does for existing elements.
 - `finders.dart`: `byTestId(id)` finds a widget wrapped with `testId`.

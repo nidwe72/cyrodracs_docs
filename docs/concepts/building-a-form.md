@@ -17,9 +17,9 @@ covers:
     - db/demo.sql
     - src/main/java/demo/model/Employment.java
 verified:
-  cyrodracs: df16be6
-  cyrodracs_frontend: a6e9412
-  cyrodracs_demo: 374c7f0
+  cyrodracs: 4d5412c
+  cyrodracs_frontend: d897481
+  cyrodracs_demo: 5f5fa20
 ---
 
 # 3. Building a form
@@ -165,7 +165,9 @@ separate label text yet. Choose codes users can read.
    every element, the bound attribute: a text, a number, a month, or, for a
    related record, its id; a binding through a relation
    (`employer.website`) is followed. Each field starts with that value.
-   A new record starts with empty fields.
+   A new record starts with the entity's own default values (a new
+   contact has {attribute}`active <Contact>` ticked, a new employment a
+   workload of 100); a field without a default is empty.
 2. **Edit.** The user changes the editable fields; the others show a lock. A
    selection list shows the related record as text (the renderer), but its
    value is the record's id. A locked selection list is plain text and
@@ -174,7 +176,9 @@ separate label text yet. Choose codes users can read.
    it says so below the field and sends nothing. Then it asks the backend to
    check the validity rules; a message under a field stops the save too.
    Then it sends one request
-   with a value per editable element, keyed by element code. The backend ({cls}`DataFormPersistenceService`) loads the
+   with a value per editable element, keyed by element code; for a new
+   record only the fields the user changed, so an untouched field keeps
+   the entity's default. The backend ({cls}`DataFormPersistenceService`) loads the
    record (or creates a new one), sets each value through the bound
    attribute, converts it to the attribute's type (text, numbers, true/false,
    enum values, month, date, time; an id becomes the related record),

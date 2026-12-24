@@ -74,11 +74,11 @@ covers:
     - tools/ensure-framework.sh
     - dev-app.sh
 verified:
-  cyrodracs: df16be6
-  cyrodracs_frontend: a6e9412
+  cyrodracs: 4d5412c
+  cyrodracs_frontend: d897481
   photracs: 720ae68
   photracs_frontend: 2718df4
-  cyrodracs_demo: 374c7f0
+  cyrodracs_demo: 5f5fa20
 ---
 
 # How-to guides
@@ -331,9 +331,14 @@ configuration; no database change is needed.
    changes" check). Dates and times are sent as ISO text. Fields that are
    not editable are drawn by the shared read-only branch above the switch
    (value as text with a lock), not by the widget.
-4. **Initial value (optional).** If an empty field needs a value other than
-   `null`, add it to the `switch (e.type)` in `initState` of the same file
-   (for example `rating` starts at `0`, `checkbox` at `false`).
+4. **Initial value (optional).** A new record starts with the entity's
+   defaults (query `dataFormDefaults`); a field without one is `null`.
+   Only a type whose value must never be `null` gets a start value in the
+   `switch (e.type)` in `initState` of the same file (today
+   `checkboxGroup` and `multiSelect` start as an empty list). A widget
+   shows `null` its own way (a checkbox unticked, a rating without a star)
+   but must not report a value until the user changes it: for a new
+   record only touched fields are sent.
 5. **A type without its own value (optional).** Like `GRID`, such a type must
    never be written: exclude it in `DataFormElement.canWrite()`
    (`appconfig/DataFormElement.java`) and in `isWritable`
