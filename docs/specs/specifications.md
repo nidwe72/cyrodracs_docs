@@ -164,9 +164,9 @@ releases, the open list.
   `frameworkSeparation.md`, section "Open after the playground"; the
   framework bugs and testkit gaps are tracked in the parley tab CW51B:
   bugs): library gap B3 (the menu reads 5 levels, demo gap
-  19); testkit gaps TK1–TK5 (walker: fields behind a visibility rule,
-  reference key columns, `Editable` false; `Field` methods for check
-  boxes, sliders, ratings, pickers; slow `EntityForm.save`); the `Workspace` javadoc (next framework
+  19); testkit gaps TK4–TK5 (`Field` methods for check
+  boxes, sliders, ratings, pickers; slow `EntityForm.save`; TK1–TK3
+  fixed in BF7); the `Workspace` javadoc (next framework
   release); the guides with demo examples (QB, Work phase DF4b, after
   release 0.4.0 by BT = A). Closed: JitPack serves the reactor modules
   (verified at PD), app tags (QA = A: none for now), the dump-lag gate
@@ -955,7 +955,8 @@ topic CW51B: bugs, fixed in the Work phases BF1–BF8 and released as 0.4.0
 | FB4 | the save check skips unique rules without explicit column names and every unique index (demo gap 18) | **fixed (BF5)** 2026-12-24, `gridElement.md` G9.8.6: every unique constraint, unique index and unique column, mapped through the metamodel; an unmappable rule is the config warning `UNIQUE_RULE_UNMAPPED`; pending rows need no code (insert before check) |
 | FB7 | a decimal loses its scale: 12.50 comes back as 12.5 (demo gap 7) | **fixed (BF5)** 2026-12-24, `dataForms.md` DF2: the scale is set when a record loads, decimals reach the client as text; filters and sorting stay numeric |
 | B3 | the menu, a provider's filter groups and the Admin config tree read only 5 levels (demo gap 19) | **fixed (BF6)** 2026-12-24, `appConfig.md` AC1: flat lists `viewNodes` / `filterNodes` with `parentId`, the library builds the trees of any depth; `viewTree` and `filter` kept, deprecated |
-| TK1–TK5 | testkit walker and field helpers | open: BF7, BF8 |
+| TK1–TK3 | the testkit's walker fills no field behind a visibility rule, filters a reference key column as text, and counts a field locked by `Editable` false as an error (the demo left contacts and registrations out, 7 tests skipped) | **fixed (BF7)** 2026-12-24, `testing.md` T10.5 |
+| TK4–TK5 | testkit field helpers and slow `EntityForm.save` | open: BF8 |
 
 ### Other open tracks
 

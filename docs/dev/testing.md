@@ -599,12 +599,18 @@ as a person checking the app by hand would.
 
 - **Every list:** open it, compare its total with the backend, check that
   "+" is shown exactly when the view allows adding, open the first row and
-  check its form: the view's form opens, every field is there, no data
-  binding is broken, and no field bound to an attribute of the form's own
-  record is locked.
+  check its form: the view's form opens, every field is there (a field
+  behind a visibility rule when its rule shows it), no data binding is
+  broken, and no field bound to an attribute of the form's own record is
+  locked, unless it is locked on purpose ({ui}`Editable` false or an
+  editability rule).
 - **Every list with "+":** create a record with only the mandatory
   fields, save it, find it in the list, reopen it, compare the values,
-  delete it.
+  delete it. Fields behind a visibility rule are filled once the form
+  shows them: the walker fills what is on the page, waits for the form's
+  evaluation to answer, and fills what it has shown, until nothing new
+  appears (a new contact in the demo: the kind shows the person's
+  fields).
 - **Every editable table inside a form that a list opens:** "+" opens the table's
   row form, which has a field for every column of the table; add a row
   with the mandatory fields and delete it again.
@@ -628,9 +634,7 @@ Checks that are known to fail today are listed in
 `WalkThroughTest.KNOWN_GAPS` with the reason and when they are fixed. Such
 a test runs its other steps and then counts as skipped, so the run stays
 green; a listed gap that no longer occurs fails, so the list is cleaned up
-with the fix (the demo lists one: `locked:contactForm.created`, a field
-that is read-only by its {ui}`Editable` false, which the walker's lock
-check does not know yet). The views of the application's test
+with the fix (the demo lists none). The views of the application's test
 configuration are walked like its own views; tables of forms that no list
 opens are not, and neither are tables a visibility rule may hide. In the
 demo these are the tables {cfg}`jobs <DataFormElement>`,
@@ -878,8 +882,12 @@ helper.
   are gone from the page too.
 - **A number column is a poor way to find a new record.** Its filter is a
   range, and "from 50" matches every larger value too, so the
-  walk-through finds a new record by a text column or by the name of a
-  chosen reference.
+  walk-through finds a new record by a text column or by a chosen
+  reference: first the reference's own column, whose filter offers
+  candidates (`EntityList.chooseFilter` takes the one with the option's
+  text, as in the demo's list of registrations by its event), then a text
+  column of the referenced record; a column that is a reference itself is
+  never filtered as text.
 - **Typing goes through the keyboard.** The test clicks the field, selects
   all and types. Setting the value of the hidden input directly does not
   always reach Flutter.

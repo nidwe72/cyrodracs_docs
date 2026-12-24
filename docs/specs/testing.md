@@ -98,13 +98,13 @@ photracs_tests_ui/
   the demo's test-only configuration. First tests: `AppLoadsTest` and the
   walk-through (T10) on the demo's configuration. The small framework gate
   runs them in `full` (suite `demo-ui`) and passes the folder to the
-  release check (U1-U3). Testkit gaps they show (left out or pinned in
-  the suite, testkit unchanged since 0.3.0): the library reads the view
-  tree 5 levels deep (the test configuration's `tLevel5` on level 6 is not
-  in the menu); the walker fills no field behind a visibility rule (no new
-  contact); it finds a new record through a `<reference>.<key>` column
-  even when that column is a reference itself (registrations); its lock
-  check ignores a configured `Editable` false (`contactForm.created`).
+  release check (U1-U3). Testkit gaps they showed (left out or pinned in
+  the suite at first): the library read the view tree 5 levels deep
+  (closed in BF6, B3); the walker filled no field behind a visibility rule
+  (no new contact), found a new record through a `<reference>.<key>`
+  column even when that column is a reference itself (registrations), and
+  its lock check ignored a configured `Editable` false
+  (`contactForm.created`); all three closed in BF7 (T10.5).
   Phase D9b (2026-12-22) added `FormWidgetsTest`, the "UI" items of the
   playground's coverage list: CHECKBOX, TOGGLE, SLIDER, RATING,
   DATE_PICKER (date_picker_plus calendar), TIME_PICKER and
@@ -480,8 +480,8 @@ one invocation per view or table, so a skipped or failed one is named):
 
 | Test | For | Steps and checks |
 |---|---|---|
-| `listAndFirstRecord` | every ENTITY_LIST view | open from the menu; total equals the backend's `viewData` total; "+" shown exactly when the view allows adding and has a form; open the first row: the view's form opens, every element without a visibility rule has its field, no broken binding or unknown type, no field bound to an own attribute (no dot) is locked |
-| `createReopenDelete` | views with a form and `allowAdd` | "+" opens the view's form; fill the mandatory fields (and hinted ones and enum choice fields, T10.2); save; the id comes from the `SaveFormData` response; total + 1; find the row (filter of a column that shows an entered text, not a number: a number filter is a range, lens model update A3b-2; else a filter on a text column of a chosen reference, else first/last page); reopen it and compare the entered values; delete it; total as before |
+| `listAndFirstRecord` | every ENTITY_LIST view | open from the menu; total equals the backend's `viewData` total; "+" shown exactly when the view allows adding and has a form; open the first row: the view's form opens, every element without a visibility rule has its field and so has every element its rule shows (after the form's first evaluation), no broken binding or unknown type, no field bound to an own attribute (no dot) is locked unless it is locked on purpose (`Editable` false or an editability rule) |
+| `createReopenDelete` | views with a form and `allowAdd` | "+" opens the view's form; fill the mandatory fields (and hinted ones and enum choice fields, T10.2), also those a visibility rule shows (T10.5); save; the id comes from the `SaveFormData` response; total + 1; find the row (filter of a column that shows an entered text, not a number: a number filter is a range, lens model update A3b-2; else the filter of the column of a chosen reference itself, by its candidate with the option's text, else a filter on a text column of the referenced record that is not a reference itself, else first/last page; T10.5); reopen it and compare the entered values; delete it; total as before |
 | `gridRowAddAndDelete` | GRID elements with a row form and `allowAdd`, in forms that a list opens | open the first record of that list; "+" of the table opens its row form; the row form has a field for every column of the table (key = binding, or binding + "." for a value of the referenced record); the same field checks as above, except the parent-reference field; fill, save, the new row appears, delete it |
 
 Optional fields stay empty (so a unique key such as `CameraLens`
@@ -545,6 +545,42 @@ artifacts.
 - The surefire report names invocations `method(Type)[n]`; the
   artifacts folder of a failed invocation is
   `Class.method[n_<display name>]`, and `run.sh` prints that folder.
+
+### T10.5 Visibility rules, reference columns, Editable false (BF7, 2026-12-24)
+
+Testkit gaps TK1–TK3 (parley topic CW51B: bugs, decision TK = A), fixed
+in `WalkThrough` and `EntityList`:
+
+- **Fields behind a visibility rule (TK1).** A field that a visibility
+  rule hides is not on the page (the form leaves it out of its rows);
+  until the form's first evaluation (query `Evaluate`, sent by every form
+  once it is built) answers, every field is shown. The walker therefore
+  opens every form (edit icon, list "+", table "+") together with that
+  first evaluation. `fill` works in rounds: a round fills every wanted
+  field (mandatory, hinted, enum choice) that is on the page, a field
+  with a visibility rule only when the form shows it; then it waits until
+  every GraphQL request of the page has its answer and the frames are
+  drawn, and the next round fills the fields the evaluation has shown,
+  until a round finds nothing new. A field that a later choice hid again
+  is not compared after reopening. The field checks of an opened record
+  cover the fields a rule shows, after the same wait.
+- **Key column that is a reference (TK2).** The filter type of each list
+  column comes from `columnFilterMetadata`. For a chosen reference the
+  walker first tries the list's column of the reference itself:
+  `EntityList.chooseFilter(column, optionText)` types the option's text
+  up to its first " (" into the column's candidate filter (one word
+  shorter while no candidate of the `EntityRefPickerCandidates` answer has
+  exactly the option's text), takes that candidate with the arrow keys
+  and Enter, and waits for the list's data. Columns `<reference>.<key>`
+  that are references themselves (`ENTITY_REF`) are no longer filtered as
+  text.
+- **Editable false (TK3).** The lock check leaves out a field configured
+  `Editable` false, like one with an editability rule.
+
+The demo's suite dropped its workarounds (`fillable`,
+`NOT_FOUND_AFTER_SAVE`, the known gap `locked:contactForm.created`): its
+walk creates contacts and registrations, and the seven tests that ended
+skipped pass.
 
 ## T11 Faster gate (impl-speed, 2026-12-23)
 

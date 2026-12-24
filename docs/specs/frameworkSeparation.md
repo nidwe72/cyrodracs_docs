@@ -2,7 +2,7 @@
 area: infrastructure
 status: done
 topic: "Framework / application separation and its demo app: result (repos, tests, releases), open items, history (S0a–F4, P, DP1, VR1, CS1, D1a–D10, DF1–DF4)"
-status_note: "done: framework repos cyrodracs (reactor framework/, test-support/, testkit/) + cyrodracs_frontend, released 0.3.0; photracs in four repos; the demo app in cyrodracs_demo, cyrodracs_demo_frontend and cyrodracs_demo_docs runs the framework's Spring and browser tests; pushed 2026-12-23 except DF1–DF4 (DF5); open: FB10, FB11, B3, TK1–TK5 (CW51B: bugs), the .py predecessor rule"
+status_note: "done: framework repos cyrodracs (reactor framework/, test-support/, testkit/) + cyrodracs_frontend, released 0.3.0; photracs in four repos; the demo app in cyrodracs_demo, cyrodracs_demo_frontend and cyrodracs_demo_docs runs the framework's Spring and browser tests; pushed 2026-12-23 except DF1–DF4 (DF5); open: TK4–TK5 (CW51B: bugs), the .py predecessor rule"
 shipped: 2026-12-23
 ---
 
@@ -83,7 +83,7 @@ push PD 2026-12-23). photracs holds no framework test any more
 | framework unit tests (all modules) | `cyrodracs` | framework gate | 98 |
 | library tests | `cyrodracs_frontend` | framework gate | 102 |
 | the framework's Spring tests | `cyrodracs_demo` (DB from the dump) | framework gate | 244 |
-| browser tests of the framework's features (`demo-ui`) | `cyrodracs_demo/ui-tests` | framework gate `full` | 40 (+7 skipped by testkit gaps TK1–TK3) |
+| browser tests of the framework's features (`demo-ui`) | `cyrodracs_demo/ui-tests` | framework gate `full` | 40 (+7 skipped by testkit gaps TK1–TK3; since BF7 57, none skipped) |
 | photracs app tests and guards (`photracs.guards`) | `photracs` (snapshot copy) | photracs gate | 227 |
 | photracs web app | `photracs_frontend` | photracs gate | 1 |
 | lens importer | `photracs/tools/importer` | photracs gate | 38 |
@@ -126,10 +126,12 @@ gaps are tracked in the parley tab CW51B: bugs (details:
   `tLevel5`)~~ — fixed in BF6 (2026-12-24, `appConfig.md` AC1): flat
   lists with `parentId`, the library builds the trees; gap 19 is off the
   limits page (10 numbered gaps).
-- Testkit gaps **TK1–TK5**: the walker fills no field behind a
+- ~~Testkit gaps **TK1–TK3**: the walker fills no field behind a
   visibility rule (TK1), cannot find a new record again when the key
   column is a reference (TK2), its lock check ignores a configured
-  `Editable` false (TK3, the 7 skipped demo browser tests); `Field` has
+  `Editable` false (TK3, the 7 skipped demo browser tests)~~ — fixed in
+  BF7 (2026-12-24, `testing.md` T10.5).
+- Testkit gaps **TK4–TK5**: `Field` has
   no methods for check boxes, toggles, sliders, ratings and picker
   dialogs (TK4, the demo's `Widgets` helper is a candidate); and
   `EntityForm.save` needs about 15 s on long forms (TK5). Details:
