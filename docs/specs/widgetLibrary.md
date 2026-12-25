@@ -456,3 +456,30 @@ track's remaining phases (B11–B13) do not touch the renderer.
 ## WG13 Implementation notes
 
 - 2026-12-25: WB0, this spec.
+- 2026-12-25: WB1a, the core folder `cyrodracs_frontend/lib/core/`: the
+  pure-Dart `lib/models/*` moved to `lib/core/models/`, the debouncer and
+  `like_pattern` to `lib/core/`; the old paths re-export them. Tests in
+  `test/core/`; the import check `test/core/core_imports_test.dart`
+  (WG3.2, also no GraphQL library); the gate baseline (WG9.4) in
+  `test/core/gate_baseline.md` (wall time 635 s, times copied from
+  `timings.tsv`: `gate-compare.py` compares counts, not times).
+- 2026-12-25: WB1b, the core API in `lib/core/`, nothing exported yet:
+  `text.dart` (`Text.key/literal/composite`, `StubTextResolver`),
+  `description.dart` (`FormDescription`, `ElementDescription` v1 with
+  `v`, `widget` = the type's name, `renderer`; mapping from and to
+  `DataForm`/`DataFormElement`, round trip over the test shapes),
+  `template.dart` (`renderTemplate`: placeholders, dotted paths, `{{.}}`,
+  sections, inverted sections, comments), `notifier.dart`,
+  `value_model.dart`, `record_model.dart` (`FieldState`, touched separate
+  from dirty, `formValuesEqual`, per-field listeners), `list_model.dart`,
+  `form_data_source.dart` (interface incl. `evaluate`, `ElementEvaluation`,
+  `ListPage`), `form_controller.dart` (today's check and evaluate sequence
+  rules, `dispose()`), `transport.dart`, `events.dart` (`CyEvent`,
+  `CoreNode`, `ValueChanged`, commands), `action.dart` (`ActionModel`).
+  The template table `test/core/template_cases.json` has an identical copy
+  in `cyrodracs/framework/src/test/resources/widgets/`, run by
+  `LabelRendererTableTest`; the Dart test checks both copies are equal.
+  Outside the table: a missing name (empty in Dart, the server throws),
+  standalone tag lines (the server strips them). Core benchmark
+  (`test/core/benchmark_test.dart`): 1000 changes on 40 fields and a
+  200-item list in about 15 ms.
