@@ -29,8 +29,8 @@ covers:
     - lib/core/models/flat_tree.dart
     - lib/app/app_view.dart
 verified:
-  cyrodracs: c47add6
-  cyrodracs_frontend: b56cdc7
+  cyrodracs: 511f421
+  cyrodracs_frontend: d0bbb56
 ---
 
 # The AppConfig editor

@@ -15,8 +15,8 @@ covers:
     - lib/app/app_view.dart
     - lib/widgets/grid/trina_grid_adapter.dart
 verified:
-  cyrodracs: b1d4bfe
-  cyrodracs_frontend: 8d65333
+  cyrodracs: 511f421
+  cyrodracs_frontend: d0bbb56
 ---
 
 # Rendering a list view

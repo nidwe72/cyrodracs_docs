@@ -483,3 +483,22 @@ track's remaining phases (B11–B13) do not touch the renderer.
   standalone tag lines (the server strips them). Core benchmark
   (`test/core/benchmark_test.dart`): 1000 changes on 40 fields and a
   200-item list in about 15 ms.
+- 2026-12-25: WB4a, the controller behind today's renderer:
+  `FormRendererView` reads its state from a `FormController` (record model:
+  values, start values set once, touched set; messages, shown messages,
+  sequence numbers, evaluation answers, first evaluation done), on
+  `EntityFormDataSource` (`lib/basic/entity_form_data_source.dart`: LoadFormData,
+  LoadFormDefaults, Evaluate, CheckDataForm, SaveFormData, EntityOptions,
+  EntitySelectCandidates, GridData as before; selects and the form grid
+  still call themselves until WB3). `EditorFrame` owns the controller
+  (`formState`, `baseline`, `touched` read from it) and its pending rows
+  (`PendingChild` is a record model, `pendingRows` a list model shared with
+  the controller); the stack disposes it on `pop`, `popTo` and `clear`,
+  AppView clears the stack in its dispose. Messages, evaluations and "first
+  evaluation done" stay per shown form (`beginView`/`endView`): a form built
+  again after a row's form starts them anew and drops answers of the
+  earlier one, as today. A form outside the stack makes its own controller
+  and disposes it. Tests: `test/core/form_controller_lifetime_test.dart`,
+  `test/widgets/controller_lifetime_test.dart` (late check answer dropped;
+  listener counts after 10 returns from a row),
+  `test/widgets/entity_form_data_source_test.dart`.

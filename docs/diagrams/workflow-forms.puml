@@ -31,7 +31,7 @@ AV -> ACQ : query appConfig
 ACQ --> AV : configuration tree
 AV -> AV : _buildDataFormByCode(root,\ndataFormCode)
 alt stored record
-  AV -> DFQ : query dataFormData(dataFormCode,\nentityId)
+  AV -> DFQ : EntityFormDataSource.load:\nquery dataFormData(dataFormCode,\nentityId)
   DFQ -> PS : load(dataFormCode, entityId)
   PS -> DB : find entity by id
   DB --> PS : entity
@@ -43,9 +43,9 @@ else new record
   PS --> DFQ : DataFormData (values)
 end
 DFQ --> AV : values
-AV -> AV : new EditorFrame\n_editorStack.push(frame)
-AV -> FR : _buildEditorView()\nFormRendererView(form, entityId,\ninitialValues)
-FR -> FR : initState: _values from\ninitialValues / contextBindings
+AV -> AV : new EditorFrame owning a\nFormController(EntityFormDataSource)\n_editorStack.push(frame)
+AV -> FR : _buildEditorView()\nFormRendererView(form, entityId,\ninitialValues, controller)
+FR -> FR : initState: beginView(); the\ncontroller's values from\ninitialValues / contextBindings
 
 par embedded grid
   FR -> GF : _GridField (GRID element)
@@ -97,7 +97,7 @@ FR -> DFQ : query checkDataForm (without the\nparent while it has no id)
 DFQ --> FR : a message blocks the Submit
 alt parent is new (no id yet)
   FR -> AV : onBeforeSave(values, displayValues)
-  AV -> AV : _popEditor(saved: true)\nnew PendingChild(sourceElementCode)\non the parent frame
+  AV -> AV : _popEditor(saved: true): pop\n(disposes the row's controller)\nnew PendingChild(sourceElementCode)\non the parent frame
   AV -> FR : parent form again, grid shows\nthe pending row (nothing saved yet)
 else parent already saved
   FR -> DMC : mutation saveDataFormData\n(child values, parent: form,\ngrid element, parent id)

@@ -27,7 +27,7 @@ database "SQLite\napplication DB" as DB
 
 == Run: a form is opened or a field changes ==
 User -> FRV : open form / change\na reloadOnChangeOf field
-FRV -> FRV : _evaluateForm(changedElement)\n_buildFormState()
+FRV -> FRV : _evaluateForm(changedElement)\nFormController.evaluate\nEntityFormDataSource.evaluate\nentityFormState()
 FRV -> DQC : query evaluateDataForm(\ndataFormCode, entityId,\nchangedElement, formState,\nlockedElements)
 DQC -> DES : evaluate(dataFormCode, entityId,\nchangedElement, formState,\nlockedElements)\n@Transactional(readOnly = true)
 DES -> EEB : buildFromFormState(class,\nentityId, formState)

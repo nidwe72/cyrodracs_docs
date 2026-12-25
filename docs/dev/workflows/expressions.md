@@ -29,11 +29,13 @@ covers:
     - framework/src/main/java/sciens/cyrodracs/graphql/controller/ExpressionQueryController.java
   cyrodracs_frontend:
     - lib/basic/form_renderer_view.dart
+    - lib/basic/entity_form_data_source.dart
+    - lib/core/form_controller.dart
     - lib/app_config_editor/app_config_service.dart
     - lib/app_config_editor/expression_editor_dialog.dart
 verified:
-  cyrodracs: a782468
-  cyrodracs_frontend: a9f77b6
+  cyrodracs: 511f421
+  cyrodracs_frontend: d0bbb56
 ---
 
 # Expressions: compile and run
@@ -149,12 +151,15 @@ field changes that another element lists in
 {attribute}`reloadOnChangeOf <DataFormElement>` (then only with that
 `changedElement`), and after a row of a table was deleted (then with the
 table as `changedElement`). Before it asks, it empties the editable
-dependents; read-only ones keep their value until the answer. Every call
-gets a number (`_evaluateSeq`); an answer is applied to an element only if
-no newer answer has set it already (`_evaluatedSeq`), so a late, older
-answer never overwrites a newer one. It sends the GraphQL query `evaluateDataForm`
+dependents; read-only ones keep their value until the answer. The call
+runs through the form's controller ({cls}`FormController`, `evaluate`): every
+call gets a number (`_evaluateSeq`); an answer is applied to an element
+only if no newer answer has set it already (`_evaluatedSeq`), so a late,
+older answer never overwrites a newer one, and an answer that arrives
+after the form was closed is dropped. The form's data source
+({cls}`EntityFormDataSource`) sends the GraphQL query `evaluateDataForm`
 with the form code, the entity id and the current form values
-(`_buildFormState`, keyed by data binding path, for example
+(`entityFormState`, keyed by data binding path, for example
 {attribute}`employer <Employment>`; fields that may not be written are left
 out).
 

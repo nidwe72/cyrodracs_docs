@@ -31,9 +31,9 @@ covers:
     - src/main/java/demo/model/Employment.java
     - src/main/java/demo/model/Contact.java
 verified:
-  cyrodracs: a782468
-  cyrodracs_frontend: a9f77b6
-  cyrodracs_demo: 77b30ee
+  cyrodracs: 511f421
+  cyrodracs_frontend: d0bbb56
+  cyrodracs_demo: 6d48baf
 ---
 
 # 5. Dynamic forms

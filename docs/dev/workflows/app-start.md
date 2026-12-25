@@ -34,8 +34,8 @@ covers:
   photracs:
     - src/test/resources/application.properties
 verified:
-  cyrodracs: c47add6
-  cyrodracs_frontend: b56cdc7
+  cyrodracs: 511f421
+  cyrodracs_frontend: d0bbb56
   cyrodracs_demo: 6d48baf
   cyrodracs_demo_frontend: 880ee94
   photracs: ac9a2de

@@ -27,6 +27,8 @@ covers:
     - lib/cyrodracs_frontend.dart
     - lib/app/app_view.dart
     - lib/basic/form_renderer_view.dart
+    - lib/basic/entity_form_data_source.dart
+    - lib/core/form_controller.dart
     - lib/core/models/app_config_node.dart
     - lib/core/models/editor_stack.dart
     - lib/app_config_editor/app_config_service.dart
@@ -40,8 +42,8 @@ covers:
   photracs:
     - src/main/java/photracs/PhotracsApplication.java
 verified:
-  cyrodracs: c47add6
-  cyrodracs_frontend: b56cdc7
+  cyrodracs: 511f421
+  cyrodracs_frontend: d0bbb56
   cyrodracs_demo: 6d48baf
   photracs: ac9a2de
 ---
@@ -225,7 +227,7 @@ ideas; **supporting** ones do one specific job for a core class;
 
 | Tier | Files | Notes |
 |---|---|---|
-| **Core** | `app/app_view.dart`, `basic/form_renderer_view.dart`, `models/app_config_node.dart`, `models/data_form_element.dart`, `models/editor_stack.dart`, `app_config_editor/app_config_service.dart` | the App tab, the form renderer, the configuration model and its loading |
+| **Core** | `app/app_view.dart`, `basic/form_renderer_view.dart`, `core/form_controller.dart`, `basic/entity_form_data_source.dart`, `models/app_config_node.dart`, `models/data_form_element.dart`, `models/editor_stack.dart`, `app_config_editor/app_config_service.dart` | the App tab, the form renderer, an open form's state (its controller, owned by its editor frame) and its requests, the configuration model and its loading |
 | **Supporting** | `widgets/filters/*`, `widgets/grid/*`, `models/form_values.dart`, the rest of `app_config_editor/*`, `admin/config_issues_view.dart` | filter inputs, the table, comparing form values, the editor's panels, the {ui}`Config issues` list |
 | **Infrastructure** | `cyrodracs_app.dart` (`runCyrodracsApp`, called by the application's own `main()` in its web app, e.g. `cyrodracs_demo_frontend`), `cyrodracs_frontend.dart` (public entry), `home_page.dart`, `admin/admin_tab.dart`, `graphql_client.dart`, `theme/` | start-up, the app bar with the application's name (query `appInfo`), the tabs {ui}`App` and {ui}`Admin`, connection, look |
 

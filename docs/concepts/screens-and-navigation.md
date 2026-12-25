@@ -10,11 +10,12 @@ covers:
     - lib/core/models/editor_stack.dart
     - lib/app_config_editor/app_config_service.dart
     - lib/basic/form_renderer_view.dart
+    - lib/core/form_controller.dart
   cyrodracs_demo:
     - db/demo.sql
 verified:
-  cyrodracs: c47add6
-  cyrodracs_frontend: b56cdc7
+  cyrodracs: 511f421
+  cyrodracs_frontend: d0bbb56
   cyrodracs_demo: 6d48baf
 ---
 
@@ -246,6 +247,7 @@ the order they were created ([good to know](../admin/tutorial.md#good-to-know)).
 | {cls}`AppConfigService` (Flutter) | fetches the configuration, including the view tree |
 | {cls}`AppView` (Flutter) | the tree, the list, opening and closing forms, the path; keeps them while another tab is shown and reloads the tree on return |
 | {cls}`EditorStack`, {cls}`EditorFrame` (Flutter) | the open forms on top of the list |
+| {cls}`FormController` (Flutter) | what one open form holds (values, changes, messages), kept by its editor frame while a form opened from its table is on top |
 | {cls}`FormRendererView` (Flutter) | draws a form and saves it |
 
 How the view tree reaches the screen: {doc}`/dev/workflows/app-start`. From

@@ -30,9 +30,12 @@ covers:
     - lib/core/models/form_values.dart
     - lib/app_config_editor/app_config_service.dart
     - lib/core/models/app_config_node.dart
+    - lib/basic/entity_form_data_source.dart
+    - lib/core/form_controller.dart
+    - lib/core/record_model.dart
 verified:
-  cyrodracs: c47add6
-  cyrodracs_frontend: b56cdc7
+  cyrodracs: 511f421
+  cyrodracs_frontend: d0bbb56
 ---
 
 # Opening, editing and saving a form
@@ -130,8 +133,10 @@ In the list view, each row has an edit icon if the {cls}`ViewNode` has a form
   {attribute}`label <DataForm>`) and the **parent reference**
   ({attribute}`parentReference <DataFormElement>`).
   Loading it fresh means a form always reflects the latest configuration.
-- **Values.** For an existing entity it sends the query
-  `dataFormData(dataFormCode, entityId)`. {cls}`DataFormQueryController` hands
+- **Values.** It asks the frame's data source
+  ({cls}`EntityFormDataSource`, `lib/basic/entity_form_data_source.dart`,
+  which holds every request the form sends). For an existing entity
+  that is the query `dataFormData(dataFormCode, entityId)`. {cls}`DataFormQueryController` hands
   it to `DataFormPersistenceService.load`, which finds the entity by id
   and reads, for each element, the property its data binding
   ({attribute}`dataBinding <DataFormElement>`) names (or the element code if
@@ -155,12 +160,20 @@ In the list view, each row has an edit icon if the {cls}`ViewNode` has a form
   employment with a workload of 100; a field without a default is empty.
 
 The result becomes an {cls}`EditorFrame` (`lib/core/models/editor_stack.dart`) that
-is pushed onto the {cls}`EditorStack`. The stack is what allows nested editing:
+is pushed onto the {cls}`EditorStack`. The frame owns the form's
+**form controller** ({cls}`FormController`, `lib/core/form_controller.dart`),
+made on that data source: it holds the form's values, the values it
+started with, the touched elements and the pending children in a
+{cls}`RecordModel` and a list model, so they outlive the form widget,
+which is built anew whenever the user comes back from a row's form. The
+stack ends the controller (`dispose`) on every way out: back after a
+save, back by the path, another list entry, closing the screen; an
+answer that arrives later is dropped. The stack is what allows nested editing:
 opening a grid row's form pushes a second frame on top, and the path above
 the form shows every open frame, so the user can jump back to any of them.
-Leaving with unsaved changes asks for confirmation first: the form reports
-the values it starts with (`onBaselineReady`, stored as the frame's
-`baseline`), and `EditorFrame.hasUnsavedChanges` compares them with the
+Leaving with unsaved changes asks for confirmation first: the form sets
+the values it starts with once (`startOnce`, the frame's `baseline`), and
+`EditorFrame.hasUnsavedChanges` compares them with the
 current values (`formValuesEqual` in `lib/core/models/form_values.dart`: empty
 text equals no value, `12.0` equals `12`, the text `"12.50"` equals the
 number 12.5), or finds pending children.
@@ -168,7 +181,8 @@ number 12.5), or finds pending children.
 ### 2. Rendering the elements
 
 `_buildEditorView` shows the top frame as a {cls}`FormRendererView`
-(`lib/basic/form_renderer_view.dart`). On start it fills its value map:
+(`lib/basic/form_renderer_view.dart`) with the frame's controller. On
+start it fills the controller's values:
 a value fixed by the frame wins (the parent of a new table row, see
 step 5), then the loaded value (of a new entity: its defaults),
 otherwise no value (an empty list for multiple choices). An empty
@@ -177,8 +191,13 @@ empty rating without a star, but the value stays empty. Every field
 widget starts with its value and reports each change through
 `_updateValue`; empty text is stored as no value (`null`). A tap on the
 star that is the current rating clears it. `_updateValue` also notes the
-element as **touched** (the set belongs to the frame,
-`EditorFrame.touched`, so it outlives the form when it is rebuilt). A widget with
+element as **touched** (the set is the controller's record model,
+`EditorFrame.touched`, so it outlives the form when it is rebuilt). The
+messages of the check, the evaluation's answers and "first evaluation
+done" start anew each time the form is shown (`beginView`), as do the
+focus and what is being typed, which stay in the widget. A form shown
+outside the editor stack makes its own controller and ends it when it
+closes. A widget with
 its own buttons says how the value changed: the year picker
 ({cls}`_YearPickerField`) passes `_ChangedBy.pick` for a year taken from
 its grid (checked at once) and `_ChangedBy.step` for its arrows (checked
@@ -295,7 +314,10 @@ Sorting and column filters in a grid work as in list views; see
 ### 4. Evaluation: visibility and select options
 
 After the first frame is drawn, {cls}`FormRendererView` calls `_evaluateForm`,
-which sends the query `evaluateDataForm` (`AppConfigService.fetchFormEvaluation`).
+which runs the controller's `evaluate`; the data source sends the query
+`evaluateDataForm` (`AppConfigService.fetchFormEvaluation`). The
+controller numbers the calls: an answer is applied only to elements no
+newer answer has set.
 `DataFormEvaluationService.evaluate` builds the editor entity from the form
 values (or loads the saved entity if there are none) and puts it into the
 expression context as `editor`; the method runs in a read-only
@@ -413,7 +435,7 @@ fields, number and year–month formats), then a fresh `checkDataForm` (see
 under its field (a message of an element the page does not show is listed
 under {ui}`Submit`). Then `_persistEntity` collects the
 values of the form's own elements and all pending children of all grids
-and sends one mutation. Of a stored entity it sends every writable value;
+and the data source sends one mutation (`EntityFormDataSource.save`). Of a stored entity it sends every writable value;
 of a new one (also a pending child) only the touched elements and those
 fixed by the frame (`valuesToSend` in `lib/core/models/form_values.dart`;
 `PendingChild.sentKeys`), and the check call sends the same. The backend
@@ -492,10 +514,11 @@ of stopping: a list of {cls}`ValidityResult` (element, message), empty if
 the record would pass. A pending row's message belongs to its grid
 element and starts with the row (`Row 2: field '<element>': <message>`).
 
-The form calls it (`_check`, `AppConfigService.checkDataForm`, named
-query `CheckDataForm`) with the same input as the save; `parent` only
+The form calls it (`_check`, the controller's `check`,
+`AppConfigService.checkDataForm`, named query `CheckDataForm`) with the
+same input as the save (`EntityFormDataSource.formInput`), `parent` only
 while the table's record has an id, so the row editor of an unsaved parent
-checks without it:
+checks without it. It runs:
 
 - once when a stored record opens (all its messages show);
 - when the focus leaves a text-like element (text, number, e-mail,
@@ -633,7 +656,9 @@ and the list reloads.
 |---|---|
 | Edit/add click, editor stack, pending children | `cyrodracs_frontend/lib/app/app_view.dart` (`_editEntity`, `_addEntity`, `_pushEditor`, `_popEditor`, `_buildEditorView`, `_buildDataFormByCode`) |
 | Editor frames, {cls}`PendingChild` | `cyrodracs_frontend/lib/core/models/editor_stack.dart` |
-| Field widgets, evaluation, check, save request, grid | `cyrodracs_frontend/lib/basic/form_renderer_view.dart` (`_updateValue`, `_evaluateForm`, `_check`, `_onElementFocusChange`, `_onSubmit`, `_persistEntity`, `_buildField`, {cls}`_FieldMessage`, `_GridField`) |
+| The form's state: values, start values, touched, messages, sequence numbers | `cyrodracs_frontend/lib/core/form_controller.dart`, `lib/core/record_model.dart` |
+| The form's requests (`dataFormData`, `dataFormDefaults`, `evaluateDataForm`, `checkDataForm`, `saveDataFormData`, `gridData`) | `cyrodracs_frontend/lib/basic/entity_form_data_source.dart` |
+| Field widgets, evaluation, check, save, grid | `cyrodracs_frontend/lib/basic/form_renderer_view.dart` (`_updateValue`, `_evaluateForm`, `_check`, `_onElementFocusChange`, `_onSubmit`, `_persistEntity`, `_buildField`, {cls}`_FieldMessage`, `_GridField`) |
 | `appConfig`, `evaluateDataForm`, `checkDataForm`, `entitySelectOptions`, `entitySelectCandidates` requests | `cyrodracs_frontend/lib/app_config_editor/app_config_service.dart` |
 | GraphQL entry points | {cls}`DataFormQueryController` (`dataFormData`, `evaluateDataForm`, `checkDataForm`, `entitySelectCandidates`), `ViewQueryController.gridData`, {cls}`DataMutationController` (`saveDataFormData`, `deleteGridEntity`) |
 | Check, then save | {cls}`DataFormSaveService` |
