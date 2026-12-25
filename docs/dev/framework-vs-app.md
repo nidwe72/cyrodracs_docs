@@ -61,7 +61,7 @@ covers:
     - tools/prepare-build.sh
 verified:
   cyrodracs: 511f421
-  cyrodracs_frontend: d0bbb56
+  cyrodracs_frontend: 4df6472
   photracs: ac9a2de
   photracs_frontend: a394dba
   cyrodracs_demo: 6d48baf

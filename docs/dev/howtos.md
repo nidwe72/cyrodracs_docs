@@ -75,7 +75,7 @@ covers:
     - dev-app.sh
 verified:
   cyrodracs: 511f421
-  cyrodracs_frontend: d0bbb56
+  cyrodracs_frontend: 4df6472
   photracs: ac9a2de
   photracs_frontend: a394dba
   cyrodracs_demo: 6d48baf
@@ -337,12 +337,20 @@ configuration; no database change is needed.
 3. **Widget.** In `lib/basic/form_renderer_view.dart`, `_buildFieldWidget`
    has a `switch (e.type)` that returns one widget per type. The switch has
    no default branch, so Dart refuses to compile until the new type has a
-   case. Write the widget as a private class in the same file, like
-   `_RatingField` or `_YearMonthField`. It must show the stored value it
-   gets as `initialValue` and report every change through `onChanged`,
-   which calls `_updateValue(e.key, v)` (this also triggers
+   case. Write the widget as a public class in its own file in
+   `lib/widgets/fields/`, like {cls}`RatingField` or {cls}`YearMonthField`:
+   it extends {cls}`FieldWidget` with a value model and a label, shows the
+   model's value when it is built and writes every change with `write`.
+   The case builds it on `_model(e, …)`, a view of the record's field
+   whose writes call `_updateValue(e.key, v)` (this also triggers
    {attribute}`reloadOnChangeOf <DataFormElement>` and the "unsaved
-   changes" check). Dates and times are sent as ISO text. Fields that are
+   changes" check). The widget names parts of itself only through
+   `partTestId` from the base ID the case passes, takes colours only from
+   {cls}`FieldColors` (a test fails on a colour named in
+   `lib/widgets/fields/`), and gets one widget test in
+   `test/widgets/fields/` (value in, value out, focus, read-only, message)
+   and an entry in the widget gallery (`lib/gallery/widget_gallery.dart`).
+   Dates and times are sent as ISO text. Fields that are
    not editable are drawn by the shared read-only branch above the switch
    (value as text with a lock), not by the widget.
 4. **Initial value (optional).** A new record starts with the entity's
@@ -391,10 +399,11 @@ configuration; no database change is needed.
 When a value rule ({cls}`ValidityRule`) is checked depends on how the
 widget changes the value: `_updateValue(e.key, v)` checks a type listed in
 `_checkedOnChange` at once and a typed value when the element is left. A
-widget with its own buttons can say how the value changed:
-`_updateValue(e.key, v, how: _ChangedBy.pick)` checks at once (the year
-grid), `_ChangedBy.step` 300 ms after the last click (the year picker's
-arrows, `_YearPickerField`).
+widget with its own buttons can say how the value changed: it writes
+`write(v, how: ChangedBy.pick)`, which reaches
+`_updateValue(e.key, v, how: ChangedBy.pick)` and checks at once (the year
+grid), `ChangedBy.step` 300 ms after the last click (the year picker's
+arrows, {cls}`YearPickerField`).
 
 If the element needs its own settings (like
 {attribute}`entityProviderRef <DataFormElement>` and

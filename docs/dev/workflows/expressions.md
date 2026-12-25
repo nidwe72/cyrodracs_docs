@@ -35,7 +35,7 @@ covers:
     - lib/app_config_editor/expression_editor_dialog.dart
 verified:
   cyrodracs: 511f421
-  cyrodracs_frontend: d0bbb56
+  cyrodracs_frontend: 4df6472
 ---
 
 # Expressions: compile and run

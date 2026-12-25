@@ -13,6 +13,7 @@ covers:
     - pubspec.yaml
     - lib/graphql_client.dart
     - lib/home_page.dart
+    - lib/admin/admin_tab.dart
   photracs:
     - src/main/resources/application.properties
     - src/test/resources/application.properties
@@ -39,10 +40,10 @@ covers:
     - pubspec.yaml
     - web/index.html
 verified:
-  cyrodracs: c47add6
-  cyrodracs_frontend: f20f5cd
+  cyrodracs: 511f421
+  cyrodracs_frontend: 4df6472
   photracs: ac9a2de
-  cyrodracs_demo: ef831ca
+  cyrodracs_demo: 6d48baf
   cyrodracs_demo_frontend: 880ee94
   photracs_frontend: a394dba
 ---
@@ -434,7 +435,7 @@ The frontend has two tabs:
 | Tab | What it shows |
 |---|---|
 | {ui}`App` | the application itself: the view tree on the left, lists and forms on the right |
-| {ui}`Admin` | sub-tab {ui}`Config editor`: edit the configuration; sub-tab {ui}`Config issues`: problems and warnings found in the stored configuration |
+| {ui}`Admin` | sub-tab {ui}`Config editor`: edit the configuration; sub-tab {ui}`Config issues`: problems and warnings found in the stored configuration; sub-tab {ui}`Widgets`: every input widget of the forms with sample values, to try them out (it saves nothing) |
 
 The app bar and the browser tab show the application's name, which the
 backend takes from the setting `cyrodracs.app.name` (see

@@ -33,9 +33,16 @@ covers:
     - lib/basic/entity_form_data_source.dart
     - lib/core/form_controller.dart
     - lib/core/record_model.dart
+    - lib/widgets/fields/field_model.dart
+    - lib/widgets/fields/field_ids.dart
+    - lib/widgets/fields/field_message.dart
+    - lib/widgets/fields/year_picker_field.dart
+    - lib/widgets/fields/select_field.dart
+    - lib/widgets/fields/radio_group_field.dart
+    - lib/widgets/action_button.dart
 verified:
   cyrodracs: 511f421
-  cyrodracs_frontend: d0bbb56
+  cyrodracs_frontend: 4df6472
 ---
 
 # Opening, editing and saving a form
@@ -197,10 +204,22 @@ messages of the check, the evaluation's answers and "first evaluation
 done" start anew each time the form is shown (`beginView`), as do the
 focus and what is being typed, which stay in the widget. A form shown
 outside the editor stack makes its own controller and ends it when it
-closes. A widget with
+closes.
+
+**Field widgets.** Each element type is drawn by a field widget of
+`lib/widgets/fields/` (one file each, for example {cls}`TextInputField`,
+{cls}`SelectField`, {cls}`YearPickerField`). A field widget takes a value
+model ({cls}`ValueModel`: the value, read-only and a message) and a label;
+it reads the value once when it is built and writes the user's changes
+into the model. The form passes a {cls}`BoundValueModel`, a view of one
+field of the controller's record model: it reads the record's value and
+hands every change to `_updateValue`. The renderer gives a widget its
+test ID base `field.<form>.<element>`; a widget names its parts (`.up`,
+`.year.2024`, `.search`) only through `partTestId`, and takes its colours
+only from {cls}`FieldColors`. A widget with
 its own buttons says how the value changed: the year picker
-({cls}`_YearPickerField`) passes `_ChangedBy.pick` for a year taken from
-its grid (checked at once) and `_ChangedBy.step` for its arrows (checked
+({cls}`YearPickerField`) writes `ChangedBy.pick` for a year taken from
+its grid (checked at once) and `ChangedBy.step` for its arrows (checked
 300 ms after the last click by a `Debouncer` that any other check
 cancels). Date and time
 pickers use ISO text: `2026-12-12`, `10:30`, `2026-12-12T10:30`, and
@@ -218,8 +237,8 @@ configuration, `ConfigIntegrityChecker` resolves each element's binding and
 fills `DataFormElement.options` from the enum. The configuration query
 carries them (`options` in the `AppConfigFields` fragment), `AppConfigNode`
 keeps them, and `app_view.dart` hands them to the form's
-`DataFormElement`; {cls}`_SelectField` lists them after {ui}`(none)`,
-{cls}`_RadioGroupField` as one radio button each. Other element types and
+`DataFormElement`; {cls}`SelectField` lists them after {ui}`(none)`,
+{cls}`RadioGroupField` as one radio button each. Other element types and
 bindings get no options.
 
 **Editable or locked.** One rule decides whether the form may write an
@@ -248,7 +267,7 @@ when the field gets a value. The backend checks again (step 6).
 whatever its state: a focus wrapper around the whole element (one
 `FocusNode` per element that cannot take the focus itself, so moving
 between a field's text and its own buttons does not count as leaving),
-the mandatory check, and a {cls}`_FieldMessage` under the field. That place
+the mandatory check, and a {cls}`FieldMessage` under the field. That place
 is always there, empty when the value is fine (test ID
 `field.<form>.<element>.invalid`). A message gives the field a red outline
 and a red label (the field's input decoration theme) and stands in red
@@ -266,11 +285,14 @@ a guessed field. The type value is converted once, in
 
 Elements are laid out in rows of a Bootstrap-style 12-column grid. Each
 element type maps to a Flutter widget in `_buildField`; for example
-`INPUT_STRING` becomes a `TextFormField`, `DATE_PICKER__YEAR_MONTH` a
-month picker ({cls}`_YearMonthField`), `YEAR_PICKER` a year with ▲▼ and
-a grid of decades ({cls}`_YearPickerField`, no range of its own), `ENTITY_SELECT` a dropdown of related
-entities ({cls}`_EntitySelectField`) and `GRID` an embedded table
-({cls}`_GridField`). The full mapping is in {doc}`/reference/element-types`. The
+`INPUT_STRING` becomes a text field ({cls}`TextInputField`), `DATE_PICKER__YEAR_MONTH` a
+month picker ({cls}`YearMonthField`), `YEAR_PICKER` a year with ▲▼ and
+a grid of decades ({cls}`YearPickerField`, no range of its own), `ENTITY_SELECT` a dropdown of related
+entities ({cls}`_EntitySelectField`, which uses {cls}`SearchableSelectField`
+when there are too many to list) and `GRID` an embedded table
+({cls}`_GridField`). The form's {ui}`Submit` button, a table's "+" and a
+pending row's remove button are drawn from an action model
+({cls}`ActionModel`, by {cls}`ActionButton`). The full mapping is in {doc}`/reference/element-types`. The
 element code is used as the field label.
 
 ### 3. Loading the grid rows
@@ -658,7 +680,9 @@ and the list reloads.
 | Editor frames, {cls}`PendingChild` | `cyrodracs_frontend/lib/core/models/editor_stack.dart` |
 | The form's state: values, start values, touched, messages, sequence numbers | `cyrodracs_frontend/lib/core/form_controller.dart`, `lib/core/record_model.dart` |
 | The form's requests (`dataFormData`, `dataFormDefaults`, `evaluateDataForm`, `checkDataForm`, `saveDataFormData`, `gridData`) | `cyrodracs_frontend/lib/basic/entity_form_data_source.dart` |
-| Field widgets, evaluation, check, save, grid | `cyrodracs_frontend/lib/basic/form_renderer_view.dart` (`_updateValue`, `_evaluateForm`, `_check`, `_onElementFocusChange`, `_onSubmit`, `_persistEntity`, `_buildField`, {cls}`_FieldMessage`, `_GridField`) |
+| Building the fields, evaluation, check, save, grid | `cyrodracs_frontend/lib/basic/form_renderer_view.dart` (`_updateValue`, `_evaluateForm`, `_check`, `_onElementFocusChange`, `_onSubmit`, `_persistEntity`, `_buildField`, `_buildFieldWidget`, `_GridField`) |
+| The field widgets, the message place, locked values | `cyrodracs_frontend/lib/widgets/fields/` ({cls}`FieldMessage`, {cls}`LockedValue`, `field_model.dart`, `field_ids.dart`); colours `lib/theme/field_colors.dart` |
+| Buttons on actions | `cyrodracs_frontend/lib/widgets/action_button.dart`, `lib/core/action.dart` |
 | `appConfig`, `evaluateDataForm`, `checkDataForm`, `entitySelectOptions`, `entitySelectCandidates` requests | `cyrodracs_frontend/lib/app_config_editor/app_config_service.dart` |
 | GraphQL entry points | {cls}`DataFormQueryController` (`dataFormData`, `evaluateDataForm`, `checkDataForm`, `entitySelectCandidates`), `ViewQueryController.gridData`, {cls}`DataMutationController` (`saveDataFormData`, `deleteGridEntity`) |
 | Check, then save | {cls}`DataFormSaveService` |

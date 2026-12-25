@@ -13,10 +13,10 @@ covers:
   photracs:
     - src/main/java/photracs/model
 verified:
-  cyrodracs: a782468
-  cyrodracs_frontend: a9f77b6
-  photracs: 9ce1766
-  cyrodracs_demo: 77b30ee
+  cyrodracs: 511f421
+  cyrodracs_frontend: 4df6472
+  photracs: ac9a2de
+  cyrodracs_demo: 6d48baf
 ---
 
 # What is cyrodracs?
@@ -81,7 +81,8 @@ delete confirmation that shows a row's `name` column.
   application's name, a backend setting. The tab {ui}`App` shows the
   application: a tree of views on the left, lists and forms on the right. The
   {ui}`Config editor` (in the tab {ui}`Admin`) changes the configuration;
-  {ui}`Config issues` next to it lists problems found in it.
+  {ui}`Config issues` next to it lists problems found in it, and
+  {ui}`Widgets` shows every input widget of the forms on sample values.
 - **Backend** (Java, Spring Boot). It offers one **GraphQL API**. It keeps the
   whole configuration in memory ({cls}`AppConfigStore`), checks every
   configuration change before it takes effect, reads and writes the records

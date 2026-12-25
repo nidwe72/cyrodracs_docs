@@ -502,3 +502,47 @@ track's remaining phases (B11–B13) do not touch the renderer.
   `test/widgets/controller_lifetime_test.dart` (late check answer dropped;
   listener counts after 10 returns from a row),
   `test/widgets/entity_form_data_source_test.dart`.
+- 2026-12-25: WB3a1, field widgets in `cyrodracs_frontend/lib/widgets/fields/`
+  (one file and one test in `test/widgets/fields/` each): `TextInputField`
+  (text, e-mail, long text), `PasswordField`, `NumberField`, `DateField`,
+  `TimeField`, `DateTimeField`, `DateRangeField` (with the shared
+  `PickerTextField`), `YearMonthField`, `YearPickerField`, and the display
+  bits `FieldMessage` and `LockedValue`. Base `FieldWidget` /
+  `FieldWidgetState` in `field_model.dart`: a `ValueModel` and a `Text`
+  label; read-only and message from the model. A field reads the value
+  when it is built and writes the user's changes (today's fields were
+  uncontrolled too); the renderer passes a `BoundValueModel`, a view of one
+  record field whose writes go to `_updateValue` every time, with
+  `ChangedBy.pick`/`step` for the year picker's buttons. The part-ID helper
+  `partTestId(base, part, child)` (`field_ids.dart`, WG9.2) came early, for
+  the year picker and the locked value. Colours: `FieldColors.of(context)`
+  in `lib/theme/field_colors.dart` (WG9.3); the colour check
+  `test/widgets/fields/field_colors_check_test.dart` fails on `Colors.`,
+  `Color(` or `BootstrapTheme` in `lib/widgets/fields/`. IDs, words and the
+  pinned tests unchanged (`form_ids_words_test` on its fixture).
+- 2026-12-25: WB3a2, `SelectField`, `SearchableSelectField`,
+  `MultiSelectField`, `RadioGroupField`, `CheckboxGroupField`,
+  `CheckboxField`, `ToggleField`, `SliderField`, `RatingField`. The
+  searchable select takes its candidates from the caller (`fetchPage`), so
+  `_EntitySelectField` keeps its `EntitySelectCandidates` call byte for
+  byte; the entity select's dropdown (its own `EntityOptions` call) and the
+  form grid stay in the renderer (WB3b). The search widget
+  (`EntityRefFilterInput`) names its parts through `partTestId`. Fields
+  that read a value on every build today (select, radio and checkbox
+  groups: the extra entry of a stored value) read the bound model on every
+  build too.
+- 2026-12-25: WB3c, the gallery `lib/gallery/widget_gallery.dart`
+  (`WidgetGallery` on `GalleryDataSource`, a `FormDataSource` in memory):
+  every field widget, the labels, locked values, the field message and the
+  action buttons on sample models, switches for read-only and messages;
+  test IDs `gallery.<entry>`. Reached as the Admin sub-tab "Widgets" after
+  "Config editor" and "Config issues" (no suite counts or orders the Admin
+  tabs). Buttons on actions: `ActionButton` (`lib/widgets/action_button.dart`,
+  kinds elevated, text, icon, cell icon; label, icon name, enabled and the
+  reason as tooltip, confirmation dialog with `dialog.cancel`/`confirm`,
+  running drawn only with `showRunning`, so today's buttons keep their look
+  while they work; a click while running does nothing). Drawn from actions:
+  the form's Submit, the form grid's "+" and a pending row's remove, the
+  unsaved-changes dialog's Cancel and Discard. The grid's delete with its
+  own dialog, the path entries and the list view's buttons are left as
+  they are. Test: `test/gallery/widget_gallery_test.dart`.
