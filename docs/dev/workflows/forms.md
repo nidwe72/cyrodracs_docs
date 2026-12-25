@@ -33,6 +33,8 @@ covers:
     - lib/basic/entity_form_data_source.dart
     - lib/core/configured_forms.dart
     - lib/core/description.dart
+    - lib/core/list_source.dart
+    - lib/basic/provider_list_query.dart
     - lib/core/form_controller.dart
     - lib/core/record_model.dart
     - lib/widgets/fields/field_model.dart
@@ -48,8 +50,8 @@ covers:
     - lib/core/reactions.dart
     - lib/widgets/core_node_scope.dart
 verified:
-  cyrodracs: 511f421
-  cyrodracs_frontend: 946db07
+  cyrodracs: f68a90d
+  cyrodracs_frontend: 9295843
 ---
 
 # Opening, editing and saving a form
@@ -308,8 +310,8 @@ element type maps to a Flutter widget in `_buildField`; for example
 month picker ({cls}`YearMonthField`), `YEAR_PICKER` a year with ▲▼ and
 a grid of decades ({cls}`YearPickerField`, no range of its own), `ENTITY_SELECT` a dropdown of related
 entities ({cls}`_EntitySelectField`, which uses {cls}`SearchableSelectField`
-when there are too many to list; it gets its lists through the data
-source: `EntityFormDataSource.options` sends `entitySelectOptions`,
+when there are too many to list; its options come with the form's
+evaluation, and a search goes through the data source:
 `EntityFormDataSource.candidates` sends `entitySelectCandidates` with the
 form's current values) and `GRID` an embedded table
 ({cls}`FormGrid`, `lib/widgets/grid/form_grid.dart`). The form's {ui}`Submit` button, a table's "+" and a
@@ -405,9 +407,9 @@ entity provider, or a dotted binding while not editable, it computes an
 
 The frontend hides invisible elements, gives the selects their options and
 shows the evaluated values. Entity selects wait for this first evaluation
-and do not load their (unfiltered) options themselves; only if the
-evaluation fails or brings no options for them do they load them with
-`entitySelectOptions`.
+and never load an unfiltered list themselves: if the evaluation fails or
+brings no options for one, the field shows the message
+{ui}`Options could not be loaded, try again` and no options.
 How expressions are compiled and run is described in {doc}`expressions`.
 
 **While editing**, every change goes through `_updateValue`. The record
@@ -724,12 +726,13 @@ and the list reloads.
 | Loading a form as its description | `cyrodracs_frontend/lib/core/configured_forms.dart` ({cls}`ConfiguredForms`), `lib/core/description.dart` ({cls}`FormDescription`, {cls}`ElementDescription`) |
 | Editor frames, {cls}`PendingChild` | `cyrodracs_frontend/lib/core/models/editor_stack.dart` |
 | The form's state: values, start values, touched, messages, sequence numbers | `cyrodracs_frontend/lib/core/form_controller.dart`, `lib/core/record_model.dart` |
-| The form's requests (`appConfig` for the form itself, `dataFormData`, `dataFormDefaults`, `evaluateDataForm`, `checkDataForm`, `saveDataFormData`, `entitySelectOptions`, `entitySelectCandidates`, `gridData`, `columnFilterMetadata`, `resolveDotPathValues`, `deleteGridEntity`) | `cyrodracs_frontend/lib/basic/entity_form_data_source.dart` |
+| The form's requests (`appConfig` for the form itself, `dataFormData`, `dataFormDefaults`, `evaluateDataForm`, `checkDataForm`, `saveDataFormData`, `entitySelectCandidates`, `gridData`, `columnFilterMetadata`, `resolveDotPathValues`, `deleteGridEntity`) | `cyrodracs_frontend/lib/basic/entity_form_data_source.dart` |
 | Building the fields, evaluation, check, save | `cyrodracs_frontend/lib/basic/form_renderer_view.dart` (`_updateValue`, `_evaluateForm`, `_check`, `_onElementFocusChange`, `_onSubmit`, `_persistEntity`, `_buildField`, `_buildFieldWidget`) |
 | The form's table: stored and pending rows, filters, sort, delete | `cyrodracs_frontend/lib/widgets/grid/form_grid.dart` ({cls}`FormGrid`) |
 | The field widgets, the message place, locked values | `cyrodracs_frontend/lib/widgets/fields/` ({cls}`FieldMessage`, {cls}`LockedValue`, `field_model.dart`, `field_ids.dart`); colours `lib/theme/field_colors.dart` |
 | Buttons on actions | `cyrodracs_frontend/lib/widgets/action_button.dart`, `lib/core/action.dart` |
-| `appConfig`, `evaluateDataForm`, `checkDataForm`, `entitySelectOptions`, `entitySelectCandidates` requests | `cyrodracs_frontend/lib/app_config_editor/app_config_service.dart` |
+| Where a select's list comes from: by element ({cls}`ElementCandidates`, every configured field) or by name ({cls}`ProviderList`, the query `providerList`, for forms built in code) | `cyrodracs_frontend/lib/core/list_source.dart` (`ElementDescription.listSource`), `lib/basic/provider_list_query.dart` ({cls}`GraphQlListQuery`) |
+| `appConfig`, `evaluateDataForm`, `checkDataForm`, `entitySelectCandidates` requests | `cyrodracs_frontend/lib/app_config_editor/app_config_service.dart` |
 | GraphQL entry points | {cls}`DataFormQueryController` (`dataFormData`, `evaluateDataForm`, `checkDataForm`, `entitySelectCandidates`), `ViewQueryController.gridData`, {cls}`DataMutationController` (`saveDataFormData`, `deleteGridEntity`) |
 | Check, then save | {cls}`DataFormSaveService` |
 | Loading and saving, all checks | {cls}`DataFormPersistenceService` (`load`, `checkBeforeSave`, `check`, `checkRecord`, `save`, `saveWithChildren`) |

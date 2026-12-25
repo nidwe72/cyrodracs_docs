@@ -26,9 +26,9 @@ covers:
     - src/main/java/demo/model/Address.java
     - src/main/java/demo/model/Employment.java
 verified:
-  cyrodracs: 511f421
-  cyrodracs_frontend: 946db07
-  cyrodracs_demo: 6d48baf
+  cyrodracs: f68a90d
+  cyrodracs_frontend: 9295843
+  cyrodracs_demo: e37de05
 ---
 
 # 4. Related data
@@ -265,7 +265,10 @@ employer. In the form {cfg}`employmentForm <DataForm>`, the element
 **What the list shows.** One entry per record of the provider, in the
 provider's order (its sort fields), each turned into text by the renderer.
 The first entry is {ui}`(none)`. Provider and renderer are both required:
-without one of them the field shows an error instead of choices.
+without one of them the field shows an error instead of choices. The
+choices come with the form's evaluation when it opens; if that request
+fails, the field shows {ui}`Options could not be loaded, try again` and no
+choices, never a list without the provider's filter.
 
 **What is stored.** Not the text, but the reference. The field passes the
 chosen record's id; on save the backend loads the record

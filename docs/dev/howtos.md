@@ -29,6 +29,10 @@ covers:
     - framework/src/main/java/sciens/cyrodracs/graphql/GraphQLSchemaConfig.java
     - framework/src/main/java/sciens/cyrodracs/graphql/JavaSchemaGenerator.java
     - framework/src/main/java/sciens/cyrodracs/graphql/controller/EntityQueryController.java
+    - framework/src/main/java/sciens/cyrodracs/graphql/ConfigChangeExceptionResolver.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/ProviderListPage.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/ProviderListService.java
+    - framework/src/main/java/sciens/cyrodracs/appconfig/service/ProviderListRefusedException.java
     - framework/src/main/java/sciens/cyrodracs/graphql/controller/AppConfigSchemaController.java
     - framework/src/main/java/sciens/cyrodracs/expression/FilterInjectable.java
     - framework/src/main/java/sciens/cyrodracs/expression/BooleanInjectable.java
@@ -76,11 +80,11 @@ covers:
     - tools/ensure-framework.sh
     - dev-app.sh
 verified:
-  cyrodracs: 371bc68
-  cyrodracs_frontend: 59aca74
+  cyrodracs: f68a90d
+  cyrodracs_frontend: 9295843
   photracs: c676ec0
   photracs_frontend: 7a1f15c
-  cyrodracs_demo: 83b4efd
+  cyrodracs_demo: e37de05
 ---
 
 # How-to guides
@@ -289,8 +293,8 @@ editor shows the imports the backend sends (query `expressionImports`).
 ### What you do not need
 
 - **No GraphQL registration.** List views, embedded grids, forms and pickers
-  send entity data as `JSON` (`viewData`, `gridData`, `dataFormData`,
-  `entitySelectOptions`). Only register the class in {cls}`GraphQLSchemaConfig`
+  send entity data as `JSON` (`viewData`, `gridData`, `dataFormData`).
+  Only register the class in {cls}`GraphQLSchemaConfig`
   if you add a query that returns the entity itself (see
   [Add a GraphQL query](#add-a-graphql-query)).
 - **No delete mutation.** List views delete through `deleteViewEntity`,
@@ -480,23 +484,26 @@ model on {doc}`architecture`). The real example below is
 The schema is not a `.graphqls` file. {cls}`GraphQLSchemaConfig` builds it at
 startup: object types are generated from Java classes by
 {cls}`JavaSchemaGenerator`, while `Query`, `Mutation` and input types are
-hand-written SDL strings in the same class. The query `entitySelectOptions`
-is a compact real example.
+hand-written SDL strings in the same class. The generic list query
+`providerList` (a list asked by provider and renderer code, with search
+and page) is a compact real example.
 
 1. **Declare the query** in `QUERY_SDL` in `graphql/GraphQLSchemaConfig.java`:
 
    ```text
-   entitySelectOptions(provider: String!, renderer: String!): [EntityOption]
+   providerList(input: ProviderListInput!): ProviderListPage!
    ```
 
-   Input types and result types that are not Java classes (for example
-   `PagedResult`, `EvaluateResult`) go into `INPUT_AND_HELPER_TYPES_SDL`.
+   Input types (here `ProviderListInput` with `provider`, `renderer`,
+   `search`, `page`, `size`) and result types that are not Java classes
+   (for example `PagedResult`, `EvaluateResult`) go into
+   `INPUT_AND_HELPER_TYPES_SDL`.
    A mutation goes into `MUTATION_SDL`.
 
 2. **Register the result class** in `javaSchemaGenerator()` of the same file:
 
    ```java
-   gen.addType(EntityOption.class);
+   gen.addType(ProviderListPage.class);
    ```
 
    {cls}`JavaSchemaGenerator` turns every public getter into a field and
@@ -513,14 +520,18 @@ is a compact real example.
 
    ```java
    @QueryMapping
-   public List<EntityOption> entitySelectOptions(@Argument String provider, @Argument String renderer) {
-       return entitySelectService.getOptions(provider, renderer);
+   public ProviderListPage providerList(@Argument Map<String, Object> input) {
+       return providerLists.list((String) input.get("provider"), (String) input.get("renderer"),
+               (String) input.get("search"), (Integer) input.get("page"), (Integer) input.get("size"));
    }
    ```
 
-   Several controllers take a whole input object as
-   `@Argument Map<String, Object> input` and return a `Map` for helper
-   result types (for example `ViewQueryController.gridData`).
+   An input object arrives as `@Argument Map<String, Object> input`; some
+   controllers return a `Map` for helper result types (for example
+   `ViewQueryController.gridData`). An argument the query refuses is best
+   thrown as its own exception that {cls}`ConfigChangeExceptionResolver`
+   sends as a `BAD_REQUEST` error with a readable message (here
+   {cls}`ProviderListRefusedException`).
 
 4. **Map-valued fields.** A getter returning `Map<String, X>` is declared as
    `[X]` in the schema, but Spring's default data fetcher would return the
@@ -528,9 +539,9 @@ is a compact real example.
    {cls}`AppConfigSchemaController` does for {attribute}`dataForms <AppConfig>` and others.
 
 5. **Call it from Flutter.** Queries are plain strings sent with the shared
-   client from `lib/graphql_client.dart`; `fetchEntityOptions` in
-   `lib/app_config_editor/app_config_service.dart` calls
-   `entitySelectOptions`. Pass values as GraphQL variables, not as Dart
+   client from `lib/graphql_client.dart`; `fetchProviderList` in
+   `lib/app_config_editor/app_config_service.dart` sends the operation
+   `ProviderList`. Pass values as GraphQL variables, not as Dart
    interpolations: the backend test `FrontendOperationsTest` validates
    every document in the frontend against the schema and counts them (the
    library's in the demo `cyrodracs_demo`, a web app's own in its

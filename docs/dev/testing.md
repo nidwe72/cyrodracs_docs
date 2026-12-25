@@ -69,11 +69,11 @@ covers:
     - test/smoke_test.dart
     - tools/prepare-build.sh
 verified:
-  cyrodracs: 371bc68
-  cyrodracs_frontend: 59aca74
+  cyrodracs: f68a90d
+  cyrodracs_frontend: 9295843
   photracs_tests_ui: 0af1d92
   photracs: c676ec0
-  cyrodracs_demo: 83b4efd
+  cyrodracs_demo: e37de05
   cyrodracs_demo_frontend: 818860b
   photracs_frontend: 7a1f15c
 ---
@@ -1334,6 +1334,8 @@ touched and bound fields, see `test/widgets/new_record_test.dart`).
   operation the screens send from in-memory data
   (`test/fixtures/events_app.dart`: a list of events, the event form with a
   dependent select and a table of registrations) and records each save;
+  like the server, its first evaluation of a form gives every editable
+  entity select its options;
   helpers open menus and forms, type, choose and read the editor path. The
   editor-stack and filtered-select tests (`editor_stack_app_test.dart`,
   `filtered_select_app_test.dart`) pin today's behaviour on it, including

@@ -2,7 +2,7 @@
 status: in-progress
 topic: "Widget library: one renderer for app and config forms, a Flutter-free core, models, renderers, descriptions, events"
 area: frontend
-status_note: "decided 2026-12-25 (parley topic t0-widgets, WL0–WL33); phases WB0–WBR2 in two releases, 0.5.0 and 0.6.0 (WG12); built up to WBR1: 0.5.0 released locally (tag not pushed yet), next WB2 (0.6.0)"
+status_note: "decided 2026-12-25 (parley topic t0-widgets, WL0–WL33); phases WB0–WBR2 in two releases, 0.5.0 and 0.6.0 (WG12); built up to WB2 (0.6.0: the generic list query, no select fallback; 0.5.0 released locally, tag not pushed yet), next WB5a"
 ---
 
 # Widget library (T0)
@@ -645,3 +645,53 @@ track's remaining phases (B11–B13) do not touch the renderer.
   `tools/update-lock.sh`). The dev-app marker `photracs/.cache/t0-run`
   stays at v0.4.0 until the tags are pushed and JitPack serves 0.5.0
   (WG12.4). App forms unchanged, nothing new public (WG7).
+- 2026-12-25: WB2, the generic list query (0.6.0; `cyrodracs` f68a90d,
+  `cyrodracs_frontend` 9295843). GraphQL
+  `providerList(input: ProviderListInput!): ProviderListPage!` (input
+  `provider`, `renderer`, `search`, `page`, `size`; answer `items`
+  {`id`, `code`, `label`}, `totalCount`, `page`, `size` used,
+  `formFiltered`), built by `ProviderListService`
+  (`cyrodracs/framework/.../appconfig/service/`): the renderer must draw
+  the provider's entity type; search over the renderer's search fields
+  (as the select's search) and over the whole table; `size` default 25,
+  capped at 50 (the searchable select's limit); the provider's filter by
+  the list-view rule B4 (`FilterExecutor.listViewFilter`: fixed
+  conditions only, the filter expression not run), `formFiltered` when it
+  filters by expression. A refused list is a `BAD_REQUEST` naming the
+  problem (`ProviderListRefusedException`). Built-ins in `BuiltInLists`:
+  `cy:elementTypes` (renderers `elementType`, label in words, and
+  `code`) and `cy:enumValues:<Enum>` for the eight configuration enums
+  (renderer `code`); items with `code`, no `id`, searched over code and
+  label. Any other `cy:` name is refused, so an app provider with the
+  prefix is never listed; the checker warns about provider and renderer
+  codes with it (`RESERVED_PREFIX`). Items are a GraphQL type that can
+  grow fields (for `cy:texts`); `search` is one text the list matches.
+  `entitySelectOptions` and `EntitySelectService.getOptions(provider,
+  renderer)` are gone. Web library: `lib/core/list_source.dart`
+  (`ElementCandidates`, `ProviderList` with `reservedPrefix`, the
+  interface `ListQuery`), `ElementDescription.listSource(form)`
+  (a configured element: by element; a coded element that names a
+  `renderer`: by name), `ListPage.formFiltered`, the binding
+  `GraphQlListQuery` (`lib/basic/provider_list_query.dart`, operation
+  `ProviderList`); no screen uses it yet (first user WB5b). The select
+  fallback is gone: a plain entity select whose first evaluation brings
+  no options shows "Options could not be loaded, try again" and no
+  options (`EntityFormDataSource.options` and
+  `AppConfigService.fetchEntityOptions` removed). Real forms never relied
+  on it: the server's first evaluation gives every editable, unlocked
+  select its options. Tests: `ProviderListServiceTest` (framework),
+  `ProviderListQueryTest` (demo: over GraphQL, cap, B4 with a filter class
+  and an expression condition, fit, built-ins, RESERVED_PREFIX),
+  `test/core/list_source_test.dart` (no configured element uses
+  `ProviderList`), `test/widgets/select_no_fallback_test.dart`,
+  `test/widgets/provider_list_query_test.dart`. Changed for the planned
+  change only: the AppView harness gives plain selects their options in
+  the first evaluation, as the server does; the four `EntityOptions`
+  calls left `test/fixtures/form_calls.json` (re-recorded: identical);
+  test bodies that expected `EntityOptions` or answered it now put the
+  options into the evaluation (`form_ids_words.json` unchanged). Left
+  for later: the column-filter pickers keep their own scoped queries
+  (`entityRefPickerCandidates`, `enumValuesForColumn`: asked by view
+  column, so the column's filter applies; moving them to the by-name query
+  would drop it); the checker's warning for a coded form on a
+  `formFiltered` provider comes with the first coded form (WB5b).

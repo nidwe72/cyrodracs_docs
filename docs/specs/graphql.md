@@ -279,7 +279,7 @@ dataFormDefaults(dataFormCode: String!)            → DataFormData   (values of
 evaluateDataForm(input: EvaluateInput!)             → EvaluateResult
 checkDataForm(input: DataFormDataInput!)           → [ValidityResult!]!
 bindingProposals(entityType: String!, prefix: String) → BindingProposalResult
-entitySelectOptions(provider: String!, renderer: String!) → [EntityOption]
+providerList(input: ProviderListInput!)            → ProviderListPage! (generic list query, `widgetLibrary.md` WG5.2; replaced entitySelectOptions in 0.6.0)
 viewData(viewNodeCode: String!, page: Int, size: Int)     → PagedResult
 gridData(input: GridDataInput!)                     → PagedResult
 cameras                                            → [Camera]
@@ -518,6 +518,27 @@ input UpdateEntityRendererInput {
 }
 ```
 
+### ProviderListInput
+
+The generic list query (`widgetLibrary.md` WG5.2, phase WB2): a list
+asked by name. `provider` and `renderer` are codes, never template text;
+the server refuses a renderer of another entity type than the provider's
+(`BAD_REQUEST`). `cy:` names the framework's built-in lists
+(`cy:elementTypes`, `cy:enumValues:<Enum>`). `search` is one text the
+provider matches (entity providers: contains, any case, over the
+renderer's search fields); `page` counts from 0; `size` defaults to 25
+and is capped at 50.
+
+```graphql
+input ProviderListInput {
+  provider: String!
+  renderer: String!
+  search: String
+  page: Int
+  size: Int
+}
+```
+
 ### CompileCheckInput
 
 ```graphql
@@ -564,6 +585,30 @@ the table element and starts with the row. `ElementState` is unchanged.
 type ValidityResult {
   element: String!
   message: String!
+}
+```
+
+### ProviderListPage
+
+One page of `providerList`: `totalCount` counts all matches over the whole
+table, `size` is the size the server used; `formFiltered` marks a provider
+whose filter needs a form (its expression parts were left out, the
+list-view rule B4). An item is a record (`id`, `label`) or a built-in
+entry (`code`, `label`); later lists may add fields.
+
+```graphql
+type ProviderListPage {
+  items: [ProviderListItem]
+  page: Int
+  size: Int
+  totalCount: Int
+  formFiltered: Boolean
+}
+
+type ProviderListItem {
+  code: String
+  id: Int
+  label: String
 }
 ```
 
@@ -741,7 +786,7 @@ public class CorsConfig implements WebMvcConfigurer {
 Create Java `@Controller` classes with `@QueryMapping`:
 1. `AppConfigQueryController` — appConfig, types, enumValues
 2. `DataFormQueryController` — evaluateDataForm, dataFormData, dataFormDefaults (FB2, BF4)
-3. `EntityQueryController` — entitySelectOptions, bindingProposals
+3. `EntityQueryController` — entitySelectOptions (replaced by `providerList` in 0.6.0, phase WB2), bindingProposals
 4. `ViewQueryController` — viewData, gridData
 5. `CameraQueryController` — cameras, cameraProducers, cameraLensMounts
 6. `ExpressionQueryController` — compileCheckExpression

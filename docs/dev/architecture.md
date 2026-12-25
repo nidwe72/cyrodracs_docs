@@ -48,10 +48,10 @@ covers:
   photracs:
     - src/main/java/photracs/PhotracsApplication.java
 verified:
-  cyrodracs: 511f421
-  cyrodracs_frontend: 946db07
-  cyrodracs_demo: 6d48baf
-  photracs: ac9a2de
+  cyrodracs: f68a90d
+  cyrodracs_frontend: 9295843
+  cyrodracs_demo: e37de05
+  photracs: c676ec0
 ---
 
 # Architecture: the map

@@ -257,6 +257,20 @@ type EntitySelectCandidates {
   totalCount: Int
 }
 
+type ProviderListItem {
+  code: String
+  id: Int
+  label: String
+}
+
+type ProviderListPage {
+  items: [ProviderListItem]
+  page: Int
+  size: Int
+  totalCount: Int
+  formFiltered: Boolean
+}
+
 type ElementState {
   editable: Boolean
   label: String
@@ -368,7 +382,7 @@ type Query {
     evaluateDataForm(input: EvaluateInput!): EvaluateResult
     checkDataForm(input: DataFormDataInput!): [ValidityResult!]!
     bindingProposals(entityType: String!, prefix: String): BindingProposalResponse
-    entitySelectOptions(provider: String!, renderer: String!): [EntityOption]
+    providerList(input: ProviderListInput!): ProviderListPage!
     entitySelectCandidates(input: EntitySelectCandidatesInput!): EntitySelectCandidates!
     viewData(viewNodeCode: String!, page: Int, size: Int,
              userFilter: FilterNodeInput, userSort: [SortFieldInput!]): PagedResult
@@ -412,6 +426,16 @@ input EntitySelectCandidatesInput {
     entityId: Int
     formState: [MapEntryInput!]
     term: String
+    size: Int
+}
+# widgetLibrary.md WG5.2: a list asked by name (provider and
+# renderer codes, never template text), search over the whole
+# table, page from 0, size capped by the server
+input ProviderListInput {
+    provider: String!
+    renderer: String!
+    search: String
+    page: Int
     size: Int
 }
 input GridDataInput {

@@ -30,8 +30,8 @@ covers:
     - lib/core/models/flat_tree.dart
     - lib/app/app_view.dart
 verified:
-  cyrodracs: 511f421
-  cyrodracs_frontend: 946db07
+  cyrodracs: f68a90d
+  cyrodracs_frontend: 9295843
 ---
 
 # The AppConfig editor
@@ -355,7 +355,11 @@ in a single transaction:
    not `BOOLEAN_VALUE` is a warning (`WRONG_EXPRESSION_KIND`), one naming
    an expression that does not exist too (`DANGLING_REFERENCE`); a
    validity rule without any expression is a warning
-   (`INCOMPLETE_VALIDITY_RULE`). A data
+   (`INCOMPLETE_VALIDITY_RULE`). An entity provider or renderer whose
+   code starts with `cy:`, the prefix of the framework's built-in lists,
+   is a warning (`RESERVED_PREFIX`): the list query `providerList` answers
+   such a name with a built-in list, never with the application's
+   provider. A data
    binding that names no attribute is also marked on the element
    (`bindingProblem`): the form shows it as broken and never writes it.
    A resolved binding of a `SELECT` or `RADIO_GROUP` that ends in an enum

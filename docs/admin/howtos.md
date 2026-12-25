@@ -26,9 +26,9 @@ covers:
     - db/demo.sql
     - src/main/resources/application.properties
 verified:
-  cyrodracs: 511f421
-  cyrodracs_frontend: 946db07
-  cyrodracs_demo: 6d48baf
+  cyrodracs: f68a90d
+  cyrodracs_frontend: 9295843
+  cyrodracs_demo: e37de05
 ---
 
 # How-to guides
