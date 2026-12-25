@@ -26,6 +26,24 @@ Sphinx + MyST Markdown + Furo, built locally only.
 - **Options:** when asked for options, give one recommendation with a short
   reason.
 - Commit and push only when the user says so.
+- **Checks: levels and check plan** (decided in parley topic
+  *Implementation speed*, S1, 2026-12-23). A **gate** is the bundle of all
+  tests and checks over all repos that must be green before a commit or
+  push. **Check levels:** L1 own tests (the repo being changed, 1–3 min),
+  L2 fast gate (`gate.sh fast`: all tests without a browser plus docs,
+  ~8 min), L3 full gate (`gate.sh full`: plus the browser and UI tests and
+  the release check, ~29 min), L4 release gate (L3 `--strict` plus fresh
+  clones after the push). The content of a change sets only its
+  **minimum** level (a change users see needs L3 at some point). *When* a
+  check runs is planned per run, by reflection, in a **check plan**: each
+  phase names its minimum level; phases are grouped into **check points**
+  (one gate run after the group, at the highest level any phase in it
+  needs; at most about 3 phases or 3 h of changes; the reason for each
+  grouping is written down; risky or related phases get their own check
+  point). Inside a group a phase runs only its quick tests and commits
+  locally; nothing is pushed before its check point is green. Always a
+  check point before every push, and L4 for a release. The check plan is
+  shown in the Work tab as check-point rows and reviewed with the plan.
 
 ## Commands
 
@@ -59,7 +77,8 @@ Run `build` and `check` after every spec change. Both must pass.
   (targeted line ranges) and describe that. Spec IDs (`CF3.4.3`) are not
   allowed in guides (build error); linking a spec file for background
   (`` `columnFilters.md` ``) is fine.
-- cyrodracs is a framework; the camera catalog is one example application.
+- cyrodracs is a framework; the guides take their examples from the demo
+  (contact book, QB = A); the specs keep their photracs cases.
   Say where something is currently camera-specific instead of describing
   the framework as more generic than it is.
 - Front matter on every guide page (validated by `docs/_ext/guidemeta.py`):
@@ -96,7 +115,8 @@ Run `build` and `check` after every spec change. Both must pass.
   to the new repo's `covers:` list; changed content gets the new repo's
   first commit as `verified` and is re-read by hand.
 - Examples (column paths, templates, codes) are taken from the real
-  configuration in `../cyrodracs_db/appConfig.db` or the code — never made up.
+  configuration (the demo's dump for `examples: demo` pages, else
+  `../cyrodracs_db/appConfig.db`) or the code — never made up.
 - The "Checked against the code at …" footer is generated from `verified`.
 - Workflow pages: one end-to-end sequence diagram (Flutter → GraphQL →
   backend → DB and back) using the real class/method/widget names, plus
@@ -205,6 +225,11 @@ silently change them.
 
 ## Notation in guide pages (`docs/_ext/notation.py`, reader side: `concepts/notation.md`)
 
+A guide page with `examples: demo` in its front matter takes its `{cfg}`
+names from the demo's configuration (built per build from
+`../cyrodracs_demo/db/demo.sql`); without it from `../cyrodracs_db/appConfig.db`.
+Demo classes (`cyrodracs_demo/src/main/java`) count as application classes.
+
 Principle: **colour marks only the kind of a name**, nowhere else. Green =
 configuration element, blue = framework class (and its fields), orange =
 application class (and its attributes); with background for classes and
@@ -250,8 +275,10 @@ it). Any new style must fit this; add it to `concepts/notation.md` too.
 
 ## Configuration maps (`docs/_ext/configmap.py`)
 
-`{config-map}` draws the real configuration from `../cyrodracs_db/appConfig.db`
-(read-only) in UML instance notation (`code : Type`), with neutral grey boxes;
+`{config-map}` draws the real configuration of the page's application:
+`../cyrodracs_db/appConfig.db`, or on a page with `examples: demo` the demo's
+configuration built from `../cyrodracs_demo/db/demo.sql` (the entity-type
+table follows the same key), read-only, in UML instance notation (`code : Type`), with neutral grey boxes;
 the colours are only in the names: code green, type blue, fields of the
 element's class blue under their real Java names (checked against
 `appconfig/<Type>.java`), sub-element codes green (`{name, cameraProducer}`),
