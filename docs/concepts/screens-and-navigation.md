@@ -15,7 +15,7 @@ covers:
     - db/demo.sql
 verified:
   cyrodracs: 511f421
-  cyrodracs_frontend: 4df6472
+  cyrodracs_frontend: 25713a2
   cyrodracs_demo: 6d48baf
 ---
 

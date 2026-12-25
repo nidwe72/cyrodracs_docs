@@ -40,9 +40,11 @@ covers:
     - lib/widgets/fields/select_field.dart
     - lib/widgets/fields/radio_group_field.dart
     - lib/widgets/action_button.dart
+    - lib/widgets/grid/form_grid.dart
+    - lib/core/form_data_source.dart
 verified:
   cyrodracs: 511f421
-  cyrodracs_frontend: 4df6472
+  cyrodracs_frontend: 25713a2
 ---
 
 # Opening, editing and saving a form
@@ -290,15 +292,21 @@ month picker ({cls}`YearMonthField`), `YEAR_PICKER` a year with ▲▼ and
 a grid of decades ({cls}`YearPickerField`, no range of its own), `ENTITY_SELECT` a dropdown of related
 entities ({cls}`_EntitySelectField`, which uses {cls}`SearchableSelectField`
 when there are too many to list) and `GRID` an embedded table
-({cls}`_GridField`). The form's {ui}`Submit` button, a table's "+" and a
+({cls}`FormGrid`, `lib/widgets/grid/form_grid.dart`). The form's {ui}`Submit` button, a table's "+" and a
 pending row's remove button are drawn from an action model
 ({cls}`ActionModel`, by {cls}`ActionButton`). The full mapping is in {doc}`/reference/element-types`. The
 element code is used as the field label.
 
 ### 3. Loading the grid rows
 
-A {cls}`_GridField` for an existing entity sends the query `gridData` with the
-form code, the element code, the entity id and the current form values.
+A {cls}`FormGrid` gets the form's data source and its pending rows (the
+controller's list of pending rows; the grid shows those added in its own
+table). For an existing entity it asks the data source for its rows
+(`EntityFormDataSource.rows`), which sends the query `gridData` with the
+form code, the element code, the entity id, the current form values and the
+user's sort and column filters; the rows it gets back fill the grid's list
+of stored rows. The data source also asks which columns can be filtered
+(`columnFilterMetadata`).
 `ViewQueryController.gridData` calls `GridDataService.getGridData`:
 
 - It asks {cls}`GridSurfaceResolver` which rows the grid shows
@@ -447,7 +455,7 @@ parent's save, where a failing row is named.
   columns with a dot path, like
   {attribute}`employee.nationality <Employment>` in the table
   {cfg}`staff <DataFormElement>` (shown as "Austria (AT)"), are looked up
-  with the query `resolveDotPathValues`.
+  with the query `resolveDotPathValues` (`EntityFormDataSource.resolvePendingPaths`).
 
 ### 6. Saving
 
@@ -679,8 +687,9 @@ and the list reloads.
 | Edit/add click, editor stack, pending children | `cyrodracs_frontend/lib/app/app_view.dart` (`_editEntity`, `_addEntity`, `_pushEditor`, `_popEditor`, `_buildEditorView`, `_buildDataFormByCode`) |
 | Editor frames, {cls}`PendingChild` | `cyrodracs_frontend/lib/core/models/editor_stack.dart` |
 | The form's state: values, start values, touched, messages, sequence numbers | `cyrodracs_frontend/lib/core/form_controller.dart`, `lib/core/record_model.dart` |
-| The form's requests (`dataFormData`, `dataFormDefaults`, `evaluateDataForm`, `checkDataForm`, `saveDataFormData`, `gridData`) | `cyrodracs_frontend/lib/basic/entity_form_data_source.dart` |
-| Building the fields, evaluation, check, save, grid | `cyrodracs_frontend/lib/basic/form_renderer_view.dart` (`_updateValue`, `_evaluateForm`, `_check`, `_onElementFocusChange`, `_onSubmit`, `_persistEntity`, `_buildField`, `_buildFieldWidget`, `_GridField`) |
+| The form's requests (`dataFormData`, `dataFormDefaults`, `evaluateDataForm`, `checkDataForm`, `saveDataFormData`, `gridData`, `columnFilterMetadata`, `resolveDotPathValues`) | `cyrodracs_frontend/lib/basic/entity_form_data_source.dart` |
+| Building the fields, evaluation, check, save | `cyrodracs_frontend/lib/basic/form_renderer_view.dart` (`_updateValue`, `_evaluateForm`, `_check`, `_onElementFocusChange`, `_onSubmit`, `_persistEntity`, `_buildField`, `_buildFieldWidget`) |
+| The form's table: stored and pending rows, filters, sort, delete | `cyrodracs_frontend/lib/widgets/grid/form_grid.dart` ({cls}`FormGrid`) |
 | The field widgets, the message place, locked values | `cyrodracs_frontend/lib/widgets/fields/` ({cls}`FieldMessage`, {cls}`LockedValue`, `field_model.dart`, `field_ids.dart`); colours `lib/theme/field_colors.dart` |
 | Buttons on actions | `cyrodracs_frontend/lib/widgets/action_button.dart`, `lib/core/action.dart` |
 | `appConfig`, `evaluateDataForm`, `checkDataForm`, `entitySelectOptions`, `entitySelectCandidates` requests | `cyrodracs_frontend/lib/app_config_editor/app_config_service.dart` |

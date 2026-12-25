@@ -21,6 +21,7 @@ covers:
     - lib/widgets/filters/column_filter_input.dart
     - lib/core/debouncer.dart
     - lib/widgets/filters/filter_focus.dart
+    - lib/widgets/grid/form_grid.dart
     - lib/core/like_pattern.dart
     - lib/widgets/filters/string_filter_input.dart
     - lib/widgets/filters/number_range_filter_input.dart
@@ -35,7 +36,7 @@ covers:
     - lib/widgets/grid/trina_grid_header.dart
 verified:
   cyrodracs: 511f421
-  cyrodracs_frontend: 4df6472
+  cyrodracs_frontend: 25713a2
 ---
 
 # Column filters and sorting
@@ -181,7 +182,7 @@ same keys). Just before the new grid is built, `beforeRemount` notes which
 filter has the focus and where the cursor is; after the frame it gives the
 focus back to that filter and puts the cursor where it was. So a word can
 be typed slowly, with a new request after every pause. Form tables
-({cls}`_GridField`) do the same in `_remountGrid`.
+({cls}`FormGrid`) do the same in `_remountGrid`.
 
 ### 3. The pickers: related entities and enums
 

@@ -10,7 +10,7 @@ actor User
 box "Frontend (Flutter)" #FFFFFF
   participant "AppView" as AV
   participant "FormRenderer\nView" as FR
-  participant "_GridField" as GF
+  participant "FormGrid" as GF
 end box
 box "Backend (Spring)" #FFFFFF
   participant "AppConfigQuery\nController" as ACQ
@@ -48,8 +48,8 @@ AV -> FR : _buildEditorView()\nFormRendererView(form, entityId,\ninitialValues, 
 FR -> FR : initState: beginView(); the\ncontroller's values from\ninitialValues / contextBindings
 
 par embedded grid
-  FR -> GF : _GridField (GRID element)
-  GF -> VQC : query gridData(dataFormCode,\nelementCode, entityId, formState)
+  FR -> GF : FormGrid (GRID element)
+  GF -> VQC : rows(): query gridData(dataFormCode,\nelementCode, entityId, formState)
   VQC -> GDS : getGridData(...)
   GDS -> GDS : resolveRows(...): provider +\nparentReference.id = entityId\n(no id: no rows, no query)
   GDS -> GDS : buildFromFormState(...)\nas editor entity

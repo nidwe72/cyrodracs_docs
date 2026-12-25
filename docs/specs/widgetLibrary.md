@@ -546,3 +546,23 @@ track's remaining phases (B11–B13) do not touch the renderer.
   unsaved-changes dialog's Cancel and Discard. The grid's delete with its
   own dialog, the path entries and the list view's buttons are left as
   they are. Test: `test/gallery/widget_gallery_test.dart`.
+- 2026-12-25: WB3b, the form grid out of the renderer: `FormGrid`
+  (`cyrodracs_frontend/lib/widgets/grid/form_grid.dart`) on list models.
+  Stored rows: a `ListModel` (the caller's or its own) filled through
+  `FormDataSource.rows(elementKey, entityId, values, sort: ListSort,
+  filter: filter tree, page, pageSize)`; no page size = all rows (G1.6.4);
+  `ListPage.unfilteredTotal` carries `baselineTotal` for the badge
+  (G1.6.9). Pending rows: the controller's pending list model, the grid
+  shows the `PendingChild`s of its table and listens to the model (G7.8,
+  CF3.4.4 as before); a form outside the stack fills its own controller's
+  list from `pendingChildrenByElement`. The interface grew
+  `columnFilters(elementKey)` (ColumnFilterMetadata) and
+  `resolvePendingPaths` (ResolveDotPathValues); `EntityFormDataSource`
+  sends GridData, ColumnFilterMetadata and ResolveDotPathValues with the
+  documents and variables of before (`page`/`size` only with a page
+  size). The renderer keeps the row form's callbacks ("+", edit, delete
+  with its evaluation, remove); the delete dialog stays the grid's own;
+  the filter pickers (entity ref, enum) still call themselves. Tests:
+  `test/widgets/grid/form_grid_test.dart` (on the fake data source in
+  `test/core/fake_form_data_source.dart`),
+  `test/widgets/entity_form_grid_rows_test.dart`.
