@@ -16,13 +16,13 @@ covers:
     - framework/src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTypeSeeder.java
   cyrodracs_frontend:
     - lib/app_config_editor/app_config_detail_panel.dart
-    - lib/models/app_config_node.dart
+    - lib/core/models/app_config_node.dart
   cyrodracs_demo:
     - db/demo.sql
 verified:
-  cyrodracs: a782468
-  cyrodracs_frontend: a9f77b6
-  cyrodracs_demo: 77b30ee
+  cyrodracs: c47add6
+  cyrodracs_frontend: b56cdc7
+  cyrodracs_demo: 6d48baf
 ---
 
 # Cheat sheet

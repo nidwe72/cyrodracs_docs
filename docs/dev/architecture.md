@@ -27,8 +27,8 @@ covers:
     - lib/cyrodracs_frontend.dart
     - lib/app/app_view.dart
     - lib/basic/form_renderer_view.dart
-    - lib/models/app_config_node.dart
-    - lib/models/editor_stack.dart
+    - lib/core/models/app_config_node.dart
+    - lib/core/models/editor_stack.dart
     - lib/app_config_editor/app_config_service.dart
     - lib/admin/config_issues_view.dart
   cyrodracs_demo:
@@ -40,10 +40,10 @@ covers:
   photracs:
     - src/main/java/photracs/PhotracsApplication.java
 verified:
-  cyrodracs: a782468
-  cyrodracs_frontend: a9f77b6
-  cyrodracs_demo: 77b30ee
-  photracs: 9ce1766
+  cyrodracs: c47add6
+  cyrodracs_frontend: b56cdc7
+  cyrodracs_demo: 6d48baf
+  photracs: ac9a2de
 ---
 
 # Architecture: the map

@@ -17,11 +17,11 @@ covers:
     - framework/src/main/java/sciens/cyrodracs/appconfig/value/ValueConverter.java
   cyrodracs_frontend:
     - lib/app/app_view.dart
-    - lib/models/column_filter_meta.dart
+    - lib/core/models/column_filter_meta.dart
     - lib/widgets/filters/column_filter_input.dart
-    - lib/widgets/filters/debouncer.dart
+    - lib/core/debouncer.dart
     - lib/widgets/filters/filter_focus.dart
-    - lib/widgets/filters/like_pattern.dart
+    - lib/core/like_pattern.dart
     - lib/widgets/filters/string_filter_input.dart
     - lib/widgets/filters/number_range_filter_input.dart
     - lib/widgets/filters/boolean_filter_input.dart
@@ -34,8 +34,8 @@ covers:
     - lib/widgets/grid/trina_grid_adapter.dart
     - lib/widgets/grid/trina_grid_header.dart
 verified:
-  cyrodracs: 4d5412c
-  cyrodracs_frontend: d897481
+  cyrodracs: c47add6
+  cyrodracs_frontend: b56cdc7
 ---
 
 # Column filters and sorting
@@ -371,6 +371,6 @@ The same merged filter is used for the count query, so the page count
 | Filter type per column | `ColumnFilterMetadataService.getMetadata` |
 | Picker options | `PickerCandidatesService.getCandidates`, `EnumValuesService.getValues` |
 | GraphQL input → filter tree and sort | {cls}`UserFilterInputs` |
-| Fixed conditions, sort by shown text, LIKE escaping | `FilterExecutor.listViewFilter`, `sortByShownText`, `containsPattern`; `cyrodracs_frontend/lib/widgets/filters/like_pattern.dart` |
+| Fixed conditions, sort by shown text, LIKE escaping | `FilterExecutor.listViewFilter`, `sortByShownText`, `containsPattern`; `cyrodracs_frontend/lib/core/like_pattern.dart` |
 | Filter merge, sort replacement, tiebreaker | `FilterExecutor.executePagedQuery`, `mergeFilters` |
 | Text → Java type | {cls}`ValueConverter` |

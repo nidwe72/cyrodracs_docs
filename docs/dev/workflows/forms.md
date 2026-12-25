@@ -25,14 +25,14 @@ covers:
   cyrodracs_frontend:
     - lib/app/app_view.dart
     - lib/basic/form_renderer_view.dart
-    - lib/models/editor_stack.dart
-    - lib/models/data_form_element.dart
-    - lib/models/form_values.dart
+    - lib/core/models/editor_stack.dart
+    - lib/core/models/data_form_element.dart
+    - lib/core/models/form_values.dart
     - lib/app_config_editor/app_config_service.dart
-    - lib/models/app_config_node.dart
+    - lib/core/models/app_config_node.dart
 verified:
-  cyrodracs: a782468
-  cyrodracs_frontend: a9f77b6
+  cyrodracs: c47add6
+  cyrodracs_frontend: b56cdc7
 ---
 
 # Opening, editing and saving a form
@@ -154,14 +154,14 @@ In the list view, each row has an edit icon if the {cls}`ViewNode` has a form
   ({attribute}`active <Contact>` is `true` in the entity class) and a new
   employment with a workload of 100; a field without a default is empty.
 
-The result becomes an {cls}`EditorFrame` (`lib/models/editor_stack.dart`) that
+The result becomes an {cls}`EditorFrame` (`lib/core/models/editor_stack.dart`) that
 is pushed onto the {cls}`EditorStack`. The stack is what allows nested editing:
 opening a grid row's form pushes a second frame on top, and the path above
 the form shows every open frame, so the user can jump back to any of them.
 Leaving with unsaved changes asks for confirmation first: the form reports
 the values it starts with (`onBaselineReady`, stored as the frame's
 `baseline`), and `EditorFrame.hasUnsavedChanges` compares them with the
-current values (`formValuesEqual` in `lib/models/form_values.dart`: empty
+current values (`formValuesEqual` in `lib/core/models/form_values.dart`: empty
 text equals no value, `12.0` equals `12`, the text `"12.50"` equals the
 number 12.5), or finds pending children.
 
@@ -243,7 +243,7 @@ table.
 An element whose type the frontend does not know (or that has no type)
 shows a placeholder with the error {ui}`Unknown element type '…'` instead of
 a guessed field. The type value is converted once, in
-`DataFormElement.resolveType` (`lib/models/data_form_element.dart`).
+`DataFormElement.resolveType` (`lib/core/models/data_form_element.dart`).
 
 Elements are laid out in rows of a Bootstrap-style 12-column grid. Each
 element type maps to a Flutter widget in `_buildField`; for example
@@ -415,7 +415,7 @@ under {ui}`Submit`). Then `_persistEntity` collects the
 values of the form's own elements and all pending children of all grids
 and sends one mutation. Of a stored entity it sends every writable value;
 of a new one (also a pending child) only the touched elements and those
-fixed by the frame (`valuesToSend` in `lib/models/form_values.dart`;
+fixed by the frame (`valuesToSend` in `lib/core/models/form_values.dart`;
 `PendingChild.sentKeys`), and the check call sends the same. The backend
 puts only the values it gets on the new instance, so an untouched field
 keeps the entity's default: a new contact saved without touching
@@ -632,7 +632,7 @@ and the list reloads.
 | What | Where |
 |---|---|
 | Edit/add click, editor stack, pending children | `cyrodracs_frontend/lib/app/app_view.dart` (`_editEntity`, `_addEntity`, `_pushEditor`, `_popEditor`, `_buildEditorView`, `_buildDataFormByCode`) |
-| Editor frames, {cls}`PendingChild` | `cyrodracs_frontend/lib/models/editor_stack.dart` |
+| Editor frames, {cls}`PendingChild` | `cyrodracs_frontend/lib/core/models/editor_stack.dart` |
 | Field widgets, evaluation, check, save request, grid | `cyrodracs_frontend/lib/basic/form_renderer_view.dart` (`_updateValue`, `_evaluateForm`, `_check`, `_onElementFocusChange`, `_onSubmit`, `_persistEntity`, `_buildField`, {cls}`_FieldMessage`, `_GridField`) |
 | `appConfig`, `evaluateDataForm`, `checkDataForm`, `entitySelectOptions`, `entitySelectCandidates` requests | `cyrodracs_frontend/lib/app_config_editor/app_config_service.dart` |
 | GraphQL entry points | {cls}`DataFormQueryController` (`dataFormData`, `evaluateDataForm`, `checkDataForm`, `entitySelectCandidates`), `ViewQueryController.gridData`, {cls}`DataMutationController` (`saveDataFormData`, `deleteGridEntity`) |

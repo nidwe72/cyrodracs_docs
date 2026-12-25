@@ -7,15 +7,15 @@ covers:
     - framework/src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTreeBuilder.java
   cyrodracs_frontend:
     - lib/app/app_view.dart
-    - lib/models/editor_stack.dart
+    - lib/core/models/editor_stack.dart
     - lib/app_config_editor/app_config_service.dart
     - lib/basic/form_renderer_view.dart
   cyrodracs_demo:
     - db/demo.sql
 verified:
-  cyrodracs: a782468
-  cyrodracs_frontend: a9f77b6
-  cyrodracs_demo: 77b30ee
+  cyrodracs: c47add6
+  cyrodracs_frontend: b56cdc7
+  cyrodracs_demo: 6d48baf
 ---
 
 # 2. Screens and navigation

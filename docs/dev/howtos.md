@@ -39,8 +39,8 @@ covers:
     - framework/src/main/java/sciens/cyrodracs/expression/CompileCheckService.java
     - framework/src/test/java/sciens/cyrodracs/graphql/SchemaSnapshotTest.java
   cyrodracs_frontend:
-    - lib/models/data_form_element.dart
-    - lib/models/app_config_node.dart
+    - lib/core/models/data_form_element.dart
+    - lib/core/models/app_config_node.dart
     - test/widgets/form_field_types_test.dart
     - lib/basic/form_renderer_view.dart
     - lib/app/app_view.dart
@@ -75,10 +75,10 @@ covers:
     - dev-app.sh
 verified:
   cyrodracs: c47add6
-  cyrodracs_frontend: f20f5cd
-  photracs: 3cd10e2
+  cyrodracs_frontend: b56cdc7
+  photracs: ac9a2de
   photracs_frontend: a394dba
-  cyrodracs_demo: ef831ca
+  cyrodracs_demo: 6d48baf
 ---
 
 # How-to guides
@@ -327,7 +327,7 @@ configuration; no database change is needed.
    so the configuration can use it immediately. (A stored value that is no
    constant is skipped and listed under {ui}`Config issues` in the Admin tab.)
 2. **Frontend enum.** Add the camelCase name to `enum DataFormElementType` in
-   `lib/models/data_form_element.dart`. The frontend converts the backend
+   `lib/core/models/data_form_element.dart`. The frontend converts the backend
    name with `screamingToCamelCase` in the same file: lower case, then every
    `_` starts a new capitalised word, empty parts are dropped
    (`DATE_PICKER__YEAR_MONTH` → `datePickerYearMonth`).
@@ -356,7 +356,7 @@ configuration; no database change is needed.
 5. **A type without its own value (optional).** Like `GRID`, such a type must
    never be written: exclude it in `DataFormElement.canWrite()`
    (`appconfig/DataFormElement.java`) and in `isWritable`
-   (`lib/models/data_form_element.dart`), the same rule on both sides.
+   (`lib/core/models/data_form_element.dart`), the same rule on both sides.
 6. **Configuration editor.** Add the backend name to `_kTypeValues` in
    `lib/app_config_editor/app_config_detail_panel.dart`; it feeds the
    dropdown {ui}`Type` of form elements.
@@ -445,7 +445,7 @@ model on {doc}`architecture`). The real example below is
    `lib/app_config_editor/app_config_service.dart` (a field of a view node
    or a filter node goes into the flat lists `viewNodes { … }` or
    `filterNodes { … }`, which hold every level), read it in
-   `AppConfigNode.fromJson` (`lib/models/app_config_node.dart`) and, if
+   `AppConfigNode.fromJson` (`lib/core/models/app_config_node.dart`) and, if
    forms need it, pass it on in `_buildDataFormByCode`
    (`lib/app/app_view.dart`) to the Flutter {cls}`DataFormElement`.
 7. **Configuration editor.** In `lib/app_config_editor/app_config_detail_panel.dart`,

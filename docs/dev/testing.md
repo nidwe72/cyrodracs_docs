@@ -21,12 +21,13 @@ covers:
     - lib/widgets/test_id.dart
     - lib/backend_url.dart
     - lib/cyrodracs_app.dart
-    - test/models/app_config_node_test.dart
+    - test/core/models/app_config_node_test.dart
     - lib/graphql_client.dart
     - test/support
     - test/widgets/form_field_types_test.dart
     - test/widgets/new_record_test.dart
     - test/boundary_test.dart
+    - test/core/core_imports_test.dart
   photracs_tests_ui:
     - run.sh
     - pom.xml
@@ -67,7 +68,7 @@ covers:
     - tools/prepare-build.sh
 verified:
   cyrodracs: c47add6
-  cyrodracs_frontend: 88cec8b
+  cyrodracs_frontend: b56cdc7
   photracs_tests_ui: 61e49a1
   photracs: ac9a2de
   cyrodracs_demo: 6d48baf
@@ -1295,6 +1296,11 @@ Two tests keep the web app framework-only and in step with the backend:
   Test fixtures under `test/` may still use the photo app's configuration.
   A second test fails on a `main()` in `lib/`: the library is started by
   an application (`runCyrodracsApp`).
+- `test/core/core_imports_test.dart` (frontend) keeps the library's core
+  folder `lib/core/` pure Dart: it fails on an import or export of
+  `package:flutter`, `dart:ui`, `package:flutter_test`, a GraphQL library
+  or any library file outside `lib/core/`. The core's own tests live in
+  `test/core/` and run with the library's `flutter test`.
 
 ## Testing forms without a backend
 

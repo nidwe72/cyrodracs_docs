@@ -23,8 +23,8 @@ covers:
     - lib/home_page.dart
     - lib/app/app_view.dart
     - lib/app_config_editor/app_config_service.dart
-    - lib/models/app_config_node.dart
-    - lib/models/flat_tree.dart
+    - lib/core/models/app_config_node.dart
+    - lib/core/models/flat_tree.dart
   cyrodracs_demo:
     - src/main/resources/application.properties
     - src/test/resources/application.properties
@@ -35,10 +35,10 @@ covers:
     - src/test/resources/application.properties
 verified:
   cyrodracs: c47add6
-  cyrodracs_frontend: f20f5cd
-  cyrodracs_demo: ef831ca
+  cyrodracs_frontend: b56cdc7
+  cyrodracs_demo: 6d48baf
   cyrodracs_demo_frontend: 880ee94
-  photracs: 3cd10e2
+  photracs: ac9a2de
 ---
 
 # App start and configuration loading
@@ -292,8 +292,8 @@ lists.
 
 ### 6. Building the view tree
 
-`AppConfigNode.fromJson(...)` (`lib/models/app_config_node.dart`) first
-nests the flat lists (`nestByParent` in `lib/models/flat_tree.dart`: each
+`AppConfigNode.fromJson(...)` (`lib/core/models/app_config_node.dart`) first
+nests the flat lists (`nestByParent` in `lib/core/models/flat_tree.dart`: each
 node goes into the `children` of the node its `parentId` names, in list
 order), then turns the
 JSON into a generic tree of {cls}`AppConfigNode` objects. The root gets five
@@ -341,7 +341,7 @@ From here, a double-click on an entry opens the view, see
   `AppConfigFields` therefore asks for the flat list `viewNodes` (every
   view node, a node before its children, each with its `parentId`; the
   same for a provider's `filterNodes`), and `nestByParent`
-  (`lib/models/flat_tree.dart`) builds the tree that
+  (`lib/core/models/flat_tree.dart`) builds the tree that
   `AppConfigNode.fromJson` reads. The demo's test list `tLevel5`
   (`tTests` › `tMenu` › `tLevel2` … `tLevel5`, level six) shows in the
   menu (`AppLoadsTest.deepMenuShowsEveryLevel`). The nested `viewTree`
@@ -386,5 +386,5 @@ From here, a double-click on an entry opens the view, see
 | `appConfig` query, maps as lists | `AppConfigQueryController.appConfig`, {cls}`AppConfigSchemaController` |
 | Frontend start, tabs | `cyrodracs_demo_frontend/lib/main.dart`, `cyrodracs_frontend/lib/cyrodracs_app.dart` (`runCyrodracsApp`), `lib/home_page.dart` |
 | Configuration query and fragment | `cyrodracs_frontend/lib/app_config_editor/app_config_service.dart` (`fetchTree`, `AppConfigFields`) |
-| JSON → generic node tree | `cyrodracs_frontend/lib/models/app_config_node.dart` (`AppConfigNode.fromJson`), flat lists → trees `lib/models/flat_tree.dart` (`nestByParent`) |
+| JSON → generic node tree | `cyrodracs_frontend/lib/core/models/app_config_node.dart` (`AppConfigNode.fromJson`), flat lists → trees `lib/core/models/flat_tree.dart` (`nestByParent`) |
 | View tree on the left | `cyrodracs_frontend/lib/app/app_view.dart` (`_loadViewTree`, `_buildViewDefs`, `_buildTreeNodes`, `_TreeNode`) |

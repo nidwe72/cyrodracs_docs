@@ -14,7 +14,7 @@ covers:
     - lib/app_config_editor/app_config_editor_view.dart
     - lib/app_config_editor/app_config_tree_row.dart
     - lib/app_config_editor/app_config_detail_panel.dart
-    - lib/models/app_config_node.dart
+    - lib/core/models/app_config_node.dart
     - lib/app/app_view.dart
     - lib/basic/form_renderer_view.dart
     - lib/app_config_editor/app_config_service.dart
@@ -22,9 +22,9 @@ covers:
     - db/demo.sql
     - src/main/java/demo/model/Contact.java
 verified:
-  cyrodracs: a782468
-  cyrodracs_frontend: a9f77b6
-  cyrodracs_demo: 77b30ee
+  cyrodracs: c47add6
+  cyrodracs_frontend: b56cdc7
+  cyrodracs_demo: 6d48baf
 ---
 
 # Tutorial: build an application

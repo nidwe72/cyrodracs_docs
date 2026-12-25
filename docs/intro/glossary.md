@@ -9,10 +9,10 @@ covers:
     - lib/home_page.dart
     - lib/admin/admin_tab.dart
     - lib/basic/form_renderer_view.dart
-    - lib/models/app_config_node.dart
+    - lib/core/models/app_config_node.dart
 verified:
-  cyrodracs: a782468
-  cyrodracs_frontend: a9f77b6
+  cyrodracs: c47add6
+  cyrodracs_frontend: b56cdc7
 ---
 
 # Glossary

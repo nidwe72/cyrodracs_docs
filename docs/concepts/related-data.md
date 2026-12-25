@@ -16,8 +16,8 @@ covers:
   cyrodracs_frontend:
     - lib/basic/form_renderer_view.dart
     - lib/app/app_view.dart
-    - lib/models/editor_stack.dart
-    - lib/models/data_form_element.dart
+    - lib/core/models/editor_stack.dart
+    - lib/core/models/data_form_element.dart
     - lib/widgets/filters/entity_ref_filter_input.dart
     - lib/app_config_editor/app_config_detail_panel.dart
   cyrodracs_demo:
@@ -26,9 +26,9 @@ covers:
     - src/main/java/demo/model/Address.java
     - src/main/java/demo/model/Employment.java
 verified:
-  cyrodracs: a782468
-  cyrodracs_frontend: a9f77b6
-  cyrodracs_demo: 77b30ee
+  cyrodracs: c47add6
+  cyrodracs_frontend: b56cdc7
+  cyrodracs_demo: 6d48baf
 ---
 
 # 4. Related data
