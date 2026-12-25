@@ -66,11 +66,11 @@ covers:
     - test/smoke_test.dart
     - tools/prepare-build.sh
 verified:
-  cyrodracs: 88e917b
+  cyrodracs: 2dee3df
   cyrodracs_frontend: a9f77b6
-  photracs_tests_ui: 8c4dec8
+  photracs_tests_ui: 15bea52
   photracs: 9ce1766
-  cyrodracs_demo: 2dd4ffb
+  cyrodracs_demo: 70cdf66
   cyrodracs_demo_frontend: 023a37f
   photracs_frontend: 2718df4
 ---
@@ -646,6 +646,11 @@ covers its own with dedicated tests (`ShutterScreensTest`: the option
 table of the lens form; `MountsAndFormatsTest`: the adapters table of the
 mount form).
 
+A failed step can leave a form or the "Unsaved changes" dialog open, and
+every later step would then fail too. Both apps' `WalkThroughTest`
+therefore load the app again before the next step after a failure (a
+JUnit `TestWatcher` sets a flag, a `@BeforeEach` calls `FlutterUi.open`).
+
 ### Running them
 
 The demo's runner `cyrodracs_demo/ui-tests/run.sh` is a copy of photracs'
@@ -846,9 +851,12 @@ helper.
 - **Menu nodes open on double-click**, and Flutter ignores a second click
   that comes less than 40 ms after the first, and one that comes more
   than 300 ms after it. `FlutterUi.doubleTap` clicks twice with the mouse
-  on the node's centre, 100 ms apart, and repeats the pair when the page
-  was too busy and the clicks came more than 250 ms apart (BF1c: right
-  after going back from a form, two locator clicks took over 300 ms).
+  on the node's centre, 60 ms apart, and then waits for an effect: a
+  GraphQL request or a change in the hidden tree (a list, a page or a
+  dialog opens; opening a list waits for its `ViewData` request). When
+  nothing happens within 5 s, Flutter took the clicks as two single taps
+  (on a busy machine the time between them as Flutter sees it is not
+  known to the test), and the pair is repeated, at most three times.
   `EntityForm.back` waits until the form has left the page before the
   next step. Elements without their own click handler are
   marked `pointer-events: none` in the hidden tree, so clicks are forced.
@@ -856,8 +864,10 @@ helper.
   its closing animation runs, the form ignores the scroll that a click on
   a field below the window needs, and the click lands on whatever is drawn
   at that place. `Field.choose` and `Field.chooseFirst` wait for the list
-  to go and a moment more; a radio button is clicked again until it is
-  checked.
+  to go and for its 300 ms closing animation; a radio button is clicked
+  again until it is checked. The items of an open list can appear a
+  frame before their texts, so `Field.chooseFirst` waits until every
+  item has its label.
 - **An element cut by the window's lower edge reports only its visible
   strip.** Flutter clips the hidden element to the window, so a click
   "into view" can land beside the widget (the delete icon of a new row in
@@ -1067,6 +1077,33 @@ Wait for what the app does, never for a fixed time: the helpers wait for
 the GraphQL response a click causes (`ViewData` for a list,
 `LoadFormData` when a form opens, `SaveFormData` when it is saved), and
 then for three animation frames, in which the app draws the answer.
+After a wheel turn the helpers wait for the frames that draw the
+scrolled view, after a click into a text field until the focus is there
+and for the frames in which Flutter starts editing. On a busy machine
+frames come slower, and so do the waits; a pause of fixed length would
+just become too short. Only where Flutter or the app follows a timer
+without anything visible at its end is there a pause, as a named
+constant that cites the timer: the 300 ms closing animation of a plain
+select's list (`Field.MENU_CLOSE_MS`), the 150 ms after which a
+searchable select resets its text (`Field.SEARCH_LIST_CLOSE_MS`), and
+the gaps of a double tap.
+
+When a wait times out, the failure message says what the screen showed
+then: the open form, the lists and tables, a dialog, the first texts
+outside the menu, the GraphQL requests still waiting, and the last
+error the server answered with. For example:
+
+```text
+Timeout 2000ms exceeded.
+  Call log:
+  waiting for getByTestId("no.such.id") to be visible
+  screen: form contactForm; lists/tables contactForm.addresses, contactForm.phones, …; 2 breadcrumb steps; texts [App | Admin | All contacts | kind * | PERSON | ORGANISATION | …]
+  last server error: ProbeBroken: Validation error (FieldUndefined@[noSuchField]) : Field 'noSuchField' in type 'Query' is undefined
+```
+
+(A line `open GraphQL requests: …` follows the screen when requests are
+still waiting. `run.sh` prints the first line; the rest is in the
+surefire report.)
 
 A new widget the tests need: wrap it with `testId(...)` in the frontend,
 add the ID to `TestIds` and, if it belongs on a main screen, to

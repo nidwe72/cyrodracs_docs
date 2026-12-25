@@ -373,11 +373,10 @@ about 1.5 min.
   (`ViewData` list, `LoadFormData` form opens, `SaveFormData` save,
   `DeleteViewEntity` delete) or for an element. After a response the
   helpers also wait for three animation frames, in which the app draws
-  the answer (`FlutterUi.nextFrames`). (Two short pauses remain
-  inside testkit: 100 ms between the clicks of a double tap, and after
-  focusing a field, where Flutter syncs the value without a network
-  event.) SQLite runs one write at a time,
-  so a slow save can delay the next read.
+  the answer (`FlutterUi.nextFrames`). A pause remains only where a
+  timing rule of Flutter or of the app has no visible end, as a named
+  constant with a comment citing the rule (T8.1). SQLite runs one write
+  at a time, so a slow save can delay the next read.
 - GraphQL responses are used for waiting and as the expected value, not
   as the assertion itself; the data is already tested in the backend
   tests.
@@ -387,6 +386,74 @@ about 1.5 min.
   `TestWatcher` runs too late, after the context is closed).
 - One browser context per test class; tests in a class share the page in
   a fixed order.
+
+### T8.1 Waits instead of pauses (TK6, 2026-12-24)
+
+CW51B bugs, decision BF1d = A. Every fixed pause of the testkit and of
+the two UI suites was replaced by a wait for something the page shows,
+or kept as a named constant where a timing rule has no visible end:
+
+| Place | Before | Now |
+|---|---|---|
+| `FlutterUi.scrollIntoWindow`, `scrollMenuIntoWindow`, `menuNode`, `EntityForm.save` (its wheel turns) | 200 ms / 150 ms after each wheel turn | `FlutterUi.wheel`: the turn, then the frames that draw it (Flutter moves a scroll view on the wheel event itself and builds the new part in its next frame); `save` looks once more after frames before it decides the button stopped moving |
+| `FlutterUi.focusInput`, `Field.typeAt` (time dialog) | 100 ms / 150 ms after the click | `FlutterUi.focusMoved`: until the focus is in the clicked input or in another one than before (at most 2 s), then the frames in which Flutter starts editing |
+| `Field.value` | 100 ms after the focus | the frames after the focus; an empty value is read once more after further frames |
+| `Field.chooseBySearch` | 100 ms after the answer to the search term | the frames that draw the answer |
+| `EntityForm.saveBlocked` | frames + 200 ms | six frames: a save would be sent where the check's answer arrives |
+| `Field.menuClosed` (plain select) | 350 ms after the items left | kept: `MENU_CLOSE_MS` = 300 ms, Flutter's `_kDropdownMenuDuration` (the items leave at the start of the closing animation, its end is not in the page), then frames |
+| `Field.chooseBySearch`, `chooseFirstBySearch` | 200 ms after the list left | kept: `SEARCH_LIST_CLOSE_MS` = 150 ms, `EntityRefFilterInput._onFocusChange` resets the text 150 ms after the focus left, then frames and the choice is checked again |
+| `FlutterUi.doubleTap` | 100 ms between the taps, 400 ms before a new attempt; success judged by the gap measured in the test | kept: `DOUBLE_TAP_GAP_MS`, now 60 ms (Flutter's `kDoubleTapMinTime` 40 ms, limit 300 ms), `DOUBLE_TAP_RESET_MS` (past `kDoubleTapTimeout` 300 ms). New: the effect decides (below) |
+| `FlutterUi.watchPause` | the headed run's pause | kept: only with `ui.slowmo` (`run.sh --headed`) |
+| demo `Widgets.submit`, `saveBlocked`, `typeAt` (until release 0.4.0) | 150 / 200 / 150 ms | as in the testkit, through the API of testkit 0.3.0 (`nextFrames`, a wait for the focus) |
+| photracs `ConfigEditorEntityListTest`, `LensListTest` | 150 ms / 300 ms after wheeling the menu | frames |
+| photracs `YearPickerTest` | polled the check request in 50 ms steps | `page.waitForRequest`; the 700 ms after it that show no second check stay (`NO_SECOND_CHECK_MS`, longer than the picker's 300 ms) |
+
+**Double tap (found in the first stress run).** Under load the gap
+the test measured between its two clicks said nothing about what Flutter
+saw: 24 of 57 demo tests failed with "taps 259 ms or more apart", others
+because a pair judged fine opened nothing. `FlutterUi.doubleTap` now
+judges a pair by its effect: a GraphQL request or a change of the
+semantics tree (nodes, labels, IDs) within `DOUBLE_TAP_REACTION_MS`
+(5 s); without one the pair is repeated after `DOUBLE_TAP_RESET_MS`, at
+most three times, and before a repeat the effect is looked for once more
+(a late dialog covers the node). The gap, now read from the browser's
+time stamps of the pointer events, only explains a miss in the message.
+`EntityList.open` and `openListByLabel` count only a `ViewData` request
+as the effect: a list still being built changes the semantics tree by
+itself.
+
+`Field.chooseFirst` and `Field.optionTexts` wait until every item of
+the open list has its label, not only until there are items (BCP4: the
+photracs walk-through read an empty option list once); a searchable
+select's first candidate is taken once it has its text. photracs'
+`WalkThroughTest` loads the app again after a failed step, as the
+demo's does (BCP4: one failure, then 16 timeouts of the steps after it).
+
+Stress runs (2026-12-25): 16 busy loops (`yes > /dev/null`, one per
+core) while each suite ran three times; load average 19–29. Demo 57/0/0
+three times (552–567 s, 185 s without load), photracs 174/0/0 three
+times (2400–2414 s, 872 s without load).
+
+### T8.2 Timeout messages (TK6, 2026-12-24)
+
+A Playwright timeout that ends a test (a wait of the testkit or of the
+test) is thrown again by `UiTestExtension` (a
+`TestExecutionExceptionHandler`) as an `AssertionError` with the
+original as its cause. Its message is Playwright's (with the call log:
+what was waited for), then three lines from `ScreenReport`:
+
+- `screen:` the open form, the lists and tables (by their total or
+  their cells), whether a dialog is open, the breadcrumb steps, and the
+  first 15 texts outside the menu;
+- `open GraphQL requests:` the operations still waiting for an answer
+  (left out when none);
+- `last server error:` the newest of the last 30 GraphQL answers with
+  `errors` (its first message) or an HTTP error status, else the last
+  request that failed, else "none seen".
+
+Cheap: during a test only the GraphQL responses are remembered; bodies
+are read and the screen looked at only after a timeout. Other failures
+pass unchanged. `ScreenReportTest` covers the parsing and the summary.
 
 ## T9 Implementation phases
 
