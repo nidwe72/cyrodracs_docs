@@ -681,7 +681,10 @@ track's remaining phases (B11–B13) do not touch the renderer.
   on it: the server's first evaluation gives every editable, unlocked
   select its options. Tests: `ProviderListServiceTest` (framework),
   `ProviderListQueryTest` (demo: over GraphQL, cap, B4 with a filter class
-  and an expression condition, fit, built-ins, RESERVED_PREFIX),
+  and an expression condition, fit, built-ins, RESERVED_PREFIX; held back
+  until WBR2 because the demo names the released 0.5.0, decision G1 = A:
+  demo tests of unreleased framework code are kept as patches in
+  `cyrodracs_demo/.cache/held-tests/` and committed with the release),
   `test/core/list_source_test.dart` (no configured element uses
   `ProviderList`), `test/widgets/select_no_fallback_test.dart`,
   `test/widgets/provider_list_query_test.dart`. Changed for the planned
