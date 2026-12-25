@@ -44,9 +44,12 @@ covers:
     - lib/widgets/action_button.dart
     - lib/widgets/grid/form_grid.dart
     - lib/core/form_data_source.dart
+    - lib/core/events.dart
+    - lib/core/reactions.dart
+    - lib/widgets/core_node_scope.dart
 verified:
   cyrodracs: 511f421
-  cyrodracs_frontend: 27b872e
+  cyrodracs_frontend: 946db07
 ---
 
 # Opening, editing and saving a form
@@ -283,6 +286,12 @@ is always there, empty when the value is fine (test ID
 and a red label (the field's input decoration theme) and stands in red
 under it. Because nothing else changes, a message appearing or
 disappearing never rebuilds the field: it keeps the focus and the cursor.
+Inside, each element has a Flutter `Form` of its own around its widget
+(without the semantics node a `Form` adds, so screen readers and the
+test kit see one form), so typing in one field rebuilds that field only
+(one `Form` would rebuild all its fields on every change); {ui}`Submit` validates the form and
+every element's own form, and screen readers hear the first message in
+form order.
 Rows and columns are keyed by element code, so an element that a
 visibility rule shows or hides does not rebuild the others either. A
 message of a table (a pending row that breaks a rule) stands under the
@@ -401,13 +410,27 @@ evaluation fails or brings no options for them do they load them with
 `entitySelectOptions`.
 How expressions are compiled and run is described in {doc}`expressions`.
 
-**While editing**, every change goes through `_updateValue`. If another
-element lists the changed element in
-{attribute}`reloadOnChangeOf <DataFormElement>`, that element's
-value is cleared (only if it is writable; a read-only dotted field keeps
-its value until the answer brings the new one) and `evaluateDataForm` is
-sent again with `changedElement`. The calls are numbered: a late answer of
-an older call is not applied to an element a newer answer has set. The backend then evaluates only the affected elements:
+**While editing**, every change goes through `_updateValue`. The record
+model takes the value, the check of a picked value starts, and then the
+change is announced as an **event** ({cls}`ValueChanged`,
+`lib/core/events.dart`) that climbs a tree of nodes ({cls}`CoreNode`):
+from the element's node to the form controller, to the editor frame, to
+the frame of the parent form when this is a row's form, and to the app
+({cls}`AppView` holds that root). On the form controller's node listens
+the form's **reaction** to {attribute}`reloadOnChangeOf <DataFormElement>`
+({cls}`ReloadOnChangeOf`, `lib/core/reactions.dart`, attached when the
+form is shown): if another element lists the changed element there, that
+element's value is cleared (only if it is writable; a read-only dotted
+field keeps its value until the answer brings the new one), the element
+gets the command `reload` (the form forgets the text it showed for it),
+and `evaluateDataForm` is sent again with `changedElement`. The calls are
+numbered: a late answer of an older call is not applied to an element a
+newer answer has set. Then only the changed field is drawn again (and an
+element that was cleared); the rest of the form and its tables stay as
+they are until an answer arrives. A widget can send its own event up the
+same tree with `context.emit(…)` ({cls}`CoreNodeScope`,
+`lib/widgets/core_node_scope.dart`, makes the element's node the nearest
+one). The backend then evaluates only the affected elements:
 `resolveAffectedElements` follows the
 {attribute}`reloadOnChangeOf <DataFormElement>` links from the
 changed element, including indirect ones.

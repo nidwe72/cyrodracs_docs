@@ -31,11 +31,12 @@ covers:
     - lib/basic/form_renderer_view.dart
     - lib/basic/entity_form_data_source.dart
     - lib/core/form_controller.dart
+    - lib/core/reactions.dart
     - lib/app_config_editor/app_config_service.dart
     - lib/app_config_editor/expression_editor_dialog.dart
 verified:
   cyrodracs: 511f421
-  cyrodracs_frontend: 27b872e
+  cyrodracs_frontend: 946db07
 ---
 
 # Expressions: compile and run
@@ -150,8 +151,12 @@ the user picks another employer. Try it: {ui}`Contacts` ›
 field changes that another element lists in
 {attribute}`reloadOnChangeOf <DataFormElement>` (then only with that
 `changedElement`), and after a row of a table was deleted (then with the
-table as `changedElement`). Before it asks, it empties the editable
-dependents; read-only ones keep their value until the answer. The call
+table as `changedElement`). After a field change it is the form's
+reaction to {attribute}`reloadOnChangeOf <DataFormElement>`
+({cls}`ReloadOnChangeOf`) that asks: it listens for the field's
+{cls}`ValueChanged` event on the form controller, empties the editable
+dependents first (read-only ones keep their value until the answer) and
+then calls `_evaluateForm`. The call
 runs through the form's controller ({cls}`FormController`, `evaluate`): every
 call gets a number (`_evaluateSeq`); an answer is applied to an element
 only if no newer answer has set it already (`_evaluatedSeq`), so a late,

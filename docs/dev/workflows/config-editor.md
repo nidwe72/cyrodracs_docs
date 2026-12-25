@@ -31,7 +31,7 @@ covers:
     - lib/app/app_view.dart
 verified:
   cyrodracs: 511f421
-  cyrodracs_frontend: 27b872e
+  cyrodracs_frontend: 946db07
 ---
 
 # The AppConfig editor

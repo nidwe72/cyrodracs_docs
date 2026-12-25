@@ -27,6 +27,7 @@ covers:
     - test/widgets/form_field_types_test.dart
     - test/widgets/new_record_test.dart
     - test/widgets/form_calls_test.dart
+    - test/widgets/budget_rebuild_test.dart
     - test/boundary_test.dart
     - test/core/core_imports_test.dart
   photracs_tests_ui:
@@ -69,7 +70,7 @@ covers:
     - tools/prepare-build.sh
 verified:
   cyrodracs: 511f421
-  cyrodracs_frontend: 27b872e
+  cyrodracs_frontend: 946db07
   photracs_tests_ui: 61e49a1
   photracs: ac9a2de
   cyrodracs_demo: 6d48baf
@@ -1339,6 +1340,10 @@ touched and bound fields, see `test/widgets/new_record_test.dart`).
   the exact GraphQL calls.
 - `budget_form.dart`: `pumpBudgetForm(tester)` renders a form with 40
   fields and a table of 200 rows, for checks of how much a keystroke redraws.
+  `test/widgets/budget_rebuild_test.dart` counts every widget Flutter
+  builds after one keystroke (`debugOnRebuildDirtyWidget`), filed under
+  the nearest test ID: only the changed field may rebuild, nothing of the
+  table or the rest of the form, and nothing in the next frame.
 
 `test/widgets/form_ids_words_test.dart` renders a sample form with every
 element type and compares all test IDs and visible words with

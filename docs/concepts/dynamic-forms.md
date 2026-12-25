@@ -32,7 +32,7 @@ covers:
     - src/main/java/demo/model/Contact.java
 verified:
   cyrodracs: 511f421
-  cyrodracs_frontend: 27b872e
+  cyrodracs_frontend: 946db07
   cyrodracs_demo: 6d48baf
 ---
 

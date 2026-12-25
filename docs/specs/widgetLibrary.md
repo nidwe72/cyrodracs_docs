@@ -2,7 +2,7 @@
 status: in-progress
 topic: "Widget library: one renderer for app and config forms, a Flutter-free core, models, renderers, descriptions, events"
 area: frontend
-status_note: "decided 2026-12-25 (parley topic t0-widgets, WL0–WL33); phases WB0–WBR2 in two releases, 0.5.0 and 0.6.0 (WG12); built up to WB4b1 (renderer on descriptions), next WB4b2"
+status_note: "decided 2026-12-25 (parley topic t0-widgets, WL0–WL33); phases WB0–WBR2 in two releases, 0.5.0 and 0.6.0 (WG12); built up to WB4b2 (events wired, reloadOnChangeOf as first reaction, rebuild budget), next WBR1 (release 0.5.0)"
 ---
 
 # Widget library (T0)
@@ -592,3 +592,48 @@ track's remaining phases (B11–B13) do not touch the renderer.
   GraphQL themselves (list views share them; WB2's list query is their
   place), the grid's delete keeps its own dialog, the G7.8 cache of
   pending paths stays keyed by pending index.
+- 2026-12-25: WB4b2, events wired, budgets. The event tree: every
+  element has a node (`FormController.element(key)`, parent the
+  controller); the controller hangs under its frame's node
+  (`EditorFrame.node`, set by `EditorFrame.controller`), a frame under the
+  frame below it on the stack or under the stack's app node
+  (`EditorStack(app:)`, set by `push`); `AppView` holds the app node. A
+  form outside the stack hangs its own controller under the nearest
+  `CoreNodeScope` (`lib/widgets/core_node_scope.dart`, the binding:
+  renderer scopes for the form and each element, `context.emit(…)`,
+  WG11.4). `setValue` emits `ValueChanged` on the element's node; the
+  renderer calls `setValue(…, emit: false)` and `valueChanged` after it
+  has started the check of a picked value, so the check still goes out
+  with the values before the reload, as before (WG11.3 lists the reset
+  before check/evaluate; the order of the calls is kept, `form_calls.json`
+  unchanged). `reloadOnChangeOf` is the first configured reaction
+  (`ReloadOnChangeOf`, `lib/core/reactions.dart`): attached by the
+  renderer per shown form, it listens for `ValueChanged` on the controller,
+  empties the writable dependents (touched), sends them the command
+  "reload" (the renderer drops the shown label and redraws them) and
+  evaluates once with the changed element; the reload counters of entity
+  selects still come from every evaluation answer in `_evaluateForm`
+  (also the first one and after a grid delete). A handled event (`stop`
+  on the element) stops the reaction too. Rebuild budget (WG9.4):
+  `_updateValue` no longer redraws the whole form but only the changed
+  field (a per-element redraw signal); each element has its own Flutter
+  `Form` around its widget, because one `Form` rebuilds all its fields on
+  every change (`_ElementForm`: without the semantics node with the role
+  "form" that `Form` adds, so the semantics tree is the same as before,
+  compared node for node; a first try with a plain `Form` failed two demo
+  UI tests, the slider's label was no longer found); Save validates and saves the page's form and the
+  elements' forms, and announces the first message in form order (the
+  forms announce nothing themselves). Measured by
+  `test/widgets/budget_rebuild_test.dart` on the budget form: one
+  keystroke rebuilt 13 339 widgets before (all 40 fields, 11 020 in the
+  table), now 87 (45 in the field, 42 its selection handles in the
+  overlay), nothing in the next frame; the core benchmark: 1000 changes
+  in 16 ms; the gate budget is measured at WB7b against
+  `test/core/gate_baseline.md`. Tests: `test/core/reactions_test.dart`,
+  `test/widgets/event_tree_app_test.dart` (the path of an event up to the
+  app, also from a row's form; listeners and commands after 10 returns
+  from a row), `test/widgets/form_announcement_test.dart` (the announcement, green on
+  the code before too; one semantics node with the role form). Among the existing tests nothing changed. Note for
+  the public API (WB8): `ValueChanged` clashes with Flutter's typedef of
+  the same name; app code that imports `material.dart` needs a `hide` or
+  a prefix.

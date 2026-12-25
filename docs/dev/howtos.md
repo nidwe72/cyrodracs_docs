@@ -77,7 +77,7 @@ covers:
     - dev-app.sh
 verified:
   cyrodracs: 511f421
-  cyrodracs_frontend: 27b872e
+  cyrodracs_frontend: 946db07
   photracs: ac9a2de
   photracs_frontend: a394dba
   cyrodracs_demo: 6d48baf
@@ -344,9 +344,11 @@ configuration; no database change is needed.
    it extends {cls}`FieldWidget` with a value model and a label, shows the
    model's value when it is built and writes every change with `write`.
    The case builds it on `_model(e, …)`, a view of the record's field
-   whose writes call `_updateValue(e.key, v)` (this also triggers
-   {attribute}`reloadOnChangeOf <DataFormElement>` and the "unsaved
-   changes" check). The widget names parts of itself only through
+   whose writes call `_updateValue(e.key, v)` (this also sends the event
+   {cls}`ValueChanged`, on which {attribute}`reloadOnChangeOf <DataFormElement>`
+   reacts, feeds the "unsaved changes" check and draws the field again;
+   the widget is drawn again only for its own changes, so it must not
+   read other fields' values while it is built). The widget names parts of itself only through
    `partTestId` from the base ID the case passes, takes colours only from
    {cls}`FieldColors` (a test fails on a colour named in
    `lib/widgets/fields/`), and gets one widget test in
