@@ -67,10 +67,10 @@ covers:
     - tools/prepare-build.sh
 verified:
   cyrodracs: c47add6
-  cyrodracs_frontend: f20f5cd
+  cyrodracs_frontend: 88cec8b
   photracs_tests_ui: 61e49a1
-  photracs: 3cd10e2
-  cyrodracs_demo: ef831ca
+  photracs: ac9a2de
+  cyrodracs_demo: 6d48baf
   cyrodracs_demo_frontend: 880ee94
   photracs_frontend: a394dba
 ---
@@ -1319,6 +1319,23 @@ touched and bound fields, see `test/widgets/new_record_test.dart`).
   a field editable unless its binding is dotted, as the configuration
   does for existing elements.
 - `finders.dart`: `byTestId(id)` finds a widget wrapped with `testId`.
+- `app_harness.dart`: `pumpApp(tester)` renders the whole `AppView` (menu,
+  list, editor stack) on a fake backend (`AppBackend`) that answers every
+  operation the screens send from in-memory data
+  (`test/fixtures/events_app.dart`: a list of events, the event form with a
+  dependent select and a table of registrations) and records each save;
+  helpers open menus and forms, type, choose and read the editor path. The
+  editor-stack and filtered-select tests (`editor_stack_app_test.dart`,
+  `filtered_select_app_test.dart`) pin today's behaviour on it, including
+  the exact GraphQL calls.
+- `budget_form.dart`: `pumpBudgetForm(tester)` renders a form with 40
+  fields and a table of 200 rows, for checks of how much a keystroke redraws.
+
+`test/widgets/form_ids_words_test.dart` renders a sample form with every
+element type and compares all test IDs and visible words with
+`test/fixtures/form_ids_words.json`; after an intended change the file is
+written anew with `flutter test --dart-define=UPDATE_FIXTURES=true
+test/widgets/form_ids_words_test.dart` and committed with the change.
 
 `test/widgets/form_field_types_test.dart` renders every element type once;
 a new element type is added to its list `simpleTypes`.
