@@ -934,8 +934,12 @@ description, ✗ not a bug, + new (found by the review).
 ### Bug-fix release 0.4.0 (CW51B)
 
 The framework bugs, the library gap and the testkit gaps of the parley
-topic CW51B: bugs, fixed in the Work phases BF1–BF8 and released as 0.4.0
-(phase BR; plan `cw51b-bugs/plan.md` in parley). One line per bug:
+topic CW51B: bugs, fixed in the Work phases BF1–BF8 (and TK6) and
+**released as 0.4.0 (local tag)**: phase BR, 2026-12-25, tags `v0.4.0` in
+`cyrodracs` and `cyrodracs_frontend` created locally, not pushed yet (the
+push, JitPack and the fresh clones are phase BP, on the user's push word);
+photracs, its web app and UI tests, the demo, its web app and browser tests
+name `v0.4.0` (plan `cw51b-bugs/plan.md` in parley). One line per bug:
 
 | Bug | What | Status |
 |---|---|---|
@@ -955,7 +959,8 @@ topic CW51B: bugs, fixed in the Work phases BF1–BF8 and released as 0.4.0
 | FB7 | a decimal loses its scale: 12.50 comes back as 12.5 (demo gap 7) | **fixed (BF5)** 2026-12-24, `dataForms.md` DF2: the scale is set when a record loads, decimals reach the client as text; filters and sorting stay numeric |
 | B3 | the menu, a provider's filter groups and the Admin config tree read only 5 levels (demo gap 19) | **fixed (BF6)** 2026-12-24, `appConfig.md` AC1: flat lists `viewNodes` / `filterNodes` with `parentId`, the library builds the trees of any depth; `viewTree` and `filter` kept, deprecated |
 | TK1–TK3 | the testkit's walker fills no field behind a visibility rule, filters a reference key column as text, and counts a field locked by `Editable` false as an error (the demo left contacts and registrations out, 7 tests skipped) | **fixed (BF7)** 2026-12-24, `testing.md` T10.5 |
-| TK4–TK5 | the testkit's `Field` has no methods for check boxes, toggles, sliders, ratings and the picker dialogs, and `EntityForm.save` needs about 15 s on a long form | **fixed (BF8)** 2026-12-24, `testing.md` T10.6; the demo's `FormWidgetsTest` moves to the new methods in BR |
+| TK4–TK5 | the testkit's `Field` has no methods for check boxes, toggles, sliders, ratings and the picker dialogs, and `EntityForm.save` needs about 15 s on a long form | **fixed (BF8)** 2026-12-24, `testing.md` T10.6; the demo's `FormWidgetsTest` moved to the new methods in BR (2026-12-25), its `Widgets` helper is gone |
+| TK6 | fixed pauses in the testkit and the UI tests made them fail by timing; a timeout said nothing about the screen | **fixed (TK6)** 2026-12-24/25, `testing.md` T8.1 (waits instead of pauses), T8.2 (timeout messages) |
 
 ### Other open tracks
 

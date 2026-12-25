@@ -220,7 +220,7 @@ contact saved untouched is active) and
 `SliceConfigurationTests.everyFormOpensForANewRecord` (every demo form
 loads its defaults). The demo's tests call the query, not the service
 method, so they still compile on the released framework (the release
-check builds them on 0.3.0 without the private switch until BR); demo browser tests
+check built them on 0.3.0 without the private switch until BR, since then on 0.4.0); demo browser tests
 `FormWidgetsTest.newFormStartsWithTheEntityDefaults` (Active ticked,
 workload 100) and `aTapOnTheCurrentStarClearsTheRating`.
 
