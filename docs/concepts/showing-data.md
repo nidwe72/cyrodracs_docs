@@ -17,7 +17,7 @@ covers:
     - src/main/java/demo/model/Contact.java
 verified:
   cyrodracs: 511f421
-  cyrodracs_frontend: 4df6472
+  cyrodracs_frontend: 27b872e
   cyrodracs_demo: 6d48baf
 ---
 

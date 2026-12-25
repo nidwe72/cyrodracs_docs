@@ -41,6 +41,8 @@ covers:
   cyrodracs_frontend:
     - lib/core/models/data_form_element.dart
     - lib/core/models/app_config_node.dart
+    - lib/core/configured_forms.dart
+    - lib/core/description.dart
     - test/widgets/form_field_types_test.dart
     - lib/basic/form_renderer_view.dart
     - lib/app/app_view.dart
@@ -75,7 +77,7 @@ covers:
     - dev-app.sh
 verified:
   cyrodracs: 511f421
-  cyrodracs_frontend: 25713a2
+  cyrodracs_frontend: 27b872e
   photracs: ac9a2de
   photracs_frontend: a394dba
   cyrodracs_demo: 6d48baf
@@ -455,8 +457,11 @@ model on {doc}`architecture`). The real example below is
    or a filter node goes into the flat lists `viewNodes { … }` or
    `filterNodes { … }`, which hold every level), read it in
    `AppConfigNode.fromJson` (`lib/core/models/app_config_node.dart`) and, if
-   forms need it, pass it on in `_buildDataFormByCode`
-   (`lib/app/app_view.dart`) to the Flutter {cls}`DataFormElement`.
+   forms need it, pass it on in `ConfiguredForms`
+   (`lib/core/configured_forms.dart`) to the form's
+   {cls}`ElementDescription` (`lib/core/description.dart`, which also lists
+   it in `toJson`/`fromJson` and maps it from and to the Flutter
+   {cls}`DataFormElement`).
 7. **Configuration editor.** In `lib/app_config_editor/app_config_detail_panel.dart`,
    add an input to the node's edit view and, in `_onSave`, one entry for
    the `setChildValues` call, for example
@@ -999,8 +1004,9 @@ relative to the script itself.
   but the editor does not use it. Only the entity types come from the
   backend (query `entityTypeNames`).
 - **Slider and rating limits are not configurable.** The Flutter
-  `DataFormElement` has `min`, `max` and `options`, but the configuration has
-  no fields for them, and `_buildDataFormByCode` does not set them; the
+  `DataFormElement` and its description have `min` and `max`, but the
+  configuration has no fields for them, and `ConfiguredForms` does not set
+  them; the
   widgets use their defaults (slider 0–100, rating 5 stars).
 - **Non-scalar value types in GraphQL.** `JavaSchemaGenerator` maps only the
   types listed in step 2 of the GraphQL recipe to scalars. Any other class

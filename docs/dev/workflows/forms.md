@@ -31,6 +31,8 @@ covers:
     - lib/app_config_editor/app_config_service.dart
     - lib/core/models/app_config_node.dart
     - lib/basic/entity_form_data_source.dart
+    - lib/core/configured_forms.dart
+    - lib/core/description.dart
     - lib/core/form_controller.dart
     - lib/core/record_model.dart
     - lib/widgets/fields/field_model.dart
@@ -44,7 +46,7 @@ covers:
     - lib/core/form_data_source.dart
 verified:
   cyrodracs: 511f421
-  cyrodracs_frontend: 25713a2
+  cyrodracs_frontend: 27b872e
 ---
 
 # Opening, editing and saving a form
@@ -132,9 +134,14 @@ In the list view, each row has an edit icon if the {cls}`ViewNode` has a form
 
 `_pushEditor` does two things:
 
-- **Form definition.** It loads the whole configuration again with the
-  query `appConfig` (`AppConfigService.fetchTree`) and builds a {cls}`DataForm`
-  model from it (`_buildDataFormByCode`): elements with type, data binding,
+- **Form definition.** It asks the data source for the forms
+  (`EntityFormDataSource.loadForms`), which loads the whole configuration
+  again with the query `appConfig` (`AppConfigService.fetchTree`). The
+  form is read from it as a **form description**
+  ({cls}`FormDescription` with one {cls}`ElementDescription` per element,
+  `lib/core/description.dart`; `ConfiguredForms.form` in
+  `lib/core/configured_forms.dart`): plain objects that say what the
+  renderer draws. They hold the elements with type, data binding,
   entity provider and renderer, {attribute}`reloadOnChangeOf <DataFormElement>`,
   {attribute}`mandatory <DataFormElement>`, and for grids the table columns,
   the row form ({attribute}`dataFormRef <DataFormElement>`, with
@@ -238,14 +245,15 @@ constant's name. Nothing is configured for this: after every build of the
 configuration, `ConfigIntegrityChecker` resolves each element's binding and
 fills `DataFormElement.options` from the enum. The configuration query
 carries them (`options` in the `AppConfigFields` fragment), `AppConfigNode`
-keeps them, and `app_view.dart` hands them to the form's
-`DataFormElement`; {cls}`SelectField` lists them after {ui}`(none)`,
+keeps them, and `ConfiguredForms` puts them into the form's
+element description; {cls}`SelectField` lists them after {ui}`(none)`,
 {cls}`RadioGroupField` as one radio button each. Other element types and
 bindings get no options.
 
 **Editable or locked.** One rule decides whether the form may write an
-element: `DataFormElement.isWritable` in the frontend, `canWrite` in the
-backend. Grids have no value of their own; otherwise the element's stored
+element: `isWritable` of the element description in the frontend
+(`ElementDescription.isWritable`, the same rule as
+`DataFormElement.isWritable`), `canWrite` in the backend. Grids have no value of their own; otherwise the element's stored
 {attribute}`editable <DataFormElement>` decides. With an
 {attribute}`editabilityRule <DataFormElement>` the element counts as
 writable and the rule decides per record: the evaluation returns
@@ -291,7 +299,10 @@ element type maps to a Flutter widget in `_buildField`; for example
 month picker ({cls}`YearMonthField`), `YEAR_PICKER` a year with ▲▼ and
 a grid of decades ({cls}`YearPickerField`, no range of its own), `ENTITY_SELECT` a dropdown of related
 entities ({cls}`_EntitySelectField`, which uses {cls}`SearchableSelectField`
-when there are too many to list) and `GRID` an embedded table
+when there are too many to list; it gets its lists through the data
+source: `EntityFormDataSource.options` sends `entitySelectOptions`,
+`EntityFormDataSource.candidates` sends `entitySelectCandidates` with the
+form's current values) and `GRID` an embedded table
 ({cls}`FormGrid`, `lib/widgets/grid/form_grid.dart`). The form's {ui}`Submit` button, a table's "+" and a
 pending row's remove button are drawn from an action model
 ({cls}`ActionModel`, by {cls}`ActionButton`). The full mapping is in {doc}`/reference/element-types`. The
@@ -641,7 +652,8 @@ and the list reloads.
   evaluation, even if a visibility rule reads that field. The
   administrator declares which fields an element depends on.
 - **Deleting a grid row is not part of the save.** The delete icon in a
-  grid deletes the row at once (mutation `deleteGridEntity`), even if the
+  grid deletes the row at once (mutation `deleteGridEntity`, sent by
+  `EntityFormDataSource.deleteGridRow`), even if the
   parent form is not submitted afterwards; the confirmation says so. A row
   that other rows still reference is not deleted: {cls}`ReferenceGuard`
   refuses, and the message names the referring rows by type, count and
@@ -654,7 +666,7 @@ and the list reloads.
   `evaluateDataForm` with the grid as `changedElement`, so a grid shown
   only while it has rows disappears with its last row.
 - **A read-only grid** ({attribute}`editable <DataFormElement>` `false` on
-  a GRID; `DataFormElement.isReadOnlyGrid` in Flutter, `readOnlyGrid()` in
+  a GRID; `isReadOnlyGrid` of the element description in Flutter, `readOnlyGrid()` in
   Java) gets no {ui}`+`, edit or delete callbacks in
   `form_renderer_view.dart`; `GridDataService.deleteGridEntity` and
   `DataFormPersistenceService.parentReferenceOf` refuse its rows on the
@@ -669,7 +681,8 @@ and the list reloads.
   configuration version it was opened with (`AppConfig.version`); when the
   App tab is shown again and the version has changed, a notice
   {ui}`The configuration has changed.` with the button {ui}`Reload form`
-  appears above the form (`_reloadForms` rebuilds the forms of all frames
+  appears above the form (`_reloadForms` loads the forms again through
+  `EntityFormDataSource.loadForms`, gives every frame its new description
   and keeps the values typed so far).
 - **Grids sort related columns by the text they show.** Like list views,
   `GridDataService.getGridData` passes the user sort through
@@ -684,10 +697,11 @@ and the list reloads.
 
 | What | Where |
 |---|---|
-| Edit/add click, editor stack, pending children | `cyrodracs_frontend/lib/app/app_view.dart` (`_editEntity`, `_addEntity`, `_pushEditor`, `_popEditor`, `_buildEditorView`, `_buildDataFormByCode`) |
+| Edit/add click, editor stack, pending children | `cyrodracs_frontend/lib/app/app_view.dart` (`_editEntity`, `_addEntity`, `_pushEditor`, `_popEditor`, `_buildEditorView`, `_reloadForms`) |
+| Loading a form as its description | `cyrodracs_frontend/lib/core/configured_forms.dart` ({cls}`ConfiguredForms`), `lib/core/description.dart` ({cls}`FormDescription`, {cls}`ElementDescription`) |
 | Editor frames, {cls}`PendingChild` | `cyrodracs_frontend/lib/core/models/editor_stack.dart` |
 | The form's state: values, start values, touched, messages, sequence numbers | `cyrodracs_frontend/lib/core/form_controller.dart`, `lib/core/record_model.dart` |
-| The form's requests (`dataFormData`, `dataFormDefaults`, `evaluateDataForm`, `checkDataForm`, `saveDataFormData`, `gridData`, `columnFilterMetadata`, `resolveDotPathValues`) | `cyrodracs_frontend/lib/basic/entity_form_data_source.dart` |
+| The form's requests (`appConfig` for the form itself, `dataFormData`, `dataFormDefaults`, `evaluateDataForm`, `checkDataForm`, `saveDataFormData`, `entitySelectOptions`, `entitySelectCandidates`, `gridData`, `columnFilterMetadata`, `resolveDotPathValues`, `deleteGridEntity`) | `cyrodracs_frontend/lib/basic/entity_form_data_source.dart` |
 | Building the fields, evaluation, check, save | `cyrodracs_frontend/lib/basic/form_renderer_view.dart` (`_updateValue`, `_evaluateForm`, `_check`, `_onElementFocusChange`, `_onSubmit`, `_persistEntity`, `_buildField`, `_buildFieldWidget`) |
 | The form's table: stored and pending rows, filters, sort, delete | `cyrodracs_frontend/lib/widgets/grid/form_grid.dart` ({cls}`FormGrid`) |
 | The field widgets, the message place, locked values | `cyrodracs_frontend/lib/widgets/fields/` ({cls}`FieldMessage`, {cls}`LockedValue`, `field_model.dart`, `field_ids.dart`); colours `lib/theme/field_colors.dart` |

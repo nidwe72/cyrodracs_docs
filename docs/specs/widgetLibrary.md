@@ -2,7 +2,7 @@
 status: in-progress
 topic: "Widget library: one renderer for app and config forms, a Flutter-free core, models, renderers, descriptions, events"
 area: frontend
-status_note: "decided 2026-12-25 (parley topic t0-widgets, WL0–WL33); phases WB0–WBR2 in two releases, 0.5.0 and 0.6.0 (WG12)"
+status_note: "decided 2026-12-25 (parley topic t0-widgets, WL0–WL33); phases WB0–WBR2 in two releases, 0.5.0 and 0.6.0 (WG12); built up to WB4b1 (renderer on descriptions), next WB4b2"
 ---
 
 # Widget library (T0)
@@ -566,3 +566,29 @@ track's remaining phases (B11–B13) do not touch the renderer.
   `test/widgets/grid/form_grid_test.dart` (on the fake data source in
   `test/core/fake_form_data_source.dart`),
   `test/widgets/entity_form_grid_rows_test.dart`.
+- 2026-12-25: WB4b1, the renderer on descriptions. Loading a DataForm
+  gives its description: `ConfiguredForms` (`lib/core/configured_forms.dart`)
+  reads a configuration tree's forms as `FormDescription`s with the app
+  view's former mapping (`test/core/configured_forms_test.dart` compares
+  them field for field with that code); `ElementDescription` and
+  `FormDescription` got the rules `bindingPath`, `isWritable`,
+  `isReadOnlyGrid` and `hasEntity`. `EntityFormDataSource` loads the forms
+  (`loadForms`: the unchanged `appConfig` query), works on descriptions
+  (`description:`; `form:` with a `DataForm` still works and is read as
+  one), and sends `DeleteGridEntity` (`deleteGridRow`); the entity
+  select's `EntityOptions` and `EntitySelectCandidates` go through it
+  (`options`, `candidates`). `AppView` builds no form and sends no form
+  call; `EditorFrame.description` replaces `form`; `FormRendererView.form`
+  is a `FormDescription`; it still picks the widget by `type` (v1:
+  `widget` = the type's name). The switch is the one commit
+  `27b872e` in `cyrodracs_frontend`. Proof of the calls:
+  `test/widgets/form_calls_test.dart` compares operations, printed
+  documents, variables and their order of two sessions with
+  `test/fixtures/form_calls.json`, recorded on the code before the switch;
+  among the existing tests only `test/support/` changed (`form_harness.dart`
+  hands the renderer a description, `fake_graphql.dart` records the
+  document). Left for later, as not part of this phase: the column-filter
+  pickers (`entity_ref_filter_input`, `enum_filter_input`) still call
+  GraphQL themselves (list views share them; WB2's list query is their
+  place), the grid's delete keeps its own dialog, the G7.8 cache of
+  pending paths stays keyed by pending index.

@@ -31,7 +31,7 @@ covers:
     - lib/app/app_view.dart
 verified:
   cyrodracs: 511f421
-  cyrodracs_frontend: 4df6472
+  cyrodracs_frontend: 27b872e
 ---
 
 # The AppConfig editor
@@ -393,7 +393,8 @@ The backend services that serve the product UI (for example
 configuration from {cls}`AppConfigStore` on every request, so the next request
 already uses the change; no restart is needed. In the frontend, {cls}`AppView`
 (the {ui}`App` tab) loads the view tree again each time the tab is
-selected and whenever it opens a form editor, so a change to the view tree
+selected, and the configuration again whenever it opens a form editor
+(through the form's data source, `EntityFormDataSource.loadForms`), so a change to the view tree
 shows up when the user returns to the {ui}`App` tab. Open forms then show
 a notice that the configuration changed, with {ui}`Reload form`.
 

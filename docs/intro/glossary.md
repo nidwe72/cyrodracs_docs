@@ -12,7 +12,7 @@ covers:
     - lib/core/models/app_config_node.dart
 verified:
   cyrodracs: 511f421
-  cyrodracs_frontend: 25713a2
+  cyrodracs_frontend: 27b872e
 ---
 
 # Glossary

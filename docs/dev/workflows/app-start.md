@@ -35,7 +35,7 @@ covers:
     - src/test/resources/application.properties
 verified:
   cyrodracs: 511f421
-  cyrodracs_frontend: 4df6472
+  cyrodracs_frontend: 27b872e
   cyrodracs_demo: 6d48baf
   cyrodracs_demo_frontend: 880ee94
   photracs: ac9a2de
@@ -358,7 +358,8 @@ From here, a double-click on an entry opens the view, see
   from, a notice {ui}`The configuration has changed.` with
   {ui}`Reload form` appears above them; reloading rebuilds the forms and
   keeps the typed values. Opening a form fetches the whole configuration
-  each time (`_pushEditor` calls `fetchTree()`).
+  each time (`_pushEditor` calls `EntityFormDataSource.loadForms`, which
+  calls `fetchTree()`).
 - **`*NodeId` fields never reach the frontend.** The configuration classes
   have fields like {attribute}`labelNodeId <ViewNode>` (the id of the row holding a value), and
   `AppConfigNode.fromJson` reads them, but the schema generator leaves out

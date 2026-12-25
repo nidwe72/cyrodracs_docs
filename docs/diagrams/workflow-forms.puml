@@ -27,9 +27,9 @@ database "SQLite\napplication DB" as DB
 == Open the form ==
 User -> AV : click the edit icon of a row
 AV -> AV : _editEntity(entityId)\n_pushEditor(dataFormCode, entityId)
-AV -> ACQ : query appConfig
+AV -> ACQ : EntityFormDataSource.loadForms:\nquery appConfig
 ACQ --> AV : configuration tree
-AV -> AV : _buildDataFormByCode(root,\ndataFormCode)
+AV -> AV : ConfiguredForms.form(dataFormCode):\nFormDescription
 alt stored record
   AV -> DFQ : EntityFormDataSource.load:\nquery dataFormData(dataFormCode,\nentityId)
   DFQ -> PS : load(dataFormCode, entityId)
@@ -44,7 +44,7 @@ else new record
 end
 DFQ --> AV : values
 AV -> AV : new EditorFrame owning a\nFormController(EntityFormDataSource)\n_editorStack.push(frame)
-AV -> FR : _buildEditorView()\nFormRendererView(form, entityId,\ninitialValues, controller)
+AV -> FR : _buildEditorView()\nFormRendererView(description, entityId,\ninitialValues, controller)
 FR -> FR : initState: beginView(); the\ncontroller's values from\ninitialValues / contextBindings
 
 par embedded grid

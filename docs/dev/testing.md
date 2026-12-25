@@ -26,6 +26,7 @@ covers:
     - test/support
     - test/widgets/form_field_types_test.dart
     - test/widgets/new_record_test.dart
+    - test/widgets/form_calls_test.dart
     - test/boundary_test.dart
     - test/core/core_imports_test.dart
   photracs_tests_ui:
@@ -67,8 +68,8 @@ covers:
     - test/smoke_test.dart
     - tools/prepare-build.sh
 verified:
-  cyrodracs: c47add6
-  cyrodracs_frontend: b56cdc7
+  cyrodracs: 511f421
+  cyrodracs_frontend: 27b872e
   photracs_tests_ui: 61e49a1
   photracs: ac9a2de
   cyrodracs_demo: 6d48baf
@@ -1312,12 +1313,14 @@ and need no backend. Two helpers in `cyrodracs_frontend/test/support`:
   clients of the app (`graphqlClient` and the one in `AppConfigService`)
   at a fake link. The handler gets the operation name and variables
   (`Evaluate`, `SaveFormData`, …) and returns the `data` map; the link
-  records every call for assertions. Its `delay` (set on the returned
+  records every call for assertions (name, variables and the document as
+  the client prints it). Its `delay` (set on the returned
   link) lets an answer take a while, to test answers that arrive out of
   order.
 - `form_harness.dart`: `pumpForm(tester, [element(...), ...])` renders a
   `FormRendererView` for the given elements (JSON as the app receives
-  it), with optional initial values, entity id, `onGridAction`,
+  it, read as a `DataForm` and handed to the renderer as its form
+  description), with optional initial values, entity id, `onGridAction`,
 `onGridDelete`, context bindings, `onBaselineReady` and the `touched`
 set (a test without an entity id is a new record: it sends only the
 touched and bound fields, see `test/widgets/new_record_test.dart`).
@@ -1342,6 +1345,14 @@ element type and compares all test IDs and visible words with
 `test/fixtures/form_ids_words.json`; after an intended change the file is
 written anew with `flutter test --dart-define=UPDATE_FIXTURES=true
 test/widgets/form_ids_words_test.dart` and committed with the change.
+
+`test/widgets/form_calls_test.dart` runs two sessions (the app screen:
+open, change, a row's form, delete a row, save, a new record with a
+pending row; a form on its own with a searchable select) and compares
+every GraphQL call (operation, printed document, variables, order) with
+`test/fixtures/form_calls.json`. A change to a call needs a testkit
+change in the same release; the file is written anew with
+`RECORD_FORM_CALLS=1 flutter test test/widgets/form_calls_test.dart`.
 
 `test/widgets/form_field_types_test.dart` renders every element type once;
 a new element type is added to its list `simpleTypes`.

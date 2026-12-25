@@ -61,7 +61,7 @@ covers:
     - tools/prepare-build.sh
 verified:
   cyrodracs: 511f421
-  cyrodracs_frontend: 4df6472
+  cyrodracs_frontend: 27b872e
   photracs: ac9a2de
   photracs_frontend: a394dba
   cyrodracs_demo: 6d48baf
@@ -262,7 +262,7 @@ publishers) instead of an application's classes.
 
 | # | Place | Why it leans on an application | What a new application has to do |
 |---|---|---|---|
-| 1 | `lib/app/app_view.dart:655` — `_confirmDelete(id, entity?['name'])` | Not application code, but a soft assumption: the delete confirmation shows the row's `name` column and falls back to the id. In the demo, {cfg}`contacts <ViewNode>`, {cfg}`series <ViewNode>` and {cfg}`countries <ViewNode>` have a `name` column; {cfg}`persons <ViewNode>`, {cfg}`addresses <ViewNode>`, {cfg}`employments <ViewNode>`, {cfg}`events <ViewNode>` and {cfg}`registrations <ViewNode>` have none and confirm with the id | Nothing required; give list views a column with the {attribute}`key <TableColumn>` `name` to get a readable confirmation |
+| 1 | `lib/app/app_view.dart:597` — `_confirmDelete(id, entity?['name'])` | Not application code, but a soft assumption: the delete confirmation shows the row's `name` column and falls back to the id. In the demo, {cfg}`contacts <ViewNode>`, {cfg}`series <ViewNode>` and {cfg}`countries <ViewNode>` have a `name` column; {cfg}`persons <ViewNode>`, {cfg}`addresses <ViewNode>`, {cfg}`employments <ViewNode>`, {cfg}`events <ViewNode>` and {cfg}`registrations <ViewNode>` have none and confirm with the id | Nothing required; give list views a column with the {attribute}`key <TableColumn>` `name` to get a readable confirmation |
 
 ### Outside the code
 

@@ -35,7 +35,7 @@ covers:
     - lib/app_config_editor/expression_editor_dialog.dart
 verified:
   cyrodracs: 511f421
-  cyrodracs_frontend: 25713a2
+  cyrodracs_frontend: 27b872e
 ---
 
 # Expressions: compile and run
@@ -412,8 +412,8 @@ saves it like any other field (see {doc}`config-editor`).
   {cls}`_EntitySelectField` takes its options from the `evaluateDataForm`
   answer, where the filter expression has run (a searchable one asks
   `entitySelectCandidates` with the form values). Only if that answer fails or
-  brings no options for it does it load them with the query
-  `entitySelectOptions`, which has no form context and so no filter
+  brings no options for it does it load them through the form's data
+  source with the query `entitySelectOptions`, which has no form context and so no filter
   expression.
 - **`routeParams` and `sessionData` are always empty for now.** The
   {cls}`InjectionContext` offers `getRouteParam` and `getSessionValue`, but no
