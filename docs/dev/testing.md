@@ -68,7 +68,7 @@ covers:
 verified:
   cyrodracs: 2dee3df
   cyrodracs_frontend: a9f77b6
-  photracs_tests_ui: 15bea52
+  photracs_tests_ui: e04f161
   photracs: 9ce1766
   cyrodracs_demo: 70cdf66
   cyrodracs_demo_frontend: 023a37f
