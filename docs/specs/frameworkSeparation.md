@@ -2,7 +2,7 @@
 area: infrastructure
 status: done
 topic: "Framework / application separation and its demo app: result (repos, tests, releases), open items, history (S0a–F4, P, DP1, VR1, CS1, D1a–D10, DF1–DF4)"
-status_note: "done: framework repos cyrodracs (reactor framework/, test-support/, testkit/) + cyrodracs_frontend, released 0.4.0 (local tags, BR; 0.3.0 pushed); photracs in four repos; the demo app in cyrodracs_demo, cyrodracs_demo_frontend and cyrodracs_demo_docs runs the framework's Spring and browser tests; pushed 2026-12-23 except DF1–DF4 (DF5); open: the .py predecessor rule"
+status_note: "done: framework repos cyrodracs (reactor framework/, test-support/, testkit/) + cyrodracs_frontend, released 0.5.0 (local tags, WBR1; 0.4.0 pushed); photracs in four repos; the demo app in cyrodracs_demo, cyrodracs_demo_frontend and cyrodracs_demo_docs runs the framework's Spring and browser tests; pushed 2026-12-23 except DF1–DF4 (DF5); open: the .py predecessor rule"
 shipped: 2026-12-23
 ---
 

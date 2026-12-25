@@ -2,7 +2,7 @@
 status: in-progress
 topic: "Widget library: one renderer for app and config forms, a Flutter-free core, models, renderers, descriptions, events"
 area: frontend
-status_note: "decided 2026-12-25 (parley topic t0-widgets, WL0–WL33); phases WB0–WBR2 in two releases, 0.5.0 and 0.6.0 (WG12); built up to WB4b2 (events wired, reloadOnChangeOf as first reaction, rebuild budget), next WBR1 (release 0.5.0)"
+status_note: "decided 2026-12-25 (parley topic t0-widgets, WL0–WL33); phases WB0–WBR2 in two releases, 0.5.0 and 0.6.0 (WG12); built up to WBR1: 0.5.0 released locally (tag not pushed yet), next WB2 (0.6.0)"
 ---
 
 # Widget library (T0)
@@ -637,3 +637,11 @@ track's remaining phases (B11–B13) do not touch the renderer.
   the public API (WB8): `ValueChanged` clashes with Flutter's typedef of
   the same name; app code that imports `material.dart` needs a `hide` or
   a prefix.
+- 2026-12-25: WBR1, release 0.5.0 (local tags, not pushed yet):
+  `cyrodracs` 371bc68 (reactor parent and every module's parent 0.5.0)
+  and `cyrodracs_frontend` 59aca74 (`version: 0.5.0`), both tagged
+  `v0.5.0`; photracs, its UI tests and web app, the demo, its browser
+  tests and web app name `v0.5.0` (web app locks regenerated offline with
+  `tools/update-lock.sh`). The dev-app marker `photracs/.cache/t0-run`
+  stays at v0.4.0 until the tags are pushed and JitPack serves 0.5.0
+  (WG12.4). App forms unchanged, nothing new public (WG7).
