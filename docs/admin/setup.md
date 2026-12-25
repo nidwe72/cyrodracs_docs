@@ -39,12 +39,12 @@ covers:
     - pubspec.yaml
     - web/index.html
 verified:
-  cyrodracs: b1d4bfe
-  cyrodracs_frontend: 8d65333
-  photracs: 9ce1766
-  cyrodracs_demo: 8ccfa15
-  cyrodracs_demo_frontend: 023a37f
-  photracs_frontend: 2718df4
+  cyrodracs: c47add6
+  cyrodracs_frontend: f20f5cd
+  photracs: 3cd10e2
+  cyrodracs_demo: ef831ca
+  cyrodracs_demo_frontend: 880ee94
+  photracs_frontend: a394dba
 ---
 
 # Setup and operation

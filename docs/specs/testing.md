@@ -404,7 +404,7 @@ or kept as a named constant where a timing rule has no visible end:
 | `Field.chooseBySearch`, `chooseFirstBySearch` | 200 ms after the list left | kept: `SEARCH_LIST_CLOSE_MS` = 150 ms, `EntityRefFilterInput._onFocusChange` resets the text 150 ms after the focus left, then frames and the choice is checked again |
 | `FlutterUi.doubleTap` | 100 ms between the taps, 400 ms before a new attempt; success judged by the gap measured in the test | kept: `DOUBLE_TAP_GAP_MS`, now 60 ms (Flutter's `kDoubleTapMinTime` 40 ms, limit 300 ms), `DOUBLE_TAP_RESET_MS` (past `kDoubleTapTimeout` 300 ms). New: the effect decides (below) |
 | `FlutterUi.watchPause` | the headed run's pause | kept: only with `ui.slowmo` (`run.sh --headed`) |
-| demo `Widgets.submit`, `saveBlocked`, `typeAt` (until release 0.4.0) | 150 / 200 / 150 ms | as in the testkit, through the API of testkit 0.3.0 (`nextFrames`, a wait for the focus) |
+| demo `Widgets.submit`, `saveBlocked`, `typeAt` (until release 0.4.0) | 150 / 200 / 150 ms | as in the testkit, through the API of testkit 0.3.0 (`nextFrames`, a wait for the focus); the class is gone since 0.4.0 (T10.7) |
 | photracs `ConfigEditorEntityListTest`, `LensListTest` | 150 ms / 300 ms after wheeling the menu | frames |
 | photracs `YearPickerTest` | polled the check request in 50 ms steps | `page.waitForRequest`; the 700 ms after it that show no second check stay (`NO_SECOND_CHECK_MS`, longer than the picker's 300 ms) |
 
@@ -681,9 +681,9 @@ Testkit gaps TK4 and TK5 (CW51B: bugs, decisions TK = A and BF8a = A):
   Each first wheels the field into the window. `Field` knows its form's
   code for that (package-private constructor). `FieldTest` covers the
   arithmetic (slider label and position, 12-hour dial). The demo's
-  `FormWidgetsTest` keeps calling its own `Widgets` until release 0.4.0
-  (phase BR): the release check compiles the UI tests against the
-  released testkit, which has no such methods yet.
+  `FormWidgetsTest` kept calling its own `Widgets` until release 0.4.0
+  (the release check compiles the UI tests against the released testkit,
+  which had no such methods yet); since then it uses `Field` (T10.7).
 - **Fast save (TK5).** `EntityForm.save` (and `saveBlocked`) wheel
   beside the form, 800 px per turn with 150 ms between turns, until the
   Submit button is inside the window or stops moving (the form's end), at
@@ -691,6 +691,17 @@ Testkit gaps TK4 and TK5 (CW51B: bugs, decisions TK = A and BF8a = A):
   `FlutterUi.scrollIntoWindow` is unchanged (tables and fields of the
   apps' tests use it). The demo's event form (a table of registrations)
   saved in 15.9 s before and 1.0 s after.
+
+### T10.7 The demo's widget tests on the testkit (BR, 2026-12-25)
+
+Decision BF8a = A, done with release 0.4.0 (phase BR, local tags): the
+demo's browser tests name testkit `v0.4.0`, `FormWidgetsTest` drives the
+widgets through `Field` (`isChecked`, `boxRole`, `toggle`, `sliderValue`,
+`slideTo`, `stars`, `rate`, `pickerText`, `pickDay`, `pickTime`,
+`pickDayAndTime`, `clearPicker`) and saves with `EntityForm.save` /
+`saveBlocked`; the demo's helper class `Widgets` is deleted. Two small
+demo-only helpers stay private in the test: `openRecord` (list, column
+filter, form) and `stored` (the record's values through `dataFormData`).
 
 ## T11 Faster gate (impl-speed, 2026-12-23)
 

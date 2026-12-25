@@ -60,12 +60,12 @@ covers:
     - pubspec.yaml
     - tools/prepare-build.sh
 verified:
-  cyrodracs: a782468
-  cyrodracs_frontend: a9f77b6
-  photracs: 9ce1766
-  photracs_frontend: 2718df4
-  cyrodracs_demo: 77b30ee
-  cyrodracs_demo_frontend: 023a37f
+  cyrodracs: c47add6
+  cyrodracs_frontend: f20f5cd
+  photracs: 3cd10e2
+  photracs_frontend: a394dba
+  cyrodracs_demo: ef831ca
+  cyrodracs_demo_frontend: 880ee94
 ---
 
 # Framework vs. application
@@ -217,7 +217,7 @@ layout and the history of the split are in the spec
 
 | Part | Where |
 |---|---|
-| Project | `photracs/pom.xml`: Spring Boot application on the framework jar, the release `com.github.nidwe72.cyrodracs:cyrodracs:v0.3.0` from JitPack, for the tests also `cyrodracs-test-support` (locally group `sciens`, installed by `photracs/tools/ensure-framework.sh`, through the ignored switch `photracs/.mvn/maven.config`); builds the runnable jar `photracs/target/photracs-*.jar` |
+| Project | `photracs/pom.xml`: Spring Boot application on the framework jar, the release `com.github.nidwe72.cyrodracs:cyrodracs:v0.4.0` from JitPack, for the tests also `cyrodracs-test-support` (locally group `sciens`, installed by `photracs/tools/ensure-framework.sh`, through the ignored switch `photracs/.mvn/maven.config`); builds the runnable jar `photracs/target/photracs-*.jar` |
 | Boot class | `photracs/src/main/java/photracs/PhotracsApplication.java`: `@SpringBootApplication` and {cls}`EnableCyrodracs` (see "How an application plugs in" below) |
 | JPA entities and repositories | `photracs/src/main/java/photracs/model/` (the model package): {cls}`Camera`, {cls}`CameraProducer`, {cls}`CameraLensMount`, {cls}`CameraLensMount2CameraProducer`, the lens entities {cls}`PhotoEquipmentCompany`, {cls}`CompanyName`, {cls}`CameraLensProducer`, {cls}`CameraLensModel`, {cls}`CameraLensVersion`, {cls}`CameraLens`, {cls}`CameraLensMountGeneration`, {cls}`CameraLensShutterProducer`, {cls}`CameraLensShutter`, {cls}`CameraLensShutterSize`, {cls}`CameraLensShutterOption`, the sources {cls}`Source`, {cls}`SourceKeyHistory`, {cls}`CameraLensMarketPrice`, {cls}`ImageFormat`, {cls}`CameraLensAdapter`, {cls}`CameraLensModelName`, {cls}`CameraLensModelRelation`, {cls}`CompanyRelation`, {cls}`Brand`, {cls}`BrandOwnership`, {cls}`CameraLensModelBuilder`, {cls}`FilterSystem`, {cls}`CameraLensVersionFilterSystem`, {cls}`LensHood`, {cls}`FocusDrive`, {cls}`CameraLensNote` and {cls}`CameraLensPrice`, the constructions {cls}`CameraLensConstruction`, {cls}`CameraLensConstructionType`, {cls}`CameraLensFeature`, {cls}`CameraLensConstructionFeature`, {cls}`Patent`, {cls}`CameraLensConstructionPatent` and {cls}`CameraLensModelConstruction`, the lens setup {cls}`CameraLensSurface`, {cls}`CameraLensAsphericCoefficient`, {cls}`CameraLensZoomPosition` and {cls}`CameraLensZoomGap`, the lines {cls}`CameraLensLine` and {cls}`CameraLensLineMember` (`lenses.md`), their `*Repository` interfaces, the enums {cls}`PhotoEquipmentMarketSegment`, {cls}`CameraLensKind`, {cls}`FocalKind`, {cls}`CameraLensMountKind`, {cls}`Certainty`, {cls}`ApplicationArea`, {cls}`SourceKind`, {cls}`SourceKeyRecordType`, {cls}`CameraLensModelNameKind`, {cls}`CameraLensModelRelationKind`, {cls}`CompanyRelationKind`, {cls}`BrandOwnershipKind`, {cls}`FilterSystemKind`, {cls}`ApertureMechanism`, {cls}`ApertureScale`, {cls}`CameraLensNoteKind`, {cls}`CameraLensModelConstructionKind`, {cls}`CameraLensLineKind` |
 | Web app | `photracs_frontend`: `lib/main.dart` (`runCyrodracsApp(fallbackName: 'photracs')`), `web/` (page title and manifest photracs), `pubspec.yaml` with the library dependency on the release tag `v0.4.0`, `tools/prepare-build.sh` (local build on the library's working copy), the smoke test `test/smoke_test.dart` |

@@ -66,13 +66,13 @@ covers:
     - test/smoke_test.dart
     - tools/prepare-build.sh
 verified:
-  cyrodracs: e6bd5ba
-  cyrodracs_frontend: a9f77b6
-  photracs_tests_ui: f5ce5cf
-  photracs: 9ce1766
-  cyrodracs_demo: 70cdf66
-  cyrodracs_demo_frontend: 023a37f
-  photracs_frontend: 2718df4
+  cyrodracs: c47add6
+  cyrodracs_frontend: f20f5cd
+  photracs_tests_ui: 61e49a1
+  photracs: 3cd10e2
+  cyrodracs_demo: ef831ca
+  cyrodracs_demo_frontend: 880ee94
+  photracs_frontend: a394dba
 ---
 
 # Testing
