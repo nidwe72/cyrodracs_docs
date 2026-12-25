@@ -1,6 +1,6 @@
 # Frontend and UI
 
-Theme, styling and the shared table component.
+Theme, styling, the shared table component and the widget library.
 
 ```{spec-index}
 :area: frontend
@@ -12,4 +12,5 @@ Theme, styling and the shared table component.
 
 ../frontendStyling
 ../components
+../widgetLibrary
 ```
