@@ -898,7 +898,9 @@ For local work the app's `pubspec_overrides.yaml` (never committed;
 `photracs_frontend/tools/prepare-build.sh` writes it when it is missing and
 `../cyrodracs_frontend` exists) points the dependency to the library's
 working copy, so `photracs/dev-app.sh`, `photracs_tests_ui/run.sh` and the
-gate's frontend tests use your latest library code without a release.
+gate's frontend tests use your latest library code without a release. (Exception: while `photracs/.cache/t0-run` exists,
+`photracs/dev-app.sh` builds on releases only; see the Administrator
+Guide's setup page, "Release mode".)
 For that build `prepare-build.sh` copies the library's committed lock in
 before `flutter pub get`, so both resolve the same package versions.
 

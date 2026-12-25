@@ -41,7 +41,7 @@ covers:
 verified:
   cyrodracs: c47add6
   cyrodracs_frontend: f20f5cd
-  photracs: 3cd10e2
+  photracs: ac9a2de
   cyrodracs_demo: ef831ca
   cyrodracs_demo_frontend: 880ee94
   photracs_frontend: a394dba
@@ -391,8 +391,30 @@ ports 8090 and 8383 (`http://localhost:8383`), with two differences: it
 backs up photracs' development databases with `photracs/tools/backup.sh`
 first and stops if that fails, and it never builds a database (photracs
 has no dump). It also refuses to start while a gate runs (the gate holds
-the lock `cyrodracs/.cache/gate.lock` and builds the same folders); start
-it again when the gate has finished. The two never touch each other's ports.
+the lock `cyrodracs/.cache/gate.lock` and builds the same folders), and it
+holds that lock itself while it builds, so a gate started meanwhile
+refuses; start the other one again when the first has finished. The two
+never touch each other's ports.
+
+**Release mode** (photracs only): while the ignored file
+`photracs/.cache/t0-run` exists, its first line names a released framework
+tag, for example `v0.4.0`, and `photracs/dev-app.sh start` builds the
+application from releases only, so unfinished framework work in the
+working copies never reaches it:
+
+- the backend from the committed `photracs` (`git archive` of `HEAD` into
+  `photracs/.cache/t0-backend-src`, without the private switch) on the
+  framework release from JitPack; `photracs/pom.xml` must name that tag,
+  and the jar must hold exactly the released framework jar;
+- the web app from the committed `photracs_frontend` (into
+  `photracs/.cache/t0-web-src`, without the override file) on the library
+  tag its `pubspec.yaml` names, which must be the same tag, with its
+  committed `pubspec.lock` enforced and offline; the lock must resolve the
+  library to that tag's commit.
+
+`start` and `status` print "mode: release mode, v0.4.0" while the file
+exists. Delete the file to go back to the working copies; the next
+`start` rebuilds both.
 
 The backend has no hot reload: after a code change run
 `dev-app.sh start` again. `status` and `stop` find both processes by their

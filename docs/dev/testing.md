@@ -229,7 +229,8 @@ names the gate that holds the lock. The small gate started by the full
 gate shares the lock of the full gate. Ctrl-C stops every lane: the gate
 sends TERM to each lane's processes, and KILL after 10 s.
 `photracs/dev-app.sh start` refuses while a gate holds the lock (the gate
-builds the same folders). The job runner
+builds the same folders) and holds the lock itself while it builds, so a
+gate started meanwhile refuses. The job runner
 has its own tests: `cyrodracs/tools/test-gate-lib.sh`, with fake lanes and
 a workspace of tiny git repos, about 30 s; they also check the app jar
 helper `cyrodracs/tools/app-jar.sh` (a changed framework jar rebuilds the
