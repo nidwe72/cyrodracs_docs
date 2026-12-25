@@ -66,9 +66,9 @@ covers:
     - test/smoke_test.dart
     - tools/prepare-build.sh
 verified:
-  cyrodracs: 2dee3df
+  cyrodracs: 626ae85
   cyrodracs_frontend: a9f77b6
-  photracs_tests_ui: e04f161
+  photracs_tests_ui: f5ce5cf
   photracs: 9ce1766
   cyrodracs_demo: 70cdf66
   cyrodracs_demo_frontend: 023a37f
@@ -1079,7 +1079,9 @@ the GraphQL response a click causes (`ViewData` for a list,
 then for three animation frames, in which the app draws the answer.
 After a wheel turn the helpers wait for the frames that draw the
 scrolled view, after a click into a text field until the focus is there
-and for the frames in which Flutter starts editing. On a busy machine
+and for the frames in which Flutter starts editing; `Field.fill` also
+checks that the focus landed in its own field, and clicks again (at most
+three times, closing a menu the click opened) when it went elsewhere. On a busy machine
 frames come slower, and so do the waits; a pause of fixed length would
 just become too short. Only where Flutter or the app follows a timer
 without anything visible at its end is there a pause, as a named

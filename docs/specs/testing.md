@@ -427,7 +427,23 @@ the open list has its label, not only until there are items (BCP4: the
 photracs walk-through read an empty option list once); a searchable
 select's first candidate is taken once it has its text. photracs'
 `WalkThroughTest` loads the app again after a failed step, as the
-demo's does (BCP4: one failure, then 16 timeouts of the steps after it).
+demo's does (BCP4: one failure, then 16 timeouts of the steps after it);
+so do `NavigationTest` (it also gives the next test the state it builds
+on: the edited form, or the cameras list) and `YearPickerTest` (BCP7: one
+failure, then two timeouts on the "Unsaved changes" dialog it left open;
+TK6c, 2026-12-25).
+
+`Field.fill` checks by effect that its click reached the field's own
+text input (TK6a, 2026-12-25): no menu opened, the focus is in a text
+input, and that input is not another field's (Flutter's own editing
+element counts as arrived). On a miss it closes an opened menu (Escape,
+then the closing animation), wheels the field into the window and
+clicks again, at most three times (`Field.FOCUS_ATTEMPTS`); then the
+test stops with where the focus went, e.g. "the focus went to
+field.lensForm.generation", instead of a timeout later. Seen in BCP7
+twice: right after a select's list closed, the click into the year
+field below it opened the select above it, and the typed year went
+nowhere.
 
 Stress runs (2026-12-25): 16 busy loops (`yes > /dev/null`, one per
 core) while each suite ran three times; load average 19–29. Demo 57/0/0
