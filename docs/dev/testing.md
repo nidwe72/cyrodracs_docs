@@ -19,6 +19,7 @@ covers:
     - testkit/src/main/java/cyrodracs/testkit
   cyrodracs_frontend:
     - lib/widgets/test_id.dart
+    - lib/widgets/checking_marker.dart
     - lib/backend_url.dart
     - lib/cyrodracs_app.dart
     - test/core/models/app_config_node_test.dart
@@ -69,11 +70,11 @@ covers:
     - test/smoke_test.dart
     - tools/prepare-build.sh
 verified:
-  cyrodracs: f68a90d
-  cyrodracs_frontend: 9295843
+  cyrodracs: fe7b419
+  cyrodracs_frontend: 9be7068
   photracs_tests_ui: 0af1d92
   photracs: c676ec0
-  cyrodracs_demo: e37de05
+  cyrodracs_demo: 83b4efd
   cyrodracs_demo_frontend: 818860b
   photracs_frontend: 7a1f15c
 ---
@@ -1069,18 +1070,31 @@ a release on GitHub.
 | Class | For |
 |---|---|
 | `UiTest` | marks a test class: one browser per class, trace and screenshot kept only for failed tests |
-| `FlutterUi` | open the app, double tap, wait for a GraphQL operation (returns the response body), type, read text |
+| `FlutterUi` | open the app, double tap, wait for a GraphQL operation (returns the response body), wait for a form's checks (`waitForChecks`, `waitForFormChecked`, `waitForNoChecks`), type, read text |
 | `EntityList` | an entity list: open, total, filter, sort, pages, reload, row IDs, cells, add, edit, delete, a refused delete (`deleteRefused`); `focusFilter` + `typeSlowly` type into a filter one key at a time and check after each key that the filter kept focus, text and cursor; `dragColumnBorder` and `columnWidth` resize a column and read its width (the same four on `FormGrid`) |
-| `EntityForm`, `Field`, `FormGrid` | an open form: field values (also of locked fields, `Field.isLocked`), typing, choosing in a select (in a searchable select `Field.choose` types the option text up to its first " (" as search term, or the term given, and chooses with the arrow keys and Enter: with semantics on, a click on a candidate would reopen the list), `Field.chooseFirst` picks the first option of any choice field; check boxes and toggles (`Field.isChecked`, `Field.toggle`), sliders (`Field.sliderValue`, `Field.slideTo`), ratings (`Field.stars`, `Field.rate`) and the date and time pickers (`Field.pickerText`, `Field.pickDay`, `Field.pickTime`, `Field.pickDayAndTime`, `Field.clearPicker`, through the picker's dialog like a user); saving (`EntityForm.save` returns the response, with the new record's id); GRID elements: rows, opening a saved row in its form (`FormGrid.edit`), pending rows, "+" (`FormGrid.add`), deleting a row, and keeping a child row as pending (`EntityForm.keepAsPending`); validity messages: `Field.message` (the text under a field), `Field.focusAndWaitForCheck` (leave the field that has the focus and wait for the check call `CheckDataForm`), `EntityForm.saveBlocked` (Submit that the check must stop), `EntityForm.result`, `EntityForm.discard` (back to the list, discarding changes) |
+| `EntityForm`, `Field`, `FormGrid` | an open form: field values (also of locked fields, `Field.isLocked`), typing, choosing in a select (in a searchable select `Field.choose` types the option text up to its first " (" as search term, or the term given, and chooses with the arrow keys and Enter: with semantics on, a click on a candidate would reopen the list), `Field.chooseFirst` picks the first option of any choice field; check boxes and toggles (`Field.isChecked`, `Field.toggle`), sliders (`Field.sliderValue`, `Field.slideTo`), ratings (`Field.stars`, `Field.rate`) and the date and time pickers (`Field.pickerText`, `Field.pickDay`, `Field.pickTime`, `Field.pickDayAndTime`, `Field.clearPicker`, through the picker's dialog like a user); saving (`EntityForm.save` waits until the form has checked and saved and returns the save's response, with the new record's id); GRID elements: rows, opening a saved row in its form (`FormGrid.edit`), pending rows, "+" (`FormGrid.add`), deleting a row, and keeping a child row as pending (`EntityForm.keepAsPending`); validity messages: `Field.message` (the text under a field), `Field.focusAndWaitForCheck` (leave the field that has the focus and wait for the check it starts), `EntityForm.saveBlocked` (Submit that the check must stop), `EntityForm.result`, `EntityForm.discard` (back to the list, discarding changes) |
 | `GraphQl` | expected values from the backend |
 | `ScreenConfig` | the views (all menu levels), forms, elements and table columns of the configuration, read through GraphQL |
 | `WalkThrough`, `FieldValues`, `KnownGaps` | the walk-through: its steps, the values it enters, and the application's known gaps (a test meeting one ends as skipped) |
 | `TestIds` | builds the test IDs; it must match `testId()` calls in the frontend |
 
-Wait for what the app does, never for a fixed time: the helpers wait for
-the GraphQL response a click causes (`ViewData` for a list,
-`LoadFormData` when a form opens, `SaveFormData` when it is saved), and
-then for three animation frames, in which the app draws the answer.
+Wait for what the app does, never for a fixed time. In a form the
+helpers wait for the form's **"checking" marker**: a hidden semantics
+node whose test ID is `form.<form>.checking` while the form checks,
+evaluates, loads or saves, and `form.<form>.checked.<n>` afterwards, n
+counting the checks that have ended. `FlutterUi.waitForChecks(page,
+form, orGone, action)` reads n, runs the action and waits for a larger n
+with no check in flight (a form being opened: until it is open and its
+first evaluation has answered; with `orGone`, also until the form has
+left the page, as after a save); `waitForNoChecks` waits until no form
+checks. `EntityList.edit`, `FormGrid.edit`, `EntityForm.save` and
+`saveBlocked`, `Field.focusAndWaitForCheck` and the walk-through use it.
+The count is there because a menu or dialog on top hides the form's
+nodes and a check may answer before the next frame: n still tells that
+it ran. In a list the helpers wait for the GraphQL response a click
+causes (`ViewData` for a list, `GridData` for a form's table,
+`DeleteViewEntity`, `DeleteGridEntity`). Then they wait for three
+animation frames, in which the app draws the answer.
 After a wheel turn the helpers wait for the frames that draw the
 scrolled view, after a click into a text field until the focus is there
 and for the frames in which Flutter starts editing; `Field.fill` also
@@ -1120,6 +1134,9 @@ add the ID to `TestIds` and, if it belongs on a main screen, to
 The UI tests rely on a few names in the frontend. Changing one of them
 breaks the tests, so treat them as an interface:
 
+- **The form's "checking" marker** (`lib/widgets/checking_marker.dart`,
+  test IDs `form.<form>.checking` and `form.<form>.checked.<n>`): the
+  testkit's form helpers wait on it.
 - **GraphQL operation names** the testkit and the tests wait for
   (`FlutterUi.waitForGraphQl`, `waitForGraphQlContaining`):
   `ViewData`, `LoadFormData`, `SaveFormData`, `CheckDataForm`, `Evaluate`,

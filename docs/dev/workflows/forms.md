@@ -44,14 +44,15 @@ covers:
     - lib/widgets/fields/select_field.dart
     - lib/widgets/fields/radio_group_field.dart
     - lib/widgets/action_button.dart
+    - lib/widgets/checking_marker.dart
     - lib/widgets/grid/form_grid.dart
     - lib/core/form_data_source.dart
     - lib/core/events.dart
     - lib/core/reactions.dart
     - lib/widgets/core_node_scope.dart
 verified:
-  cyrodracs: f68a90d
-  cyrodracs_frontend: 9295843
+  cyrodracs: fe7b419
+  cyrodracs_frontend: 9be7068
 ---
 
 # Opening, editing and saving a form
@@ -219,6 +220,18 @@ done" start anew each time the form is shown (`beginView`), as do the
 focus and what is being typed, which stay in the widget. A form shown
 outside the editor stack makes its own controller and ends it when it
 closes.
+
+**The "checking" marker.** The controller is *checking*
+(`FormController.checking`) while one of its checks, evaluations, loads
+or saves is in flight ({ui}`Submit` runs its check and its save as one,
+through `track`) and from the moment the form is shown until its first
+evaluation has answered; `checksDone` counts how often that ended. The
+renderer draws this as one semantics node beside the form's scroll view
+({cls}`CheckingMarker`, `lib/widgets/checking_marker.dart`), with the
+test ID `form.<form>.checking` or `form.<form>.checked.<n>`. It has no
+label, no role and no action, is one pixel in size and takes no taps, so
+a user sees and hears nothing of it; the browser tests wait on it (see
+the Developer Guide page on testing).
 
 **Field widgets.** Each element type is drawn by a field widget of
 `lib/widgets/fields/` (one file each, for example {cls}`TextInputField`,

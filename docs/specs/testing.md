@@ -178,6 +178,7 @@ purpose.
 | `resize.<grid>.<column>` | the drag handle on the right border of a column's header (not on the last data column) | column key |
 | `form.<form>` | an open form | DataForm code |
 | `form.<form>.save` | its save button | |
+| `form.<form>.checking`, `form.<form>.checked.<n>` | the form's "checking" marker (T8.3): one node without a label, `.checking` while the form checks, else `.checked.<n>`, n = how many times checking has ended | DataForm code, a count |
 | `field.<form>.<element>` | a form field (any type, including GRID elements) | DataForm code, element code |
 | `dialog.confirm`, `dialog.cancel` | the buttons of a confirmation dialog | fixed names |
 | `configIssues.item.<i>`, `.none`, `.reload` | the Admin tab's list of config issues | position in the list |
@@ -224,7 +225,7 @@ Rules:
 | Merged texts | Texts without an ID can sit in a parent's `aria-label` (e.g. the admin tree header "Config Tree"). | `FlutterUi.textOnPage` also searches aria-labels |
 | Focus | The field with the keyboard focus is `document.activeElement`: an `<input>` inside the element with the field's ID, with `value` and `selectionStart`/`selectionEnd`. | `FlutterUi.focusedInput`; `typeSlowly(column, text)` of a list or form table types one key at a time, waits for the filtered data and checks focus, text and cursor after each key |
 | Column resize | The handle (`resize.<grid>.<column>`) is 6 px wide at the column's right border and has no tap handler; Playwright's mouse (down, move in steps, up) at its centre drags it. | `dragColumnBorder(column, dx)`; `columnWidth(column)` reads the width of the column label |
-| Saving / deleting | These are GraphQL mutations (`SaveFormData`, `DeleteViewEntity`), not queries. | `waitForGraphQl` matches `query <Name>` and `mutation <Name>` |
+| Saving / deleting | These are GraphQL mutations (`SaveFormData`, `DeleteViewEntity`), not queries. | `waitForGraphQl` matches `query <Name>` and `mutation <Name>`; a form's save is awaited by its "checking" marker (T8.3) |
 
 ## T5 Runner `run.sh`
 
@@ -369,9 +370,10 @@ about 1.5 min.
 
 ## T8 Test rules
 
-- No fixed sleeps. Wait for the GraphQL operation a click causes
-  (`ViewData` list, `LoadFormData` form opens, `SaveFormData` save,
-  `DeleteViewEntity` delete) or for an element. After a response the
+- No fixed sleeps. Wait for what a click causes: in a form, the form's
+  "checking" marker (T8.3: a form opens, its check, its save); in a
+  list, the GraphQL operation (`ViewData` list, `DeleteViewEntity`
+  delete, `GridData` a form table's rows); or an element. After a response the
   helpers also wait for three animation frames, in which the app draws
   the answer (`FlutterUi.nextFrames`). A pause remains only where a
   timing rule of Flutter or of the app has no visible end, as a named
@@ -470,6 +472,60 @@ what was waited for), then three lines from `ScreenReport`:
 Cheap: during a test only the GraphQL responses are remembered; bodies
 are read and the screen looked at only after a timeout. Other failures
 pass unchanged. `ScreenReportTest` covers the parsing and the summary.
+
+### T8.3 The "checking" marker (T0 WB5a, 2026-12-26)
+
+`widgetLibrary.md` WG10.5. The test kit waits for a form's own signal
+instead of GraphQL operation names. The form controller
+(`FormController.checking`, `cyrodracs_frontend/lib/core/form_controller.dart`)
+is checking while a check, an evaluation, a load or a save of the form
+is in flight (Save's check and save count as one), and from the moment a
+form is shown until its first evaluation has answered; `checksDone`
+counts the times checking has ended. The renderer draws both as one
+semantics node (`CheckingMarker`, `lib/widgets/checking_marker.dart`):
+test ID `form.<form>.checking` while checking, else
+`form.<form>.checked.<n>`. It has no label, role or action (nothing for
+a screen reader), is one pixel at the top left of the form's area,
+beside its scroll view, so it stays in the window when the form is
+scrolled, and takes no taps; each state is a new node, since Flutter
+sends no update when only an identifier changes (T10.4).
+
+Why a count and not only "checking": a menu or dialog on top hides the
+form's nodes from the browser (a select's closing menu hid a check that
+answered at once), and a check can answer before the next frame; the
+count still tells afterwards that a check ran and ended.
+
+How the test kit waits (`FlutterUi.waitForChecks(page, form, orGone,
+action)`): it reads the count before the action, runs it, and waits
+until the marker shows a larger count and no check, then for the frames
+that draw the answer, and again while a follow-up check runs; a form
+that was not open before is awaited until it is open and its first
+evaluation has answered (`waitForFormChecked`); with `orGone` a form
+that left the page ends the wait too (a saved form closes).
+`waitForNoChecks` waits until no form of the page checks.
+
+| Class | Waits on the marker | Still on an operation name |
+|---|---|---|
+| `Field` | `focusAndWaitForCheck` | search lists of a searchable select (`Candidates`, the term) |
+| `EntityForm` | `save` (the save's response body is still returned, read from the response), `saveBlocked` (fails when a `SaveFormData` request was sent) | |
+| `EntityList` | `edit` (form open with its data and first evaluation, was `LoadFormData`) | `ViewData` (open, paging, sort, filters), `DeleteViewEntity` |
+| `FormGrid` | `edit` (was `LoadFormData`) | `GridData`, `DeleteGridEntity` |
+| `WalkThrough` | opening a form (was `LoadFormData` and `Evaluate`), the rounds of `fill` and the field checks (was: every `/graphql` request of the page answered) | lists through `EntityList` |
+
+The public API of the test kit is unchanged (`FlutterUi.waitForGraphQl`
+stays; new: `waitForChecks`, `waitForFormChecked`, `waitForNoChecks`,
+`TestIds.checking`, `TestIds.checkedPrefix`), so the UI suites compile
+against the released kit. Lists, form tables and the config editor have
+no form controller and keep their operation names; config forms drawn
+by the renderer (WB5b) get the marker with it.
+
+### T8.4 Known flakes
+
+- **FB13** "All expression threads are busy" (`InjectableExecutor`
+  `SynchronousQueue` race under load, backend `YearRulesTest`): known
+  flake; a check point red only because of this message is run once
+  more; a second failure is red. Fix open as a later bug decision
+  (decided 2026-12-25).
 
 ## T9 Implementation phases
 

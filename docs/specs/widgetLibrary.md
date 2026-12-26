@@ -2,7 +2,7 @@
 status: in-progress
 topic: "Widget library: one renderer for app and config forms, a Flutter-free core, models, renderers, descriptions, events"
 area: frontend
-status_note: "decided 2026-12-25 (parley topic t0-widgets, WL0–WL33); phases WB0–WBR2 in two releases, 0.5.0 and 0.6.0 (WG12); built up to WB2 (0.6.0: the generic list query, no select fallback; 0.5.0 released locally, tag not pushed yet), next WB5a"
+status_note: "decided 2026-12-25 (parley topic t0-widgets, WL0–WL33); phases WB0–WBR2 in two releases, 0.5.0 and 0.6.0 (WG12); built up to WB5a (0.6.0: the generic list query, no select fallback; the testkit waits on the form's checking marker; 0.5.0 released locally, tag not pushed yet), next WB5b"
 ---
 
 # Widget library (T0)
@@ -366,7 +366,11 @@ commit.
 The test kit's `Field` drives app forms and config forms the same way. In
 0.6.0 it waits for a neutral "checking" marker set by the form controller
 instead of the `CheckDataForm` call. The testkit is released with the
-library.
+library. Built in WB5a (`testing.md` T8.3): the marker is one semantics
+node of the renderer, `form.<form>.checking` while the controller checks
+(a check, evaluation, load or save in flight, or the first evaluation
+not answered yet), else `form.<form>.checked.<n>` with the number of
+checks ended; no label, role or action.
 
 ## WG11 Actions and events
 
@@ -698,3 +702,39 @@ track's remaining phases (B11–B13) do not touch the renderer.
   column, so the column's filter applies; moving them to the by-name query
   would drop it); the checker's warning for a coded form on a
   `formFiltered` provider comes with the first coded form (WB5b).
+- 2026-12-26: WB5a, the testkit waits on the neutral "checking" marker.
+  Core: `FormController.checking` (a check, evaluation, load or save in
+  flight, or a call run through `track`; and from `beginView` until the
+  view's first evaluation answered), `checksDone` (how often checking
+  ended), `checkingSignal` (its own listeners, so nothing else redraws).
+  Binding: `CheckingMarker` (`lib/widgets/checking_marker.dart`), drawn by
+  `FormRendererView` for every form with a code, in a `Stack`
+  (constraints passed through, no clip) beside the scroll view: one node
+  of 1 px at the top left, test ID `form.<form>.checking` or
+  `form.<form>.checked.<n>`, no label, role or action, no taps; Save's
+  check and save run as one through `track`. A plain presence marker was
+  tried first and failed its widget test: a select's closing menu hides
+  the form's semantics, and a check answering at once was never in the
+  tree; hence the count. Test IDs and words unchanged except the marker:
+  `form_ids_words.json` gained `form.sampleForm.checked.1`;
+  `form_calls.json` unchanged. Testkit (`cyrodracs` testkit, public API
+  kept, new `FlutterUi.waitForChecks`, `waitForFormChecked`,
+  `waitForNoChecks`, `TestIds.checking`, `checkedPrefix`):
+  `Field.focusAndWaitForCheck`, `EntityForm.save` (the response body
+  still read from the save's response) and `saveBlocked`,
+  `EntityList.edit`, `FormGrid.edit` and the walker's form openings and
+  fill rounds wait on the marker (no more `LoadFormData`, `Evaluate`,
+  `CheckDataForm`, `SaveFormData` waits, no `/graphql` request tracking
+  in `WalkThrough`); list operations keep their names. Config forms get
+  the marker through the renderer with WB5b (the hand-built panel has no
+  controller, and the testkit drives none of its saves). Tests:
+  `test/core/form_controller_checking_test.dart`,
+  `test/widgets/checking_marker_test.dart`. Stress runs with 16 busy
+  loops (load 20–30): demo 58/0/0 three times (586–627 s), photracs
+  174/0/0 three times (2447–2463 s); one more photracs run, side by side
+  with the demo runs and a second photracs run on other ports that shared
+  its target folder (load 30), had one failure in `YearPickerTest` (two
+  checks for three ▲ clicks: the clicks came more than the picker's
+  300 ms apart; the test watches requests itself, not the marker) and is
+  not counted. Release check U1–U3 green for both apps (the UI tests
+  compile on the released testkit v0.5.0).
