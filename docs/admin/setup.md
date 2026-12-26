@@ -40,12 +40,12 @@ covers:
     - pubspec.yaml
     - web/index.html
 verified:
-  cyrodracs: 5350db1
-  cyrodracs_frontend: fee6982
-  photracs: c676ec0
-  cyrodracs_demo: 83b4efd
-  cyrodracs_demo_frontend: 818860b
-  photracs_frontend: 7a1f15c
+  cyrodracs: 89c2759
+  cyrodracs_frontend: 82e04a7
+  photracs: 0449352
+  cyrodracs_demo: ba534ed
+  cyrodracs_demo_frontend: b985d7b
+  photracs_frontend: ddfd692
 ---
 
 # Setup and operation
@@ -166,7 +166,7 @@ test run the browsers of Playwright; all need internet once.
 
    `cyrodracs_demo/pom.xml` and `photracs/pom.xml` name a **released
    framework version**
-   (`com.github.nidwe72.cyrodracs:cyrodracs:v0.5.0`, which Maven downloads from
+   (`com.github.nidwe72.cyrodracs:cyrodracs:v0.6.0`, which Maven downloads from
    JitPack), so an application's repo alone builds. For local work
    `tools/ensure-framework.sh` writes the git-ignored **switch**
    `.mvn/maven.config` in the application's repo, which makes every build

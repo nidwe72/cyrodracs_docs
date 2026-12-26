@@ -2,7 +2,7 @@
 status: in-progress
 topic: "Widget library: one renderer for app and config forms, a Flutter-free core, models, renderers, descriptions, events"
 area: frontend
-status_note: "decided 2026-12-25 (parley topic t0-widgets, WL0–WL33); phases WB0–WBR2 in two releases, 0.5.0 and 0.6.0 (WG12); built up to WB8 (0.6.0: the generic list query, no select fallback; the testkit waits on the form's checking marker; the config editor's sort field drawn from a coded form; design tokens in the core; display widgets Alert, Badge, Chip, Card, status dot as configurable element types with a tone, V0068, their on-colours provisional; goldens of every gallery entry; the public API: widget registry through runCyrodracsApp, widgets.dart and core.dart experimental until 1.0, dart doc and the public-members lint; 0.5.0 released and pushed 2026-12-26; the gate's release-gap rule for V0068, coordination G4 A), next WBR2"
+status_note: "decided 2026-12-25 (parley topic t0-widgets, WL0–WL33); phases WB0–WBR2 in two releases, 0.5.0 and 0.6.0 (WG12); built up to WB8 (0.6.0: the generic list query, no select fallback; the testkit waits on the form's checking marker; the config editor's sort field drawn from a coded form; design tokens in the core; display widgets Alert, Badge, Chip, Card, status dot as configurable element types with a tone, V0068, their on-colours provisional; goldens of every gallery entry; the public API: widget registry through runCyrodracsApp, widgets.dart and core.dart experimental until 1.0, dart doc and the public-members lint; 0.5.0 released and pushed 2026-12-26; the gate's release-gap rule for V0068, coordination G4 A; 0.6.0 released locally in WBR2: tags v0.6.0, apps on it, held tests committed, V0068 on the dev databases, the demo uses the registry for status dots, dev-app marker removed; push open)"
 ---
 
 # Widget library (T0)
@@ -1020,7 +1020,7 @@ track's remaining phases (B11–B13) do not touch the renderer.
   widgets:)` and `CyrodracsApp(widgets:)` put a `WidgetRegistryScope`
   above the app; `WidgetRegistry.of(context)` = nearest scope, else
   standard. Registered overrides apply to config forms too (one
-  renderer). No app uses it yet (the demo at WBR2). **Libraries:**
+  renderer). Since WBR2 the demo registers a status-dot builder (`cyrodracs_demo_frontend/lib/main.dart`: "active"/"inactive" for a yes/no value). **Libraries:**
   `cyrodracs_frontend.dart` (runCyrodracsApp, CyrodracsApp, and the
   registry: `ElementWidgetBuilder`, `ElementWidgetRequest`,
   `WidgetRegistry`, `WidgetRegistryScope`); `widgets.dart`, the
@@ -1074,3 +1074,17 @@ track's remaining phases (B11–B13) do not touch the renderer.
   Runs: flutter test 449 (439 before), analyze 24 known infos (0 of the
   new lint); photracs_frontend and cyrodracs_demo_frontend on the working
   copy: flutter test 1/1 each, analyze clean, `flutter build web` OK.
+
+- **WBR2 (release 0.6.0, 2026-12-26, local):** framework and library
+  version 0.6.0, tags `v0.6.0` in `cyrodracs` and `cyrodracs_frontend`
+  (not pushed); photracs, its UI tests, the demo and its browser tests
+  name `v0.6.0`, both web apps' `pubspec.yaml` ref `v0.6.0` with locks
+  from `tools/update-lock.sh`. The held patches of G1 A committed
+  (demo: `ProviderListQueryTest`, `ConfigEditorCodedFormTest`, the display
+  elements' list "Contact overview" with the dump re-dumped; demo docs'
+  tests page; photracs' snapshot with V0068). V0068 applied to
+  `appConfig.db` and `demo.db` (runner backups `…_pre_V0068.db`). The demo
+  web app passes `demoWidgets` to `runCyrodracsApp`: status dots say
+  "active"/"inactive" (smoke test). The dev-app marker
+  `photracs/.cache/t0-run` removed: both daily apps run on the working
+  copies again.

@@ -16,9 +16,9 @@ covers:
     - db/demo.sql
     - src/main/java/demo/model/Contact.java
 verified:
-  cyrodracs: 511f421
-  cyrodracs_frontend: 946db07
-  cyrodracs_demo: 6d48baf
+  cyrodracs: 89c2759
+  cyrodracs_frontend: 82e04a7
+  cyrodracs_demo: ba534ed
 ---
 
 # 1. Showing data

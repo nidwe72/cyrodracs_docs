@@ -87,6 +87,24 @@ void main() => runCyrodracsApp(
     );
 ```
 
+The demo does it in one place (`cyrodracs_demo_frontend/lib/main.dart`,
+since 0.6.0): its status dots, such as `active` in the form "Contact
+overview", say "active" or "inactive" instead of true or false:
+
+```dart
+final demoWidgets = WidgetRegistry(elements: {
+  'statusDot': (r) => StatusDotWidget(
+        model: r.model,
+        renderer: activeText,
+        tone: r.tone,
+        label: r.label,
+        testIdBase: r.testIdBase,
+      ),
+});
+
+void main() => runCyrodracsApp(fallbackName: fallbackName, widgets: demoWidgets);
+```
+
 `runCyrodracsApp` puts the registry above the app
 ({cls}`WidgetRegistryScope`); `WidgetRegistry.of(context)` finds it, or
 the standard set when there is none.

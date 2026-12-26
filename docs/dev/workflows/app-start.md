@@ -34,11 +34,11 @@ covers:
   photracs:
     - src/test/resources/application.properties
 verified:
-  cyrodracs: 5350db1
-  cyrodracs_frontend: fee6982
-  cyrodracs_demo: 83b4efd
-  cyrodracs_demo_frontend: 818860b
-  photracs: c676ec0
+  cyrodracs: 89c2759
+  cyrodracs_frontend: 82e04a7
+  cyrodracs_demo: ba534ed
+  cyrodracs_demo_frontend: b985d7b
+  photracs: 0449352
 ---
 
 # App start and configuration loading
@@ -252,7 +252,8 @@ When everything is ready, the backend answers GraphQL requests on
 The frontend is two repos: the library `cyrodracs_frontend` holds every
 screen, the application's web app (in the demo `cyrodracs_demo_frontend`)
 only starts it. `main()` in the app's `lib/main.dart` calls
-`runCyrodracsApp(fallbackName: 'cyrodracs demo')` from the library
+`runCyrodracsApp(fallbackName: 'cyrodracs demo', widgets: demoWidgets)`
+(its one registry entry: status dots say "active" or "inactive") from the library
 (`lib/cyrodracs_app.dart`), which starts {cls}`CyrodracsApp`; that one
 puts the widget registry above the app (the application's, passed as
 `widgets:`, or the built-ins; {doc}`/dev/widget-library`) and shows

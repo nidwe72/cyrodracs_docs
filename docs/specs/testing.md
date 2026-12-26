@@ -83,7 +83,7 @@ photracs_tests_ui/
   by the framework gate. Since release 0.3.0 (D8b, 2026-12-22, local tags)
   `photracs_tests_ui` has no copy any more: its `pom.xml` names
   `${cyrodracs.groupId}:cyrodracs-testkit:${cyrodracs.version}`
-  (`com.github.nidwe72.cyrodracs`, today `v0.5.0`), with its own private switch
+  (`com.github.nidwe72.cyrodracs`, today `v0.6.0`), with its own private switch
   `.mvn/maven.config` written by `photracs/tools/ensure-framework.sh`
   (`run.sh` calls it); the release check compiles it without the switch
   on the released testkit.

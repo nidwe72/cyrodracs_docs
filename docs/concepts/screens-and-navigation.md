@@ -14,9 +14,9 @@ covers:
   cyrodracs_demo:
     - db/demo.sql
 verified:
-  cyrodracs: 5350db1
-  cyrodracs_frontend: fee6982
-  cyrodracs_demo: 83b4efd
+  cyrodracs: 89c2759
+  cyrodracs_frontend: 82e04a7
+  cyrodracs_demo: ba534ed
 ---
 
 # 2. Screens and navigation
@@ -77,7 +77,7 @@ Groups can be nested to any depth: the App tab shows every level.
 
 The demo has two pages at the top ({cfg}`welcome <ViewNode>` and
 {cfg}`limits <ViewNode>`, type `STATIC_PAGE`) and three groups,
-{ui}`Contacts`, {ui}`Events` and {ui}`Master data`, with 20 lists in all.
+{ui}`Contacts`, {ui}`Events` and {ui}`Master data`, with 21 lists in all.
 The group {ui}`Contacts` holds:
 
 | Group | Code | Label in the tree | Provider | Form |
@@ -88,6 +88,7 @@ The group {ui}`Contacts` holds:
 |   | {cfg}`organisations <ViewNode>` | {ui}`Organisations` | {cfg}`organisations <EntityProvider>` | {cfg}`contactForm <DataForm>` |
 |   | {cfg}`addresses <ViewNode>` | {ui}`Addresses` | {cfg}`allAddresses <EntityProvider>` | {cfg}`addressForm <DataForm>` |
 |   | {cfg}`employments <ViewNode>` | {ui}`Employments` | {cfg}`allEmployments <EntityProvider>` | {cfg}`employmentForm <DataForm>` |
+|   | {cfg}`contactOverview <ViewNode>` | {ui}`Contact overview` | {cfg}`allContacts <EntityProvider>` | {cfg}`contactOverviewForm <DataForm>` (display elements, see {doc}`building-a-form`) |
 | {cfg}`grpContactFilters <ViewNode>` {ui}`Filter examples` | {cfg}`newsletter <ViewNode>` | {ui}`Newsletter readers` | {cfg}`newsletterReaders <EntityProvider>` | {cfg}`contactForm <DataForm>` |
 |   | {cfg}`germanSpeaking <ViewNode>` | {ui}`German-speaking addresses` | {cfg}`germanSpeaking <EntityProvider>` | {cfg}`addressForm <DataForm>` |
 |   | … five more filtered lists | | | |
@@ -95,7 +96,8 @@ The group {ui}`Contacts` holds:
 The code and the label can differ: {cfg}`contacts <ViewNode>` reads
 {ui}`All contacts`, {cfg}`newsletter <ViewNode>` reads
 {ui}`Newsletter readers`. Seven lists show different selections of
-contacts, and all seven open the same form {cfg}`contactForm <DataForm>`.
+contacts, and all seven open the same form {cfg}`contactForm <DataForm>`
+(an eighth, {ui}`Contact overview`, opens its own form of display elements).
 The group {cfg}`grpEvents <ViewNode>` reads {ui}`Events`, like the list
 {cfg}`events <ViewNode>` inside it, and both filter groups read
 {ui}`Filter examples`: labels may repeat, codes may not.

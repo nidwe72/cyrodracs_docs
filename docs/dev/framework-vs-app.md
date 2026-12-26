@@ -60,12 +60,12 @@ covers:
     - pubspec.yaml
     - tools/prepare-build.sh
 verified:
-  cyrodracs: 5350db1
-  cyrodracs_frontend: fee6982
-  photracs: 2f4010c
-  photracs_frontend: 7a1f15c
-  cyrodracs_demo: 83b4efd
-  cyrodracs_demo_frontend: 818860b
+  cyrodracs: 89c2759
+  cyrodracs_frontend: 82e04a7
+  photracs: 0449352
+  photracs_frontend: ddfd692
+  cyrodracs_demo: ba534ed
+  cyrodracs_demo_frontend: b985d7b
 ---
 
 # Framework vs. application
@@ -208,7 +208,7 @@ layout and the history of the split are in the spec
 | Project | `cyrodracs_demo/pom.xml`: Spring Boot application on the framework release from JitPack, for the tests also `cyrodracs-test-support` (locally group `sciens` through the ignored switch `cyrodracs_demo/.mvn/maven.config`, written by `cyrodracs_demo/tools/ensure-framework.sh`); builds `cyrodracs_demo/target/cyrodracs-demo-*.jar` |
 | Boot class | `cyrodracs_demo/src/main/java/demo/DemoApplication.java` |
 | JPA entities | `cyrodracs_demo/src/main/java/demo/model/` (the model package): {cls}`Contact`, {cls}`Address`, {cls}`PhoneNumber`, {cls}`Country`, {cls}`Tag`, {cls}`Contact2Tag`, {cls}`Employment`, {cls}`EventSeries`, {cls}`Event`, {cls}`Registration` and the enums {cls}`ContactKind`, {cls}`AddressType`, {cls}`PhoneType`, {cls}`EmploymentType`, {cls}`PriceKind`; no repositories |
-| Web app | `cyrodracs_demo_frontend`: `lib/main.dart` (`runCyrodracsApp(fallbackName: 'cyrodracs demo')`), `web/`, `pubspec.yaml` on the library tag, `tools/prepare-build.sh`, `tools/update-lock.sh`, `test/smoke_test.dart` |
+| Web app | `cyrodracs_demo_frontend`: `lib/main.dart` (`runCyrodracsApp(fallbackName: 'cyrodracs demo', widgets: demoWidgets)`, one entry in the widget registry: status dots), `web/`, `pubspec.yaml` on the library tag, `tools/prepare-build.sh`, `tools/update-lock.sh`, `test/smoke_test.dart` |
 | Data and configuration | the dump `cyrodracs_demo/db/demo.sql` (schema, configuration, seed data, ledger), built into `cyrodracs_db/demo.db` by `db/demo-db.sh build`; no `A` migration scripts |
 | Settings, scripts | `cyrodracs_demo/src/main/resources/application.properties`, `db/demo-db.sh` (build, dump, add-column), `dev-app.sh` (start, status, stop, reset, dump; 8091/8384) |
 | Tests | the demo's own in `src/test/java/demo/` (`DemoApplicationTests`, `SeedTests`, …), the framework's Spring tests in `src/test/java/sciens/cyrodracs/`, extra test configuration in `src/test/resources/test-config.sql`, the browser tests in `ui-tests/` (see {doc}`testing`) |
@@ -217,10 +217,10 @@ layout and the history of the split are in the spec
 
 | Part | Where |
 |---|---|
-| Project | `photracs/pom.xml`: Spring Boot application on the framework jar, the release `com.github.nidwe72.cyrodracs:cyrodracs:v0.5.0` from JitPack, for the tests also `cyrodracs-test-support` (locally group `sciens`, installed by `photracs/tools/ensure-framework.sh`, through the ignored switch `photracs/.mvn/maven.config`); builds the runnable jar `photracs/target/photracs-*.jar` |
+| Project | `photracs/pom.xml`: Spring Boot application on the framework jar, the release `com.github.nidwe72.cyrodracs:cyrodracs:v0.6.0` from JitPack, for the tests also `cyrodracs-test-support` (locally group `sciens`, installed by `photracs/tools/ensure-framework.sh`, through the ignored switch `photracs/.mvn/maven.config`); builds the runnable jar `photracs/target/photracs-*.jar` |
 | Boot class | `photracs/src/main/java/photracs/PhotracsApplication.java`: `@SpringBootApplication` and {cls}`EnableCyrodracs` (see "How an application plugs in" below) |
 | JPA entities and repositories | `photracs/src/main/java/photracs/model/` (the model package): {cls}`Camera`, {cls}`CameraProducer`, {cls}`CameraLensMount`, {cls}`CameraLensMount2CameraProducer`, the lens entities {cls}`PhotoEquipmentCompany`, {cls}`CompanyName`, {cls}`CameraLensProducer`, {cls}`CameraLensModel`, {cls}`CameraLensVersion`, {cls}`CameraLens`, {cls}`CameraLensMountGeneration`, {cls}`CameraLensShutterProducer`, {cls}`CameraLensShutter`, {cls}`CameraLensShutterSize`, {cls}`CameraLensShutterOption`, the sources {cls}`Source`, {cls}`SourceKeyHistory`, {cls}`CameraLensMarketPrice`, {cls}`ImageFormat`, {cls}`CameraLensAdapter`, {cls}`CameraLensModelName`, {cls}`CameraLensModelRelation`, {cls}`CompanyRelation`, {cls}`Brand`, {cls}`BrandOwnership`, {cls}`CameraLensModelBuilder`, {cls}`FilterSystem`, {cls}`CameraLensVersionFilterSystem`, {cls}`LensHood`, {cls}`FocusDrive`, {cls}`CameraLensNote` and {cls}`CameraLensPrice`, the constructions {cls}`CameraLensConstruction`, {cls}`CameraLensConstructionType`, {cls}`CameraLensFeature`, {cls}`CameraLensConstructionFeature`, {cls}`Patent`, {cls}`CameraLensConstructionPatent` and {cls}`CameraLensModelConstruction`, the lens setup {cls}`CameraLensSurface`, {cls}`CameraLensAsphericCoefficient`, {cls}`CameraLensZoomPosition` and {cls}`CameraLensZoomGap`, the lines {cls}`CameraLensLine` and {cls}`CameraLensLineMember` (`lenses.md`), their `*Repository` interfaces, the enums {cls}`PhotoEquipmentMarketSegment`, {cls}`CameraLensKind`, {cls}`FocalKind`, {cls}`CameraLensMountKind`, {cls}`Certainty`, {cls}`ApplicationArea`, {cls}`SourceKind`, {cls}`SourceKeyRecordType`, {cls}`CameraLensModelNameKind`, {cls}`CameraLensModelRelationKind`, {cls}`CompanyRelationKind`, {cls}`BrandOwnershipKind`, {cls}`FilterSystemKind`, {cls}`ApertureMechanism`, {cls}`ApertureScale`, {cls}`CameraLensNoteKind`, {cls}`CameraLensModelConstructionKind`, {cls}`CameraLensLineKind` |
-| Web app | `photracs_frontend`: `lib/main.dart` (`runCyrodracsApp(fallbackName: 'photracs')`), `web/` (page title and manifest photracs), `pubspec.yaml` with the library dependency on the release tag `v0.5.0`, `tools/prepare-build.sh` (local build on the library's working copy), the smoke test `test/smoke_test.dart` |
+| Web app | `photracs_frontend`: `lib/main.dart` (`runCyrodracsApp(fallbackName: 'photracs')`), `web/` (page title and manifest photracs), `pubspec.yaml` with the library dependency on the release tag `v0.6.0`, `tools/prepare-build.sh` (local build on the library's working copy), the smoke test `test/smoke_test.dart` |
 | Data and configuration | `cyrodracs_db/appConfig.db`: tables `camera`, `camera_producer`, `camera_lens_mount`, `camera_lens_mount_2_camera_producer`, plus all configuration rows (views such as `cameras`, forms such as `camera`, expressions such as `cameraMountFilter`) |
 | Settings, scripts, tools | `photracs/src/main/resources/application.properties` (database paths, `cyrodracs.app.name`, `cyrodracs.app.model-package`), the migration scripts `photracs/src/main/resources/db/migrations-app/`, and `photracs/tools/`: the lens data importer `importer/`, the lens sources `migrations/lenses/`, `config-diff.sh`, `apply-migrations.sh`, `ensure-framework.sh`; `photracs/dev-app.sh` starts the development app |
 | Tests | `photracs/src/test/java/photracs/model/` (insert tests, the producer views' cameras, lens data and lens configuration tests, the data fit of the year rules, of the lens model form and of the focal rules of the lens form, a run of every form rule on a stored record; they start {cls}`PhotracsApplication`), `photracs/src/test/java/photracs/PhotracsApplicationTests.java`, the app-side guards in `photracs/src/test/java/photracs/guards/` (what only the photo app has, next to the framework halves in the demo: its 45 entity types, its `A` migration scripts and snapshot ledger, its schema and configuration, its web app's GraphQL documents, and in `PhotoAppDataTest` the camera data the framework tests used to check). The framework's Spring tests (for example `ListFilterAndSortTest`, `EnumValuesServiceTest`, `DeleteGuardTest`) run in the demo app `cyrodracs_demo` since playground phase D7e, see {doc}`demo-app`. The photo app's tests use the camera configuration in a temporary copy of the UI-test snapshot `photracs_tests_ui/snapshot/photracs.db` made for each test run; the UI tests in `photracs_tests_ui` click through the camera screens, with extra test forms and views from `snapshot/test-config.sql` (see {doc}`testing`) |
@@ -393,7 +393,7 @@ what the demo does, with photracs' differences where there are any.
 
    Besides that it holds its `web/` folder (page title, icons, manifest)
    and a smoke test. Its `pubspec.yaml` depends on a **released version**
-   of the library, a git tag (`ref: v0.5.0`). For local work an ignored
+   of the library, a git tag (`ref: v0.6.0`). For local work an ignored
    `pubspec_overrides.yaml` points the dependency to the library's working
    copy `../cyrodracs_frontend`; `cyrodracs_demo_frontend/tools/prepare-build.sh`
    writes it and copies the library's lock in before a build, and puts

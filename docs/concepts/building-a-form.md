@@ -17,9 +17,9 @@ covers:
     - db/demo.sql
     - src/main/java/demo/model/Employment.java
 verified:
-  cyrodracs: 5350db1
-  cyrodracs_frontend: fee6982
-  cyrodracs_demo: 83b4efd
+  cyrodracs: 89c2759
+  cyrodracs_frontend: 82e04a7
+  cyrodracs_demo: ba534ed
 ---
 
 # 3. Building a form
@@ -84,7 +84,9 @@ The type decides the widget: `INPUT_STRING` a text field, `ENTITY_SELECT` a
 selection list of related records, `DATE_PICKER__YEAR_MONTH` a month field,
 `SLIDER` a slider, and so on. The display types (`ALERT`, `BADGE`, `CHIP`,
 `CARD`, `STATUS_DOT`) only show the bound value, in the colour of the
-element's {attribute}`tone <DataFormElement>`. All types and their widgets:
+element's {attribute}`tone <DataFormElement>`; the demo's form
+{cfg}`contactOverviewForm <DataForm>` (list {ui}`Contact overview`) uses each
+of them once. All types and their widgets:
 {doc}`/reference/element-types`.
 
 **The data binding: which attribute?** The element's
