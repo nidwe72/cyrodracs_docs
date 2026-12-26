@@ -21,6 +21,10 @@ BACKEND_SOURCES: list[tuple[str, str]] = [(BACKEND_JAVA, "framework"), (APP_JAVA
 APPCONFIG_PKG = BACKEND_JAVA + "/sciens/cyrodracs/appconfig"
 SEEDER = APPCONFIG_PKG + "/service/AppConfigTypeSeeder.java"
 FRONTEND_ELEMENT_RENDERER = "cyrodracs_frontend/lib/basic/form_renderer_view.dart"
+# The widget registry's built-ins (the display widgets, widgetLibrary.md
+# WG12.2, phase WB8): their `DataFormElementType.x => Widget(` arms are here
+FRONTEND_WIDGET_REGISTRY = "cyrodracs_frontend/lib/widgets/widget_registry.dart"
+FRONTEND_ELEMENT_WIDGET_SOURCES = [FRONTEND_ELEMENT_RENDERER, FRONTEND_WIDGET_REGISTRY]
 SCHEMA_SNAPSHOT = "cyrodracs_docs/docs/reference/_generated/schema.graphqls"
 APP_PROPERTIES = "photracs/src/main/resources/application.properties"
 # The framework's demo app (QB = A, Work phases DF4b/DF4c): pages with

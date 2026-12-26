@@ -90,8 +90,8 @@ class EnumTable(SphinxDirective):
         source += _code(f"{name}.java")
         source += nodes.Text(f" ({len(values)}).")
         if name == "DataFormElementType":
-            widgets = codefacts.dart_element_widgets(
-                codefacts.read(_workspace(self.env), codefacts.FRONTEND_ELEMENT_RENDERER))
+            widgets = codefacts.dart_element_widgets("\n".join(
+                codefacts.read(_workspace(self.env), f) for f in codefacts.FRONTEND_ELEMENT_WIDGET_SOURCES))
             rows = [[_code(v), _rich(expl.get(v)),
                      _code(widgets[codefacts.to_camel(v)]) if codefacts.to_camel(v) in widgets
                      else nodes.strong(text="not rendered")] for v in values]

@@ -13,10 +13,10 @@ covers:
   photracs:
     - src/main/java/photracs/model
 verified:
-  cyrodracs: 511f421
-  cyrodracs_frontend: 4df6472
-  photracs: ac9a2de
-  cyrodracs_demo: 6d48baf
+  cyrodracs: 5350db1
+  cyrodracs_frontend: fee6982
+  photracs: c676ec0
+  cyrodracs_demo: 83b4efd
 ---
 
 # What is cyrodracs?

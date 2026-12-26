@@ -35,7 +35,7 @@ covers:
     - src/test/resources/application.properties
 verified:
   cyrodracs: 5350db1
-  cyrodracs_frontend: 1a209bc
+  cyrodracs_frontend: fee6982
   cyrodracs_demo: 83b4efd
   cyrodracs_demo_frontend: 818860b
   photracs: c676ec0
@@ -254,7 +254,9 @@ screen, the application's web app (in the demo `cyrodracs_demo_frontend`)
 only starts it. `main()` in the app's `lib/main.dart` calls
 `runCyrodracsApp(fallbackName: 'cyrodracs demo')` from the library
 (`lib/cyrodracs_app.dart`), which starts {cls}`CyrodracsApp`; that one
-shows {cls}`HomePage`. In a UI-test build (`--dart-define=E2E=true`)
+puts the widget registry above the app (the application's, passed as
+`widgets:`, or the built-ins; {doc}`/dev/widget-library`) and shows
+{cls}`HomePage`. In a UI-test build (`--dart-define=E2E=true`)
 `runCyrodracsApp` first switches on Flutter's semantics tree, so the UI
 tests can find widgets in the page.
 The home page has two tabs, {ui}`App` and {ui}`Admin`; the {ui}`App` tab,

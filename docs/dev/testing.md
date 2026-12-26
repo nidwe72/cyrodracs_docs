@@ -73,7 +73,7 @@ covers:
     - tools/prepare-build.sh
 verified:
   cyrodracs: 5350db1
-  cyrodracs_frontend: c3a0e76
+  cyrodracs_frontend: fee6982
   photracs_tests_ui: 0af1d92
   photracs: c676ec0
   cyrodracs_demo: 83b4efd
@@ -1344,8 +1344,9 @@ and need no backend. Two helpers in `cyrodracs_frontend/test/support`:
   `FormRendererView` for the given elements (JSON as the app receives
   it, read as a `DataForm` and handed to the renderer as its form
   description), with optional initial values, entity id, `onGridAction`,
-`onGridDelete`, context bindings, `onBaselineReady` and the `touched`
-set (a test without an entity id is a new record: it sends only the
+`onGridDelete`, context bindings, `onBaselineReady`, the `touched`
+set, an application's widget registry (`widgets:`) and a hook that changes
+the description before the renderer gets it (`describe:`) (a test without an entity id is a new record: it sends only the
 touched and bound fields, see `test/widgets/new_record_test.dart`).
 `element(...)` makes
   a field editable unless its binding is dotted, as the configuration

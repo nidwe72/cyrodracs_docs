@@ -23,6 +23,7 @@ covers:
     - framework/src/main/java/sciens/cyrodracs/appconfig/ValidityResult.java
     - framework/src/main/java/sciens/cyrodracs/appconfig/value/InvalidValueException.java
   cyrodracs_frontend:
+    - lib/widgets/widget_registry.dart
     - lib/app/app_view.dart
     - lib/basic/form_renderer_view.dart
     - lib/core/models/editor_stack.dart
@@ -57,7 +58,7 @@ covers:
     - lib/widgets/display/display_widget.dart
 verified:
   cyrodracs: 5350db1
-  cyrodracs_frontend: 1a209bc
+  cyrodracs_frontend: fee6982
 ---
 
 # Opening, editing and saving a form
@@ -334,11 +335,14 @@ evaluation, and a search goes through the data source:
 `EntityFormDataSource.candidates` sends `entitySelectCandidates` with the
 form's current values) and `GRID` an embedded table
 ({cls}`FormGrid`, `lib/widgets/grid/form_grid.dart`). The display types
-`ALERT`, `BADGE`, `CHIP`, `CARD` and `STATUS_DOT` are drawn by
-`_displayWidget`, before any editability: the display widgets in
+`ALERT`, `BADGE`, `CHIP`, `CARD` and `STATUS_DOT` are drawn before any
+editability through the widget registry ({cls}`WidgetRegistry`, its
+built-ins; an application may register its own builders,
+{doc}`/dev/widget-library`): the display widgets in
 `lib/widgets/display/` (for example `AlertWidget`), all on the base
 {cls}`DisplayWidget`, which takes a value model, a renderer (how the value
-becomes text, `DisplayRenderer`; the form uses `plainDisplay`), a
+becomes text, `DisplayRenderer`; the form uses `plainDisplay` unless the
+description names a registered one), a
 tone ({cls}`DisplayTone`, parsed from the element's `tone`) and the
 element code as label, and never writes its model. A display element is
 never writable (`isWritable`, on the backend `canWrite`), so it is neither

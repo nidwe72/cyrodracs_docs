@@ -2,7 +2,7 @@
 status: in-progress
 topic: "Widget library: one renderer for app and config forms, a Flutter-free core, models, renderers, descriptions, events"
 area: frontend
-status_note: "decided 2026-12-25 (parley topic t0-widgets, WL0–WL33); phases WB0–WBR2 in two releases, 0.5.0 and 0.6.0 (WG12); built up to WB7b (0.6.0: the generic list query, no select fallback; the testkit waits on the form's checking marker; the config editor's sort field drawn from a coded form; design tokens in the core; display widgets Alert, Badge, Chip, Card, status dot as configurable element types with a tone, V0068, their on-colours provisional; goldens of every gallery entry; 0.5.0 released locally, tag not pushed yet), next WB8"
+status_note: "decided 2026-12-25 (parley topic t0-widgets, WL0–WL33); phases WB0–WBR2 in two releases, 0.5.0 and 0.6.0 (WG12); built up to WB8 (0.6.0: the generic list query, no select fallback; the testkit waits on the form's checking marker; the config editor's sort field drawn from a coded form; design tokens in the core; display widgets Alert, Badge, Chip, Card, status dot as configurable element types with a tone, V0068, their on-colours provisional; goldens of every gallery entry; the public API: widget registry through runCyrodracsApp, widgets.dart and core.dart experimental until 1.0, dart doc and the public-members lint; 0.5.0 released locally, tag not pushed yet), next WBR2"
 ---
 
 # Widget library (T0)
@@ -981,3 +981,93 @@ track's remaining phases (B11–B13) do not touch the renderer.
   build that the baseline had cached (2 s instead of 90 s); like for like
   about +41 s, inside the 5 minutes. Runs: flutter test 439 (438
   before), analyze 24 known infos.
+- 2026-12-26: WB8, the public API (WG12.2; `cyrodracs_frontend` fee6982).
+  **Widget registry** (`lib/widgets/widget_registry.dart`, binding):
+  `WidgetRegistry({elements: Map<String, ElementWidgetBuilder>,
+  renderers: Map<String, DisplayRenderer>})` = the built-ins plus the
+  app's entries (they override); `WidgetRegistry.standard` the built-ins
+  only: element builders for the five display types (`alert`, `badge`,
+  `chip`, `card`, `statusDot`; the switch moved from the renderer's
+  `_displayWidget` into the registry file, read there by the docs'
+  element-types table, `codefacts.FRONTEND_ELEMENT_WIDGET_SOURCES`) and
+  the display renderer `plain` (`plainDisplay`); the input types stay in
+  the renderer's own switch. Lookup `elementBuilder(kind)`,
+  `renderer(name)`, `elementKinds`, `rendererNames`. The key is a plain
+  string, the element's kind = its description's `widget` (configured:
+  the type's name), so T0R's neutral kinds can use it later. **What an
+  app may register now:** builders for configurable element types (a
+  camelCase name of `DataFormElementType`) except `grid`, and display
+  renderers under any name; anything else throws an `ArgumentError`: a
+  name that is no element type (new configurable types need the backend
+  enum, WG8.2), the code-only kinds (`textWithCompletions`), the backend
+  spelling (`INPUT_STRING`) and the reserved prefix `app:`
+  (`WidgetRegistry.reservedAppPrefix`, app kinds later, T0R R4 = B). A
+  builder gets an `ElementWidgetRequest`: `context`, `element`
+  (description), `formCode`, `model` (a `ValueModel<Object?>` on the
+  record's field, writes as a user's edit; display elements' writes
+  ignored), `label` (with " *" when mandatory), `testIdBase`,
+  `renderer` (the display renderer the element's `renderer` names, else
+  plain) and `tone`. The renderer draws display elements through the
+  registry (built-in or the app's) whatever their editability, and an
+  app's builder in place of an editable element's widget (inside the
+  same focus wrapper, mandatory check and message place); locked,
+  context-bound, unknown-type and broken-binding elements keep the
+  renderer's drawing (unknown types stay the WG8.3 placeholder: an
+  unknown name cannot be registered). `runCyrodracsApp(fallbackName:,
+  widgets:)` and `CyrodracsApp(widgets:)` put a `WidgetRegistryScope`
+  above the app; `WidgetRegistry.of(context)` = nearest scope, else
+  standard. Registered overrides apply to config forms too (one
+  renderer). No app uses it yet (the demo at WBR2). **Libraries:**
+  `cyrodracs_frontend.dart` (runCyrodracsApp, CyrodracsApp, and the
+  registry: `ElementWidgetBuilder`, `ElementWidgetRequest`,
+  `WidgetRegistry`, `WidgetRegistryScope`); `widgets.dart`, the
+  binding: every file of `lib/widgets/fields/` and
+  `lib/widgets/display/`, `action_button`, `core_node_scope`,
+  `test_id`, the renderer `form_renderer_view` (`FormRendererView`,
+  `FormLayout`, the grid callbacks), `entity_form_data_source`,
+  `provider_list_query`, `field_colors`, `token_theme`, and
+  `CandidatePageFetcher` alone from the column filter's
+  `entity_ref_filter_input.dart` (the searchable select's parameter);
+  `core.dart`: every file of `lib/core/`. Both marked experimental until
+  1.0 in their library docs; named libraries (`cyrodracs_frontend`,
+  `cyrodracs_core`, `cyrodracs_widgets`) because dartdoc's include list
+  needs names and Flutter already has a library `widgets`. Not exported:
+  `lib/gallery/`, `lib/app/`, `lib/admin/`, `lib/app_config_editor/`,
+  `lib/widgets/filters/` (but the one typedef), `lib/widgets/grid/`
+  (FormGrid: open for a later step), `checking_marker.dart`,
+  `app_theme.dart`. **Name clashes with Flutter** (no rename, the user
+  decides; T1's D2-name proposes `Text` → `CyText`): the core's `Text`
+  (Flutter's `Text` widget) and the core event `ValueChanged` (Flutter's
+  typedef `ValueChanged<T>`). Handling: `widgets.dart` does not re-export
+  the core at all (a re-export also made dartdoc's pages ambiguous), so
+  `widgets.dart` and `cyrodracs_frontend.dart` import cleanly next to
+  `material.dart`; the core is imported with a prefix (`import
+  '…/core.dart' as core;`, as the library does itself), documented in
+  both library docs. A probe referencing all 131 exported top-level names
+  next to `material.dart` found no other clash. `test/public_api_test.dart`
+  compiles only while Flutter's `Text` and `ValueChanged` stay usable next
+  to the two libraries. **Lint** `public_member_api_docs` in
+  `analysis_options.yaml`, on for the folders whose files are exported
+  (`lib/core/`, `lib/widgets/`, `lib/theme/`, `lib/basic/`, files directly
+  in `lib/`), off by nested `analysis_options.yaml` in `lib/admin/`,
+  `lib/app/`, `lib/app_config_editor/`, `lib/gallery/`,
+  `lib/widgets/filters/`, `lib/widgets/grid/`; so the scope also holds the
+  unexported `checking_marker.dart`, `app_theme.dart` and `home_page.dart`
+  (documented too). 400 findings before, 0 after: doc comments only (two
+  one-line enums, `FormLayout` and `AppConfigNodeKind`, split over lines
+  for their constants' docs). `public_api_test` holds the opt-out list,
+  every exported file inside the scope and the gallery unexported.
+  **dart doc** (`dartdoc_options.yaml`: the three libraries): 0 warnings,
+  with `ignore: [no-canonical-found]` for one dartdoc 9.0 quirk (it finds
+  no page for the core constant `displayElementTypes` when linking it in
+  the source it shows of `ElementDescription.isWritable`; other top-level
+  constants link fine; the constant is listed in the core's index).
+  Developer Guide draft `dev/widget-library.md`; the how-to "Add a form
+  element type" names the registry. Tests: `widget_registry_test` (7:
+  built-ins, override and add, refused kinds, `of`, an app's builder in a
+  form writing the record and a locked element untouched, a display
+  renderer by name, the unknown-type placeholder), `public_api_test` (3);
+  the form harness takes `widgets:` and `describe:`. Goldens unchanged.
+  Runs: flutter test 449 (439 before), analyze 24 known infos (0 of the
+  new lint); photracs_frontend and cyrodracs_demo_frontend on the working
+  copy: flutter test 1/1 each, analyze clean, `flutter build web` OK.

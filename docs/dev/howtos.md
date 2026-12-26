@@ -49,6 +49,7 @@ covers:
     - lib/core/description.dart
     - test/widgets/form_field_types_test.dart
     - lib/basic/form_renderer_view.dart
+    - lib/widgets/widget_registry.dart
     - lib/app/app_view.dart
     - lib/app_config_editor/app_config_detail_panel.dart
     - lib/app_config_editor/app_config_service.dart
@@ -81,7 +82,7 @@ covers:
     - dev-app.sh
 verified:
   cyrodracs: 5350db1
-  cyrodracs_frontend: 1a209bc
+  cyrodracs_frontend: fee6982
   photracs: c676ec0
   photracs_frontend: 7a1f15c
   cyrodracs_demo: 83b4efd
@@ -380,9 +381,11 @@ configuration; no database change is needed.
    A display type (one that only shows its value, like `ALERT` or `BADGE`)
    is added to `DataFormElementType.display()` and to
    `displayElementTypes` instead: that excludes it from writing and lets
-   the renderer draw it in `_displayWidget`, a widget in
+   the renderer draw it before the read-only branch through the widget
+   registry ({doc}`widget-library`): its widget, in
    `lib/widgets/display/` on {cls}`DisplayWidget` (value model, renderer,
-   tone), before the read-only branch; add it to
+   tone), is a built-in of {cls}`WidgetRegistry`, an arm of the switch in
+   `_displayWidget` in `lib/widgets/widget_registry.dart`; add it to
    `ScreenConfig.DISPLAY_TYPES` of the testkit so the walk-through neither
    fills it nor expects it unlocked.
 6. **Configuration editor.** Add the backend name to `_kTypeValues` in
@@ -409,7 +412,8 @@ configuration; no database change is needed.
    `DataFormElementType` block in `cyrodracs_docs/docs/reference/descriptions.yaml`,
    and run `cyrodracs_docs/build.sh schema`. The table on
    {doc}`/reference/element-types` shows the new value and its widget
-   automatically; it shows **not rendered** if step 3 is missing.
+   automatically (read from the renderer's switch and the registry's
+   built-ins); it shows **not rendered** if step 3 (or 5) is missing.
 11. **Walk-through value.** The UI tests' walk-through fills every field of
    a new record by type (`FieldValues.fill` in
    `cyrodracs/testkit/src/main/java/cyrodracs/testkit/FieldValues.java`);

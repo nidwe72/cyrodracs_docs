@@ -18,7 +18,7 @@ covers:
     - src/main/java/demo/model/Employment.java
 verified:
   cyrodracs: 5350db1
-  cyrodracs_frontend: 1a209bc
+  cyrodracs_frontend: fee6982
   cyrodracs_demo: 83b4efd
 ---
 

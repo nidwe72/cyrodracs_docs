@@ -196,7 +196,8 @@ the sources through `docs/_ext/codefacts.py` (shared with the drift check):
 
 - `{enum-table} Name`: values of `appconfig/Name.java`; for
   `DataFormElementType` also the Flutter widget from
-  `lib/basic/form_renderer_view.dart` ("not rendered" if missing).
+  `lib/basic/form_renderer_view.dart` and the widget registry's built-ins
+  `lib/widgets/widget_registry.dart` ("not rendered" if missing).
 - `{config-tree}`: types and fields from `AppConfigTypeSeeder.seedTypes()`.
 - `{graphql-schema}`: `docs/reference/_generated/schema.graphqls`, written
   by the backend test `SchemaSnapshotTest` via `./build.sh schema`
