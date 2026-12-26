@@ -81,7 +81,7 @@ covers:
     - dev-app.sh
 verified:
   cyrodracs: c452a4d
-  cyrodracs_frontend: 52c0e97
+  cyrodracs_frontend: a40f59b
   photracs: c676ec0
   photracs_frontend: 7a1f15c
   cyrodracs_demo: 83b4efd
@@ -354,8 +354,10 @@ configuration; no database change is needed.
    the widget is drawn again only for its own changes, so it must not
    read other fields' values while it is built). The widget names parts of itself only through
    `partTestId` from the base ID the case passes, takes colours only from
-   {cls}`FieldColors` (a test fails on a colour named in
-   `lib/widgets/fields/`), and gets one widget test in
+   {cls}`FieldColors`, the helper over the design tokens (a test fails on
+   a colour named in `lib/widgets/fields/`, in the files directly in
+   `lib/widgets/` or in the form grid; a new colour becomes a role in
+   {cls}`ColorTokens` and a getter of {cls}`FieldColors`), and gets one widget test in
    `test/widgets/fields/` (value in, value out, focus, read-only, message)
    and an entry in the widget gallery (`lib/gallery/widget_gallery.dart`).
    Dates and times are sent as ISO text. Fields that are

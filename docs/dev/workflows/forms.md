@@ -40,6 +40,9 @@ covers:
     - lib/widgets/fields/field_model.dart
     - lib/widgets/fields/field_ids.dart
     - lib/widgets/fields/field_message.dart
+    - lib/theme/field_colors.dart
+    - lib/theme/token_theme.dart
+    - lib/core/tokens.dart
     - lib/widgets/fields/year_picker_field.dart
     - lib/widgets/fields/select_field.dart
     - lib/widgets/fields/radio_group_field.dart
@@ -52,7 +55,7 @@ covers:
     - lib/widgets/core_node_scope.dart
 verified:
   cyrodracs: c452a4d
-  cyrodracs_frontend: 52c0e97
+  cyrodracs_frontend: a40f59b
 ---
 
 # Opening, editing and saving a form
@@ -243,7 +246,8 @@ field of the controller's record model: it reads the record's value and
 hands every change to `_updateValue`. The renderer gives a widget its
 test ID base `field.<form>.<element>`; a widget names its parts (`.up`,
 `.year.2024`, `.search`) only through `partTestId`, and takes its colours
-only from {cls}`FieldColors`. A widget with
+only from {cls}`FieldColors`, which reads the design tokens
+({cls}`DesignTokens` in `lib/core/tokens.dart`) from the theme. A widget with
 its own buttons says how the value changed: the year picker
 ({cls}`YearPickerField`) writes `ChangedBy.pick` for a year taken from
 its grid (checked at once) and `ChangedBy.step` for its arrows (checked
@@ -748,7 +752,7 @@ and the list reloads.
 | The form's requests (`appConfig` for the form itself, `dataFormData`, `dataFormDefaults`, `evaluateDataForm`, `checkDataForm`, `saveDataFormData`, `entitySelectCandidates`, `gridData`, `columnFilterMetadata`, `resolveDotPathValues`, `deleteGridEntity`) | `cyrodracs_frontend/lib/basic/entity_form_data_source.dart` |
 | Building the fields, evaluation, check, save | `cyrodracs_frontend/lib/basic/form_renderer_view.dart` (`_updateValue`, `_evaluateForm`, `_check`, `_onElementFocusChange`, `_onSubmit`, `_persistEntity`, `_buildField`, `_buildFieldWidget`) |
 | The form's table: stored and pending rows, filters, sort, delete | `cyrodracs_frontend/lib/widgets/grid/form_grid.dart` ({cls}`FormGrid`) |
-| The field widgets, the message place, locked values | `cyrodracs_frontend/lib/widgets/fields/` ({cls}`FieldMessage`, {cls}`LockedValue`, `field_model.dart`, `field_ids.dart`); colours `lib/theme/field_colors.dart` |
+| The field widgets, the message place, locked values | `cyrodracs_frontend/lib/widgets/fields/` ({cls}`FieldMessage`, {cls}`LockedValue`, `field_model.dart`, `field_ids.dart`); colours `lib/theme/field_colors.dart` (design tokens `lib/core/tokens.dart`, mapped to the theme in `lib/theme/token_theme.dart`) |
 | Buttons on actions | `cyrodracs_frontend/lib/widgets/action_button.dart`, `lib/core/action.dart` |
 | Where a select's list comes from: by element ({cls}`ElementCandidates`, every configured field) or by name ({cls}`ProviderList`, the query `providerList`, for forms built in code) | `cyrodracs_frontend/lib/core/list_source.dart` (`ElementDescription.listSource`), `lib/basic/provider_list_query.dart` ({cls}`GraphQlListQuery`) |
 | `appConfig`, `evaluateDataForm`, `checkDataForm`, `entitySelectCandidates` requests | `cyrodracs_frontend/lib/app_config_editor/app_config_service.dart` |

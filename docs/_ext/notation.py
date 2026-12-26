@@ -114,7 +114,7 @@ def _class_index(ws: Path) -> dict[str, tuple[str, str]]:
                     _cache.setdefault("demo_classes", set()).add(f.stem)
                 _cache.setdefault("files", {})[f.stem] = f
         for f in (ws / FRONTEND).rglob("*.dart"):
-            for m in re.finditer(r"^(?:abstract |sealed )?(?:class|enum|mixin) ([A-Za-z_]\w*)",
+            for m in re.finditer(r"^(?:(?:abstract|sealed|final|base|interface) )*(?:class|enum|mixin) ([A-Za-z_]\w*)",
                                  f.read_text(encoding="utf-8"), re.M):
                 found.setdefault(m.group(1), ("framework", "Flutter · lib/" + f.relative_to(ws / FRONTEND).as_posix()))
                 _cache.setdefault("files", {}).setdefault(m.group(1), f)

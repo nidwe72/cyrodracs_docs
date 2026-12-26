@@ -27,7 +27,7 @@ covers:
     - src/main/resources/application.properties
 verified:
   cyrodracs: c452a4d
-  cyrodracs_frontend: 52c0e97
+  cyrodracs_frontend: a40f59b
   cyrodracs_demo: 83b4efd
 ---
 

@@ -2,7 +2,7 @@
 status: in-progress
 topic: "Widget library: one renderer for app and config forms, a Flutter-free core, models, renderers, descriptions, events"
 area: frontend
-status_note: "decided 2026-12-25 (parley topic t0-widgets, WL0–WL33); phases WB0–WBR2 in two releases, 0.5.0 and 0.6.0 (WG12); built up to WB5b (0.6.0: the generic list query, no select fallback; the testkit waits on the form's checking marker; the config editor's sort field drawn from a coded form; 0.5.0 released locally, tag not pushed yet), next WB7a"
+status_note: "decided 2026-12-25 (parley topic t0-widgets, WL0–WL33); phases WB0–WBR2 in two releases, 0.5.0 and 0.6.0 (WG12); built up to WB7a (0.6.0: the generic list query, no select fallback; the testkit waits on the form's checking marker; the config editor's sort field drawn from a coded form; design tokens in the core; 0.5.0 released locally, tag not pushed yet), next WB6"
 ---
 
 # Widget library (T0)
@@ -813,3 +813,43 @@ track's remaining phases (B11–B13) do not touch the renderer.
   `ExpressionEditorImportsTest`, `NavigationTest`) 9/0/0. For WB7a: the
   list colours `listBackground`, `listBorder`, `quietText`,
   `secondaryText` are new in `FieldColors` and go into the tokens.
+- 2026-12-26: WB7a, design tokens (WG9.3). The core's
+  `lib/core/tokens.dart` (pure Dart, under the import check WG3.2):
+  `DesignTokens` with `ColorTokens` (colours as ARGB ints: the roles
+  primary, onPrimary, secondary, warning, success, error, destructive,
+  surface, onSurface, disabledText, and the roles the library already
+  drew: chrome/onChrome for the app bar, text, strongText, secondaryText,
+  quietText, focusBorder, listBackground, listBorder, cardBorder,
+  tableHeader, tableRow, tableStripe, panelHeader, panelBorder,
+  pendingRow, pendingBadge), `SpacingTokens` (extraSmall 4, small 8,
+  medium 16, large 24), `TypeTokens` (small 12, table 13, body 14) and
+  `RadiusTokens` (control 0, small 4); `DesignTokens.standard` carries
+  today's values (Bootstrap's colours, Flutter's default Material 3
+  scheme, the Material shades the widgets named), held by
+  `test/theme/token_values_test.dart`. warning and success have no user
+  yet (WB6). The binding `lib/theme/token_theme.dart`:
+  `tokenThemeData(tokens, bootstrap)` builds the app's `ThemeData` from
+  the tokens (it replaces the inline theme of `CyrodracsApp`; the result
+  equals the theme before, checked once against the old code, plus the
+  tokens as the `ThemeExtension` `TokenTheme`); the default scheme gets
+  the tokens' error and surface colours (same values), `disabledColor` is
+  not passed (it would also set the legacy button theme). The one helper
+  `FieldColors` switched from the theme and Bootstrap to the tokens
+  (`TokenTheme.of(context)`, the standard set when the theme carries none,
+  as in widget tests); error, surface, onSurface and the disabled text
+  still come from the theme's scheme, which the binding fills from the
+  tokens. The colour check (`test/widgets/fields/field_colors_check_test.dart`,
+  in the library's `flutter test`) now covers `lib/widgets/fields/`, the
+  files directly in `lib/widgets/` and `lib/widgets/grid/form_grid.dart`
+  (the widgets moved in T0); the form grid's nine direct colours went
+  through `FieldColors` (tableRow, tableStripe, pendingRow, pendingBadge,
+  destructive, quietText, secondaryText), and the config panel's two
+  Delete buttons use `FieldColors.destructive`. Not in scope (their
+  direct colours follow later): `lib/widgets/filters/`, the Trina grid
+  files, the config editor, `app_view.dart`, `AppTheme`'s constants
+  (equal to the tokens, held by the same test). Spacing, type and radius
+  tokens are used by the theme mapping only; the widgets' literal
+  paddings and font sizes stay for now. The coded form's dense inputs
+  (`isDense` in `_buildCodedForm`) stay as they are (open question G2).
+  Runs: flutter test 412 (407 before; 4 token tests, 1 check test),
+  analyze 24 known infos; demo UI suite 58/0/0 (the held WB5b test not applied).
