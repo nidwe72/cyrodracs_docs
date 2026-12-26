@@ -1,8 +1,9 @@
 ---
-status: in-progress
+status: done
 topic: "Widget library: one renderer for app and config forms, a Flutter-free core, models, renderers, descriptions, events"
 area: frontend
-status_note: "decided 2026-12-25 (parley topic t0-widgets, WL0–WL33); phases WB0–WBR2 in two releases, 0.5.0 and 0.6.0 (WG12); built up to WB8 (0.6.0: the generic list query, no select fallback; the testkit waits on the form's checking marker; the config editor's sort field drawn from a coded form; design tokens in the core; display widgets Alert, Badge, Chip, Card, status dot as configurable element types with a tone, V0068, their on-colours provisional; goldens of every gallery entry; the public API: widget registry through runCyrodracsApp, widgets.dart and core.dart experimental until 1.0, dart doc and the public-members lint; 0.5.0 released and pushed 2026-12-26; the gate's release-gap rule for V0068, coordination G4 A; 0.6.0 released locally in WBR2: tags v0.6.0, apps on it, held tests committed, V0068 on the dev databases, the demo uses the registry for status dots, dev-app marker removed; push open)"
+status_note: "decided 2026-12-25 (parley topic t0-widgets, WL0–WL33); built in phases WB0–WBR2 (WG12) and released as 0.5.0 and 0.6.0, pushed 2026-12-26; what exists: WG13"
+shipped: 2026-12-26
 ---
 
 # Widget library (T0)
@@ -16,8 +17,8 @@ new widget works in app forms and in the editor at once.
 
 This spec was written from the discussion in the parley topic
 `t0-widgets` (rounds 1–37, 2026-12-25) and its six reviews. Class and
-method names are the agreed proposals; the code may refine them, and the
-implementation notes (WG13) record what was built.
+method names were the agreed proposals; the implementation notes (WG13)
+record what was built.
 
 Code cites this spec as `widgetLibrary.md WGn.m`, never as "T0" alone
 (`testing.md` has its own T sections).
@@ -443,10 +444,10 @@ element types newer than the app's library.
 
 ### WG12.4 How the run is carried out
 
-- During T0 the photo dev app builds on a released tag held in the
+- During T0 the photo dev app built on a released tag held in the
   ignored marker file `photracs/.cache/t0-run`: v0.4.0 until WBR1, v0.5.0
-  until WBR2, then the marker is removed. WB6's V script reaches the dev
-  database only at WBR2, after a `_pre_` backup.
+  until WBR2; the marker was removed at WBR2. WB6's V script reached the
+  dev databases only at WBR2, after a `_pre_` backup.
 - Each green full check point is recorded in the Work tab; after it the
   user is asked for a push word for every repo with commits. Rollback is
   "back to the last green check point".
@@ -461,630 +462,137 @@ track's remaining phases (B11–B13) do not touch the renderer.
 
 ## WG13 Implementation notes
 
-- 2026-12-25: WB0, this spec.
-- 2026-12-25: WB1a, the core folder `cyrodracs_frontend/lib/core/`: the
-  pure-Dart `lib/models/*` moved to `lib/core/models/`, the debouncer and
-  `like_pattern` to `lib/core/`; the old paths re-export them. Tests in
-  `test/core/`; the import check `test/core/core_imports_test.dart`
-  (WG3.2, also no GraphQL library); the gate baseline (WG9.4) in
-  `test/core/gate_baseline.md` (wall time 635 s, times copied from
-  `timings.tsv`: `gate-compare.py` compares counts, not times).
-- 2026-12-25: WB1b, the core API in `lib/core/`, nothing exported yet:
-  `text.dart` (`Text.key/literal/composite`, `StubTextResolver`),
-  `description.dart` (`FormDescription`, `ElementDescription` v1 with
-  `v`, `widget` = the type's name, `renderer`; mapping from and to
-  `DataForm`/`DataFormElement`, round trip over the test shapes),
-  `template.dart` (`renderTemplate`: placeholders, dotted paths, `{{.}}`,
-  sections, inverted sections, comments), `notifier.dart`,
-  `value_model.dart`, `record_model.dart` (`FieldState`, touched separate
-  from dirty, `formValuesEqual`, per-field listeners), `list_model.dart`,
-  `form_data_source.dart` (interface incl. `evaluate`, `ElementEvaluation`,
-  `ListPage`), `form_controller.dart` (today's check and evaluate sequence
-  rules, `dispose()`), `transport.dart`, `events.dart` (`CyEvent`,
-  `CoreNode`, `ValueChanged`, commands), `action.dart` (`ActionModel`).
-  The template table `test/core/template_cases.json` has an identical copy
-  in `cyrodracs/framework/src/test/resources/widgets/`, run by
-  `LabelRendererTableTest`; the Dart test checks both copies are equal.
-  Outside the table: a missing name (empty in Dart, the server throws),
-  standalone tag lines (the server strips them). Core benchmark
-  (`test/core/benchmark_test.dart`): 1000 changes on 40 fields and a
-  200-item list in about 15 ms.
-- 2026-12-25: WB4a, the controller behind today's renderer:
-  `FormRendererView` reads its state from a `FormController` (record model:
-  values, start values set once, touched set; messages, shown messages,
-  sequence numbers, evaluation answers, first evaluation done), on
-  `EntityFormDataSource` (`lib/basic/entity_form_data_source.dart`: LoadFormData,
-  LoadFormDefaults, Evaluate, CheckDataForm, SaveFormData, EntityOptions,
-  EntitySelectCandidates, GridData as before; selects and the form grid
-  still call themselves until WB3). `EditorFrame` owns the controller
-  (`formState`, `baseline`, `touched` read from it) and its pending rows
-  (`PendingChild` is a record model, `pendingRows` a list model shared with
-  the controller); the stack disposes it on `pop`, `popTo` and `clear`,
-  AppView clears the stack in its dispose. Messages, evaluations and "first
-  evaluation done" stay per shown form (`beginView`/`endView`): a form built
-  again after a row's form starts them anew and drops answers of the
-  earlier one, as today. A form outside the stack makes its own controller
-  and disposes it. Tests: `test/core/form_controller_lifetime_test.dart`,
-  `test/widgets/controller_lifetime_test.dart` (late check answer dropped;
-  listener counts after 10 returns from a row),
-  `test/widgets/entity_form_data_source_test.dart`.
-- 2026-12-25: WB3a1, field widgets in `cyrodracs_frontend/lib/widgets/fields/`
-  (one file and one test in `test/widgets/fields/` each): `TextInputField`
-  (text, e-mail, long text), `PasswordField`, `NumberField`, `DateField`,
-  `TimeField`, `DateTimeField`, `DateRangeField` (with the shared
-  `PickerTextField`), `YearMonthField`, `YearPickerField`, and the display
-  bits `FieldMessage` and `LockedValue`. Base `FieldWidget` /
-  `FieldWidgetState` in `field_model.dart`: a `ValueModel` and a `Text`
-  label; read-only and message from the model. A field reads the value
-  when it is built and writes the user's changes (today's fields were
-  uncontrolled too); the renderer passes a `BoundValueModel`, a view of one
-  record field whose writes go to `_updateValue` every time, with
-  `ChangedBy.pick`/`step` for the year picker's buttons. The part-ID helper
-  `partTestId(base, part, child)` (`field_ids.dart`, WG9.2) came early, for
-  the year picker and the locked value. Colours: `FieldColors.of(context)`
-  in `lib/theme/field_colors.dart` (WG9.3); the colour check
-  `test/widgets/fields/field_colors_check_test.dart` fails on `Colors.`,
-  `Color(` or `BootstrapTheme` in `lib/widgets/fields/`. IDs, words and the
-  pinned tests unchanged (`form_ids_words_test` on its fixture).
-- 2026-12-25: WB3a2, `SelectField`, `SearchableSelectField`,
-  `MultiSelectField`, `RadioGroupField`, `CheckboxGroupField`,
-  `CheckboxField`, `ToggleField`, `SliderField`, `RatingField`. The
-  searchable select takes its candidates from the caller (`fetchPage`), so
-  `_EntitySelectField` keeps its `EntitySelectCandidates` call byte for
-  byte; the entity select's dropdown (its own `EntityOptions` call) and the
-  form grid stay in the renderer (WB3b). The search widget
-  (`EntityRefFilterInput`) names its parts through `partTestId`. Fields
-  that read a value on every build today (select, radio and checkbox
-  groups: the extra entry of a stored value) read the bound model on every
-  build too.
-- 2026-12-25: WB3c, the gallery `lib/gallery/widget_gallery.dart`
-  (`WidgetGallery` on `GalleryDataSource`, a `FormDataSource` in memory):
-  every field widget, the labels, locked values, the field message and the
-  action buttons on sample models, switches for read-only and messages;
-  test IDs `gallery.<entry>`. Reached as the Admin sub-tab "Widgets" after
-  "Config editor" and "Config issues" (no suite counts or orders the Admin
-  tabs). Buttons on actions: `ActionButton` (`lib/widgets/action_button.dart`,
-  kinds elevated, text, icon, cell icon; label, icon name, enabled and the
-  reason as tooltip, confirmation dialog with `dialog.cancel`/`confirm`,
-  running drawn only with `showRunning`, so today's buttons keep their look
-  while they work; a click while running does nothing). Drawn from actions:
-  the form's Submit, the form grid's "+" and a pending row's remove, the
-  unsaved-changes dialog's Cancel and Discard. The grid's delete with its
-  own dialog, the path entries and the list view's buttons are left as
-  they are. Test: `test/gallery/widget_gallery_test.dart`.
-- 2026-12-25: WB3b, the form grid out of the renderer: `FormGrid`
-  (`cyrodracs_frontend/lib/widgets/grid/form_grid.dart`) on list models.
-  Stored rows: a `ListModel` (the caller's or its own) filled through
-  `FormDataSource.rows(elementKey, entityId, values, sort: ListSort,
-  filter: filter tree, page, pageSize)`; no page size = all rows (G1.6.4);
-  `ListPage.unfilteredTotal` carries `baselineTotal` for the badge
-  (G1.6.9). Pending rows: the controller's pending list model, the grid
-  shows the `PendingChild`s of its table and listens to the model (G7.8,
-  CF3.4.4 as before); a form outside the stack fills its own controller's
-  list from `pendingChildrenByElement`. The interface grew
-  `columnFilters(elementKey)` (ColumnFilterMetadata) and
-  `resolvePendingPaths` (ResolveDotPathValues); `EntityFormDataSource`
-  sends GridData, ColumnFilterMetadata and ResolveDotPathValues with the
-  documents and variables of before (`page`/`size` only with a page
-  size). The renderer keeps the row form's callbacks ("+", edit, delete
-  with its evaluation, remove); the delete dialog stays the grid's own;
-  the filter pickers (entity ref, enum) still call themselves. Tests:
-  `test/widgets/grid/form_grid_test.dart` (on the fake data source in
-  `test/core/fake_form_data_source.dart`),
-  `test/widgets/entity_form_grid_rows_test.dart`.
-- 2026-12-25: WB4b1, the renderer on descriptions. Loading a DataForm
-  gives its description: `ConfiguredForms` (`lib/core/configured_forms.dart`)
-  reads a configuration tree's forms as `FormDescription`s with the app
-  view's former mapping (`test/core/configured_forms_test.dart` compares
-  them field for field with that code); `ElementDescription` and
-  `FormDescription` got the rules `bindingPath`, `isWritable`,
-  `isReadOnlyGrid` and `hasEntity`. `EntityFormDataSource` loads the forms
-  (`loadForms`: the unchanged `appConfig` query), works on descriptions
-  (`description:`; `form:` with a `DataForm` still works and is read as
-  one), and sends `DeleteGridEntity` (`deleteGridRow`); the entity
-  select's `EntityOptions` and `EntitySelectCandidates` go through it
-  (`options`, `candidates`). `AppView` builds no form and sends no form
-  call; `EditorFrame.description` replaces `form`; `FormRendererView.form`
-  is a `FormDescription`; it still picks the widget by `type` (v1:
-  `widget` = the type's name). The switch is the one commit
-  `27b872e` in `cyrodracs_frontend`. Proof of the calls:
-  `test/widgets/form_calls_test.dart` compares operations, printed
-  documents, variables and their order of two sessions with
-  `test/fixtures/form_calls.json`, recorded on the code before the switch;
-  among the existing tests only `test/support/` changed (`form_harness.dart`
-  hands the renderer a description, `fake_graphql.dart` records the
-  document). Left for later, as not part of this phase: the column-filter
-  pickers (`entity_ref_filter_input`, `enum_filter_input`) still call
-  GraphQL themselves (list views share them; WB2's list query is their
-  place), the grid's delete keeps its own dialog, the G7.8 cache of
-  pending paths stays keyed by pending index.
-- 2026-12-25: WB4b2, events wired, budgets. The event tree: every
-  element has a node (`FormController.element(key)`, parent the
-  controller); the controller hangs under its frame's node
-  (`EditorFrame.node`, set by `EditorFrame.controller`), a frame under the
-  frame below it on the stack or under the stack's app node
-  (`EditorStack(app:)`, set by `push`); `AppView` holds the app node. A
-  form outside the stack hangs its own controller under the nearest
-  `CoreNodeScope` (`lib/widgets/core_node_scope.dart`, the binding:
-  renderer scopes for the form and each element, `context.emit(…)`,
-  WG11.4). `setValue` emits `ValueChanged` on the element's node; the
-  renderer calls `setValue(…, emit: false)` and `valueChanged` after it
-  has started the check of a picked value, so the check still goes out
-  with the values before the reload, as before (WG11.3 lists the reset
-  before check/evaluate; the order of the calls is kept, `form_calls.json`
-  unchanged). `reloadOnChangeOf` is the first configured reaction
-  (`ReloadOnChangeOf`, `lib/core/reactions.dart`): attached by the
-  renderer per shown form, it listens for `ValueChanged` on the controller,
-  empties the writable dependents (touched), sends them the command
-  "reload" (the renderer drops the shown label and redraws them) and
-  evaluates once with the changed element; the reload counters of entity
-  selects still come from every evaluation answer in `_evaluateForm`
-  (also the first one and after a grid delete). A handled event (`stop`
-  on the element) stops the reaction too. Rebuild budget (WG9.4):
-  `_updateValue` no longer redraws the whole form but only the changed
-  field (a per-element redraw signal); each element has its own Flutter
-  `Form` around its widget, because one `Form` rebuilds all its fields on
-  every change (`_ElementForm`: without the semantics node with the role
-  "form" that `Form` adds, so the semantics tree is the same as before,
-  compared node for node; a first try with a plain `Form` failed two demo
-  UI tests, the slider's label was no longer found); Save validates and saves the page's form and the
-  elements' forms, and announces the first message in form order (the
-  forms announce nothing themselves). Measured by
-  `test/widgets/budget_rebuild_test.dart` on the budget form: one
-  keystroke rebuilt 13 339 widgets before (all 40 fields, 11 020 in the
-  table), now 87 (45 in the field, 42 its selection handles in the
-  overlay), nothing in the next frame; the core benchmark: 1000 changes
-  in 16 ms; the gate budget is measured at WB7b against
-  `test/core/gate_baseline.md`. Tests: `test/core/reactions_test.dart`,
-  `test/widgets/event_tree_app_test.dart` (the path of an event up to the
-  app, also from a row's form; listeners and commands after 10 returns
-  from a row), `test/widgets/form_announcement_test.dart` (the announcement, green on
-  the code before too; one semantics node with the role form). Among the existing tests nothing changed. Note for
-  the public API (WB8): `ValueChanged` clashes with Flutter's typedef of
-  the same name; app code that imports `material.dart` needs a `hide` or
-  a prefix.
-- 2026-12-25: WBR1, release 0.5.0 (local tags, not pushed yet):
-  `cyrodracs` 371bc68 (reactor parent and every module's parent 0.5.0)
-  and `cyrodracs_frontend` 59aca74 (`version: 0.5.0`), both tagged
-  `v0.5.0`; photracs, its UI tests and web app, the demo, its browser
-  tests and web app name `v0.5.0` (web app locks regenerated offline with
-  `tools/update-lock.sh`). The dev-app marker `photracs/.cache/t0-run`
-  stays at v0.4.0 until the tags are pushed and JitPack serves 0.5.0
-  (WG12.4). App forms unchanged, nothing new public (WG7).
-- 2026-12-25: WB2, the generic list query (0.6.0; `cyrodracs` f68a90d,
-  `cyrodracs_frontend` 9295843). GraphQL
-  `providerList(input: ProviderListInput!): ProviderListPage!` (input
-  `provider`, `renderer`, `search`, `page`, `size`; answer `items`
-  {`id`, `code`, `label`}, `totalCount`, `page`, `size` used,
-  `formFiltered`), built by `ProviderListService`
-  (`cyrodracs/framework/.../appconfig/service/`): the renderer must draw
-  the provider's entity type; search over the renderer's search fields
-  (as the select's search) and over the whole table; `size` default 25,
-  capped at 50 (the searchable select's limit); the provider's filter by
-  the list-view rule B4 (`FilterExecutor.listViewFilter`: fixed
-  conditions only, the filter expression not run), `formFiltered` when it
-  filters by expression. A refused list is a `BAD_REQUEST` naming the
-  problem (`ProviderListRefusedException`). Built-ins in `BuiltInLists`:
-  `cy:elementTypes` (renderers `elementType`, label in words, and
-  `code`) and `cy:enumValues:<Enum>` for the eight configuration enums
-  (renderer `code`); items with `code`, no `id`, searched over code and
-  label. Any other `cy:` name is refused, so an app provider with the
-  prefix is never listed; the checker warns about provider and renderer
-  codes with it (`RESERVED_PREFIX`). Items are a GraphQL type that can
-  grow fields (for `cy:texts`); `search` is one text the list matches.
-  `entitySelectOptions` and `EntitySelectService.getOptions(provider,
-  renderer)` are gone. Web library: `lib/core/list_source.dart`
-  (`ElementCandidates`, `ProviderList` with `reservedPrefix`, the
-  interface `ListQuery`), `ElementDescription.listSource(form)`
-  (a configured element: by element; a coded element that names a
-  `renderer`: by name), `ListPage.formFiltered`, the binding
-  `GraphQlListQuery` (`lib/basic/provider_list_query.dart`, operation
-  `ProviderList`); no screen uses it yet (first user WB5b). The select
-  fallback is gone: a plain entity select whose first evaluation brings
-  no options shows "Options could not be loaded, try again" and no
-  options (`EntityFormDataSource.options` and
-  `AppConfigService.fetchEntityOptions` removed). Real forms never relied
-  on it: the server's first evaluation gives every editable, unlocked
-  select its options. Tests: `ProviderListServiceTest` (framework),
-  `ProviderListQueryTest` (demo: over GraphQL, cap, B4 with a filter class
-  and an expression condition, fit, built-ins, RESERVED_PREFIX; held back
-  until WBR2 because the demo names the released 0.5.0, decision G1 = A:
-  demo tests of unreleased framework code are kept as patches in
-  `cyrodracs_demo/.cache/held-tests/` and committed with the release),
-  `test/core/list_source_test.dart` (no configured element uses
-  `ProviderList`), `test/widgets/select_no_fallback_test.dart`,
-  `test/widgets/provider_list_query_test.dart`. Changed for the planned
-  change only: the AppView harness gives plain selects their options in
-  the first evaluation, as the server does; the four `EntityOptions`
-  calls left `test/fixtures/form_calls.json` (re-recorded: identical);
-  test bodies that expected `EntityOptions` or answered it now put the
-  options into the evaluation (`form_ids_words.json` unchanged). Left
-  for later: the column-filter pickers keep their own scoped queries
-  (`entityRefPickerCandidates`, `enumValuesForColumn`: asked by view
-  column, so the column's filter applies; moving them to the by-name query
-  would drop it); the checker's warning for a coded form on a
-  `formFiltered` provider comes with the first coded form (WB5b).
-- 2026-12-26: WB5a, the testkit waits on the neutral "checking" marker.
-  Core: `FormController.checking` (a check, evaluation, load or save in
-  flight, or a call run through `track`; and from `beginView` until the
-  view's first evaluation answered), `checksDone` (how often checking
-  ended), `checkingSignal` (its own listeners, so nothing else redraws).
-  Binding: `CheckingMarker` (`lib/widgets/checking_marker.dart`), drawn by
-  `FormRendererView` for every form with a code, in a `Stack`
-  (constraints passed through, no clip) beside the scroll view: one node
-  of 1 px at the top left, test ID `form.<form>.checking` or
-  `form.<form>.checked.<n>`, no label, role or action, no taps; Save's
-  check and save run as one through `track`. A plain presence marker was
-  tried first and failed its widget test: a select's closing menu hides
-  the form's semantics, and a check answering at once was never in the
-  tree; hence the count. Test IDs and words unchanged except the marker:
-  `form_ids_words.json` gained `form.sampleForm.checked.1`;
-  `form_calls.json` unchanged. Testkit (`cyrodracs` testkit, public API
-  kept, new `FlutterUi.waitForChecks`, `waitForFormChecked`,
-  `waitForNoChecks`, `TestIds.checking`, `checkedPrefix`):
-  `Field.focusAndWaitForCheck`, `EntityForm.save` (the response body
-  still read from the save's response) and `saveBlocked`,
-  `EntityList.edit`, `FormGrid.edit` and the walker's form openings and
-  fill rounds wait on the marker (no more `LoadFormData`, `Evaluate`,
-  `CheckDataForm`, `SaveFormData` waits, no `/graphql` request tracking
-  in `WalkThrough`); list operations keep their names. Config forms get
-  the marker through the renderer with WB5b (the hand-built panel has no
-  controller, and the testkit drives none of its saves). Tests:
-  `test/core/form_controller_checking_test.dart`,
-  `test/widgets/checking_marker_test.dart`. Stress runs with 16 busy
-  loops (load 20–30): demo 58/0/0 three times (586–627 s), photracs
-  174/0/0 three times (2447–2463 s); one more photracs run, side by side
-  with the demo runs and a second photracs run on other ports that shared
-  its target folder (load 30), had one failure in `YearPickerTest` (two
-  checks for three ▲ clicks: the clicks came more than the picker's
-  300 ms apart; the test watches requests itself, not the marker) and is
-  not counted. Release check U1–U3 green for both apps (the UI tests
-  compile on the released testkit v0.5.0).
-- 2026-12-26: WB5b, the editor proof (`cyrodracs_frontend` 52c0e97,
-  `cyrodracs` c452a4d). The node type is the entity provider's **sort
-  field**: the simplest node type with a list that exists today (WL3,
-  WL14), its direction on the built-in list
-  `cy:enumValues:SortDirection` (the first user of `providerList` in a
-  screen). The element-type picker of the WG6 example is a field of the
-  data form element, whose panel (binding picker, grid, rules) is far
-  from the simplest. Coded form `ConfigForms.sortField`
-  (`lib/core/config_forms.dart`, code `cyConfig_sortField`, entity value
-  = the node type `SortField`): `code` (text), `field` (code-only widget
-  `textWithCompletions`, WG8.2: `CompletionTextField` in
-  `lib/widgets/fields/`, in the gallery, with its widget test; the
-  panel's inline list kept, its colours in `FieldColors`) and
-  `direction` (select, renderer `code`, `noneOption: false`: the new
-  description field `noneOption`, written to JSON only when false;
-  `SelectField.noneOption`). `ConfigNodeDataSource`
-  (`lib/app_config_editor/config_node_data_source.dart`, binding: it
-  calls the server) by node id over the editor's current tree, with a
-  per-type `ConfigNodeMapping` (`SortFieldMapping`): load = the node's
-  values (a missing direction shows `ASC`, as the panel did); save = the
-  panel's one `SetChildValues` with only the changed fields
-  (`SortFieldField`, `SortDirection` with code `<code>_dir`, the code if
-  renamed; nothing changed: no call), then the new tree to the editor;
-  check = the form's own rule, UI-only ("Code must not be empty.");
-  evaluate (first evaluation only) = the selects' lists by name, the
-  completions (`bindingProposals` of the provider's entity, as before)
-  and `configIssues` filtered by node id. The checker's problems of the
-  node are **not** check messages (they would block Save of a node with
-  a stored problem, which the panel allowed): they come as
-  `ElementEvaluation.message`, a note under the field the mapping names
-  (`field`), shown while the field has no message of its own; app forms
-  never set it. The first evaluation also ends the form's "checking"
-  marker (`form.cyConfig_sortField.checked.<n>`). The renderer takes any
-  `FormDataSource` (entity selects keep their by-element call on an
-  `EntityFormDataSource`), a select whose list is asked by name gets its
-  entries from the first evaluation (until then a loading bar; none:
-  "Options could not be loaded, try again", WG5.4), and a panel layout
-  `FormLayout.panel` (padding 16, left-aligned, fields one under the
-  other, the save word "Save", the node type as header, Copy and Delete
-  beside Save, errors in red above the buttons, nothing after a save).
-  `ConfigFormControllers` (owned by `AppConfigEditorView`) keep one
-  controller per node id across tree reloads (WG4.5); a node shown again
-  starts from its stored values (`record.reset`). The other node types
-  keep `_buildEditForm`. Behaviour kept: same fields, words, buttons and
-  save calls (`test/widgets/config_sort_field_test.dart`, written on the
-  hand-built panel first and green on both); differences: each field
-  keeps its 22 px message place (about 11 px more space per field), the
-  empty-code message shows under Code instead of above the buttons, the
-  form's opening sends `providerList` and `configIssues` besides
-  `bindingProposals`, a stored problem of the node now shows under
-  Field. Checker: a configured form whose code starts with `cyConfig_`
-  is a `RESERVED_PREFIX` warning (`ConfigIntegrityChecker.CODED_FORM_PREFIX`,
-  `ReservedCodesTest`); the warning for a coded form on a form-filtered
-  provider is not needed while coded forms use only built-in lists
-  (`test/core/config_forms_test.dart` checks that every coded form asks
-  only `cy:` lists, has the prefix and no dot, and survives the JSON
-  round trip). Test IDs: tree rows (`configTree.node.<code>`) and the
-  completions (`field.<form>.<element>.completion.<segment>`) are keyed
-  (`testing.md` T4.2): rows below a node that opened kept the ID of the
-  row that was there before (Flutter sends no update for a changed
-  identifier). The text field of `CompletionTextField` is its own
-  semantics node, else its node spanned the list and the test kit's
-  click into the field's middle hit a completion. Browser test
-  `ConfigEditorCodedFormTest` (demo `ui-tests`: the provider
-  `formerEmployments`' sort field `sortByToMonth` through `Field`,
-  values, a completion, `ASC` and back, Save by the marker): green with
-  the switch, held back until WBR2 as
-  `cyrodracs_demo/.cache/held-tests/0001-ConfigEditorCodedFormTest-…patch`
-  (decision G1 = A: it needs the unreleased library and testkit). Runs:
-  flutter test 407 (384 before), analyze 24 known infos; demo UI suite
-  59/0/0 with the held test; photracs config-editor UI tests
-  (`ConfigEditorEntityListTest`, `AdminViewTest`,
-  `ExpressionEditorImportsTest`, `NavigationTest`) 9/0/0. For WB7a: the
-  list colours `listBackground`, `listBorder`, `quietText`,
-  `secondaryText` are new in `FieldColors` and go into the tokens.
-- 2026-12-26: WB7a, design tokens (WG9.3). The core's
-  `lib/core/tokens.dart` (pure Dart, under the import check WG3.2):
-  `DesignTokens` with `ColorTokens` (colours as ARGB ints: the roles
-  primary, onPrimary, secondary, warning, success, error, destructive,
-  surface, onSurface, disabledText, and the roles the library already
-  drew: chrome/onChrome for the app bar, text, strongText, secondaryText,
-  quietText, focusBorder, listBackground, listBorder, cardBorder,
-  tableHeader, tableRow, tableStripe, panelHeader, panelBorder,
-  pendingRow, pendingBadge), `SpacingTokens` (extraSmall 4, small 8,
-  medium 16, large 24), `TypeTokens` (small 12, table 13, body 14) and
-  `RadiusTokens` (control 0, small 4); `DesignTokens.standard` carries
-  today's values (Bootstrap's colours, Flutter's default Material 3
-  scheme, the Material shades the widgets named), held by
-  `test/theme/token_values_test.dart`. warning and success have no user
-  yet (WB6). The binding `lib/theme/token_theme.dart`:
-  `tokenThemeData(tokens, bootstrap)` builds the app's `ThemeData` from
-  the tokens (it replaces the inline theme of `CyrodracsApp`; the result
-  equals the theme before, checked once against the old code, plus the
-  tokens as the `ThemeExtension` `TokenTheme`); the default scheme gets
-  the tokens' error and surface colours (same values), `disabledColor` is
-  not passed (it would also set the legacy button theme). The one helper
-  `FieldColors` switched from the theme and Bootstrap to the tokens
-  (`TokenTheme.of(context)`, the standard set when the theme carries none,
-  as in widget tests); error, surface, onSurface and the disabled text
-  still come from the theme's scheme, which the binding fills from the
-  tokens. The colour check (`test/widgets/fields/field_colors_check_test.dart`,
-  in the library's `flutter test`) now covers `lib/widgets/fields/`, the
-  files directly in `lib/widgets/` and `lib/widgets/grid/form_grid.dart`
-  (the widgets moved in T0); the form grid's nine direct colours went
-  through `FieldColors` (tableRow, tableStripe, pendingRow, pendingBadge,
-  destructive, quietText, secondaryText), and the config panel's two
-  Delete buttons use `FieldColors.destructive`. Not in scope (their
-  direct colours follow later): `lib/widgets/filters/`, the Trina grid
-  files, the config editor, `app_view.dart`, `AppTheme`'s constants
-  (equal to the tokens, held by the same test). Spacing, type and radius
-  tokens are used by the theme mapping only; the widgets' literal
-  paddings and font sizes stay for now. The coded form's dense inputs
-  (`isDense` in `_buildCodedForm`) stay as they are (open question G2).
-  Runs: flutter test 412 (407 before; 4 token tests, 1 check test),
-  analyze 24 known infos; demo UI suite 58/0/0 (the held WB5b test not applied).
-- 2026-12-26: WB6, display widgets (WG8.1, WG8.2; `cyrodracs` 5350db1,
-  `cyrodracs_frontend` 1a209bc). **Widgets** in
-  `cyrodracs_frontend/lib/widgets/display/` (inside the colour check's
-  `_scopeFolders`), all on `DisplayWidget` (`display_widget.dart`): a
-  `ValueModel<Object?>`, a renderer (`DisplayRenderer`, default
-  `plainDisplay`, or `templateDisplay(template)` on the core's template
-  subset: a record by its fields, any other value as `{{value}}`), a
-  `DisplayTone` (core, `lib/core/display.dart`: neutral, primary, success,
-  warning, error; `DisplayTone.parse` of the configured value), a `Text`
-  label, `testIdBase` (parts `.display`, `.value`, Chips `.chip.<n>`) and
-  `loading` (a thin progress bar instead of the value); the model's
-  message shows under the widget; display widgets never write their model.
-  `AlertWidget`: a box filled with the tone's colour (radius small), an
-  icon per tone, the label as bold title, the text; no text, no alert.
-  `BadgeWidget`: small bold text on a filled box (radius small) under the
-  field label. `ChipWidget`: one stadium chip per item of a list value
-  (one for a single value), outlined 1.5 px in the tone's colour on the
-  surface, plain text. `CardWidget`: surface with the `cardBorder`
-  outline and square corners (radius control, as cards are), title
-  (strongText, bold) and body, a 4 px strip in the tone's colour along the
-  top (none for neutral). `StatusDotWidget`: a 10 px dot in the tone's
-  colour before the text. Badge, Chips and status dot sit under a
-  floating field label (an `InputDecorator` without outline), so they
-  line up with the inputs. Colours only through new `FieldColors` getters:
-  `toneFill(tone)` (neutral = secondary, primary, success, warning, error),
-  `onTone(tone)`, `text`, `strongText`, `cardBorder`, `smallRadius`,
-  `controlRadius`, `spacing`, `type`. New colour tokens `onSecondary`,
-  `onWarning`, `onSuccess`, `onError`: **provisional, user decides
-  (mock-up)**, Bootstrap 5's own pairs (`text-bg-warning` dark text
-  #000; `text-bg-success`, `text-bg-danger`, `text-bg-secondary` white
-  #fff), each one place in `ColorTokens`. **Element types**: `ALERT`,
-  `BADGE`, `CHIP`, `CARD`, `STATUS_DOT` in `DataFormElementType`
-  (`display()`) and in the Dart enum (`displayElementTypes`): never
-  written (`canWrite`, `isWritable`), whatever `Editable` says. Their tone
-  is the new configuration type `DisplayTone` (enum NEUTRAL, PRIMARY,
-  SUCCESS, WARNING, ERROR; a child of the element like its type; none =
-  NEUTRAL): `DataFormElement.tone`, tree builder, type seeder, GraphQL
-  field `tone`, `cy:enumValues:DisplayTone` (nine enums now). Migration
-  **V0068** (`V0068__display_tone_type.sql`, framework, idempotent: the
-  type row only); applied to the photracs UI-test snapshot and through the
-  demo's build and dump, both held back (below); the dev databases get it
-  at WBR2 after a `_pre_` backup. Checker: `DISPLAY_EDITABLE` (a display
-  element with Editable true or an editability rule) and
-  `TONE_WITHOUT_DISPLAY` (a tone on another element), both warnings
-  (`DisplayElementsTest`). The renderer draws display elements in
-  `_displayWidget` before the read-only branch, from the record's value
-  (a dotted binding's from the evaluation), the plain renderer, the
-  element's tone and its code as label. The tone travels through
-  `DataFormElement`, `ElementDescription` (JSON key `tone` only when set,
-  so the JSON of other elements is unchanged), `ConfiguredForms`,
-  `AppConfigNode.toneValue` and the `appConfig` query (field `tone`;
-  `test/fixtures/form_calls.json` re-recorded: only that line). The config
-  editor lists the five types and shows {ui}`Tone` for them only
-  (`configEditor.tone`, saved as `DisplayTone`, code `<element>_tone`).
-  Testkit: `ScreenConfig.DISPLAY_TYPES`, `Element.isDisplay()`; the walker
-  neither fills display elements nor expects them unlocked,
-  `FieldValues` has a no-value case for them. Gallery: section "Display
-  widgets", every widget in every tone (`gallery.<widget>.<tone>`), the
-  Messages switch reaches them; `test/gallery/widget_gallery_test.dart`
-  pumps a taller view (6000 px). Tests: a widget test per widget
-  (`test/widgets/display/`), `test/core/display_test.dart`,
-  `test/widgets/form_display_elements_test.dart`,
-  `test/widgets/config_editor_tone_test.dart`; `form_ids_words.json`
-  gained the display elements only. Demo (held, decision G1 = A,
-  `cyrodracs_demo/.cache/held-tests/0001-Demo-display-elements-…patch`):
-  the list "Contact overview" (`contactOverview`, contacts group, no "+")
-  opens `contactOverviewForm` (note ALERT WARNING, kind BADGE PRIMARY,
-  active STATUS_DOT SUCCESS, nationality.name CHIP, name CARD, website
-  editable), the dump re-dumped (V0068 in its ledger),
-  `DisplayElementsConfigTest`, `SliceConfigurationTests` with the new form
-  and list. Snapshot with V0068 held as
-  `photracs_tests_ui/.cache/held-tests/0001-Snapshot-migration-V0068-…patch`.
-  Until WBR2 the photracs gate's step "migrations" sees V0068 pending on
-  the dev DB and the snapshot, and photracs' `SeederTypesMatchSnapshotTest`
-  needs the held snapshot when run with the switch (since WG4 of the
-  coordination, G4 A: the gate's release-gap rule makes this a note and
-  skips the four guards with the reason, `testing.md`; photracs 228, 4
-  skipped). Checker with V0068 on
-  copies: dev 0, snapshot 0, demo 0 issues (demo with the held
-  configuration too). Runs: flutter test 438 (412 before), analyze 24
-  known infos; framework, demo Spring 267/0/0 with the held patch (264
-  without), photracs 228/0/0 with the held snapshot; demo UI suite 59/0/0
-  with the held configuration (the walker opens the new list and form);
-  release check U1–U3 green for both apps.
-- 2026-12-26: WB7b, goldens (WG10.4; `cyrodracs_frontend` c3a0e76).
-  `test/goldens/gallery_golden_test.dart` pumps the gallery (view
-  1400×6000) in the app's theme `tokenThemeData(DesignTokens.standard,
-  ScreenData.fallBack())` and compares one picture per entry with
-  `test/goldens/gallery/<test ID>.png`: 57 pictures, the 21 input
-  fields, the 5 display bits (label, mandatory label, locked value,
-  locked missing, field message), the 5 display widgets once per tone
-  (`gallery.alert.warning`, 25) and the 6 action buttons. The entries
-  are found by their test IDs (`gallery.<entry>`, two segments, without
-  the switches and the run counter; an entry with tone children is
-  replaced by them); the count is checked, so a new entry fails until it
-  has its picture. Each picture is cut from the root layer
-  (`OffsetLayer.toImage`) at the entry's rect, 10 px higher and 2 px
-  lower, because an outlined field's floating label is drawn above its
-  box; nothing in `lib/` changed (no `RepaintBoundary` added). **Fonts**
-  bundled in `test/goldens/fonts/` (2.8 MB) and loaded with `FontLoader`
-  in this test file only (each test file runs in its own isolate, so the
-  other tests keep the test font and their expectations): Roboto Light,
-  Regular, Italic, Medium, Bold (Apache 2.0) and Material Icons (CC BY
-  4.0, the licence file shipped with the SDK), copies from the Flutter
-  SDK's `bin/cache/artifacts/material_fonts`, and Cousine (SIL OFL 1.1)
-  as the family `monospace` (the completions' list); licences and a
-  README beside them. Bundled rather than read from the SDK cache: the
-  pictures then do not move with the SDK's fonts, and a fresh clone or
-  CI needs no cache path (checked on a fresh clone). The Bootstrap text
-  theme leaves some styles without a family (labelLarge of the buttons,
-  titleMedium); the web app draws them in its default font Roboto, a
-  widget test in the test font (boxes), so the test fills in only the
-  family Roboto for those styles (`withDefaultFont`). Observed, not
-  changed: the select's shown value has no colour (its style is the
-  unset titleMedium, the engine's default colour, white in the test).
-  Tag `golden` (`dart_test.yaml`) to leave them out on other platforms
-  (`flutter test --exclude-tags golden`); failure pictures
-  (`test/goldens/failures/`) ignored by git. How to update: Developer
-  Guide, testing page. **Gate budget** (WG9.4): `flutter test` 34.6 s
-  before, 34.0 s after (the golden file takes about 2 s in parallel), so
-  WB7b adds nothing measurable. Against `test/core/gate_baseline.md`
-  (wall 635 s, with the framework lanes and the UI build skipped as
-  unchanged), the last full gate before WB7b (2026-12-26 04:28, WB6) took
-  959 s, +324 s raw; with the framework run stage counted in the
-  baseline as well (its longest lane, demo UI, 208 s instead of the
-  13.5 s skipped stage: 830 s) +129 s, of which 88 s is the photracs UI
-  build that the baseline had cached (2 s instead of 90 s); like for like
-  about +41 s, inside the 5 minutes. Runs: flutter test 439 (438
-  before), analyze 24 known infos.
-- 2026-12-26: WB8, the public API (WG12.2; `cyrodracs_frontend` fee6982).
-  **Widget registry** (`lib/widgets/widget_registry.dart`, binding):
-  `WidgetRegistry({elements: Map<String, ElementWidgetBuilder>,
-  renderers: Map<String, DisplayRenderer>})` = the built-ins plus the
-  app's entries (they override); `WidgetRegistry.standard` the built-ins
-  only: element builders for the five display types (`alert`, `badge`,
-  `chip`, `card`, `statusDot`; the switch moved from the renderer's
-  `_displayWidget` into the registry file, read there by the docs'
-  element-types table, `codefacts.FRONTEND_ELEMENT_WIDGET_SOURCES`) and
-  the display renderer `plain` (`plainDisplay`); the input types stay in
-  the renderer's own switch. Lookup `elementBuilder(kind)`,
-  `renderer(name)`, `elementKinds`, `rendererNames`. The key is a plain
-  string, the element's kind = its description's `widget` (configured:
-  the type's name), so T0R's neutral kinds can use it later. **What an
-  app may register now:** builders for configurable element types (a
-  camelCase name of `DataFormElementType`) except `grid`, and display
-  renderers under any name; anything else throws an `ArgumentError`: a
-  name that is no element type (new configurable types need the backend
-  enum, WG8.2), the code-only kinds (`textWithCompletions`), the backend
-  spelling (`INPUT_STRING`) and the reserved prefix `app:`
-  (`WidgetRegistry.reservedAppPrefix`, app kinds later, T0R R4 = B). A
-  builder gets an `ElementWidgetRequest`: `context`, `element`
-  (description), `formCode`, `model` (a `ValueModel<Object?>` on the
-  record's field, writes as a user's edit; display elements' writes
-  ignored), `label` (with " *" when mandatory), `testIdBase`,
-  `renderer` (the display renderer the element's `renderer` names, else
-  plain) and `tone`. The renderer draws display elements through the
-  registry (built-in or the app's) whatever their editability, and an
-  app's builder in place of an editable element's widget (inside the
-  same focus wrapper, mandatory check and message place); locked,
-  context-bound, unknown-type and broken-binding elements keep the
-  renderer's drawing (unknown types stay the WG8.3 placeholder: an
-  unknown name cannot be registered). `runCyrodracsApp(fallbackName:,
-  widgets:)` and `CyrodracsApp(widgets:)` put a `WidgetRegistryScope`
-  above the app; `WidgetRegistry.of(context)` = nearest scope, else
-  standard. Registered overrides apply to config forms too (one
-  renderer). Since WBR2 the demo registers a status-dot builder (`cyrodracs_demo_frontend/lib/main.dart`: "active"/"inactive" for a yes/no value). **Libraries:**
-  `cyrodracs_frontend.dart` (runCyrodracsApp, CyrodracsApp, and the
-  registry: `ElementWidgetBuilder`, `ElementWidgetRequest`,
-  `WidgetRegistry`, `WidgetRegistryScope`); `widgets.dart`, the
-  binding: every file of `lib/widgets/fields/` and
-  `lib/widgets/display/`, `action_button`, `core_node_scope`,
-  `test_id`, the renderer `form_renderer_view` (`FormRendererView`,
-  `FormLayout`, the grid callbacks), `entity_form_data_source`,
-  `provider_list_query`, `field_colors`, `token_theme`, and
-  `CandidatePageFetcher` alone from the column filter's
-  `entity_ref_filter_input.dart` (the searchable select's parameter);
-  `core.dart`: every file of `lib/core/`. Both marked experimental until
-  1.0 in their library docs; named libraries (`cyrodracs_frontend`,
-  `cyrodracs_core`, `cyrodracs_widgets`) because dartdoc's include list
-  needs names and Flutter already has a library `widgets`. Not exported:
-  `lib/gallery/`, `lib/app/`, `lib/admin/`, `lib/app_config_editor/`,
-  `lib/widgets/filters/` (but the one typedef), `lib/widgets/grid/`
-  (FormGrid: open for a later step), `checking_marker.dart`,
-  `app_theme.dart`. **Name clashes with Flutter** (no rename, the user
-  decides; T1's D2-name proposes `Text` → `CyText`): the core's `Text`
-  (Flutter's `Text` widget) and the core event `ValueChanged` (Flutter's
-  typedef `ValueChanged<T>`). Handling: `widgets.dart` does not re-export
-  the core at all (a re-export also made dartdoc's pages ambiguous), so
-  `widgets.dart` and `cyrodracs_frontend.dart` import cleanly next to
-  `material.dart`; the core is imported with a prefix (`import
-  '…/core.dart' as core;`, as the library does itself), documented in
-  both library docs. A probe referencing all 131 exported top-level names
-  next to `material.dart` found no other clash. `test/public_api_test.dart`
-  compiles only while Flutter's `Text` and `ValueChanged` stay usable next
-  to the two libraries. **Lint** `public_member_api_docs` in
-  `analysis_options.yaml`, on for the folders whose files are exported
-  (`lib/core/`, `lib/widgets/`, `lib/theme/`, `lib/basic/`, files directly
-  in `lib/`), off by nested `analysis_options.yaml` in `lib/admin/`,
-  `lib/app/`, `lib/app_config_editor/`, `lib/gallery/`,
-  `lib/widgets/filters/`, `lib/widgets/grid/`; so the scope also holds the
-  unexported `checking_marker.dart`, `app_theme.dart` and `home_page.dart`
-  (documented too). 400 findings before, 0 after: doc comments only (two
-  one-line enums, `FormLayout` and `AppConfigNodeKind`, split over lines
-  for their constants' docs). `public_api_test` holds the opt-out list,
-  every exported file inside the scope and the gallery unexported.
-  **dart doc** (`dartdoc_options.yaml`: the three libraries): 0 warnings,
-  with `ignore: [no-canonical-found]` for one dartdoc 9.0 quirk (it finds
-  no page for the core constant `displayElementTypes` when linking it in
-  the source it shows of `ElementDescription.isWritable`; other top-level
-  constants link fine; the constant is listed in the core's index).
-  Developer Guide draft `dev/widget-library.md`; the how-to "Add a form
-  element type" names the registry. Tests: `widget_registry_test` (7:
-  built-ins, override and add, refused kinds, `of`, an app's builder in a
-  form writing the record and a locked element untouched, a display
-  renderer by name, the unknown-type placeholder), `public_api_test` (3);
-  the form harness takes `widgets:` and `describe:`. Goldens unchanged.
-  Runs: flutter test 449 (439 before), analyze 24 known infos (0 of the
-  new lint); photracs_frontend and cyrodracs_demo_frontend on the working
-  copy: flutter test 1/1 each, analyze clean, `flutter build web` OK.
+Built 2026-12-25/26 in phases WB0–WBR2 (WG12), released as 0.5.0 and
+0.6.0 (tags `v0.5.0`, `v0.6.0` in `cyrodracs` and `cyrodracs_frontend`,
+pushed 2026-12-26). What exists, by area; the Developer Guide page
+`dev/widget-library.md` describes it for readers.
 
-- **WBR2 (release 0.6.0, 2026-12-26, local):** framework and library
-  version 0.6.0, tags `v0.6.0` in `cyrodracs` and `cyrodracs_frontend`
-  (not pushed); photracs, its UI tests, the demo and its browser tests
-  name `v0.6.0`, both web apps' `pubspec.yaml` ref `v0.6.0` with locks
-  from `tools/update-lock.sh`. The held patches of G1 A committed
-  (demo: `ProviderListQueryTest`, `ConfigEditorCodedFormTest`, the display
-  elements' list "Contact overview" with the dump re-dumped; demo docs'
-  tests page; photracs' snapshot with V0068). V0068 applied to
-  `appConfig.db` and `demo.db` (runner backups `…_pre_V0068.db`). The demo
-  web app passes `demoWidgets` to `runCyrodracsApp`: status dots say
-  "active"/"inactive" (smoke test). The dev-app marker
-  `photracs/.cache/t0-run` removed: both daily apps run on the working
-  copies again.
+**Core** (`cyrodracs_frontend/lib/core/`, pure Dart, held by the import
+check `test/core/core_imports_test.dart`, WG3.2; old paths of moved files
+re-export them):
+
+- `text.dart` (`Text.key/literal/composite`, `StubTextResolver`);
+  `template.dart` (`renderTemplate`: placeholders, dotted paths, `{{.}}`,
+  sections, inverted sections, comments). The template table
+  `test/core/template_cases.json` has an identical copy in
+  `cyrodracs/framework/src/test/resources/widgets/`, run by
+  `LabelRendererTableTest`; the Dart test checks both are equal. Outside
+  the table: a missing name (empty in Dart, the server throws), standalone
+  tag lines (the server strips them).
+- `description.dart`: `FormDescription`, `ElementDescription` v1 (WG12.3:
+  `v`, `widget` = the type's name, `renderer`, `noneOption` written only
+  when false, `tone` only when set), mapping from and to `DataForm` with a
+  round trip; rules `bindingPath`, `isWritable`, `isReadOnlyGrid`,
+  `hasEntity`, `listSource(form)`. `configured_forms.dart` reads a
+  configuration tree's forms as descriptions; `config_forms.dart` holds
+  the coded config forms (code prefix `cyConfig_`).
+- Models: `value_model.dart`, `record_model.dart` (`FieldState`, touched
+  separate from dirty, `formValuesEqual`, per-field listeners),
+  `list_model.dart`; `notifier.dart`, `transport.dart`.
+- `form_data_source.dart` (interface incl. `evaluate`, `rows`,
+  `columnFilters`, `resolvePendingPaths`; `ElementEvaluation` with an
+  optional `message` shown under a field without its own message;
+  `ListPage` with `unfilteredTotal`, `formFiltered`); `list_source.dart`
+  (`ElementCandidates`, `ProviderList` with `reservedPrefix`, the
+  interface `ListQuery`).
+- `form_controller.dart`: check and evaluate sequence rules, record and
+  pending-row models, `beginView`/`endView` per shown form, `dispose()`;
+  `checking`, `checksDone`, `checkingSignal` (WG10.5); one node per element
+  in the event tree (`element(key)`).
+- `events.dart` (`CyEvent`, `CoreNode`, `ValueChanged`, commands),
+  `reactions.dart` (`ReloadOnChangeOf`, the first configured reaction:
+  empties the writable dependents, sends "reload", evaluates once),
+  `action.dart` (`ActionModel`); `display.dart` (`DisplayTone`,
+  `DisplayRenderer`, `plainDisplay`, `templateDisplay`); `tokens.dart`
+  (`DesignTokens.standard`: colour roles as ARGB ints, spacing 4/8/16/24,
+  type 12/13/14, radius 0/4, held by `test/theme/token_values_test.dart`).
+
+**Binding and widgets** (`cyrodracs_frontend/lib/`):
+
+- `basic/entity_form_data_source.dart` (the app forms' calls, unchanged
+  documents and variables, proven by `test/fixtures/form_calls.json`),
+  `basic/provider_list_query.dart` (`GraphQlListQuery`, operation
+  `ProviderList`), `app_config_editor/config_node_data_source.dart`
+  (config nodes by id, a `ConfigNodeMapping` per node type).
+- `basic/form_renderer_view.dart` draws from a `FormDescription` on any
+  `FormDataSource`; layouts incl. `FormLayout.panel`; each element in its
+  own Flutter `Form` without the extra semantics node (rebuild budget
+  WG9.4: one keystroke rebuilds the field, not the form); the checking
+  marker `widgets/checking_marker.dart` (test ID `form.<form>.checking` /
+  `form.<form>.checked.<n>`, 1 px, no label).
+- Field widgets `widgets/fields/` on `FieldWidget` (`field_model.dart`),
+  part IDs through `partTestId` (WG9.2), incl. the code-only
+  `CompletionTextField`; display widgets `widgets/display/` on
+  `DisplayWidget` (Alert, Badge, Chip, Card, StatusDot; never write their
+  model); `widgets/grid/form_grid.dart` (`FormGrid` on list models);
+  `widgets/action_button.dart`; `widgets/core_node_scope.dart`.
+- Colours only through `FieldColors` (`theme/field_colors.dart`), which
+  reads the tokens through `theme/token_theme.dart` (`tokenThemeData`,
+  `TokenTheme`); the colour check `field_colors_check_test.dart` covers
+  `lib/widgets/fields/`, `lib/widgets/display/`, the files directly in
+  `lib/widgets/` and the form grid. The on-colours `onWarning` (#000) and
+  `onSuccess`/`onError`/`onSecondary` (#fff) are Bootstrap 5's pairs
+  (coordination G3 = A).
+- **Widget registry** `widgets/widget_registry.dart`: built-ins for the
+  five display kinds and the renderer `plain`; an app may register
+  builders for configurable element types except `grid`, and display
+  renderers by name; other kinds and the reserved prefix `app:` throw
+  (T0R R4 = B). `runCyrodracsApp(widgets:)` / `CyrodracsApp(widgets:)` put a
+  `WidgetRegistryScope` above the app. The demo registers a status-dot
+  builder (`cyrodracs_demo_frontend/lib/main.dart`: "active"/"inactive").
+- Public libraries (experimental until 1.0): `cyrodracs_frontend.dart`
+  (start and registry), `widgets.dart` (the binding, without re-exporting
+  the core), `core.dart` (all of `lib/core/`, imported with a prefix
+  because its `Text` and `ValueChanged` clash with Flutter's; renaming is
+  T1's D2-name). Lint `public_member_api_docs` on the exported folders;
+  dart doc 0 warnings; `test/public_api_test.dart`.
+- Gallery `gallery/widget_gallery.dart` (Admin › Widgets, test IDs
+  `gallery.<entry>`, display widgets per tone); goldens
+  `test/goldens/gallery_golden_test.dart` (one picture per entry, fonts
+  bundled in `test/goldens/fonts/` with their licences, tag `golden`).
+
+**Server side** (`cyrodracs`):
+
+- Generic list query (WG5.2): `providerList(input: ProviderListInput!)`
+  by `ProviderListService`; renderer must fit the entity type; search over
+  the renderer's search fields; size default 25, cap 50; the provider's
+  fixed filter by rule B4, `formFiltered` when it filters by expression;
+  refusal as `BAD_REQUEST` (`ProviderListRefusedException`). Built-ins in
+  `BuiltInLists`: `cy:elementTypes`, `cy:enumValues:<Enum>`; any other
+  `cy:` name refused. `entitySelectOptions` and the select fallback are
+  gone (WG5.4).
+- Display element types `ALERT`, `BADGE`, `CHIP`, `CARD`, `STATUS_DOT`
+  (never written), their tone as configuration type `DisplayTone`
+  (migration V0068), shown in the config editor only for them.
+- Checker: `RESERVED_PREFIX` (provider and renderer codes `cy:`,
+  configured forms `cyConfig_`), `DISPLAY_EDITABLE`,
+  `TONE_WITHOUT_DISPLAY`.
+- Testkit: waits on the checking marker (`FlutterUi.waitForChecks`,
+  `waitForFormChecked`, `waitForNoChecks`) instead of GraphQL requests;
+  display elements known to the walker.
+
+**Process facts worth keeping:**
+
+- Tests of unreleased framework code in the app repos are held as patches
+  until the release (coordination G1 = A); a V script newer than the
+  release an app names is a note in the photracs gate and skips its four
+  migration guards until that release (G4 = A, `testing.md`).
+- During T0 the daily photo app ran on released tags (marker
+  `photracs/.cache/t0-run`, WG12.4); removed at WBR2.
+- The editor proof's coded form looks slightly different from the
+  hand-built panel (each field keeps its message place; the empty-code
+  message under Code); accepted (coordination G2 = A).
+
+**Left for later:**
+
+- The other config node types still use the hand-built panel
+  (`_buildEditForm`); only the sort field is a coded form.
+- The column-filter pickers keep their own scoped queries
+  (`entityRefPickerCandidates`, `enumValuesForColumn`); the grid's delete
+  keeps its own dialog.
+- Direct colours outside the colour check's scope (`lib/widgets/filters/`,
+  the Trina grid files, the config editor, `app_view.dart`); spacing, type
+  and radius tokens are used by the theme mapping only.
+- `FormGrid` is not exported; app element kinds (`app:`) come with T0R.
+- Observed bug: a select's shown value has no colour (its style is the
+  unset `titleMedium`).
