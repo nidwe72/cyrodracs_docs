@@ -2,7 +2,7 @@
 status: in-progress
 topic: "Widget library: one renderer for app and config forms, a Flutter-free core, models, renderers, descriptions, events"
 area: frontend
-status_note: "decided 2026-12-25 (parley topic t0-widgets, WL0–WL33); phases WB0–WBR2 in two releases, 0.5.0 and 0.6.0 (WG12); built up to WB8 (0.6.0: the generic list query, no select fallback; the testkit waits on the form's checking marker; the config editor's sort field drawn from a coded form; design tokens in the core; display widgets Alert, Badge, Chip, Card, status dot as configurable element types with a tone, V0068, their on-colours provisional; goldens of every gallery entry; the public API: widget registry through runCyrodracsApp, widgets.dart and core.dart experimental until 1.0, dart doc and the public-members lint; 0.5.0 released locally, tag not pushed yet), next WBR2"
+status_note: "decided 2026-12-25 (parley topic t0-widgets, WL0–WL33); phases WB0–WBR2 in two releases, 0.5.0 and 0.6.0 (WG12); built up to WB8 (0.6.0: the generic list query, no select fallback; the testkit waits on the form's checking marker; the config editor's sort field drawn from a coded form; design tokens in the core; display widgets Alert, Badge, Chip, Card, status dot as configurable element types with a tone, V0068, their on-colours provisional; goldens of every gallery entry; the public API: widget registry through runCyrodracsApp, widgets.dart and core.dart experimental until 1.0, dart doc and the public-members lint; 0.5.0 released and pushed 2026-12-26; the gate's release-gap rule for V0068, coordination G4 A), next WBR2"
 ---
 
 # Widget library (T0)
@@ -929,7 +929,10 @@ track's remaining phases (B11–B13) do not touch the renderer.
   `photracs_tests_ui/.cache/held-tests/0001-Snapshot-migration-V0068-…patch`.
   Until WBR2 the photracs gate's step "migrations" sees V0068 pending on
   the dev DB and the snapshot, and photracs' `SeederTypesMatchSnapshotTest`
-  needs the held snapshot when run with the switch. Checker with V0068 on
+  needs the held snapshot when run with the switch (since WG4 of the
+  coordination, G4 A: the gate's release-gap rule makes this a note and
+  skips the four guards with the reason, `testing.md`; photracs 228, 4
+  skipped). Checker with V0068 on
   copies: dev 0, snapshot 0, demo 0 issues (demo with the held
   configuration too). Runs: flutter test 438 (412 before), analyze 24
   known infos; framework, demo Spring 267/0/0 with the held patch (264

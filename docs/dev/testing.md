@@ -364,7 +364,14 @@ The full gate's steps:
 5. **No pending migration** in the development database and in the
    snapshot: `photracs/tools/apply-migrations.sh --check` on a copy of each must end with
    `0 pending`. (The script itself exits with 0 even when scripts are
-   pending, so only this line tells.)
+   pending, so only this line tells.) **Release gap** (coordination G4 A,
+   T0 WG4): a pending `V` script that the framework release named in
+   `photracs/pom.xml` does not hold yet (a framework phase added it before
+   its release) is a note, not red: it reaches both databases in the
+   release phase, after a backup. The photo app's guards
+   `MigrationsAppliedTest` and `SeederTypesMatchSnapshotTest` skip with
+   that reason in the same case (`photracs.testsupport.ReleaseGap`); any
+   other pending script, a changed one or a missing ledger stays red.
 6. **Same migration ledger** in both databases (version and checksum of
    every applied script).
 7. **No configuration drift** between them (`photracs/tools/config-diff.sh`).
@@ -381,7 +388,8 @@ The full gate's steps:
 **`full`** runs `fast` with the small gate in `full`, then the UI tests (suite `ui`; skipped when unchanged)
 (`photracs_tests_ui/run.sh`), and checks that the backend log of that run
 says `Database migrations: up to date (` and never `lags behind` (`run.sh`
-itself does not look at this line). The UI tests run as **two shards at
+itself does not look at this line), unless it lags only by scripts of the
+release gap (step 5). The UI tests run as **two shards at
 the same time** (impl-speed GS4, spec `testing.md`): stage A builds
 once per shard (lane `ui-build`: `run.sh --build-only`, ports 8181/8282
 and 8183/8283, one after the other, as both web builds use

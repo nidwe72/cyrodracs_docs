@@ -814,7 +814,9 @@ Scripts come in two sets that share **one number sequence**:
    of the workspace (below), or to `$BACKUPS` if set.
 4. **Check:** `photracs/tools/config-diff.sh` (dev vs snapshot, report only) and
    the photo app's tests (`cd photracs && ./mvnw test`): `MigrationsAppliedTest` fails when the snapshot
-   lags behind the scripts or a script was edited. At startup the backend
+   lags behind the scripts or a script was edited (a framework `V` script
+   newer than the release `photracs/pom.xml` names is skipped there until
+   that release applies it: release gap, `testing.md`). At startup the backend
    logs a warning when the development database lags
    ({cls}`MigrationStartupCheck`).
 5. Commit the script together with the changed snapshot.
