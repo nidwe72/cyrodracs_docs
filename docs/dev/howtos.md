@@ -80,8 +80,8 @@ covers:
     - tools/ensure-framework.sh
     - dev-app.sh
 verified:
-  cyrodracs: c452a4d
-  cyrodracs_frontend: a40f59b
+  cyrodracs: 5350db1
+  cyrodracs_frontend: 1a209bc
   photracs: c676ec0
   photracs_frontend: 7a1f15c
   cyrodracs_demo: 83b4efd
@@ -355,7 +355,7 @@ configuration; no database change is needed.
    read other fields' values while it is built). The widget names parts of itself only through
    `partTestId` from the base ID the case passes, takes colours only from
    {cls}`FieldColors`, the helper over the design tokens (a test fails on
-   a colour named in `lib/widgets/fields/`, in the files directly in
+   a colour named in `lib/widgets/fields/`, `lib/widgets/display/`, in the files directly in
    `lib/widgets/` or in the form grid; a new colour becomes a role in
    {cls}`ColorTokens` and a getter of {cls}`FieldColors`), and gets one widget test in
    `test/widgets/fields/` (value in, value out, focus, read-only, message)
@@ -375,6 +375,14 @@ configuration; no database change is needed.
    never be written: exclude it in `DataFormElement.canWrite()`
    (`appconfig/DataFormElement.java`) and in `isWritable`
    (`lib/core/models/data_form_element.dart`), the same rule on both sides.
+   A display type (one that only shows its value, like `ALERT` or `BADGE`)
+   is added to `DataFormElementType.display()` and to
+   `displayElementTypes` instead: that excludes it from writing and lets
+   the renderer draw it in `_displayWidget`, a widget in
+   `lib/widgets/display/` on {cls}`DisplayWidget` (value model, renderer,
+   tone), before the read-only branch; add it to
+   `ScreenConfig.DISPLAY_TYPES` of the testkit so the walk-through neither
+   fills it nor expects it unlocked.
 6. **Configuration editor.** Add the backend name to `_kTypeValues` in
    `lib/app_config_editor/app_config_detail_panel.dart`; it feeds the
    dropdown {ui}`Type` of form elements.

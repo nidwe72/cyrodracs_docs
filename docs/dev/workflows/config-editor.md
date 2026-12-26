@@ -33,8 +33,8 @@ covers:
     - lib/core/models/flat_tree.dart
     - lib/app/app_view.dart
 verified:
-  cyrodracs: c452a4d
-  cyrodracs_frontend: a40f59b
+  cyrodracs: 5350db1
+  cyrodracs_frontend: 1a209bc
 ---
 
 # The AppConfig editor
@@ -54,8 +54,8 @@ in `lib/home_page.dart`): {ui}`App` and {ui}`Admin`. The {ui}`Admin` tab
 {cls}`AppConfigEditorView`. The second, {ui}`Config issues`
 ({cls}`ConfigIssuesView`), lists the problems the backend found in the
 stored configuration (step 6). The third, {ui}`Widgets`
-({cls}`WidgetGallery`), shows every field widget of the library on sample
-values, without a backend.
+({cls}`WidgetGallery`), shows every field widget of the library and the
+display widgets in every tone on sample values, without a backend.
 
 **How the configuration is stored.** The backend keeps the configuration as
 rows in the table `app_config_object` (`id`, `code`, `enum_value`,
@@ -246,6 +246,12 @@ element's validity rule, saved as `ValidityRule/ValidityExpressionRef`;
 {ui}`(none — not checked)` removes it.
 The visibility, editability and validity dropdowns offer only expressions of base
 class `BOOLEAN_VALUE` (`_expressionCodes(baseClass: …)`).
+
+A display element (type `ALERT`, `BADGE`, `CHIP`, `CARD` or
+`STATUS_DOT`, all in the type list) shows the dropdown {ui}`Tone`
+(`_toneDropdown`, test ID `configEditor.tone`): {ui}`(none)` or one of the
+`DisplayTone` values, saved as `DisplayTone` (code `<element>_tone`,
+removed for {ui}`(none)`); other types do not show it.
 
 A `GRID` element shows the dropdowns {ui}`Entity Provider`,
 {ui}`Data Form` (the form a row opens in, saved as `GridDataFormRef`),

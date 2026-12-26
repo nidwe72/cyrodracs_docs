@@ -20,8 +20,8 @@ covers:
   cyrodracs_demo:
     - db/demo.sql
 verified:
-  cyrodracs: c452a4d
-  cyrodracs_frontend: a40f59b
+  cyrodracs: 5350db1
+  cyrodracs_frontend: 1a209bc
   cyrodracs_demo: 83b4efd
 ---
 
@@ -89,6 +89,7 @@ and paging need no configuration.
 | hide {ui}`+` on a list, keep editing (e.g. a filtered list) | {attribute}`allowAdd <ViewNode>` `false` | checkbox {ui}`Allow add` | {doc}`screens-and-navigation` |
 | add a field | a {cls}`DataFormElement` in {attribute}`elements <DataForm>` | double-click {ui}`elements`, {ui}`Add DataFormElement` | [tutorial, step 3](../admin/tutorial.md#step-3-a-data-form) |
 | choose the input of a field | {attribute}`type <DataFormElement>`, e.g. `INPUT_STRING`, `DATE_PICKER__YEAR_MONTH` | {ui}`Type` | {doc}`/reference/element-types` |
+| show a value as an alert, badge, chip, card or status dot (never edited) | {attribute}`type <DataFormElement>` `ALERT`, `BADGE`, `CHIP`, `CARD` or `STATUS_DOT`, colour by {attribute}`tone <DataFormElement>` | {ui}`Type`, {ui}`Tone` (shown for these types) | {doc}`/reference/element-types` |
 | choose which attribute a field edits | {attribute}`dataBinding <DataFormElement>`; without it the element's code is used | {ui}`Data Binding` (needs the form's {ui}`Entity`) | {doc}`building-a-form` |
 | change the label of a field | no label field: the form shows the element's code | rename the element ({ui}`Code`) | {doc}`building-a-form` |
 | make a field required | {attribute}`mandatory <DataFormElement>` | checkbox {ui}`Mandatory` | [required fields](../admin/howtos.md#required-fields) |

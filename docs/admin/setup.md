@@ -40,8 +40,8 @@ covers:
     - pubspec.yaml
     - web/index.html
 verified:
-  cyrodracs: 371bc68
-  cyrodracs_frontend: 59aca74
+  cyrodracs: 5350db1
+  cyrodracs_frontend: 1a209bc
   photracs: c676ec0
   cyrodracs_demo: 83b4efd
   cyrodracs_demo_frontend: 818860b
@@ -435,7 +435,7 @@ The frontend has two tabs:
 | Tab | What it shows |
 |---|---|
 | {ui}`App` | the application itself: the view tree on the left, lists and forms on the right |
-| {ui}`Admin` | sub-tab {ui}`Config editor`: edit the configuration; sub-tab {ui}`Config issues`: problems and warnings found in the stored configuration; sub-tab {ui}`Widgets`: every input widget of the forms with sample values, to try them out (it saves nothing) |
+| {ui}`Admin` | sub-tab {ui}`Config editor`: edit the configuration; sub-tab {ui}`Config issues`: problems and warnings found in the stored configuration; sub-tab {ui}`Widgets`: every input and display widget of the forms with sample values, to try them out (it saves nothing) |
 
 The app bar and the browser tab show the application's name, which the
 backend takes from the setting `cyrodracs.app.name` (see

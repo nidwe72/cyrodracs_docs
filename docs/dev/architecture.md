@@ -48,8 +48,8 @@ covers:
   photracs:
     - src/main/java/photracs/PhotracsApplication.java
 verified:
-  cyrodracs: c452a4d
-  cyrodracs_frontend: a40f59b
+  cyrodracs: 5350db1
+  cyrodracs_frontend: 1a209bc
   cyrodracs_demo: 83b4efd
   photracs: c676ec0
 ---
@@ -234,7 +234,7 @@ ideas; **supporting** ones do one specific job for a core class;
 | Tier | Files | Notes |
 |---|---|---|
 | **Core** | `app/app_view.dart`, `basic/form_renderer_view.dart`, `widgets/grid/form_grid.dart`, `core/form_controller.dart`, `core/events.dart`, `core/reactions.dart`, `widgets/core_node_scope.dart`, `basic/entity_form_data_source.dart`, `core/description.dart`, `core/configured_forms.dart`, `models/app_config_node.dart`, `models/data_form_element.dart`, `models/editor_stack.dart`, `app_config_editor/app_config_service.dart` | the App tab, the form renderer (it draws a form description) and its table, an open form's state (its controller, owned by its editor frame), the event tree its changes climb (element → form controller → editor frame → app) with the configured reaction to `reloadOnChangeOf`, and its requests (also loading the form), the form descriptions read from the configuration, the configuration model and its loading |
-| **Supporting** | `widgets/fields/*`, `widgets/action_button.dart`, `widgets/filters/*`, `widgets/grid/*`, `models/form_values.dart`, the rest of `app_config_editor/*`, `admin/config_issues_view.dart`, `gallery/*` | the form's field widgets (one file each, on value models) and its buttons (on action models), filter inputs, the table, comparing form values, the editor's panels, the {ui}`Config issues` list, the widget gallery (sub-tab {ui}`Widgets`) |
+| **Supporting** | `widgets/fields/*`, `widgets/display/*`, `widgets/action_button.dart`, `widgets/filters/*`, `widgets/grid/*`, `models/form_values.dart`, the rest of `app_config_editor/*`, `admin/config_issues_view.dart`, `gallery/*` | the form's field widgets (one file each, on value models), its display widgets (Alert, Badge, Chip, Card, status dot) and its buttons (on action models), filter inputs, the table, comparing form values, the editor's panels, the {ui}`Config issues` list, the widget gallery (sub-tab {ui}`Widgets`) |
 | **Infrastructure** | `cyrodracs_app.dart` (`runCyrodracsApp`, called by the application's own `main()` in its web app, e.g. `cyrodracs_demo_frontend`), `cyrodracs_frontend.dart` (public entry), `home_page.dart`, `admin/admin_tab.dart`, `graphql_client.dart`, `theme/` (the design tokens of `core/tokens.dart` mapped to the theme, `token_theme.dart`) | start-up, the app bar with the application's name (query `appInfo`), the tabs {ui}`App` and {ui}`Admin`, connection, look |
 
 ### Not to be confused with

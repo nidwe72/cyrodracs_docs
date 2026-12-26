@@ -3,7 +3,7 @@ examples: demo          # the entity types come from the demo
 covers:
   cyrodracs: [framework/src/main/java/sciens/cyrodracs/appconfig/service/AppConfigTypeSeeder.java, framework/src/main/java/sciens/cyrodracs/appconfig/EntityTypeRegistry.java]
 verified:
-  cyrodracs: 1edc2ac
+  cyrodracs: 5350db1
 ---
 
 # Configuration elements

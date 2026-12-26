@@ -2,7 +2,7 @@
 status: in-progress
 topic: "Widget library: one renderer for app and config forms, a Flutter-free core, models, renderers, descriptions, events"
 area: frontend
-status_note: "decided 2026-12-25 (parley topic t0-widgets, WL0–WL33); phases WB0–WBR2 in two releases, 0.5.0 and 0.6.0 (WG12); built up to WB7a (0.6.0: the generic list query, no select fallback; the testkit waits on the form's checking marker; the config editor's sort field drawn from a coded form; design tokens in the core; 0.5.0 released locally, tag not pushed yet), next WB6"
+status_note: "decided 2026-12-25 (parley topic t0-widgets, WL0–WL33); phases WB0–WBR2 in two releases, 0.5.0 and 0.6.0 (WG12); built up to WB6 (0.6.0: the generic list query, no select fallback; the testkit waits on the form's checking marker; the config editor's sort field drawn from a coded form; design tokens in the core; display widgets Alert, Badge, Chip, Card, status dot as configurable element types with a tone, V0068, their on-colours provisional; 0.5.0 released locally, tag not pushed yet), next WB7b"
 ---
 
 # Widget library (T0)
@@ -853,3 +853,84 @@ track's remaining phases (B11–B13) do not touch the renderer.
   (`isDense` in `_buildCodedForm`) stay as they are (open question G2).
   Runs: flutter test 412 (407 before; 4 token tests, 1 check test),
   analyze 24 known infos; demo UI suite 58/0/0 (the held WB5b test not applied).
+- 2026-12-26: WB6, display widgets (WG8.1, WG8.2; `cyrodracs` 5350db1,
+  `cyrodracs_frontend` 1a209bc). **Widgets** in
+  `cyrodracs_frontend/lib/widgets/display/` (inside the colour check's
+  `_scopeFolders`), all on `DisplayWidget` (`display_widget.dart`): a
+  `ValueModel<Object?>`, a renderer (`DisplayRenderer`, default
+  `plainDisplay`, or `templateDisplay(template)` on the core's template
+  subset: a record by its fields, any other value as `{{value}}`), a
+  `DisplayTone` (core, `lib/core/display.dart`: neutral, primary, success,
+  warning, error; `DisplayTone.parse` of the configured value), a `Text`
+  label, `testIdBase` (parts `.display`, `.value`, Chips `.chip.<n>`) and
+  `loading` (a thin progress bar instead of the value); the model's
+  message shows under the widget; display widgets never write their model.
+  `AlertWidget`: a box filled with the tone's colour (radius small), an
+  icon per tone, the label as bold title, the text; no text, no alert.
+  `BadgeWidget`: small bold text on a filled box (radius small) under the
+  field label. `ChipWidget`: one stadium chip per item of a list value
+  (one for a single value), outlined 1.5 px in the tone's colour on the
+  surface, plain text. `CardWidget`: surface with the `cardBorder`
+  outline and square corners (radius control, as cards are), title
+  (strongText, bold) and body, a 4 px strip in the tone's colour along the
+  top (none for neutral). `StatusDotWidget`: a 10 px dot in the tone's
+  colour before the text. Badge, Chips and status dot sit under a
+  floating field label (an `InputDecorator` without outline), so they
+  line up with the inputs. Colours only through new `FieldColors` getters:
+  `toneFill(tone)` (neutral = secondary, primary, success, warning, error),
+  `onTone(tone)`, `text`, `strongText`, `cardBorder`, `smallRadius`,
+  `controlRadius`, `spacing`, `type`. New colour tokens `onSecondary`,
+  `onWarning`, `onSuccess`, `onError`: **provisional, user decides
+  (mock-up)**, Bootstrap 5's own pairs (`text-bg-warning` dark text
+  #000; `text-bg-success`, `text-bg-danger`, `text-bg-secondary` white
+  #fff), each one place in `ColorTokens`. **Element types**: `ALERT`,
+  `BADGE`, `CHIP`, `CARD`, `STATUS_DOT` in `DataFormElementType`
+  (`display()`) and in the Dart enum (`displayElementTypes`): never
+  written (`canWrite`, `isWritable`), whatever `Editable` says. Their tone
+  is the new configuration type `DisplayTone` (enum NEUTRAL, PRIMARY,
+  SUCCESS, WARNING, ERROR; a child of the element like its type; none =
+  NEUTRAL): `DataFormElement.tone`, tree builder, type seeder, GraphQL
+  field `tone`, `cy:enumValues:DisplayTone` (nine enums now). Migration
+  **V0068** (`V0068__display_tone_type.sql`, framework, idempotent: the
+  type row only); applied to the photracs UI-test snapshot and through the
+  demo's build and dump, both held back (below); the dev databases get it
+  at WBR2 after a `_pre_` backup. Checker: `DISPLAY_EDITABLE` (a display
+  element with Editable true or an editability rule) and
+  `TONE_WITHOUT_DISPLAY` (a tone on another element), both warnings
+  (`DisplayElementsTest`). The renderer draws display elements in
+  `_displayWidget` before the read-only branch, from the record's value
+  (a dotted binding's from the evaluation), the plain renderer, the
+  element's tone and its code as label. The tone travels through
+  `DataFormElement`, `ElementDescription` (JSON key `tone` only when set,
+  so the JSON of other elements is unchanged), `ConfiguredForms`,
+  `AppConfigNode.toneValue` and the `appConfig` query (field `tone`;
+  `test/fixtures/form_calls.json` re-recorded: only that line). The config
+  editor lists the five types and shows {ui}`Tone` for them only
+  (`configEditor.tone`, saved as `DisplayTone`, code `<element>_tone`).
+  Testkit: `ScreenConfig.DISPLAY_TYPES`, `Element.isDisplay()`; the walker
+  neither fills display elements nor expects them unlocked,
+  `FieldValues` has a no-value case for them. Gallery: section "Display
+  widgets", every widget in every tone (`gallery.<widget>.<tone>`), the
+  Messages switch reaches them; `test/gallery/widget_gallery_test.dart`
+  pumps a taller view (6000 px). Tests: a widget test per widget
+  (`test/widgets/display/`), `test/core/display_test.dart`,
+  `test/widgets/form_display_elements_test.dart`,
+  `test/widgets/config_editor_tone_test.dart`; `form_ids_words.json`
+  gained the display elements only. Demo (held, decision G1 = A,
+  `cyrodracs_demo/.cache/held-tests/0001-Demo-display-elements-…patch`):
+  the list "Contact overview" (`contactOverview`, contacts group, no "+")
+  opens `contactOverviewForm` (note ALERT WARNING, kind BADGE PRIMARY,
+  active STATUS_DOT SUCCESS, nationality.name CHIP, name CARD, website
+  editable), the dump re-dumped (V0068 in its ledger),
+  `DisplayElementsConfigTest`, `SliceConfigurationTests` with the new form
+  and list. Snapshot with V0068 held as
+  `photracs_tests_ui/.cache/held-tests/0001-Snapshot-migration-V0068-…patch`.
+  Until WBR2 the photracs gate's step "migrations" sees V0068 pending on
+  the dev DB and the snapshot, and photracs' `SeederTypesMatchSnapshotTest`
+  needs the held snapshot when run with the switch. Checker with V0068 on
+  copies: dev 0, snapshot 0, demo 0 issues (demo with the held
+  configuration too). Runs: flutter test 438 (412 before), analyze 24
+  known infos; framework, demo Spring 267/0/0 with the held patch (264
+  without), photracs 228/0/0 with the held snapshot; demo UI suite 59/0/0
+  with the held configuration (the walker opens the new list and form);
+  release check U1–U3 green for both apps.

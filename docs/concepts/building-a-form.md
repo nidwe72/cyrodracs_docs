@@ -17,8 +17,8 @@ covers:
     - db/demo.sql
     - src/main/java/demo/model/Employment.java
 verified:
-  cyrodracs: c452a4d
-  cyrodracs_frontend: a40f59b
+  cyrodracs: 5350db1
+  cyrodracs_frontend: 1a209bc
   cyrodracs_demo: 83b4efd
 ---
 
@@ -82,7 +82,9 @@ added, each on its own line. An element has a **code**, unique within the
 form, and a {attribute}`type <DataFormElement>` ({cls}`DataFormElementType`).
 The type decides the widget: `INPUT_STRING` a text field, `ENTITY_SELECT` a
 selection list of related records, `DATE_PICKER__YEAR_MONTH` a month field,
-`SLIDER` a slider, and so on. All types and their widgets:
+`SLIDER` a slider, and so on. The display types (`ALERT`, `BADGE`, `CHIP`,
+`CARD`, `STATUS_DOT`) only show the bound value, in the colour of the
+element's {attribute}`tone <DataFormElement>`. All types and their widgets:
 {doc}`/reference/element-types`.
 
 **The data binding: which attribute?** The element's

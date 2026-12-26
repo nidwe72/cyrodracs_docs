@@ -1,6 +1,14 @@
 scalar JSON
 scalar YearMonth
 
+enum DisplayTone {
+  NEUTRAL
+  PRIMARY
+  SUCCESS
+  WARNING
+  ERROR
+}
+
 enum DataFormElementType {
   INPUT_STRING
   INPUT_NUMBER
@@ -23,6 +31,11 @@ enum DataFormElementType {
   YEAR_PICKER
   ENTITY_SELECT
   GRID
+  ALERT
+  BADGE
+  CHIP
+  CARD
+  STATUS_DOT
 }
 
 enum ViewNodeType {
@@ -123,6 +136,7 @@ type DataFormElement {
   parentReference: String
   reloadOnChangeOf: [String]
   tableColumns: [TableColumn]
+  tone: DisplayTone
   type: DataFormElementType
   validityRule: ValidityRule
   visibilityRule: VisibilityRule

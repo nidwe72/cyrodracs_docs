@@ -11,8 +11,8 @@ covers:
     - lib/basic/form_renderer_view.dart
     - lib/core/models/app_config_node.dart
 verified:
-  cyrodracs: c452a4d
-  cyrodracs_frontend: 52c0e97
+  cyrodracs: 5350db1
+  cyrodracs_frontend: 1a209bc
 ---
 
 # Glossary
@@ -76,6 +76,10 @@ written: {doc}`/concepts/notation`.
 **Data form** ({cls}`DataForm`)
 : The form for creating and editing one kind of record, e.g.
   {cfg}`employmentForm <DataForm>`; see {doc}`/concepts/building-a-form`.
+
+**Display element** (form element types `ALERT`, `BADGE`, `CHIP`, `CARD`, `STATUS_DOT`)
+: A form element that only shows its bound value, never edits it, in the
+  colour of its tone; see {doc}`/reference/element-types`.
 
 **Editable** ({attribute}`editable <DataFormElement>`)
 : Whether users may change a form element's value; a field that is not

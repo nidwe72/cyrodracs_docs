@@ -107,6 +107,29 @@ enums:
       Embedded table of related entities (e.g. the addresses of a
       contact), with add/edit through a nested form; read-only (no add,
       edit or delete) when the element is not editable.
+    ALERT: >-
+      Display element: a box in the colour of the element's tone with an
+      icon, the element's code as title and the bound value as text; takes
+      no space while the value is empty. Never written.
+    BADGE: >-
+      Display element: the bound value as a small bold label on a box in the
+      tone's colour. Never written.
+    CHIP: >-
+      Display element: one rounded chip outlined in the tone's colour per
+      item of the bound value (one for a single value). Never written.
+    CARD: >-
+      Display element: an outlined card with the element's code as title and
+      the bound value as body, a strip in the tone's colour along the top
+      (none for NEUTRAL). Never written.
+    STATUS_DOT: >-
+      Display element: a small dot in the tone's colour before the bound
+      value. Never written.
+  DisplayTone:
+    NEUTRAL: The neutral grey (the default when no tone is set).
+    PRIMARY: The primary blue.
+    SUCCESS: Green.
+    WARNING: Yellow, with dark text.
+    ERROR: Red.
 
 # Config fields (ParentType.field from AppConfigTypeSeeder). Sources: the code
 # that reads each field, named in the comment above each block.
@@ -131,6 +154,10 @@ config:
     The fields of the form, shown in this order. The element's code is
     also the field's label.
   DataFormElement.type: Which input the field shows; see the form element types reference.
+  DataFormElement.tone: >-
+    Display elements only (ALERT, BADGE, CHIP, CARD, STATUS_DOT): the colour
+    they are drawn in; see the form element types reference. No tone =
+    NEUTRAL.
   DataFormElement.dataBinding: >-
     Attribute of the edited entity the field reads and writes, e.g. `jobTitle`
     or `employer`. If empty, the element's code is used. A dotted path such

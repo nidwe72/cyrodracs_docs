@@ -70,8 +70,8 @@ covers:
     - test/smoke_test.dart
     - tools/prepare-build.sh
 verified:
-  cyrodracs: c452a4d
-  cyrodracs_frontend: a40f59b
+  cyrodracs: 5350db1
+  cyrodracs_frontend: 1a209bc
   photracs_tests_ui: 0af1d92
   photracs: c676ec0
   cyrodracs_demo: 83b4efd
@@ -608,7 +608,9 @@ as a person checking the app by hand would.
   behind a visibility rule when its rule shows it), no data binding is
   broken, and no field bound to an attribute of the form's own record is
   locked, unless it is locked on purpose ({ui}`Editable` false or an
-  editability rule).
+  editability rule) or is a display element (`ALERT`, `BADGE`, `CHIP`,
+  `CARD`, `STATUS_DOT`, `ScreenConfig.Element.isDisplay`: it only shows
+  its value).
 - **Every list with "+":** create a record with only the mandatory
   fields, save it, find it in the list, reopen it, compare the values,
   delete it. Fields behind a visibility rule are filled once the form
@@ -627,7 +629,8 @@ as a person checking the app by hand would.
 The values come from `FieldValues` in `testkit`: per element type a
 default (a unique text, the number 1, the current year typed into a year
 picker, the first option of a select, a
-searchable select or a radio group, chosen with `Field.chooseFirst`). An
+searchable select or a radio group, chosen with `Field.chooseFirst`;
+nothing for check boxes and display elements). An
 element type without a default fails the walk, so a new type is noticed.
 An application adds **hints** (`WalkThroughTest.HINTS`: values that pass
 its validity rules; in the demo {val}`QQ` for `countryForm.code`, checked by

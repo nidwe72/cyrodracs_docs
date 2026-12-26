@@ -53,9 +53,11 @@ covers:
     - lib/core/events.dart
     - lib/core/reactions.dart
     - lib/widgets/core_node_scope.dart
+    - lib/core/display.dart
+    - lib/widgets/display/display_widget.dart
 verified:
-  cyrodracs: c452a4d
-  cyrodracs_frontend: a40f59b
+  cyrodracs: 5350db1
+  cyrodracs_frontend: 1a209bc
 ---
 
 # Opening, editing and saving a form
@@ -331,7 +333,17 @@ when there are too many to list; its options come with the form's
 evaluation, and a search goes through the data source:
 `EntityFormDataSource.candidates` sends `entitySelectCandidates` with the
 form's current values) and `GRID` an embedded table
-({cls}`FormGrid`, `lib/widgets/grid/form_grid.dart`). The form's {ui}`Submit` button, a table's "+" and a
+({cls}`FormGrid`, `lib/widgets/grid/form_grid.dart`). The display types
+`ALERT`, `BADGE`, `CHIP`, `CARD` and `STATUS_DOT` are drawn by
+`_displayWidget`, before any editability: the display widgets in
+`lib/widgets/display/` (for example `AlertWidget`), all on the base
+{cls}`DisplayWidget`, which takes a value model, a renderer (how the value
+becomes text, `DisplayRenderer`; the form uses `plainDisplay`), a
+tone ({cls}`DisplayTone`, parsed from the element's `tone`) and the
+element code as label, and never writes its model. A display element is
+never writable (`isWritable`, on the backend `canWrite`), so it is neither
+checked nor saved; its colours are the tone's token role through
+{cls}`FieldColors` (`toneFill`, `onTone`). The form's {ui}`Submit` button, a table's "+" and a
 pending row's remove button are drawn from an action model
 ({cls}`ActionModel`, by {cls}`ActionButton`). The full mapping is in {doc}`/reference/element-types`. The
 element code is used as the field label.
