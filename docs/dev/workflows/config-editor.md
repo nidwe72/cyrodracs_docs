@@ -26,12 +26,15 @@ covers:
     - lib/app_config_editor/app_config_tree_row.dart
     - lib/app_config_editor/app_config_detail_panel.dart
     - lib/app_config_editor/app_config_service.dart
+    - lib/app_config_editor/config_node_data_source.dart
+    - lib/core/config_forms.dart
+    - lib/widgets/fields/completion_text_field.dart
     - lib/core/models/app_config_node.dart
     - lib/core/models/flat_tree.dart
     - lib/app/app_view.dart
 verified:
-  cyrodracs: f68a90d
-  cyrodracs_frontend: 9295843
+  cyrodracs: c452a4d
+  cyrodracs_frontend: 52c0e97
 ---
 
 # The AppConfig editor
@@ -185,6 +188,48 @@ What it shows depends on the node:
 - **Instance node:** an edit form (`_buildEditForm`) with {ui}`Code`, the
   type-specific fields, and the buttons {ui}`Save`, {ui}`Copy` and
   {ui}`Delete` (the root node has only {ui}`Save`).
+- **Sort field** ({cls}`SortField`): the same fields and buttons, but the
+  form is not built by hand. It is a **form from code**, described below.
+
+**A form from code: the sort field.** For a node type listed in
+`ConfigForms` (`lib/core/config_forms.dart`; so far only
+`SortField`), the panel draws the form with the form renderer
+({cls}`FormRendererView`, the one that draws app forms) instead of
+`_buildEditForm`. The form is a description written in Dart,
+`ConfigForms.sortField`, with the code `cyConfig_sortField` and three
+elements: {ui}`Code` (a text field), {ui}`Field (dot-path)` (a text with
+completions, {cls}`CompletionTextField`) and {ui}`Direction` (a select
+without {ui}`(none)`). Nothing of it is stored, so it works even when
+the configuration is broken. The renderer gets its data from a
+{cls}`ConfigNodeDataSource` (`lib/app_config_editor/config_node_data_source.dart`):
+
+- *Values:* it finds the node by its id in the editor's current tree;
+  {cls}`SortFieldMapping` turns the node into the form's values (a
+  direction that is not stored shows `ASC`).
+- *Lists and notes:* when the form opens, it sends three queries at
+  once: `providerList` for the direction's choices (the framework's
+  built-in list `cy:enumValues:SortDirection`), `bindingProposals` for
+  the completions of the provider's entity (step 3) and `configIssues`.
+  The problems the checker reported for this node (step 6) are shown
+  under {ui}`Field (dot-path)`; they do not block {ui}`Save`. A list
+  that could not be loaded is shown as such ("Options could not be
+  loaded, try again").
+- *Check and save:* an empty code gives "Code must not be empty." under
+  the field and nothing is sent. Otherwise {ui}`Save` sends the same
+  single `setAppConfigChildValues` as every other node (step 4), with
+  the changed fields only (`SortFieldField`, `SortDirection`), and hands
+  the new tree to the editor.
+
+The panel shows the renderer in its panel layout (`FormLayout.panel`):
+the node type above, dense fields, {ui}`Save` with {ui}`Copy` and
+{ui}`Delete` beside it, an error in red above the buttons, nothing after
+a save. Each field keeps a line for its message below it, so the fields
+stand a little further apart than in the hand-built forms. The form's
+test IDs follow the app forms' scheme (`field.cyConfig_sortField.direction`,
+`form.cyConfig_sortField.save`), and its "checking" marker lets the
+browser tests drive it with the same test kit classes as an app form.
+The form controllers live in {cls}`ConfigFormControllers`, owned by the
+editor: one per node id, kept while the tree is reloaded.
 
 A {cls}`DataFormElement` has, among its fields, the checkbox {ui}`Editable`
 and the dropdown {ui}`Editability Expression (Boolean)`
@@ -359,7 +404,8 @@ in a single transaction:
    code starts with `cy:`, the prefix of the framework's built-in lists,
    is a warning (`RESERVED_PREFIX`): the list query `providerList` answers
    such a name with a built-in list, never with the application's
-   provider. A data
+   provider. So is a form whose code starts with `cyConfig_`, the prefix
+   of the editor's forms from code (`CODED_FORM_PREFIX`). A data
    binding that names no attribute is also marked on the element
    (`bindingProblem`): the form shows it as broken and never writes it.
    A resolved binding of a `SELECT` or `RADIO_GROUP` that ends in an enum
@@ -406,7 +452,8 @@ a notice that the configuration changed, with {ui}`Reload form`.
 
 - **The editor knows the configuration model from its own code.** Allowed
   children, enum values and which fields a node has are hard-coded in
-  `app_config_node.dart` and `app_config_detail_panel.dart`. A new config
+  `app_config_node.dart` and `app_config_detail_panel.dart` (for the
+  sort field: `config_forms.dart` and `config_node_data_source.dart`). A new config
   type, field or enum value in the backend needs a matching change in the
   editor. Only the entity type names come from the backend (query
   `entityTypeNames`). The backend queries `appConfigTypes` and
@@ -428,6 +475,7 @@ a notice that the configuration changed, with {ui}`Reload form`.
 | Tree, keyboard, search | `lib/app_config_editor/app_config_editor_view.dart`, `app_config_tree_row.dart` |
 | Tree model, tree shape | `lib/core/models/app_config_node.dart` (`AppConfigNode.fromJson`), `lib/core/models/flat_tree.dart` (`nestByParent`) |
 | Add / edit forms, enum lists, completion, save logic | `lib/app_config_editor/app_config_detail_panel.dart` (`_buildEditForm`, `_onSave`, `_onAdd`, `_fetchCompletions`) |
+| The sort field's form from code, its data source, its controllers | `lib/core/config_forms.dart` (`ConfigForms`), `lib/app_config_editor/config_node_data_source.dart` (`ConfigNodeDataSource`, `SortFieldMapping`, `ConfigFormControllers`), `_buildCodedForm` in the panel |
 | GraphQL calls | `lib/app_config_editor/app_config_service.dart` |
 | Mutations | {cls}`AppConfigMutationController` |
 | Row inserts, updates, `setChildValues`, copies, deletes, parent check | {cls}`AppConfigMutationService` |

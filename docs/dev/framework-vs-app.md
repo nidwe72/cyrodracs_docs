@@ -60,11 +60,11 @@ covers:
     - pubspec.yaml
     - tools/prepare-build.sh
 verified:
-  cyrodracs: f68a90d
-  cyrodracs_frontend: 9295843
+  cyrodracs: c452a4d
+  cyrodracs_frontend: 52c0e97
   photracs: c676ec0
   photracs_frontend: 7a1f15c
-  cyrodracs_demo: e37de05
+  cyrodracs_demo: 83b4efd
   cyrodracs_demo_frontend: 818860b
 ---
 

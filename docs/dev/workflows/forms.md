@@ -51,8 +51,8 @@ covers:
     - lib/core/reactions.dart
     - lib/widgets/core_node_scope.dart
 verified:
-  cyrodracs: fe7b419
-  cyrodracs_frontend: 9be7068
+  cyrodracs: c452a4d
+  cyrodracs_frontend: 52c0e97
 ---
 
 # Opening, editing and saving a form
@@ -726,6 +726,12 @@ and the list reloads.
   `GridDataService.getGridData` passes the user sort through
   `FilterExecutor.sortByShownText`; pending rows are compared by their
   display text as well.
+- **The renderer also draws a form from code.** {cls}`FormRendererView`
+  works on any form data source. App forms use
+  {cls}`EntityFormDataSource`; the config editor's sort field is a form
+  written in Dart and drawn through a `ConfigNodeDataSource`, in the
+  renderer's panel layout ({doc}`config-editor`, step 2). App forms are
+  drawn as described on this page.
 - **Entity types come from the model package.** The entity class of a
   form comes from {cls}`EntityTypeRegistry`, which finds the JPA entities of
   the package named by `cyrodracs.app.model-package` (in the demo

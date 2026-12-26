@@ -80,8 +80,8 @@ covers:
     - tools/ensure-framework.sh
     - dev-app.sh
 verified:
-  cyrodracs: fe7b419
-  cyrodracs_frontend: 9be7068
+  cyrodracs: c452a4d
+  cyrodracs_frontend: 52c0e97
   photracs: c676ec0
   photracs_frontend: 7a1f15c
   cyrodracs_demo: 83b4efd
@@ -475,7 +475,10 @@ model on {doc}`architecture`). The real example below is
    backend (`AppConfigMutationService.setChildValues`) updates the child
    row of that type, creates it, or deletes it when the value is empty; a
    type path such as `EditabilityRule/EditabilityExpressionRef` reaches a
-   child's child.
+   child's child. A sort field's form is written in code instead: add an
+   element to `ConfigForms.sortField` (`lib/core/config_forms.dart`) and
+   its value and change to `SortFieldMapping`
+   (`lib/app_config_editor/config_node_data_source.dart`).
 8. **Docs.** Run `cyrodracs_docs/build.sh schema` (the field is part of the
    schema).
 

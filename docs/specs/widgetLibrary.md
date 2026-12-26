@@ -2,7 +2,7 @@
 status: in-progress
 topic: "Widget library: one renderer for app and config forms, a Flutter-free core, models, renderers, descriptions, events"
 area: frontend
-status_note: "decided 2026-12-25 (parley topic t0-widgets, WL0–WL33); phases WB0–WBR2 in two releases, 0.5.0 and 0.6.0 (WG12); built up to WB5a (0.6.0: the generic list query, no select fallback; the testkit waits on the form's checking marker; 0.5.0 released locally, tag not pushed yet), next WB5b"
+status_note: "decided 2026-12-25 (parley topic t0-widgets, WL0–WL33); phases WB0–WBR2 in two releases, 0.5.0 and 0.6.0 (WG12); built up to WB5b (0.6.0: the generic list query, no select fallback; the testkit waits on the form's checking marker; the config editor's sort field drawn from a coded form; 0.5.0 released locally, tag not pushed yet), next WB7a"
 ---
 
 # Widget library (T0)
@@ -738,3 +738,78 @@ track's remaining phases (B11–B13) do not touch the renderer.
   300 ms apart; the test watches requests itself, not the marker) and is
   not counted. Release check U1–U3 green for both apps (the UI tests
   compile on the released testkit v0.5.0).
+- 2026-12-26: WB5b, the editor proof (`cyrodracs_frontend` 52c0e97,
+  `cyrodracs` c452a4d). The node type is the entity provider's **sort
+  field**: the simplest node type with a list that exists today (WL3,
+  WL14), its direction on the built-in list
+  `cy:enumValues:SortDirection` (the first user of `providerList` in a
+  screen). The element-type picker of the WG6 example is a field of the
+  data form element, whose panel (binding picker, grid, rules) is far
+  from the simplest. Coded form `ConfigForms.sortField`
+  (`lib/core/config_forms.dart`, code `cyConfig_sortField`, entity value
+  = the node type `SortField`): `code` (text), `field` (code-only widget
+  `textWithCompletions`, WG8.2: `CompletionTextField` in
+  `lib/widgets/fields/`, in the gallery, with its widget test; the
+  panel's inline list kept, its colours in `FieldColors`) and
+  `direction` (select, renderer `code`, `noneOption: false`: the new
+  description field `noneOption`, written to JSON only when false;
+  `SelectField.noneOption`). `ConfigNodeDataSource`
+  (`lib/app_config_editor/config_node_data_source.dart`, binding: it
+  calls the server) by node id over the editor's current tree, with a
+  per-type `ConfigNodeMapping` (`SortFieldMapping`): load = the node's
+  values (a missing direction shows `ASC`, as the panel did); save = the
+  panel's one `SetChildValues` with only the changed fields
+  (`SortFieldField`, `SortDirection` with code `<code>_dir`, the code if
+  renamed; nothing changed: no call), then the new tree to the editor;
+  check = the form's own rule, UI-only ("Code must not be empty.");
+  evaluate (first evaluation only) = the selects' lists by name, the
+  completions (`bindingProposals` of the provider's entity, as before)
+  and `configIssues` filtered by node id. The checker's problems of the
+  node are **not** check messages (they would block Save of a node with
+  a stored problem, which the panel allowed): they come as
+  `ElementEvaluation.message`, a note under the field the mapping names
+  (`field`), shown while the field has no message of its own; app forms
+  never set it. The first evaluation also ends the form's "checking"
+  marker (`form.cyConfig_sortField.checked.<n>`). The renderer takes any
+  `FormDataSource` (entity selects keep their by-element call on an
+  `EntityFormDataSource`), a select whose list is asked by name gets its
+  entries from the first evaluation (until then a loading bar; none:
+  "Options could not be loaded, try again", WG5.4), and a panel layout
+  `FormLayout.panel` (padding 16, left-aligned, fields one under the
+  other, the save word "Save", the node type as header, Copy and Delete
+  beside Save, errors in red above the buttons, nothing after a save).
+  `ConfigFormControllers` (owned by `AppConfigEditorView`) keep one
+  controller per node id across tree reloads (WG4.5); a node shown again
+  starts from its stored values (`record.reset`). The other node types
+  keep `_buildEditForm`. Behaviour kept: same fields, words, buttons and
+  save calls (`test/widgets/config_sort_field_test.dart`, written on the
+  hand-built panel first and green on both); differences: each field
+  keeps its 22 px message place (about 11 px more space per field), the
+  empty-code message shows under Code instead of above the buttons, the
+  form's opening sends `providerList` and `configIssues` besides
+  `bindingProposals`, a stored problem of the node now shows under
+  Field. Checker: a configured form whose code starts with `cyConfig_`
+  is a `RESERVED_PREFIX` warning (`ConfigIntegrityChecker.CODED_FORM_PREFIX`,
+  `ReservedCodesTest`); the warning for a coded form on a form-filtered
+  provider is not needed while coded forms use only built-in lists
+  (`test/core/config_forms_test.dart` checks that every coded form asks
+  only `cy:` lists, has the prefix and no dot, and survives the JSON
+  round trip). Test IDs: tree rows (`configTree.node.<code>`) and the
+  completions (`field.<form>.<element>.completion.<segment>`) are keyed
+  (`testing.md` T4.2): rows below a node that opened kept the ID of the
+  row that was there before (Flutter sends no update for a changed
+  identifier). The text field of `CompletionTextField` is its own
+  semantics node, else its node spanned the list and the test kit's
+  click into the field's middle hit a completion. Browser test
+  `ConfigEditorCodedFormTest` (demo `ui-tests`: the provider
+  `formerEmployments`' sort field `sortByToMonth` through `Field`,
+  values, a completion, `ASC` and back, Save by the marker): green with
+  the switch, held back until WBR2 as
+  `cyrodracs_demo/.cache/held-tests/0001-ConfigEditorCodedFormTest-…patch`
+  (decision G1 = A: it needs the unreleased library and testkit). Runs:
+  flutter test 407 (384 before), analyze 24 known infos; demo UI suite
+  59/0/0 with the held test; photracs config-editor UI tests
+  (`ConfigEditorEntityListTest`, `AdminViewTest`,
+  `ExpressionEditorImportsTest`, `NavigationTest`) 9/0/0. For WB7a: the
+  list colours `listBackground`, `listBorder`, `quietText`,
+  `secondaryText` are new in `FieldColors` and go into the tokens.

@@ -20,9 +20,9 @@ covers:
   cyrodracs_demo:
     - db/demo.sql
 verified:
-  cyrodracs: c47add6
-  cyrodracs_frontend: b56cdc7
-  cyrodracs_demo: 6d48baf
+  cyrodracs: c452a4d
+  cyrodracs_frontend: 52c0e97
+  cyrodracs_demo: 83b4efd
 ---
 
 # Cheat sheet
