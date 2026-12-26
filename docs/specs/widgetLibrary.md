@@ -2,7 +2,7 @@
 status: in-progress
 topic: "Widget library: one renderer for app and config forms, a Flutter-free core, models, renderers, descriptions, events"
 area: frontend
-status_note: "decided 2026-12-25 (parley topic t0-widgets, WL0–WL33); phases WB0–WBR2 in two releases, 0.5.0 and 0.6.0 (WG12); built up to WB6 (0.6.0: the generic list query, no select fallback; the testkit waits on the form's checking marker; the config editor's sort field drawn from a coded form; design tokens in the core; display widgets Alert, Badge, Chip, Card, status dot as configurable element types with a tone, V0068, their on-colours provisional; 0.5.0 released locally, tag not pushed yet), next WB7b"
+status_note: "decided 2026-12-25 (parley topic t0-widgets, WL0–WL33); phases WB0–WBR2 in two releases, 0.5.0 and 0.6.0 (WG12); built up to WB7b (0.6.0: the generic list query, no select fallback; the testkit waits on the form's checking marker; the config editor's sort field drawn from a coded form; design tokens in the core; display widgets Alert, Badge, Chip, Card, status dot as configurable element types with a tone, V0068, their on-colours provisional; goldens of every gallery entry; 0.5.0 released locally, tag not pushed yet), next WB8"
 ---
 
 # Widget library (T0)
@@ -360,6 +360,8 @@ so it runs without a backend. In 0.5.0 it lives in the library
 Each gallery entry drawn and compared with a stored picture, light only,
 with a bundled font. An intended change updates the picture in the same
 commit.
+Built in WB7b: `test/goldens/gallery_golden_test.dart`, pictures in
+`test/goldens/gallery/` (WG13).
 
 ### WG10.5 Browser
 
@@ -934,3 +936,48 @@ track's remaining phases (B11–B13) do not touch the renderer.
   without), photracs 228/0/0 with the held snapshot; demo UI suite 59/0/0
   with the held configuration (the walker opens the new list and form);
   release check U1–U3 green for both apps.
+- 2026-12-26: WB7b, goldens (WG10.4; `cyrodracs_frontend` c3a0e76).
+  `test/goldens/gallery_golden_test.dart` pumps the gallery (view
+  1400×6000) in the app's theme `tokenThemeData(DesignTokens.standard,
+  ScreenData.fallBack())` and compares one picture per entry with
+  `test/goldens/gallery/<test ID>.png`: 57 pictures, the 21 input
+  fields, the 5 display bits (label, mandatory label, locked value,
+  locked missing, field message), the 5 display widgets once per tone
+  (`gallery.alert.warning`, 25) and the 6 action buttons. The entries
+  are found by their test IDs (`gallery.<entry>`, two segments, without
+  the switches and the run counter; an entry with tone children is
+  replaced by them); the count is checked, so a new entry fails until it
+  has its picture. Each picture is cut from the root layer
+  (`OffsetLayer.toImage`) at the entry's rect, 10 px higher and 2 px
+  lower, because an outlined field's floating label is drawn above its
+  box; nothing in `lib/` changed (no `RepaintBoundary` added). **Fonts**
+  bundled in `test/goldens/fonts/` (2.8 MB) and loaded with `FontLoader`
+  in this test file only (each test file runs in its own isolate, so the
+  other tests keep the test font and their expectations): Roboto Light,
+  Regular, Italic, Medium, Bold (Apache 2.0) and Material Icons (CC BY
+  4.0, the licence file shipped with the SDK), copies from the Flutter
+  SDK's `bin/cache/artifacts/material_fonts`, and Cousine (SIL OFL 1.1)
+  as the family `monospace` (the completions' list); licences and a
+  README beside them. Bundled rather than read from the SDK cache: the
+  pictures then do not move with the SDK's fonts, and a fresh clone or
+  CI needs no cache path (checked on a fresh clone). The Bootstrap text
+  theme leaves some styles without a family (labelLarge of the buttons,
+  titleMedium); the web app draws them in its default font Roboto, a
+  widget test in the test font (boxes), so the test fills in only the
+  family Roboto for those styles (`withDefaultFont`). Observed, not
+  changed: the select's shown value has no colour (its style is the
+  unset titleMedium, the engine's default colour, white in the test).
+  Tag `golden` (`dart_test.yaml`) to leave them out on other platforms
+  (`flutter test --exclude-tags golden`); failure pictures
+  (`test/goldens/failures/`) ignored by git. How to update: Developer
+  Guide, testing page. **Gate budget** (WG9.4): `flutter test` 34.6 s
+  before, 34.0 s after (the golden file takes about 2 s in parallel), so
+  WB7b adds nothing measurable. Against `test/core/gate_baseline.md`
+  (wall 635 s, with the framework lanes and the UI build skipped as
+  unchanged), the last full gate before WB7b (2026-12-26 04:28, WB6) took
+  959 s, +324 s raw; with the framework run stage counted in the
+  baseline as well (its longest lane, demo UI, 208 s instead of the
+  13.5 s skipped stage: 830 s) +129 s, of which 88 s is the photracs UI
+  build that the baseline had cached (2 s instead of 90 s); like for like
+  about +41 s, inside the 5 minutes. Runs: flutter test 439 (438
+  before), analyze 24 known infos.

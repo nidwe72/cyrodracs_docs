@@ -31,6 +31,8 @@ covers:
     - test/widgets/budget_rebuild_test.dart
     - test/boundary_test.dart
     - test/core/core_imports_test.dart
+    - test/goldens/gallery_golden_test.dart
+    - dart_test.yaml
   photracs_tests_ui:
     - run.sh
     - pom.xml
@@ -71,7 +73,7 @@ covers:
     - tools/prepare-build.sh
 verified:
   cyrodracs: 5350db1
-  cyrodracs_frontend: 1a209bc
+  cyrodracs_frontend: c3a0e76
   photracs_tests_ui: 0af1d92
   photracs: c676ec0
   cyrodracs_demo: 83b4efd
@@ -1396,3 +1398,46 @@ Use the UI tests for what needs the whole system (backend queries,
 navigation, saving for real), widget tests for everything a single form
 decides on its own.
 
+### Golden tests: pictures of the widgets
+
+`test/goldens/gallery_golden_test.dart` draws the widget gallery
+(`lib/gallery/widget_gallery.dart`, the {ui}`Widgets` sub-tab of
+{ui}`Admin`) in the app's light theme and compares a picture of every
+gallery entry with a stored one, pixel for pixel. The pictures live in
+`test/goldens/gallery/`, one PNG per entry, named after its test ID
+(`gallery.date.png`); a display widget has one picture per tone
+(`gallery.alert.warning.png`). They run with the library's `flutter test`
+(tag `golden`) and take about two seconds.
+
+The test draws with real fonts, bundled in `test/goldens/fonts/` with
+their licences (`README.md` there): Roboto and Material Icons (copies
+from the Flutter SDK, so the pictures do not change with the SDK's font
+cache, and a fresh clone needs nothing else) and Cousine for the family
+`monospace`. The fonts are loaded in this one test file only; every other
+widget test keeps Flutter's test font, whose letters are boxes. Text
+styles that the theme leaves without a family get Roboto, the default
+font of the web app.
+
+- **After an intended change** to how a widget looks (a colour token, a
+  padding, a new gallery entry), write the pictures anew and commit them
+  with the change:
+
+  ```bash
+  cd cyrodracs_frontend
+  flutter test --update-goldens test/goldens/
+  ```
+
+  Look at the changed PNGs before committing (`git diff --stat`, an image
+  viewer): only the widgets you meant may differ. A new gallery entry also
+  raises the count the test checks (a new entry without a picture fails).
+- **When a golden fails** without an intended change, the test writes the
+  stored picture, the new one and their difference to
+  `test/goldens/failures/` (ignored by git). Open them to see what moved.
+- **A font or platform difference.** The pictures are made on Linux with
+  the bundled fonts. Another operating system or a new Flutter version
+  can draw text a pixel differently, so every picture with text fails
+  although nothing changed. On macOS or Windows run the other tests with
+  `flutter test --exclude-tags golden` and leave the pictures to Linux.
+  After a Flutter upgrade, write the pictures anew on Linux, check that
+  only the text's edges changed, and commit them as their own commit
+  ("goldens for Flutter x.y").

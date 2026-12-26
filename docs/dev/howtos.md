@@ -359,7 +359,9 @@ configuration; no database change is needed.
    `lib/widgets/` or in the form grid; a new colour becomes a role in
    {cls}`ColorTokens` and a getter of {cls}`FieldColors`), and gets one widget test in
    `test/widgets/fields/` (value in, value out, focus, read-only, message)
-   and an entry in the widget gallery (`lib/gallery/widget_gallery.dart`).
+   and an entry in the widget gallery (`lib/gallery/widget_gallery.dart`)
+   with its golden picture (written with `flutter test --update-goldens
+   test/goldens/`, see the Developer Guide's testing page).
    Dates and times are sent as ISO text. Fields that are
    not editable are drawn by the shared read-only branch above the switch
    (value as text with a lock), not by the widget.
