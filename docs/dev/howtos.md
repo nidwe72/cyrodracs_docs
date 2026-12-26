@@ -83,7 +83,7 @@ covers:
 verified:
   cyrodracs: 5350db1
   cyrodracs_frontend: fee6982
-  photracs: bd0a2b5
+  photracs: 2f4010c
   photracs_frontend: 7a1f15c
   cyrodracs_demo: 83b4efd
 ---
